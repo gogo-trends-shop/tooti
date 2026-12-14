@@ -125,8 +125,11 @@ svg.scene{width:100%;height:100%;display:block}
 .hitem{position:relative;width:112px;height:112px;touch-action:none;filter:drop-shadow(0 5px 10px rgba(0,0,0,.16));z-index:6}
 .hitem.drag{transform:scale(1.08)}
 .htooti{position:absolute;right:6px;bottom:calc(4px + env(safe-area-inset-bottom));pointer-events:none}
-body.winning .htooti{display:none}
+body.winning .htooti,body.winning .cdtooti{display:none}
+body.winning .cdbar,body.winning .cdjar{display:none}
 .cdhint{animation:cdPulse 1s ease-in-out infinite}
+.cdshake{animation:cdShake .4s ease-in-out 2}
+@keyframes cdShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
 @keyframes cdPulse{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes hpIn{0%{transform:scale(.4);opacity:.3}100%{transform:scale(1);opacity:1}}
 html,body{overflow:hidden}
@@ -136,17 +139,18 @@ html,body{overflow:hidden}
 .bl:after{content:'';position:absolute;left:50%;top:100%;width:2px;height:26px;margin-left:-1px;background:rgba(0,0,0,.13)}
 .bl.pop{transform:scale(1.45);opacity:0}
 @keyframes floaty{0%{transform:translate(0,0)}100%{transform:translate(0,-26px)}}
-.jumper{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));width:126px;margin-left:-63px;z-index:9;pointer-events:none;
-  transform-origin:50% 100%;animation:jumpJoy 2.4s cubic-bezier(.4,0,.5,1) forwards}
-@keyframes jumpJoy{
-  0%{transform:translateY(0) scale(1,1);opacity:1}
-  10%{transform:translateY(0) scale(1.1,.88)}
-  28%{transform:translateY(-104px) scale(.94,1.08)}
-  44%{transform:translateY(0) scale(1.12,.86)}
-  58%{transform:translateY(-70px) scale(.96,1.05)}
-  72%{transform:translateY(0) scale(1.08,.9)}
-  86%{transform:translateY(-34px) scale(1,1)}
-  100%{transform:translateY(-6px) scale(1,1);opacity:0}
+.jumper{position:fixed;right:14px;left:auto;top:calc(128px + env(safe-area-inset-top));width:62px;margin-left:0;z-index:12;pointer-events:none;
+  transform-origin:50% 100%;animation:jumpTop 1.9s cubic-bezier(.4,0,.5,1) forwards}
+@keyframes jumpTop{
+  0%{transform:translateY(0) scale(.5);opacity:0}
+  10%{transform:translateY(0) scale(1,1);opacity:1}
+  24%{transform:translateY(-34px) scale(.96,1.06)}
+  38%{transform:translateY(0) scale(1.08,.92)}
+  52%{transform:translateY(-28px) scale(.97,1.04)}
+  66%{transform:translateY(0) scale(1.06,.94)}
+  80%{transform:translateY(-22px) scale(1,1)}
+  92%{transform:translateY(0) scale(1.04,.96)}
+  100%{transform:translateY(0) scale(1);opacity:1}
 }
 .balitem{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.4);opacity:0;transition:transform .45s cubic-bezier(.2,1.6,.5,1),opacity .3s}
 .balitem.show{transform:translate(-50%,-50%) scale(1);opacity:1}
@@ -1262,9 +1266,9 @@ SCENES.help={html:function(S){
   helpBind();
 },next:function(){ go('map'); }};
 
-/* ---------- adventure 14: كاندي توتي (match-3) ---------- */
-const CD_N=6, CD_CELL=58, CD_X=6, CD_Y=276;
-const CD_TYPES=['lolli','donut','cake','teddy','star','balloon'];
+/* ---------- adventure 14: كاندي توتي (مطابقة الأزواج) ---------- */
+const CD_COLS=4, CD_ROWS=3, CD_CELL=82, CD_GAPX=4, CD_GAPY=34, CD_LEFT=8, CD_TOPY=196;
+const CD_POOL=['donut','lolli','star','balloon','teddy','cake','icecream','candy','heart','flower'];
 function cdShape(k,cx,cy,s){
   const r=s/2, h='';
   if(k==='lolli') return '<g><rect x="'+(cx-2.5)+'" y="'+(cy+s*0.06)+'" width="5" height="'+(s*0.42)+'" rx="2.5" fill="#F3E1C6" stroke="#DFC4A0" stroke-width="1"/>'+
@@ -1296,153 +1300,120 @@ function cdShape(k,cx,cy,s){
     for(let i=0;i<10;i++){ const ang=-Math.PI/2+i*Math.PI/5, rr=(i%2?r*0.2:r*0.44); pts+=(i?' ':'')+(cx+Math.cos(ang)*rr).toFixed(1)+','+(cy+Math.sin(ang)*rr).toFixed(1); }
     return '<g><polygon points="'+pts+'" fill="#FFC02E" stroke="#F0A500" stroke-width="2" stroke-linejoin="round"/>'+
     '<polygon points="'+pts+'" fill="none" stroke="#FFF0BF" stroke-width="1.2" opacity=".6" transform="translate(-1,-1) scale(1)" style="transform-origin:'+cx+'px '+cy+'px;transform:scale(.6)"/></g>'; }
+  if(k==='balloon') return '<g><path d="M'+cx+' '+(cy+s*0.34)+' l-3 -8 h6 z" fill="#1BA3C4"/>'+
+    '<ellipse cx="'+cx+'" cy="'+(cy-s*0.04)+'" rx="'+(s*0.28)+'" ry="'+(s*0.34)+'" fill="#35C6E8"/>'+
+    '<ellipse cx="'+(cx-s*0.1)+'" cy="'+(cy-s*0.16)+'" rx="'+(s*0.07)+'" ry="'+(s*0.1)+'" fill="#FFFFFF" opacity=".55"/>'+
+    '<path d="M'+cx+' '+(cy+s*0.3)+' q'+(s*0.06)+' '+(s*0.14)+' 0 '+(s*0.2)+'" stroke="#C08497" stroke-width="1.6" fill="none"/></g>';
+  if(k==='icecream') return '<g><path d="M'+(cx-s*0.24)+' '+(cy+s*0.02)+' L'+(cx+s*0.24)+' '+(cy+s*0.02)+' L'+cx+' '+(cy+s*0.42)+' Z" fill="#E8B06A" stroke="#C98F4A" stroke-width="2" stroke-linejoin="round"/>'+
+    '<g stroke="#C98F4A" stroke-width="1.6"><path d="M'+(cx-s*0.12)+' '+(cy+s*0.12)+' L'+(cx+s*0.02)+' '+(cy+s*0.2)+'"/><path d="M'+(cx+s*0.12)+' '+(cy+s*0.12)+' L'+(cx-s*0.02)+' '+(cy+s*0.2)+'"/></g>'+
+    '<circle cx="'+cx+'" cy="'+(cy-s*0.06)+'" r="'+(s*0.26)+'" fill="#FF9BC2"/>'+
+    '<circle cx="'+(cx-s*0.13)+'" cy="'+(cy-s*0.24)+'" r="'+(s*0.18)+'" fill="#FFF0F6"/>'+
+    '<circle cx="'+(cx+s*0.14)+'" cy="'+(cy-s*0.26)+'" r="'+(s*0.16)+'" fill="#FFD34E"/>'+
+    '<circle cx="'+cx+'" cy="'+(cy-s*0.42)+'" r="'+(s*0.09)+'" fill="#FF3D6E"/></g>';
+  if(k==='candy') return '<g><path d="M'+(cx-s*0.3)+' '+(cy-s*0.1)+' l-'+(s*0.3)+' -'+(s*0.16)+' v'+(s*0.52)+' l'+(s*0.3)+' -'+(s*0.16)+' Z" fill="#7EC8E3" stroke="#3AA8C8" stroke-width="2" stroke-linejoin="round"/>'+
+    '<path d="M'+(cx+s*0.3)+' '+(cy-s*0.1)+' l'+(s*0.3)+' -'+(s*0.16)+' v'+(s*0.52)+' l-'+(s*0.3)+' -'+(s*0.16)+' Z" fill="#7EC8E3" stroke="#3AA8C8" stroke-width="2" stroke-linejoin="round"/>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+(s*0.3)+'" fill="#FF6FA5" stroke="#E0508A" stroke-width="2"/>'+
+    '<path d="M'+(cx-s*0.16)+' '+(cy-s*0.1)+' q'+(s*0.16)+' -'+(s*0.14)+' '+(s*0.3)+' 0" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></g>';
+  if(k==='heart') return '<g><path d="M'+cx+' '+(cy+s*0.36)+' C'+(cx-s*0.62)+' '+(cy-s*0.02)+' '+(cx-s*0.34)+' '+(cy-s*0.46)+' '+cx+' '+(cy-s*0.16)+' C'+(cx+s*0.34)+' '+(cy-s*0.46)+' '+(cx+s*0.62)+' '+(cy-s*0.02)+' '+cx+' '+(cy+s*0.36)+' Z" fill="#FF4D6E" stroke="#D62B4E" stroke-width="2.2" stroke-linejoin="round"/>'+
+    '<ellipse cx="'+(cx-s*0.2)+'" cy="'+(cy-s*0.14)+'" rx="'+(s*0.09)+'" ry="'+(s*0.06)+'" fill="#FFFFFF" opacity=".6" transform="rotate(-25 '+(cx-s*0.2)+' '+(cy-s*0.14)+')"/></g>';
+  if(k==='flower'){ let pet='';
+    for(let i=0;i<5;i++){ const a=-Math.PI/2+i*2*Math.PI/5;
+      pet+='<ellipse cx="'+(cx+Math.cos(a)*s*0.24).toFixed(1)+'" cy="'+(cy+Math.sin(a)*s*0.24).toFixed(1)+'" rx="'+(s*0.17)+'" ry="'+(s*0.17)+'" fill="#FFB3D2" stroke="#F08CB4" stroke-width="1.8"/>'; }
+    return '<g>'+pet+'<circle cx="'+cx+'" cy="'+cy+'" r="'+(s*0.15)+'" fill="#FFD34E" stroke="#E8A800" stroke-width="1.8"/></g>'; }
   return '<g><path d="M'+cx+' '+(cy+s*0.34)+' l-3 -8 h6 z" fill="#1BA3C4"/>'+
     '<ellipse cx="'+cx+'" cy="'+(cy-s*0.04)+'" rx="'+(s*0.28)+'" ry="'+(s*0.34)+'" fill="#35C6E8"/>'+
     '<ellipse cx="'+(cx-s*0.1)+'" cy="'+(cy-s*0.16)+'" rx="'+(s*0.07)+'" ry="'+(s*0.1)+'" fill="#FFFFFF" opacity=".55"/>'+
     '<path d="M'+cx+' '+(cy+s*0.3)+' q'+(s*0.06)+' '+(s*0.14)+' 0 '+(s*0.2)+'" stroke="#C08497" stroke-width="1.6" fill="none"/></g>';
 }
-let CD={b:[],sel:null,score:0,goal:8,busy:false,won:false,hint:null,bad:null,hintTimer:null,swipeGuard:0,pending:null,gestureSwipe:false};
-function cdRand(){ return Math.floor(Math.random()*CD_TYPES.length); }
+
+let CD={t:[],sel:null,score:0,goal:6,pairs:0,won:false,bad:null,badT:null};
 function cdNew(){
-  CD.b=[]; CD.sel=null; CD.score=0; CD.goal=8; CD.busy=false; CD.won=false; CD.hint=null; CD.bad=null;
-  for(let r=0;r<CD_N;r++){ const row=[]; for(let c=0;c<CD_N;c++){ let v=cdRand(), guard=0;
-    while(guard++<30 && ((c>1&&row[c-1]===v&&row[c-2]===v)||(r>1&&CD.b[r-1][c]===v&&CD.b[r-2][c]===v))) v=cdRand();
-    row.push(v); } CD.b.push(row); }
-  if(!cdHasMove()) cdNew();
+  CD.t=[]; CD.sel=null; CD.score=0; CD.pairs=0; CD.won=false; CD.bad=null;
+  if(CD.badT){ clearTimeout(CD.badT); CD.badT=null; }
+  const pool=shuffleArr(CD_POOL.slice()).slice(0,6);
+  const items=[];
+  pool.forEach(function(k){ items.push(k); items.push(k); });
+  CD.t=shuffleArr(items);
 }
-function cdMatches(){
-  const out=[];
-  for(let r=0;r<CD_N;r++) for(let c=0;c<CD_N-2;c++){ const v=CD.b[r][c]; if(v==null) continue;
-    if(CD.b[r][c+1]===v && CD.b[r][c+2]===v){ let k=c; while(k<CD_N&&CD.b[r][k]===v){ out.push(r+','+k); k++; } } }
-  for(let c=0;c<CD_N;c++) for(let r=0;r<CD_N-2;r++){ const v=CD.b[r][c]; if(v==null) continue;
-    if(CD.b[r+1][c]===v && CD.b[r+2][c]===v){ let k=r; while(k<CD_N&&CD.b[k][c]===v){ out.push(k+','+c); k++; } } }
-  return out.filter(function(x,i){ return out.indexOf(x)===i; });
-}
-function cdCompact(){
-  for(let c=0;c<CD_N;c++){ const col=[]; for(let r=CD_N-1;r>=0;r--) if(CD.b[r][c]!=null) col.push(CD.b[r][c]);
-    for(let r=CD_N-1;r>=0;r--){ const idx=CD_N-1-r; CD.b[r][c]= idx<col.length?col[idx]:cdRand(); } }
-}
-function cdResolve(){
-  const m=cdMatches();
-  if(!m.length){ CD.busy=false;
-    if(!CD.won && CD.pending){ const p=CD.pending; CD.pending=null; cdSwap(p[0],p[1],p[2],p[3]); return; }
-    if(!CD.won) render(); return; }
-  m.forEach(function(k){ const p=k.split(','); CD.b[+p[0]][+p[1]]=null; });
-  CD.score+=m.length*10;
-  try{ sExplode(); }catch(e){}
-  render();
-  setTimeout(function(){ cdCompact(); render(); setTimeout(cdResolve,170); },190);
-}
-function cdFindMove(){
-  for(let r=0;r<CD_N;r++) for(let c=0;c<CD_N;c++){
-    if(c<CD_N-1){ const t=CD.b[r][c]; CD.b[r][c]=CD.b[r][c+1]; CD.b[r][c+1]=t;
-      const m=cdMatches().length; const u=CD.b[r][c]; CD.b[r][c]=CD.b[r][c+1]; CD.b[r][c+1]=u;
-      if(m) return [r,c,r,c+1]; }
-    if(r<CD_N-1){ const t=CD.b[r][c]; CD.b[r][c]=CD.b[r+1][c]; CD.b[r+1][c]=t;
-      const m=cdMatches().length; const u=CD.b[r][c]; CD.b[r][c]=CD.b[r+1][c]; CD.b[r+1][c]=u;
-      if(m) return [r,c,r+1,c]; }
-  }
-  return null;
-}
-function cdHasMove(){ return !!cdFindMove(); }
-function cdCheckWin(){
-  if(CD.won) return;
-  if(CD.score>=CD.goal*10){ CD.won=true; try{ sCheer(); }catch(e){} addStar('candy'); setTimeout(function(){ winLine(); setNext(true); },600); }
-}
-function cdSwap(sr,sc,r,c){
-  CD.busy=true; CD.sel=null; CD.hint=null; CD.bad=null;
-  const tmp=CD.b[sr][sc]; CD.b[sr][sc]=CD.b[r][c]; CD.b[r][c]=tmp;
-  render();
-  setTimeout(function(){
-    if(!cdMatches().length){
-      const t2=CD.b[sr][sc]; CD.b[sr][sc]=CD.b[r][c]; CD.b[r][c]=t2;
-      CD.busy=false; CD.bad=[sr,sc,r,c]; try{ sNo(); }catch(e){}
-      render();
-      setTimeout(function(){ CD.bad=null; render(); },420);
-    } else {
-      cdResolve();
-      setTimeout(function(){ cdCheckWin(); }, 900);
-    }
-  },150);
-}
+function cdCX(c){ return CD_LEFT + CD_CELL/2 + c*(CD_CELL+CD_GAPX); }
+function cdCY(r){ return CD_TOPY + CD_CELL/2 + r*(CD_CELL+CD_GAPY); }
 function cdJar(x,y){
   return '<g transform="translate('+x+','+y+')"><rect x="0" y="4" width="30" height="38" rx="9" fill="#FFFFFF" stroke="#35C6E8" stroke-width="2.5"/>'+
     '<rect x="7" y="0" width="16" height="7" rx="3" fill="#FF8FB8"/>'+
     '<circle cx="10" cy="26" r="5" fill="#FF6FA5"/><circle cx="21" cy="30" r="5" fill="#FFC02E"/><circle cx="17" cy="19" r="4.5" fill="#7EC8E3"/></g>';
 }
-let CANDY_BOUND=0;
-function candyBind(){
-  if(CANDY_BOUND) return; CANDY_BOUND=1;
-  let s0=null, sx=0, sy=0;
-  stage.addEventListener('pointerdown',function(e){
-    CD.gestureSwipe=false;
-    const g=e.target&&e.target.closest?e.target.closest('[data-act=candy]'):null; if(!g) return;
-    s0=[+g.getAttribute('data-r'),+g.getAttribute('data-c')]; sx=e.clientX; sy=e.clientY;
-  });
-  stage.addEventListener('pointerup',function(e){
-    if(!s0) return; const a=s0; s0=null;
-    const dx=e.clientX-sx, dy=e.clientY-sy;
-    if(Math.max(Math.abs(dx),Math.abs(dy))<22) return;
-    if(CD.won) return;
-    let nr=a[0], nc=a[1];
-    if(Math.abs(dx)>Math.abs(dy)) nc+= dx>0?1:-1; else nr+= dy>0?1:-1;
-    if(nr<0||nc<0||nr>=CD_N||nc>=CD_N) return;
-    CD.gestureSwipe=true;
-    if(CD.busy){ CD.pending=[a[0],a[1],nr,nc]; return; }
-    CD.swipeGuard=Date.now(); try{ sPop(); }catch(x){}
-    cdSwap(a[0],a[1],nr,nc);
-  });
+function cdBurst(el){
+  try{
+    const l=fxLayer(); const r=el.getBoundingClientRect();
+    const cx=r.left+r.width/2, cy=r.top+r.height/2;
+    for(let i=0;i<8;i++){
+      const d=document.createElement('div'); d.className='conf';
+      d.style.left=(cx-4)+'px'; d.style.top=(cy-6)+'px';
+      d.style.background=FXCOL[i%FXCOL.length];
+      d.style.setProperty('--tx',((Math.random()-.5)*130).toFixed(0)+'px');
+      d.style.setProperty('--ty',(-30-Math.random()*90).toFixed(0)+'px');
+      l.appendChild(d); setTimeout(function(){ try{ d.remove(); }catch(e){} },1200);
+    }
+  }catch(e){}
 }
 SCENES.candy={html:function(S){
   if(!S.done.__laid){ cdNew(); S.done.__laid=1; }
-  if(!CD.busy && !CD.won && !cdHasMove()) cdNew();
-  const prog=Math.min(1,CD.score/(CD.goal*10));
+  const prog=Math.min(1,CD.pairs/CD.goal);
   let g='';
-  for(let r=0;r<CD_N;r++) for(let c=0;c<CD_N;c++){
-    const x=CD_X+c*CD_CELL, y=CD_Y+r*CD_CELL, v=CD.b[r][c];
-    const on=CD.sel && CD.sel[0]===r && CD.sel[1]===c;
-    const isHint=CD.hint && ((CD.hint[0]===r&&CD.hint[1]===c)||(CD.hint[2]===r&&CD.hint[3]===c));
-    const isBad=CD.bad && ((CD.bad[0]===r&&CD.bad[1]===c)||(CD.bad[2]===r&&CD.bad[3]===c));
-    const cx=x+CD_CELL/2, cy=y+CD_CELL/2;
-    const sc=on?1.12:(isHint?1.08:1);
-    g+='<g data-act="candy" data-r="'+r+'" data-c="'+c+'" class="tap" transform="translate('+cx+','+cy+') scale('+sc+')">'+
-      (on?'<circle r="'+(CD_CELL/2-1)+'" fill="#FFE9F2"/>':'')+
-      (isHint?'<circle class="cdhint" r="'+(CD_CELL/2-1)+'" fill="#FFF3C4"/>':'')+
-      (isBad?'<circle r="'+(CD_CELL/2-1)+'" fill="#FFD3D3"/>':'')+
-      '<ellipse cy="'+(CD_CELL/2-9)+'" rx="'+(CD_CELL*0.32)+'" ry="6" fill="#8A6A4A" opacity=".12"/>'+
-      (v!=null?cdShape(CD_TYPES[v],0,0,CD_CELL-6):'')+
+  if(CD.won){
+    g='<circle cx="180" cy="356" r="126" fill="#FFF7D6" opacity=".6"/>'+
+      '<circle cx="180" cy="356" r="150" fill="none" stroke="#FFD34E" stroke-width="4" opacity=".55" stroke-dasharray="10 14"/>'+
+      cdShape('star',180,352,200)+
+      '<g><circle cx="86" cy="250" r="9" fill="#FFD34E"/><circle cx="278" cy="272" r="7" fill="#FF8FB8"/><circle cx="96" cy="452" r="7" fill="#7EC8E3"/><circle cx="286" cy="440" r="9" fill="#A277FF"/></g>'+
+      '<text x="180" y="512" text-anchor="middle" font-size="34" font-weight="900" fill="#6B3B57">'+String(CD.score)+'</text>';
+  }
+  for(let r=0;r<CD_ROWS && !CD.won;r++) for(let c=0;c<CD_COLS;c++){
+    const i=r*CD_COLS+c, k=CD.t[i], cx=cdCX(c), cy=cdCY(r);
+    if(k==null){
+      g+='<g transform="translate('+cx+','+cy+')"><rect x="-'+(CD_CELL/2)+'" y="-'+(CD_CELL/2)+'" width="'+CD_CELL+'" height="'+CD_CELL+'" rx="20" fill="#FFFFFF" opacity=".4"/></g>';
+      continue;
+    }
+    const on=CD.sel===i;
+    const bad=!!(CD.bad && (CD.bad[0]===i||CD.bad[1]===i));
+    g+='<g data-act="cdpair" data-i="'+i+'" class="tap" transform="translate('+cx+','+cy+')">'+
+      '<rect x="-'+(CD_CELL/2)+'" y="-'+(CD_CELL/2-4)+'" width="'+CD_CELL+'" height="'+CD_CELL+'" rx="20" fill="#E7C6DC" opacity=".5"/>'+
+      '<rect x="-'+(CD_CELL/2)+'" y="-'+(CD_CELL/2)+'" width="'+CD_CELL+'" height="'+CD_CELL+'" rx="20" fill="'+(on?'#FFF1F8':'#FFFFFF')+'" stroke="'+(on?'#FF6FA5':'#F4DCEC')+'" stroke-width="'+(on?4:2)+'"/>'+
+      (on?'<rect x="-'+(CD_CELL/2+6)+'" y="-'+(CD_CELL/2+6)+'" width="'+(CD_CELL+12)+'" height="'+(CD_CELL+12)+'" rx="26" fill="none" stroke="#FFB3D2" stroke-width="3"/>':'')+
+      '<g class="'+(bad?'cdshake':'')+'"><g transform="scale('+(on?1.12:1)+')">'+cdShape(k,0,0,CD_CELL-18)+'</g></g>'+
       '</g>';
   }
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<defs><linearGradient id="cdw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4FA"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6FAFF"/></linearGradient><radialGradient id="cdpage" cx="50%" cy="18%" r="95%"><stop offset="0" stop-color="#FFE7F6"/><stop offset=".5" stop-color="#FFD3EB"/><stop offset="1" stop-color="#D5F3FF"/></radialGradient>'+
    '<linearGradient id="cdFill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFC7DE"/><stop offset="1" stop-color="#FF8FB8"/></linearGradient></defs>'+
    '<rect width="360" height="740" fill="url(#cdpage)"/>'+
-   '<rect x="2" y="200" width="356" height="500" rx="30" fill="url(#cdw)"/>'+
-   '<rect x="2" y="200" width="356" height="500" rx="30" fill="none" stroke="#35C6E8" stroke-width="3" opacity=".5"/>'+
-   '<g transform="translate(10,140)"><rect width="298" height="48" rx="24" fill="#FFFFFF" stroke="#FF8FB8" stroke-width="2.5"/>'+
-     '<rect x="4" y="4" width="'+(290*prog).toFixed(1)+'" height="40" rx="20" fill="url(#cdFill)"/>'+
-     '<text x="149" y="33" text-anchor="middle" font-size="23" font-weight="900" fill="#6B3B57">'+String(CD.score)+'</text></g>'+
-   cdJar(318,146)+
+   '<rect x="2" y="168" width="356" height="378" rx="30" fill="url(#cdw)"/>'+
+   '<rect x="2" y="168" width="356" height="378" rx="30" fill="none" stroke="#35C6E8" stroke-width="3" opacity=".5"/>'+
+   '<g class="cdbar" transform="translate(10,120)"><rect width="286" height="44" rx="22" fill="#FFFFFF" stroke="#FF8FB8" stroke-width="2.5"/>'+
+     '<rect x="4" y="4" width="'+(278*prog).toFixed(1)+'" height="36" rx="18" fill="url(#cdFill)"/>'+
+     '<text x="143" y="31" text-anchor="middle" font-size="22" font-weight="900" fill="#6B3B57">'+String(CD.score)+'</text></g>'+
+   '<g class="cdjar">'+cdJar(316,124)+'</g>'+
    g+
+   '<g class="cdtooti" style="pointer-events:none"><image href="'+IMG.tooti+'" x="266" y="574" width="84" height="146" preserveAspectRatio="xMidYMid meet"/></g>'+
    '</svg>';
-},after:function(){
-  setNext(false);
-  candyBind();
-  if(CD.hintTimer) clearTimeout(CD.hintTimer);
-  if(!CD.won && !CD.busy && !CD.hint) CD.hintTimer=setTimeout(function(){
-    if(CD.hint||CD.won||CD.busy) return;
-    const mv=cdFindMove(); if(!mv) return;
-    CD.hint=mv; render();
-  },6000);},next:function(){ go('map'); }};
-ACTS.candy=function(t){
-  if(CD.won) return;
-  if(CD.gestureSwipe){ CD.gestureSwipe=false; return; }
-  if(CD.busy) return;
-  const r=+t.getAttribute('data-r'), c=+t.getAttribute('data-c');
-  if(!CD.sel){ CD.sel=[r,c]; CD.hint=null; try{ sPop(); }catch(e){} render(); return; }
-  const sr=CD.sel[0], sc=CD.sel[1];
-  if(Math.abs(sr-r)+Math.abs(sc-c)!==1){ CD.sel=[r,c]; CD.hint=null; try{ sPop(); }catch(e){} render(); return; }
-  cdSwap(sr,sc,r,c);
+},after:function(){ setNext(false); },next:function(){ go('map'); }};
+ACTS.cdpair=function(t){
+  const i=+t.getAttribute('data-i'); if(isNaN(i)||i<0||i>=CD.t.length) return;
+  if(CD.t[i]==null||CD.won) return;
+  if(CD.bad){ CD.bad=null; if(CD.badT){ clearTimeout(CD.badT); CD.badT=null; } }
+  if(CD.sel===i){ CD.sel=null; try{ sPop(); }catch(e){} render(); return; }
+  if(CD.sel==null){ CD.sel=i; try{ sPop(); }catch(e){} render(); return; }
+  const a=CD.sel, b=i; CD.sel=null;
+  if(CD.t[a]===CD.t[b]){
+    CD.t[a]=null; CD.t[b]=null; CD.score+=10; CD.pairs++;
+    if(CD.pairs>=CD.goal) CD.won=true;
+    try{ sExplode(); }catch(e){}
+    cdBurst(t);
+    render();
+    if(CD.won){ try{ sCheer(); }catch(e){} addStar('candy'); setTimeout(function(){ winLine(); setNext(true); },480); }
+  } else {
+    CD.bad=[a,b]; try{ sNo(); }catch(e){} render();
+    CD.badT=setTimeout(function(){ CD.bad=null; CD.badT=null; if(S.scene==='candy') render(); },420);
+  }
 };
 
 /* ---------- adventure 13: بلالين ---------- */
