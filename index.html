@@ -183,7 +183,7 @@ svg.scene{width:100%;height:100%;display:block}
   <div id="dbg"></div>
 </div>
 <script>
-const APP_VER='2026-12-14a';
+const APP_VER='2026-12-14e';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -227,10 +227,14 @@ function laughAny(){ const i=stage.querySelector('img.charimg'); if(i) laughAt(i
 
 /* ---------- audio: voice sprite + music ---------- */
 const VOICE_SRC='voice/tooti-voice.mp3';
-const VOICE_MAP={"أنا توتي": [0.25, 1.14], "أهلاً بيكي في عالم توتي": [1.74, 2.76], "اختاري الأكل الأول": [4.85, 2.1], "الشنطة ضايعة، دوّري عليها": [7.3, 3.18], "برافو!": [10.83, 1.2], "توتي بتلف وتضحك": [12.38, 2.16], "جرّبي اللي بعده": [14.89, 1.26]};
-const MUSIC={map:'music/1-map.mp3',find:'music/2-find.mp3',order:'music/3-order.mp3',food:'music/4-food.mp3',hearts:'music/5-hearts.mp3',memory:'music/6-memory.mp3'};
+const VOICE_MAP={};
+const MUSIC={hw:'music/3-order.mp3',bf:'music/4-food.mp3',map:'music/1-map.mp3',find:'music/2-find.mp3',order:'music/3-order.mp3',food:'music/4-food.mp3',hearts:'music/5-hearts.mp3',memory:'music/6-memory.mp3'};
 let vA=null,vTimer=null,sayUntil=0,mEl=null,mKey=null,mFade=null,clapEl=null;
-const SAY_LAST={};
+const SAY_LAST={};const SAID_ONCE={};
+function sayOnce(t){ if(SAID_ONCE[t]) return; SAID_ONCE[t]=1; say(t,{nocap:true}); }
+const WIN_LINES=['برافو عليكي!','شاطرة يا توتي!','تسلم إيدك!'];
+function winLine(){ for(var wi=0;wi<WIN_LINES.length;wi++){ var wt=WIN_LINES[wi]; if(!SAID_ONCE[wt]){ SAID_ONCE[wt]=1; say(wt,{nocap:true}); return; } } }
+
 function voiceEl(){ if(vA) return vA; try{ vA=new Audio(); vA.preload='auto'; vA.src=VOICE_SRC; }catch(e){ vA=null; } return vA; }
 function preloadVoice(){ try{ voiceEl(); }catch(e){} }
 function say(text,o){
@@ -314,7 +318,7 @@ function sWhoosh(){ const a=ac(); if(!a)return; try{
 let amb=null;
 function noiseBuf(a,sec){ if(a._nb) return a._nb; const n=Math.floor(a.sampleRate*(sec||3)), b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0);
   let last=0; for(let i=0;i<n;i++){ const w=Math.random()*2-1; last=(last+.02*w)/1.02; d[i]=last*3.4; } a._nb=b; return b; }
-const AMB_OF={map:'birds',find:'home',order:'nursery',food:'market',hearts:'beach',memory:'church',hymn:'church',album:'birds',family:'nursery',song:'nursery'};
+const AMB_OF={map:'birds',find:'home',order:'nursery',food:'market',hearts:'beach',memory:'church',hymn:'church',album:'birds',family:'nursery',song:'nursery',maze:'birds',hw:'nursery',bf:'home'};
 function ambBuild(kind){
   const a=ac(); if(!a) return null;
   const g=a.createGain(); g.gain.value=0.0001; g.connect(a.destination);
@@ -507,18 +511,20 @@ function hills(){
 const SCENES={};const ACTS={};
 /* ---------- map ---------- */
 const PLACES=[
- {id:'home',name:'البيت',adv:'find',x:25,y:27,icon:'home'},
- {id:'nursery',name:'الحضانة',adv:'order',x:74,y:38,icon:'nursery'},
+ {id:'home',name:'البيت',adv:'find',label:'الشنطة',more:[{a:'bf',label:'الفطار',ic:'plate'}],x:25,y:27,icon:'home'},
+ {id:'nursery',name:'الحضانة',adv:'hw',label:'الواجب',more:[{a:'order',label:'يومك',ic:'clock'}],x:74,y:38,icon:'nursery'},
  {id:'market',name:'السوق',adv:'food',x:25,y:49,icon:'market'},
  {id:'beach',name:'البحر',adv:'hearts',x:75,y:60,icon:'beach'},
- {id:'church',name:'الكنيسة',adv:'memory',x:27,y:70,icon:'church'}
+ {id:'church',name:'الكنيسة',adv:'memory',x:27,y:70,icon:'church'},
+ {id:'garden',name:'الحديقة',adv:'maze',x:70,y:81,icon:'garden'}
 ];
 function placeIcon(k){
   if(k==='home') return '<svg viewBox="0 0 64 64" width="64" height="64"><path d="M10 30L32 12l22 18v22a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FFE0B2"/><path d="M6 32L32 10l26 22" fill="none" stroke="#F07A6A" stroke-width="7" stroke-linecap="round"/><rect x="26" y="38" width="12" height="18" rx="3" fill="#B4703F"/><circle cx="35" cy="47" r="1.8" fill="#FFD34E"/></svg>';
   if(k==='nursery') return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="12" y="24" width="40" height="30" rx="4" fill="#FFF1C9"/><path d="M8 26l24-14 24 14z" fill="#7FC8F8"/><rect x="26" y="38" width="12" height="16" rx="2" fill="#B4703F"/><circle cx="32" cy="18" r="4" fill="#FFD34E"/><rect x="44" y="6" width="3" height="10" fill="#8A5B3B"/><path d="M47 6l8 3-8 3z" fill="#F07A6A"/></svg>';
   if(k==='market') return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="10" y="28" width="44" height="26" rx="3" fill="#FFE9C9"/><path d="M8 28h48l-6-12H14z" fill="#F07A6A"/><path d="M8 28h48v6H8z" fill="#FF9B8A"/><rect x="18" y="38" width="12" height="16" rx="2" fill="#BFE6FF"/><rect x="36" y="38" width="10" height="10" rx="2" fill="#FFD34E"/></svg>';
   if(k==='beach') return '<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="46" cy="16" r="9" fill="#FFD34E"/><path d="M0 40q10 -6 20 0t20 0 24 0v24H0z" fill="#5FC4E8"/><path d="M0 46q12 -5 24 0t24 0 16 0v18H0z" fill="#7FD8F2"/><path d="M20 22v22" stroke="#C98A5B" stroke-width="3"/><path d="M8 24q12 -12 24 0z" fill="#FF5F9E"/></svg>';
-  return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="14" y="26" width="36" height="28" rx="3" fill="#FFF6E6" stroke="#E8D5B5" stroke-width="2"/><path d="M32 14q16 0 16 14v4H16v-4q0 -14 16 -14z" fill="#F0C96A"/><rect x="30" y="4" width="4" height="12" fill="#C9A44A"/><rect x="25" y="8" width="14" height="4" rx="2" fill="#C9A44A"/><path d="M26 44V38a6 6 0 0 1 12 0v6z" fill="#B4703F"/><rect x="18" y="34" width="6" height="8" rx="2" fill="#BFE6FF"/><rect x="40" y="34" width="6" height="8" rx="2" fill="#BFE6FF"/></svg>';
+if(k==='garden') return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="6" y="40" width="52" height="18" rx="9" fill="#8FD694"/><rect x="30" y="26" width="4" height="20" rx="2" fill="#8A5B3B"/><circle cx="32" cy="22" r="13" fill="#5FB35F"/><circle cx="22" cy="28" r="8" fill="#6FC46B"/><circle cx="42" cy="28" r="8" fill="#6FC46B"/><circle cx="18" cy="18" r="6" fill="#7FD07A"/><circle cx="46" cy="17" r="6" fill="#7FD07A"/><circle cx="26" cy="20" r="2" fill="#FF9BC2"/><circle cx="38" cy="26" r="2" fill="#FFD34E"/></svg>';
+  return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="14" y="26" width="36" height="28" rx="3" fill="#FFF6E6" stroke="#E8D5B5" stroke-width="2"/><path d="M32 14q16 0 16 14v4H16v-4q0 -14 16 -14z" fill="#F0C96A"/><rect x="30" y="4" width="4" height="12" fill="#C9A44A"/><rect x="25" y="8" width="14" height="4" rx="2" fill="#C9A44A"/><path d="M26 44V38a6 6 0 0 1 12 0v6z" fill="#B4703F"/><rect x="18" y="34" width="6" height="8" rx="2" fill="#BFE6FF"/><rect x="40" y="34" width="6" height="8" rx="2" fill="#BFE6FF"/></svg>';  
 }
 SCENES.map={html:function(){
   const W=360,H=740;
@@ -537,7 +543,7 @@ SCENES.map={html:function(){
    starS(60,64,6,'#FFF3A8','twk')+starS(196,48,5,'#FFF3A8','twk')+starS(150,146,5,'#FFF3A8','twk');
   let places='';
   PLACES.forEach(function(p){
-    const done=ST.done.indexOf(p.adv)>=0;
+    const done=([p.adv].concat((p.more||[]).map(function(x){return x.a;}))).every(function(a){return ST.done.indexOf(a)>=0;});
     places+='<div class="place'+(done?' done':'')+'" style="left:'+p.x+'%;top:'+p.y+'%" data-act="place" data-id="'+p.id+'">'+
       '<div class="bubble">'+placeIcon(p.icon)+'</div>'+
       (done?'<div class="st"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z" fill="#FFC02E" stroke="#fff" stroke-width="1.5"/></svg></div>':'')+
@@ -550,6 +556,7 @@ SCENES.map={html:function(){
     '<div style="position:absolute;top:calc(104px + env(safe-area-inset-top));right:0;left:0;text-align:center;z-index:2">'+
     '<span style="font-size:27px;font-weight:900;color:#fff;text-shadow:0 3px 0 #FF5F9E,0 0 12px rgba(255,95,158,.55)">عالم توتي</span></div>'+
     places+
+    '<div id="pick" class="pick" style="display:none" data-act="pickClose"><div class="pickbox" id="pickbox"></div></div>'+
     '<div style="position:absolute;bottom:calc(6px + env(safe-area-inset-bottom));left:8px;z-index:3" data-act="tootiName">'+
     '<img class="charimg" src="'+IMG.tooti+'" data-ch="tooti" style="height:118px;display:block" draggable="false"></div>'+
     '<div style="position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));right:12px;z-index:3;display:flex;flex-direction:column;gap:8px">'+
@@ -557,10 +564,13 @@ SCENES.map={html:function(){
     '<button class="btn blue" data-act="album" style="padding:10px 16px;font-size:16px">'+bookSvg+'الألبوم</button>'+
     (ST.stars>=1?'<button class="btn" data-act="family" style="padding:10px 16px;font-size:16px;background:#FF8FB8;box-shadow:0 5px 14px rgba(255,143,184,.35)">'+heartSvg+'العيلة</button>':'')+'</div>'+
     '</div>';
-},after:function(){ setTimeout(function(){ say('أهلاً بيكي في عالم توتي',{nocap:true}); },200); }};
+},after:function(){ setTimeout(function(){ sayOnce('أهلاً بيكي في عالم توتي'); },200); }};
 ACTS.place=function(t){ const id=t.getAttribute('data-id'); const p=PLACES.filter(function(x){return x.id===id;})[0];
-  if(!p) return; sPop(); say(p.name); setTimeout(function(){ go(p.adv); },350); };
-ACTS.tootiName=function(){ sPop(); badge('توتي','#FF5F9E'); say('أنا توتي'); };
+  if(!p) return; sPop();
+  const all=[{a:p.adv,label:p.label||p.name,ic:p.icon}].concat(p.more||[]);
+  if(all.length>1){ openPick(all); return; }
+  setTimeout(function(){ go(p.adv); },350); };
+ACTS.tootiName=function(){ sPop(); badge('توتي','#FF5F9E'); };
 ACTS.song=function(){ sDing(); sngStop(); go('song'); };
 ACTS.album=function(){ sPop(); go('album'); };
 /* ---------- family ---------- */
@@ -596,10 +606,10 @@ ACTS.fam=function(t){
   const img=t.querySelector('img'); if(img) laughAt(img);
   const r=t.getBoundingClientRect(); heartsAt(r.left+r.width/2,r.top+28,5);
   const hh=document.getElementById('famhint');
-  if(id==='mama'){ cardAnim('mama','hugA',900); cardAnim('tooti','hugB',900); if(hh)hh.textContent='ماما چوچو بتحضن توتي'; say('ماما چوچو بتحضن توتي',{nocap:true}); }
-  else if(id==='baba'){ cardAnim('tooti','liftU',1000); cardAnim('baba','squatD',1000); if(hh)hh.textContent='بابا مينا شايل توتي'; say('بابا مينا شايل توتي',{nocap:true}); }
-  else if(id==='lolly'){ cardAnim('lolly','waveW',900); if(hh)hh.textContent='لولي بتضحك وبتلوّح'; say('لولي بتضحك وبتلوّح',{nocap:true}); }
-  else { cardAnim('tooti','spinS',1000); if(hh)hh.textContent='توتي بتلف وتضحك'; say('توتي بتلف وتضحك',{nocap:true}); }
+  if(id==='mama'){ cardAnim('mama','hugA',900); cardAnim('tooti','hugB',900); if(hh)hh.textContent='ماما چوچو بتحضن توتي'; }
+  else if(id==='baba'){ cardAnim('tooti','liftU',1000); cardAnim('baba','squatD',1000); if(hh)hh.textContent='بابا مينا شايل توتي'; }
+  else if(id==='lolly'){ cardAnim('lolly','waveW',900); if(hh)hh.textContent='لولي بتضحك وبتلوّح'; }
+  else { cardAnim('tooti','spinS',1000); if(hh)hh.textContent='توتي بتلف وتضحك'; }
 };
 function famDanceTap(id){
   S.danceCount=(S.danceCount||0)+1;
@@ -614,9 +624,9 @@ function famDanceTap(id){
     const g=document.querySelector('.famgrid'); if(g) g.classList.remove('dancing');
     try{ melodyStop(); }catch(e){}
     addStar('family');
-    if(hh) hh.textContent='برافو يا توتي! رقصتي مع العيلة';
+    if(hh) hh.textContent='برافو عليكي يا توتي! رقصتي مع العيلة';
     const db=document.getElementById('danceBtn'); if(db){ db.textContent='تاني'; db.setAttribute('data-act','dance'); db.style.display=''; }
-    say('برافو يا توتي!',{nocap:true});
+    winLine();
   }
 }
 ACTS.dance=function(){
@@ -625,7 +635,6 @@ ACTS.dance=function(){
   const hh=document.getElementById('famhint'); if(hh) hh.textContent='دوسي على اللي بيرقص أحلى';
   const db=document.getElementById('danceBtn'); if(db) db.style.display='none';
   try{ melodyStart(); sDing(); }catch(e){}
-  say('ارقصي مع العيلة!',{nocap:true});
 };
 /* ---------- song rhythm game ---------- */
 let SNG={id:0,idx:0,singer:null,waiting:false,active:false,timer:null};
@@ -647,7 +656,6 @@ function sngLine(){
   sngPaint();
   const tl=document.getElementById('sngline'); if(tl) tl.textContent=line;
   const hh=document.getElementById('snghint'); if(hh) hh.textContent='دوسي على اللي بيغني';
-  try{ say(line,{nocap:true}); }catch(e){}
   const dur=1500+line.length*70;
   const bar=document.getElementById('sngprog');
   if(bar){ bar.style.transition='none'; bar.style.width='0%';
@@ -674,12 +682,12 @@ function sngFinish(){
   SNG.active=false; SNG.singer=null; SNG.idx=0; if(SNG.timer){clearTimeout(SNG.timer);SNG.timer=null;}
   const c=document.querySelector('.sngcircle'); if(c) c.classList.add('all');
   Array.prototype.forEach.call(document.querySelectorAll('.sng'),function(e){ e.classList.remove('singing'); });
-  const t=document.getElementById('sngtitle'); if(t) t.textContent='برافو يا توتي!';
+  const t=document.getElementById('sngtitle'); if(t) t.textContent='برافو عليكي يا توتي!';
   const hh=document.getElementById('snghint'); if(hh) hh.textContent='العيلة كلها بترقص';
   const tl=document.getElementById('sngline'); if(tl) tl.textContent='';
   try{ confetti(); sCheer(); melodyStart(); }catch(e){}
   addStar('song');
-  say('برافو يا توتي!',{nocap:true});
+  winLine();
   setNext(true);
 }
 SCENES.song={html:function(){
@@ -767,9 +775,286 @@ SCENES.album={html:function(){
    '<button class="btn" data-act="toMap" style="margin-top:auto">رجوع للخريطة</button></div>';
 },after:function(){}};
 ACTS.albTap=function(t){ const i=+t.getAttribute('data-id'); const a=ALBUM[i];
-  if(ST.stars<a.need){ sNo(); say('لسه محتاجة نجمة كمان'); return; }
-  sDing(); say(a.n); };
+  if(ST.stars<a.need){ sNo(); return; }
+  sDing(); };
 ACTS.toMap=function(){ go('map'); };
+function pickIcon(k){
+  if(k==='bag') return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="12" y="20" width="40" height="34" rx="10" fill="#7FC8F8"/><path d="M24 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#3E8FB8" stroke-width="5" stroke-linecap="round"/><rect x="12" y="34" width="40" height="8" fill="#5FB0E8"/><rect x="28" y="30" width="8" height="14" rx="3" fill="#FFD34E"/></svg>';
+  if(k==='plate') return '<svg viewBox="0 0 64 64" width="64" height="64"><ellipse cx="32" cy="34" rx="26" ry="20" fill="#EAF6FF"/><ellipse cx="32" cy="34" rx="20" ry="15" fill="#fff"/><path d="M20 32q8 -10 16 2" fill="none" stroke="#FFD34E" stroke-width="6" stroke-linecap="round"/><circle cx="42" cy="30" r="5" fill="#C9457A"/></svg>';
+  if(k==='book') return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="10" y="14" width="44" height="38" rx="6" fill="#FFE9C9" stroke="#E8C9A6" stroke-width="3"/><path d="M32 14v38" stroke="#E8C9A6" stroke-width="3"/><path d="M18 24h8M18 32h8M38 24h8M38 32h8" stroke="#D9B48C" stroke-width="3" stroke-linecap="round"/><path d="M44 46l6 -14 6 14z" fill="#FF9B8A"/></svg>';
+  if(k==='clock') return '<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="22" fill="#FFF1C9" stroke="#F0C96A" stroke-width="4"/><path d="M32 18v15l10 7" stroke="#C98A3E" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+  return placeIcon(k);
+}
+function openPick(all){
+  const box=document.getElementById('pickbox'); if(!box) return;
+  box.innerHTML=all.map(function(x){
+    return '<button class="pickc" data-act="pickGo" data-id="'+x.a+'"><span class="pico">'+pickIcon(x.ic)+'</span><span class="pl">'+x.label+'</span></button>';
+  }).join('');
+  const ov=document.getElementById('pick'); if(ov) ov.style.display='flex';
+}
+ACTS.pickGo=function(t){ const ov=document.getElementById('pick'); if(ov) ov.style.display='none'; sPop(); go(t.getAttribute('data-id')); };
+ACTS.pickClose=function(){ const ov=document.getElementById('pick'); if(ov) ov.style.display='none'; };
+
+/* ---------- adventure 6: المتاهة ---------- */
+const MZ_VW=[[1,1,0,0,0,1],[1,1,0,0,1,1],[1,0,0,0,1,1],[1,0,0,0,1,1],[1,1,0,0,1,1],[1,1,0,1,0,1],[1,0,1,0,0,1]];
+const MZ_HW=[[1,1,1,1,1],[0,0,1,1,0],[0,1,1,0,0],[1,1,1,1,0],[0,0,1,1,0],[0,1,1,0,0],[0,0,0,1,1],[1,1,1,1,1]];
+const MZ_R=7,MZ_C=5,MZ_CELL=52,MZ_X=50,MZ_Y=176;
+const MZP={r:0,c:0,won:false};
+function mzOpen(r,c,dr,dc){
+  if(dr===-1) return !MZ_HW[r][c];
+  if(dr===1) return !MZ_HW[r+1][c];
+  if(dc===-1) return !MZ_VW[r][c];
+  return !MZ_VW[r][c+1];
+}
+function mzCenter(r,c){ return [MZ_X+c*MZ_CELL+MZ_CELL/2, MZ_Y+r*MZ_CELL+MZ_CELL/2]; }
+function mzPlace(){
+  const g=document.getElementById('mzToon'); if(!g) return;
+  const p=mzCenter(MZP.r,MZP.c);
+  g.style.transform='translate('+p[0]+'px,'+p[1]+'px)';
+}
+function mzStep(d){
+  if(MZP.won) return;
+  const dr=d==='u'?-1:(d==='d'?1:0), dc=d==='l'?-1:(d==='r'?1:0);
+  const nr=MZP.r+dr, nc=MZP.c+dc;
+  if(nr<0||nc<0||nr>=MZ_R||nc>=MZ_C||!mzOpen(MZP.r,MZP.c,dr,dc)){ try{ tone(300,.06,'sine',.028,0,700); }catch(e){} return; }
+  MZP.r=nr; MZP.c=nc; mzPlace(); try{ tone(700,.05,'sine',.03,0,1400); }catch(e){}
+  if(nr===MZ_R-1&&nc===MZ_C-1){
+    MZP.won=true;
+    try{ sCheer(); }catch(e){}
+    addStar('maze'); setTimeout(function(){ winLine(); setNext(true); },700);
+  }
+}
+SCENES.maze={html:function(){
+  const cw=MZ_CELL, ch=MZ_CELL, ox=MZ_X, oy=MZ_Y;
+  let walls='';
+  function seg(x1,y1,x2,y2){
+    return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#4FA35B" stroke-width="12" stroke-linecap="round"/>'+
+           '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#7FD07A" stroke-width="7" stroke-linecap="round"/>';
+  }
+  for(let r=0;r<MZ_R;r++) for(let c=0;c<MZ_C;c++){
+    const x=ox+c*cw, y=oy+r*ch;
+    if(MZ_HW[r][c]) walls+=seg(x,y,x+cw,y);
+    if(MZ_HW[r+1][c]) walls+=seg(x,y+ch,x+cw,y+ch);
+    if(MZ_VW[r][c]) walls+=seg(x,y,x,y+ch);
+    if(MZ_VW[r][c+1]) walls+=seg(x+cw,y,x+cw,y+ch);
+  }
+  const eC=mzCenter(MZ_R-1,MZ_C-1), sC=mzCenter(0,0);
+  const fam='<image href="'+IMG.mama+'" x="'+(eC[0]-19)+'" y="'+(eC[1]-19)+'" width="19" height="35" preserveAspectRatio="xMidYMid meet"/>'+
+            '<image href="'+IMG.baba+'" x="'+(eC[0]+1)+'" y="'+(eC[1]-19)+'" width="19" height="35" preserveAspectRatio="xMidYMid meet"/>';
+  const pad=function(id,left,rot){
+    return '<button class="btn" data-act="mz" data-id="'+id+'" aria-label="'+id+'" style="position:absolute;left:'+left+'%;bottom:calc(44px + env(safe-area-inset-bottom));transform:translateX(-50%);width:66px;height:62px;border-radius:22px;padding:0;display:flex;align-items:center;justify-content:center;background:#FFE9B8;box-shadow:0 5px 12px rgba(140,110,60,.22)">'+
+      '<svg width="32" height="32" viewBox="0 0 24 24" style="transform:rotate('+rot+'deg)"><path d="M12 4.5l7.5 10.5H4.5z" fill="#C98A3E"/></svg></button>';
+  };
+  return '<div class="map" id="mzbox" style="touch-action:none">'+
+   '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
+   '<rect width="360" height="740" fill="#EAF7E4"/>'+
+   '<rect x="'+(ox-16)+'" y="'+(oy-16)+'" width="'+(MZ_C*cw+32)+'" height="'+(MZ_R*ch+32)+'" rx="26" fill="#DFF3D0"/>'+
+   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#3E8B4A">المتاهة</text>'+
+   ''+
+   walls+fam+
+   '<circle cx="'+sC[0]+'" cy="'+sC[1]+'" r="21" fill="#FFF4D6" opacity=".8"/>'+
+   '<g id="mzToon" style="transition:transform .17s ease-out;transform:translate('+sC[0]+'px,'+sC[1]+'px)">'+
+     '<image href="'+IMG.tooti+'" x="-11" y="-21" width="22" height="42" preserveAspectRatio="xMidYMid meet"/></g>'+
+   butterfly(16,700,'#FFD34E','fly1')+butterfly(322,152,'#FF8FB8','fly2')+flower(28,540,'#FF9BC2')+flower(328,436,'#FFD34E')+
+   '</svg>'+
+   pad('l',15,-90)+pad('u',38,0)+pad('d',62,180)+pad('r',85,90)+
+   '</div>';
+},after:function(S){
+  MZP.r=0; MZP.c=0; MZP.won=false; mzPlace();
+  setTimeout(function(){ sayOnce('توتي تايهة، وصّليها لماما وبابا'); },150);
+  const box=document.getElementById('mzbox'); if(!box) return;
+  let ax=0,ay=0,drag=false;
+  box.addEventListener('pointerdown',function(e){ drag=true; ax=e.clientX; ay=e.clientY; });
+  box.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    const dx=e.clientX-ax, dy=e.clientY-ay;
+    if(Math.abs(dx)<34&&Math.abs(dy)<34) return;
+    if(Math.abs(dx)>Math.abs(dy)) mzStep(dx>0?'r':'l'); else mzStep(dy>0?'d':'u');
+    ax=e.clientX; ay=e.clientY;
+  });
+  box.addEventListener('pointerup',function(){ drag=false; });
+  box.addEventListener('pointercancel',function(){ drag=false; });
+  box.addEventListener('pointerleave',function(){ drag=false; });
+}};
+ACTS.mz=function(t){ sPop(); mzStep(t.getAttribute('data-id')); };
+
+/* ---------- adventure 7: واجب الحضانة ---------- */
+const HW_LET=['أ','ب','ت','م','س','ن'];
+const HW_SHAPES={
+ star:'<path d="M0 -26l8 17 18 2-13 13 3 18-16-9-16 9 3-18-13-13 18-2z" fill="#FFC02E"/>',
+ heart:'<path d="M0 22C-22 6 -30 -4 -30 -14c0-9 7-14 15-14 6 0 11 3 15 8 4-5 9-8 15-8 8 0 15 5 15 14 0 10-8 20-30 36z" fill="#FF5F9E"/>',
+ circle:'<circle r="26" fill="#5FB0E8"/>',
+ tri:'<path d="M0 -26L26 20H-26z" fill="#7FD07A"/>',
+ moon:'<path d="M2 -24a24 24 0 1 0 0 48 20 20 0 0 1 0-48z" fill="#FFD34E"/>'
+};
+const HW_KEYS=['star','heart','circle','tri','moon'];
+const HW={qs:[],i:0,ok:0,won:false,bad:false};
+function hwDigit(n){ return ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'][n]; }
+function hwPick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function hwShuffle(a){ return a.sort(function(){ return Math.random()-0.5; }); }
+function hwMake(){
+  const qs=[];
+  let n=2+Math.floor(Math.random()*4);
+  let pool=[1,2,3,4,5,6].filter(function(x){return x!==n;});
+  qs.push({t:'count',n:n,opts:hwShuffle([n,hwPick(pool),hwPick(pool.filter(function(x){return x!==n;}))])});
+  const sk=hwPick(HW_KEYS); const others=HW_KEYS.filter(function(k){return k!==sk;});
+  qs.push({t:'shape',k:sk,opts:hwShuffle([sk,hwPick(others),hwPick(others.filter(function(k){return k!==sk;}))])});
+  const L=hwPick(HW_LET); const lo=HW_LET.filter(function(k){return k!==L;});
+  qs.push({t:'letter',k:L,opts:hwShuffle([L,hwPick(lo),hwPick(lo.filter(function(k){return k!==L;}))])});
+  n=3+Math.floor(Math.random()*3);
+  pool=[1,2,3,4,5,6].filter(function(x){return x!==n;});
+  qs.push({t:'count',n:n,opts:hwShuffle([n,hwPick(pool),hwPick(pool.filter(function(x){return x!==n;}))])});
+  return qs;
+}
+function hwArt(q){
+  const cx=180, cy=330;
+  if(q.t==='count'){
+    let a='';
+    for(let i=0;i<q.n;i++){
+      const ang=-Math.PI/2+i*(2*Math.PI/q.n), r=(q.n>3?62:52);
+      const x=cx+Math.cos(ang)*r*1.15, y=cy+Math.sin(ang)*r*0.92;
+      a+='<g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+') scale(.8)">'+HW_SHAPES.heart+'</g>';
+    }
+    return a;
+  }
+  if(q.t==='shape') return '<g transform="translate('+cx+','+cy+') scale(1.7)">'+HW_SHAPES[q.k]+'</g>';
+  return '<text x="'+cx+'" y="'+(cy+30)+'" text-anchor="middle" font-size="110" font-weight="900" fill="#5FB0E8">'+q.k+'</text>';
+}
+SCENES.hw={html:function(S){
+  if(!HW.qs.length){ HW.qs=hwMake(); HW.i=0; HW.ok=0; HW.won=false; HW.bad=false; }
+  const q=HW.qs[HW.i];
+  let dots='';
+  for(let i=0;i<HW.qs.length;i++){
+    dots+='<circle cx="'+(150+i*20)+'" cy="470" r="6" fill="'+(i<=HW.i?'#FFC02E':'#E6DCCB')+'"/>';
+  }
+  let body;
+  const cardY=196, cardH=HW.won?372:300;
+  if(HW.won){
+    body='<image href="'+IMG.mama+'" x="98" y="228" width="88" height="200" preserveAspectRatio="xMidYMid meet"/>'+
+         '<image href="'+IMG.baba+'" x="192" y="232" width="88" height="194" preserveAspectRatio="xMidYMid meet"/>'+
+         '<text x="180" y="474" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">برافو عليكي يا توتي!</text>'+
+         '<text x="180" y="506" text-anchor="middle" font-size="18" font-weight="800" fill="#B98AA0">ماما وبابا بيسقفولك</text>'+'<g transform="translate(180,544)"><path d="M0 -15l4.6 9.4 10.4 1.4-7.6 7.3 1.9 10.3-9.3-5.1-9.3 5.1 1.9-10.3-7.6-7.3 10.4-1.4z" fill="#FFC02E" stroke="#fff" stroke-width="1.6"/></g>';
+  } else {
+    body=hwArt(q)+dots;
+  }
+  let ans='';
+  if(!HW.won){
+    const xs=[82,180,278];
+    for(let i=0;i<3;i++){
+      const v=q.opts[i]; let inner;
+      if(q.t==='count') inner='<text x="'+xs[i]+'" y="562" text-anchor="middle" font-size="44" font-weight="900" fill="#E07A5F">'+hwDigit(v)+'</text>';
+      else if(q.t==='shape') inner='<g transform="translate('+xs[i]+',552) scale(.95)">'+HW_SHAPES[v]+'</g>';
+      else inner='<text x="'+xs[i]+'" y="566" text-anchor="middle" font-size="44" font-weight="900" fill="#2B7BB0">'+v+'</text>';
+      ans+='<g data-act="hwAns" data-id="'+i+'"><rect x="'+(xs[i]-48)+'" y="514" width="96" height="84" rx="20" fill="#FFF6E6" stroke="#FFD9A8" stroke-width="4"/>'+inner+'</g>';
+    }
+  }
+  const hint=HW.won?'':(HW.bad?'<text x="180" y="504" text-anchor="middle" font-size="20" font-weight="900" fill="#E07A5F">جرّبي تاني</text>':'<text x="180" y="240" text-anchor="middle" font-size="19" font-weight="800" fill="#C9A98A">'+(q.t==='count'?'كام واحدة؟':'زي إيه؟')+'</text>');
+  return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
+   '<rect width="360" height="740" fill="#FDF3E3"/>'+
+   '<rect x="0" y="600" width="360" height="140" fill="#F6E3C6"/>'+
+   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#C97B3C">واجب الحضانة</text>'+
+   '<text x="180" y="172" text-anchor="middle" font-size="18" font-weight="800" fill="#D3A46E">'+(HW.won?'خلصتي الواجب':'حلّي ٤ أسئلة')+'</text>'+
+   '<rect x="34" y="'+cardY+'" width="292" height="'+cardH+'" rx="26" fill="#fff" stroke="#F0DCC0" stroke-width="5"/>'+
+   '<rect x="34" y="'+cardY+'" width="292" height="18" rx="9" fill="#FFE0EF" opacity=".7"/>'+
+   body+hint+ans+
+   '<g transform="translate(306,664)"><image href="'+IMG.tooti+'" x="-34" y="-64" width="68" height="126" preserveAspectRatio="xMidYMid meet"/></g>'+
+   flower(150,700,'#FF9BC2')+flower(232,706,'#FFD34E')+
+   '</svg>';
+},after:function(S){
+  setTimeout(function(){ sayOnce('يلا نحل الواجب'); },150);
+}};
+ACTS.hwAns=function(t){
+  if(HW.won) return;
+  const i=+t.getAttribute('data-id'), q=HW.qs[HW.i];
+  const v=q.opts[i];
+  const right = q.t==='count' ? (v===q.n) : (v===q.k);
+  if(right){
+    HW.bad=false; HW.ok++; try{ sDing(); }catch(e){}
+    HW.i++;
+    if(HW.i>=HW.qs.length){
+      HW.won=true;
+      try{ sCheer(); }catch(e){}
+      addStar('hw'); setTimeout(function(){ winLine(); setNext(true); },700);
+    }
+    render();
+  } else {
+    HW.bad=true; try{ sPop(); }catch(e){} render();
+  }
+};
+
+/* ---------- adventure 8: يلا نفطر ---------- */
+const BF_ITEMS=[
+ {n:'جبنة',art:'<path d="M-18 12L0 -14l18 26z" fill="#FFD34E"/><circle cx="-4" cy="4" r="3" fill="#F0B429"/><circle cx="7" cy="7" r="2.4" fill="#F0B429"/>'},
+ {n:'عيش',art:'<ellipse rx="19" ry="13" fill="#E8B86A"/><ellipse rx="13" ry="8" fill="#F5D9A8"/>'},
+ {n:'موزة',art:'<path d="M-16 -8q16 -14 32 3q-12 16 -32 -3z" fill="#FFE066" stroke="#E8C23A" stroke-width="2.5"/>'},
+ {n:'توت',art:'<circle r="7" fill="#B23A6B"/><circle cx="9" cy="4" r="7" fill="#C9457A"/><circle cx="2" cy="10" r="7" fill="#A62F60"/><path d="M-2 -8l4 -7 4 7z" fill="#6FBF73"/>'}
+];
+const BF_SPOT=[[96,614],[204,614],[96,646],[204,646]];
+const BF={eaten:[],milk:false,won:false};
+function bfChew(){ try{ tone(190,.07,'sine',.05,0,700); tone(150,.08,'sine',.045,.09,600); }catch(e){} }
+function bfGulp(){ try{ tone(260,.1,'sine',.05,0,900); tone(180,.12,'sine',.045,.1,500); }catch(e){} }
+SCENES.bf={html:function(S){
+  let plate='<ellipse cx="150" cy="626" rx="106" ry="36" fill="#EAF1F6"/><ellipse cx="150" cy="626" rx="88" ry="27" fill="#fff"/>';
+  let food='';
+  if(!BF.milk && !BF.won){
+    for(let i=0;i<BF_ITEMS.length;i++){
+      if(BF.eaten.indexOf(i)>=0) continue;
+      food+='<g class="tap" data-act="bite" data-id="'+i+'" transform="translate('+BF_SPOT[i][0]+','+BF_SPOT[i][1]+') scale(1)">'+BF_ITEMS[i].art+'</g>';
+    }
+  }
+  if(BF.won){
+    food='<g transform="translate(180,404) scale(2.1)"><rect x="-26" y="-6" width="52" height="30" rx="8" fill="#FFD9E8"/><rect x="-26" y="-16" width="52" height="12" rx="6" fill="#FFF3F8"/><path d="M-26 -4h52v6h-52z" fill="#FF9BC2"/><path d="M-8 -16v-10M8 -16v-14" stroke="#FFC02E" stroke-width="4" stroke-linecap="round"/><circle cx="-8" cy="-28" r="4" fill="#FF5F9E"/><circle cx="8" cy="-32" r="4" fill="#7FD8F2"/><circle cx="0" cy="-20" r="3" fill="#FFD34E"/></g>';
+  } else if(BF.milk){
+    food='<g class="tap" data-act="milk" transform="translate(150,612)"><rect x="-34" y="-58" width="68" height="112" rx="12" fill="#EAF6FF" stroke="#BFE0F2" stroke-width="4"/><rect x="-29" y="-6" width="58" height="56" rx="8" fill="#FFFDF5"/><rect x="-29" y="-16" width="58" height="14" rx="5" fill="#EAF6FF"/><path d="M26 -62l16 -30" stroke="#FF9BC2" stroke-width="8" stroke-linecap="round"/></g>'+
+      '<text x="150" y="742" text-anchor="middle" font-size="0" fill="none">.</text>';
+  }
+  const cheer=BF.won?'<text x="180" y="236" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">برافو عليكي يا توتي!</text><text x="180" y="268" text-anchor="middle" font-size="18" font-weight="800" fill="#B98AA0">فطارك خلص، وخدتي نجمة</text>':'';
+  const hint=BF.won?'':(BF.milk?'<text x="150" y="742" text-anchor="middle" font-size="18" font-weight="900" fill="#8A5B3B">اشربي اللبن</text>':'');
+  return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
+   '<rect width="360" height="740" fill="#FFF6EA"/>'+
+   '<rect x="0" y="556" width="360" height="184" fill="#F3DCC0"/>'+
+   '<rect x="0" y="548" width="360" height="14" rx="7" fill="#E8C9A6"/>'+
+   '<path d="M40 300h140" stroke="#E8C9A6" stroke-width="6" stroke-linecap="round"/>'+
+   '<g transform="translate(66,282)"><rect x="-9" y="-4" width="18" height="20" rx="4" fill="#E8A87C"/><path d="M0 -4c0 -12 -10 -13 -10 -22 8 1 10 9 10 22z" fill="#6FBF73"/><path d="M0 -4c0 -10 9 -12 9 -20 -7 1 -9 8 -9 20z" fill="#8FD694"/></g>'+
+   '<g transform="translate(116,286)"><rect x="-11" y="-2" width="22" height="16" rx="5" fill="#C7A6F5"/><circle cx="0" cy="-10" r="7" fill="#FF9BC2"/></g>'+
+   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#C97B3C">يلا نفطر</text>'+
+   '<text x="180" y="170" text-anchor="middle" font-size="18" font-weight="800" fill="#D3A46E">'+(BF.won?'أكلتي وشربتي كله':'دوسي على الأكل')+'</text>'+
+   cheer+
+   '<g id="bfToon" style="transition:transform .18s ease-out;transform:translate(276px,478px)">'+
+     '<image href="'+IMG.tooti+'" x="-66" y="-122" width="132" height="245" preserveAspectRatio="xMidYMid meet"/></g>'+
+   plate+food+hint+
+   flower(330,690,'#FF9BC2')+flower(44,706,'#FFD34E')+
+   '</svg>';
+},after:function(S){
+  setTimeout(function(){ sayOnce('يلا نفطر'); },150);
+}};
+ACTS.bite=function(t){
+  if(BF.won||BF.milk) return;
+  const i=+t.getAttribute('data-id');
+  const g=t; const m=g.getAttribute('transform')||'';
+  const mm=m.match(/translate\(([-\d.]+),([-\d.]+)\)/);
+  if(mm){
+    g.setAttribute('style','transition:transform .3s ease-in;transform:translate(278px,360px) scale(.45)');
+  }
+  try{ sPop(); }catch(e){}
+  setTimeout(function(){
+    BF.eaten.push(i); bfChew();
+    const toon=document.getElementById('bfToon');
+    if(toon){ toon.style.transform='translate(276px,478px) scale(1.07)'; setTimeout(function(){ if(toon) toon.style.transform='translate(276px,478px) scale(1)'; },200); }
+    if(BF.eaten.length>=BF_ITEMS.length){ BF.milk=true; }
+    render();
+  },300);
+};
+ACTS.milk=function(){
+  if(!BF.milk||BF.won) return;
+  bfGulp();
+  setTimeout(function(){
+    BF.won=true;
+    try{ sCheer(); }catch(e){}
+    addStar('bf'); setTimeout(function(){ winLine(); setNext(true); },700);
+    render();
+  },260);
+};
 </script>
 <script>
 /* ---------- adventure 1: الشنطة الضايعة ---------- */
@@ -820,12 +1105,12 @@ SCENES.find={html:function(S){
   '<g transform="translate(258,566)"><rect x="-13" y="6" width="26" height="24" rx="6" fill="#E07A5F"/><path d="M0 6c0 -16 -14 -18 -14 -30 10 2 14 12 14 30z" fill="#6FBF73"/><path d="M0 6c0 -14 12 -16 12 -28 -9 2 -12 11 -12 28z" fill="#8FD694"/></g>'+
   butterfly(300,240,'#FFD34E','fly1')+flower(50,660,'#FF9BC2')+flower(120,690,'#FFD34E')+flower(236,700,'#A6E0FF')+flower(308,714,'#FFB3D1')+
   '</svg>';
-},after:function(S){ setTimeout(function(){ say('الشنطة ضايعة، دوّري عليها'); },150); }};
+},after:function(S){ setTimeout(function(){ sayOnce('الشنطة ضايعة، دوّري عليها'); },150); }};
 ACTS.look=function(t){
   const i=+t.getAttribute('data-id'); S.done.got=S.done.got||[];
-  if(S.done.got.indexOf(i)>=0){ sPop(); say(FIND_ITEMS[i].n); return; }
-  S.done.got.push(i); sDing(); say(FIND_ITEMS[i].n); render();
-  if(S.done.got.length>=FIND_ITEMS.length){ addStar('find'); sCheer(); setTimeout(function(){ say('لقيتي كل حاجة! خدتي نجمة'); setNext(true); },700); }
+  if(S.done.got.indexOf(i)>=0){ sPop(); return; }
+  S.done.got.push(i); sDing(); render();
+  if(S.done.got.length>=FIND_ITEMS.length){ addStar('find'); sCheer(); setTimeout(function(){ winLine(); setNext(true); },700); }
 };
 
 /* ---------- adventure 2: توصيل الأكل ---------- */
@@ -862,15 +1147,15 @@ SCENES.food={html:function(S){
   fr+fd+
   butterfly(40,200,'#FF8FB8','fly2')+butterfly(320,220,'#A6E0FF','fly1')+
   '</svg>';
-},after:function(S){ setTimeout(function(){ say('وصّلي الأكل لأصحابه'); },150); }};
-ACTS.pick=function(t){ const i=+t.getAttribute('data-id'); S.done.sel=i; sPop(); say(FOODS[i].n); render(); };
+},after:function(S){ setTimeout(function(){ sayOnce('اختاري الأكل الأول'); },150); }};
+ACTS.pick=function(t){ const i=+t.getAttribute('data-id'); S.done.sel=i; sPop(); render(); };
 ACTS.give=function(t){
   const f=+t.getAttribute('data-id'); S.done.given=S.done.given||[];
-  if(S.done.sel==null){ sPop(); say('اختاري الأكل الأول'); return; }
+  if(S.done.sel==null){ sPop(); return; }
   if(S.done.given.indexOf(f)>=0){ sPop(); return; }
-  if(FRIENDS[f].want===S.done.sel){ S.done.given.push(f); S.done.sel=null; sCheer(); say('برافو! '+FRIENDS[f].n+' مبسوط'); render();
-    if(S.done.given.length>=3){ addStar('food'); setTimeout(function(){ say('كلهم شبعوا! خدتي نجمة'); setNext(true); },700); } }
-  else { sNo(); say('مش ده، جرّبي حاجة تانية'); }
+  if(FRIENDS[f].want===S.done.sel){ S.done.given.push(f); S.done.sel=null; sCheer(); render();
+    if(S.done.given.length>=3){ addStar('food'); setTimeout(function(){ winLine(); setNext(true); },700); } }
+  else { sNo(); }
 };
 </script>
 <script>
@@ -907,7 +1192,7 @@ SCENES.hearts={html:function(S){
   '<g transform="translate(320,640)">'+heartS(0,0,.8,'#FF5F9E')+'<text x="0" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">'+found+'/6</text></g>'+
   butterfly(50,250,'#FFD34E','fly1')+
   '</svg>';
-},after:function(S){ setTimeout(function(){ say('قلوب مخبية في البحر، دوّري عليها'); },150); }};
+},after:function(S){ setTimeout(function(){ sayOnce('قلوب مخبية في البحر'); },150); }};
 ACTS.dive=function(t){
   const i=+t.getAttribute('data-id'); S.done.open=S.done.open||[];
   if(S.done.open.indexOf(i)>=0){ sPop(); return; }
@@ -915,7 +1200,7 @@ ACTS.dive=function(t){
   if(SEA_KINDS[i]==='heart'){ S.done.found=(S.done.found||0)+1; sDing(); }
   else { sPop(); }
   render();
-  if((S.done.found||0)>=6){ addStar('hearts'); sCheer(); setTimeout(function(){ say('ستة قلوب! خدتي نجمة'); setNext(true); },700); }
+  if((S.done.found||0)>=6){ addStar('hearts'); sCheer(); setTimeout(function(){ winLine(); setNext(true); },700); }
 };
 
 /* ---------- adventure 4: ذاكرة العيلة ---------- */
@@ -939,7 +1224,7 @@ SCENES.memory={html:function(S){
    '<img src="'+IMG.tooti+'" alt="" draggable="false" style="height:132px;margin-top:14px;animation:idleb 3.4s ease-in-out infinite">'+
    '<svg viewBox="0 0 300 46" width="250" height="38" aria-hidden="true" style="margin-top:2px">'+flower(26,26,'#FF9BC2')+flower(150,26,'#FFD34E')+flower(274,26,'#A6E0FF')+'</svg>'+
    '<div style="font-size:16px;font-weight:800;color:#B4701F;margin-top:auto;margin-bottom:44px">لقيتي '+((S.done.pairs||0))+' من ٤</div></div>';
-},after:function(S){ setTimeout(function(){ say('ذاكرة العيلة، اقلبي كارتين زي بعض'); },150); }};
+},after:function(S){ setTimeout(function(){ sayOnce('اقلبي كارتين زي بعض'); },150); }};
 let memLock=false, memOpen=[];
 ACTS.flip=function(t){
   if(memLock) return;
@@ -953,7 +1238,7 @@ ACTS.flip=function(t){
     if(a.k===b.k){
       a.done=b.done=true; S.done.pairs=(S.done.pairs||0)+1;
       sDing(); setTimeout(function(){ memOpen=[]; memLock=false; render();
-        if(S.done.pairs>=4){ addStar('memory'); sCheer(); setTimeout(function(){ say('كل الصور اتجمعت! خدتي نجمة'); setNext(true); },600); } },500);
+        if(S.done.pairs>=4){ addStar('memory'); sCheer(); setTimeout(function(){ winLine(); setNext(true); },600); } },500);
     } else {
       setTimeout(function(){ a.up=false; b.up=false; memOpen=[]; memLock=false; render(); },900);
     }
@@ -994,13 +1279,13 @@ SCENES.order={html:function(S){
   slots+cards+
   butterfly(292,700,'#FFD34E','fly2')+flower(40,660,'#FFD34E')+flower(320,672,'#FF9BC2')+
   '</svg>';
-},after:function(S){ setTimeout(function(){ say('رتّبي خطوات يومك من الصبح'); },150); }};
+},after:function(S){ setTimeout(function(){ sayOnce('رتّبي يومك من الصبح'); },150); }};
 ACTS.step=function(t){
   const i=+t.getAttribute('data-id'); S.done.placed=S.done.placed||[];
   const next=S.done.placed.length;
-  if(i===next){ S.done.placed.push(i); sDing(); say(STEPS[i].n); render();
-    if(S.done.placed.length>=4){ addStar('order'); sCheer(); setTimeout(function(){ say('يومك بقى مرتّب! خدتي نجمة'); setNext(true); },700); } }
-  else { sPop(); say('جرّبي اللي بعده'); }
+  if(i===next){ S.done.placed.push(i); sDing(); render();
+    if(S.done.placed.length>=4){ addStar('order'); sCheer(); setTimeout(function(){ winLine(); setNext(true); },700); } }
+  else { sPop(); }
 };
 </script>
 <style>
@@ -1019,6 +1304,11 @@ ACTS.step=function(t){
 .kdone button{border:0;border-radius:99px;padding:13px 24px;font-size:19px;font-weight:900;color:#fff;background:#FF5F9E}
 .kdone .knext{background:#5FB0E8}
 #knum{position:absolute;top:calc(12px + env(safe-area-inset-top));right:50%;transform:translateX(50%);font-size:15px;font-weight:800;color:#C77E9B}
+.pick{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(40,28,50,.28)}
+.pickbox{background:#fff;border-radius:26px;padding:16px;display:flex;gap:14px;box-shadow:0 18px 40px rgba(60,40,20,.25)}
+.pickc{width:108px;border:none;background:#FFF6E6;border-radius:22px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;cursor:pointer}
+.pico{display:block;width:62px;height:62px}
+.pl{font-size:15px;font-weight:900;color:#8A5B3B}
 </style>
 <script>
 const SONGS={
@@ -1069,7 +1359,7 @@ function karaStart(key){
       const d=document.getElementById('kdone'); if(d)d.style.display='flex';
       const h=document.getElementById('khint'); if(h)h.textContent='برافو!';
       { const ka=document.getElementById('karaTo'); if(ka) laughAt(ka); }
-      say('برافو يا توتي!'); return; }
+      winLine(); return; }
     paint(i); speakLine(song.lines[i],light,function(){ i++; setTimeout(step,300); });
   }
   step();
@@ -1106,6 +1396,7 @@ SCENES.memory.next=function(){ go('hymn'); };
   document.addEventListener('gesturestart',function(e){ e.preventDefault(); });
   window.addEventListener('pagehide',function(){ try{ if(vA) vA.pause(); }catch(e){} melodyStop(); musicStop(); });
 })();
+
 </script>
 </body>
 </html>
