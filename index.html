@@ -287,13 +287,32 @@ function musicSet(key){
 }
 function musicStop(){ if(mFade){ clearInterval(mFade); mFade=null; } if(mEl){ try{ mEl.pause(); }catch(e){} mEl=null; } mKey=null; }
 function musicDuck(){ if(!mEl) return; try{ mEl.volume=duck?0.05:0.18; }catch(e){} }
+function sfxBus(){ const a=ac(); if(!a) return null;
+  if(!a._bus){ const c=a.createDynamicsCompressor(); c.threshold.value=-6; c.knee.value=0; c.ratio.value=12; c.attack.value=.003; c.release.value=.25; c.connect(a.destination); a._bus=c; }
+  return a._bus; }
+function duckMusic(ms){ duck=true; clearTimeout(duckMusic._t); duckMusic._t=setTimeout(function(){ duck=false; },ms||1500); }
+function synthClap(){
+  const a=ac(); if(!a) return; const bus=sfxBus(); if(!bus) return;
+  const t0=a.currentTime;
+  for(let k=0;k<7;k++){
+    const len=Math.floor(a.sampleRate*0.05), b=a.createBuffer(1,len,a.sampleRate), d=b.getChannelData(0);
+    for(let i=0;i<len;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3); }
+    const src=a.createBufferSource(); src.buffer=b;
+    const f=a.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1500+Math.random()*900; f.Q.value=.7;
+    const g=a.createGain(); g.gain.value=.5;
+    src.connect(f); f.connect(g); g.connect(bus);
+    src.start(t0+k*0.052);
+  }
+}
 function clap(){
   if(muted) return;
+  duckMusic(1500);
   try{
     if(!clapEl){ clapEl=new Audio('music/sfx-clap.mp3'); clapEl.preload='auto'; }
-    clapEl.volume=0.42; clapEl.currentTime=0;
+    clapEl.volume=0.95; clapEl.currentTime=0;
     const p=clapEl.play(); if(p&&p.catch)p.catch(function(){});
   }catch(e){}
+  try{ synthClap(); }catch(e){}
 }
 function cap(t){ if(S.scene!=='map'){ capEl.classList.remove('show'); return; } if(!t){capEl.classList.remove('show');return;} capEl.textContent=t; capEl.classList.add('show');
   clearTimeout(cap._t); cap._t=setTimeout(function(){capEl.classList.remove('show');},3400); }
@@ -318,7 +337,16 @@ function sPop(){ tone(392,.13,'sine',.085,0,1400); tone(523,.11,'sine',.04,.045,
 function sDing(){ tone(784,.22,'sine',.07,0,2600); tone(1047,.26,'sine',.055,.08,2600); }
 function sNo(){ tone(330,.15,'sine',.065,0,900); tone(262,.2,'sine',.055,.1,900); }
 function sGiggle(){ const p=[760,850,720]; for(let i=0;i<3;i++) tone(p[i],.085,'triangle',.05,i*.085,1900); }
-function sCheer(){ [523,659,784].forEach(function(f,i){tone(f,.3,'sine',.07,i*.1,3000);}); }
+function sCheer(){ duckMusic(1400);
+  [523,659,784].forEach(function(f,i){ tone(f,.34,'sine',.19,i*.1,3400); });
+  const a=ac(); if(a){ const bus=sfxBus(); if(bus){
+    const len=Math.floor(a.sampleRate*0.7), b=a.createBuffer(1,len,a.sampleRate), d=b.getChannelData(0);
+    for(let i=0;i<len;i++){ const w=Math.random()*2-1; d[i]=w*Math.pow(1-i/len,1.6)*0.5; }
+    const src=a.createBufferSource(); src.buffer=b;
+    const f=a.createBiquadFilter(); f.type='bandpass'; f.frequency.value=2200; f.Q.value=.6;
+    const g=a.createGain(); g.gain.value=.42;
+    src.connect(f); f.connect(g); g.connect(bus); src.start();
+  } } }
 function sWhoosh(){ const a=ac(); if(!a)return; try{
   const b=a.createBuffer(1,4410,44100),d=b.getChannelData(0);
   for(let i=0;i<4410;i++){ d[i]=(Math.random()*2-1)*(1-i/4410); }
@@ -329,7 +357,7 @@ function sWhoosh(){ const a=ac(); if(!a)return; try{
 let amb=null;
 function noiseBuf(a,sec){ if(a._nb) return a._nb; const n=Math.floor(a.sampleRate*(sec||3)), b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0);
   let last=0; for(let i=0;i<n;i++){ const w=Math.random()*2-1; last=(last+.02*w)/1.02; d[i]=last*3.4; } a._nb=b; return b; }
-const AMB_OF={map:'birds',find:'home',order:'nursery',food:'market',hearts:'beach',memory:'church',hymn:'church',album:'birds',family:'nursery',song:'nursery',maze:'birds',hw:'nursery',bf:'home'};
+const AMB_OF={map:'birds',find:'home',order:'nursery',food:'market',hearts:'beach',memory:'church',hymn:'church',album:'birds',family:'nursery',song:'nursery',maze:'garden',hw:'nursery',bf:'home',count:'market',color:'beach',missing:'church'};
 function ambBuild(kind){
   const a=ac(); if(!a) return null;
   const g=a.createGain(); g.gain.value=0.0001; g.connect(a.destination);
@@ -385,15 +413,36 @@ function ambFor(scene){
   ambStop(1.0);
   const L=ambBuild(kind); if(!L) return; L.kind=kind; amb=L; ambLevel();
 }
-const SCALE=[523.25,587.33,659.25,783.99,880.00], PAT=[0,2,4,2,3,1,2,0];
-let melTimer=null,melStep=0;
+const MEL={
+  map:{r:392,sc:[0,2,4,7,9],pat:[0,2,4,2],ms:760,w:'sine',v:.020},
+  find:{r:440,sc:[0,2,3,7,10],pat:[0,2,1,3,2,0],ms:520,w:'triangle',v:.024},
+  order:{r:349,sc:[0,4,5,7,11],pat:[0,1,2,1],ms:640,w:'sine',v:.022},
+  food:{r:466,sc:[0,2,5,7,9],pat:[2,0,3,1],ms:470,w:'triangle',v:.022},
+  hearts:{r:330,sc:[0,3,5,7,10],pat:[0,2,4,3],ms:700,w:'sine',v:.020},
+  memory:{r:523,sc:[0,2,4,5,7],pat:[4,3,2,1,0],ms:560,w:'sine',v:.020},
+  maze:{r:294,sc:[0,2,4,6,8],pat:[0,2,4,2,1,3],ms:430,w:'square',v:.013},
+  hw:{r:415,sc:[0,2,4,7,11],pat:[0,1,3,2],ms:600,w:'triangle',v:.020},
+  bf:{r:494,sc:[0,3,5,7,10],pat:[1,3,0,2],ms:520,w:'sine',v:.021},
+  family:{r:392,sc:[0,4,7,9,12],pat:[0,2,3,4],ms:450,w:'triangle',v:.024},
+  count:{r:523,sc:[0,2,4,7,9],pat:[0,2,1,3],ms:500,w:'triangle',v:.021},
+  color:{r:440,sc:[0,3,5,8,10],pat:[2,4,1,3],ms:540,w:'sine',v:.021},
+  missing:{r:370,sc:[0,2,5,7,9],pat:[0,3,1,4],ms:580,w:'sine',v:.021},
+  song:{r:349,sc:[0,2,4,5,7],pat:[0,2,4,2],ms:480,w:'triangle',v:.020},
+  hymn:{r:262,sc:[0,2,4,7,9],pat:[0,1,2,1],ms:900,w:'sine',v:.018},
+  album:{r:466,sc:[0,2,4,7,9],pat:[2,1,3,0],ms:640,w:'sine',v:.019}
+};
+let melTimer=null,melStep=0,melKey=null;
+function melFor(k){ return MEL[k]||MEL.map; }
 function melodyTick(){
   if(Date.now()-lastTouch>30000){ melodyStop(); return; }
   if(duck) return;
-  tone(SCALE[PAT[melStep%PAT.length]],.5,'sine',.026,0,2000);
-  if(melStep%4===0) tone(SCALE[0]/2,.8,'sine',.028,0,1200);
+  const m=melFor(melKey);
+  const semi=m.sc[m.pat[melStep%m.pat.length]];
+  tone(m.r*Math.pow(2,semi/12),.5,m.w,m.v,0,2200);
+  if(melStep%4===0) tone(m.r/2,.8,'sine',m.v*.9,0,1200);
+  if(melStep%2===1) tone(m.r*Math.pow(2,m.sc[(m.pat[(melStep+2)%m.pat.length])]/12)*2,.25,'sine',m.v*.5,.09,3000);
   melStep++; }
-function melodyStart(){ melodyStop(); melStep=0; melodyTick(); melTimer=setInterval(melodyTick,900); }
+function melodyStart(key){ melodyStop(); melKey=key||S.scene; melStep=0; melodyTick(); melTimer=setInterval(melodyTick,melFor(melKey).ms); }
 function melodyStop(){ if(melTimer){clearInterval(melTimer);melTimer=null;} }
 
 /* ---------- fx ---------- */
@@ -450,7 +499,8 @@ function go(name,arg){ melodyStop(); musicStop();
   try{ if(S.scene==='song'&&name!=='song'&&typeof sngStop==='function') sngStop(); }catch(e){}
   try{ if(typeof singStop==='function') singStop(); }catch(e){}
   try{ ambFor(name); }catch(e){}
-  try{ musicSet(name==='song'||name==='hymn'?null:name); }catch(e){}
+  try{ musicSet(null); }catch(e){}
+  try{ melodyStart(name); }catch(e){}
   if(vA){ try{vA.pause();}catch(e){} }
   S.scene=name; S.arg=arg||null; S.done={}; S.taps=0; try{ capEl.classList.remove('show'); }catch(e){}
   flashEl.classList.add('on'); setTimeout(function(){flashEl.classList.remove('on');},140);
