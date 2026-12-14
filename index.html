@@ -114,20 +114,21 @@ svg.scene{width:100%;height:100%;display:block}
 .spark{position:fixed;width:11px;height:11px;border-radius:50%;pointer-events:none;animation:sparkF .8s ease-out forwards}
 .conf{position:fixed;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:conf 1.1s ease-out forwards}
 .hwrap{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 12%,#FFE7F6 0%,#FFD3EB 48%,#D5F3FF 100%);overflow:hidden}
-.hplate{position:absolute;left:50%;top:37%;width:268px;height:268px;margin-left:-134px;margin-top:-134px;border-radius:50%;
+.hplate{position:absolute;left:50%;top:34%;width:286px;height:286px;margin-left:-143px;margin-top:-143px;border-radius:50%;
   background:radial-gradient(circle at 50% 36%,#FFFFFF,#F3F9FF);box-shadow:0 14px 34px rgba(150,110,160,.22)}
 .hring{position:absolute;inset:16px;border-radius:50%;border:4px dashed #FF8FB8}
-.htarget{position:absolute;left:0;right:0;top:18px;display:flex;justify-content:center;align-items:center;opacity:.95}
+.htarget{position:absolute;left:0;right:0;top:26px;display:flex;justify-content:center;align-items:center;opacity:.95}
 .hplate.solid{background:radial-gradient(circle at 50% 36%,#FFFFFF,#FFF1F8);border:4px dashed #FFB3D2}
-.hpile{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;align-items:flex-end;gap:2px}
-.hpileitem{width:74px;height:74px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.12))}
-.hrow{position:absolute;left:0;right:0;bottom:150px;display:flex;justify-content:center;align-items:center;gap:8px}
-.hitem{position:relative;width:120px;height:120px;touch-action:none;filter:drop-shadow(0 5px 10px rgba(0,0,0,.16));z-index:6}
+.hpile{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;align-items:flex-end;gap:2px}
+.hpileitem{width:66px;height:66px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.12));animation:hpIn .3s ease-out}
+.hrow{position:absolute;left:0;right:0;bottom:178px;display:flex;justify-content:center;align-items:center;gap:0;padding:0 4px}
+.hitem{position:relative;width:112px;height:112px;touch-action:none;filter:drop-shadow(0 5px 10px rgba(0,0,0,.16));z-index:6}
 .hitem.drag{transform:scale(1.08)}
-.htooti{position:absolute;right:4px;bottom:calc(4px + env(safe-area-inset-bottom));pointer-events:none}
+.htooti{position:absolute;right:6px;bottom:calc(4px + env(safe-area-inset-bottom));pointer-events:none}
 body.winning .htooti{display:none}
 .cdhint{animation:cdPulse 1s ease-in-out infinite}
 @keyframes cdPulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes hpIn{0%{transform:scale(.4);opacity:.3}100%{transform:scale(1);opacity:1}}
 html,body{overflow:hidden}
 .blwrap{position:absolute;inset:0;overflow:hidden}
 .bl{position:absolute;width:92px;height:114px;border-radius:50% 50% 46% 46%;box-shadow:inset -10px -12px 22px rgba(0,0,0,.12);
@@ -1117,13 +1118,15 @@ const HELP_KINDS={
   pack:{need:['book','bottle','apple'],target:'bag'}
 };
 const DRAWN={cap:1,shirt:1,shorts:1,shoes:1,brush:1,paste:1,cup:1,can:1,seed:1,sun:1,toy:1,book:1,ball:1,bottle:1,apple:1,tooth:1,pot:1,box:1,bag:1};
+const SHOE_SVG='<path d="M-33 2 L-33 -15 Q-33 -26 -21 -26 L-6 -26 Q4 -17 17 -6 Q30 -1 33 2 Z" fill="#FFFFFF" stroke="#C2A9C6" stroke-width="2.5" stroke-linejoin="round"/><path d="M-7 -25 q10 8 5 20" fill="none" stroke="#C2A9C6" stroke-width="2.2"/><g stroke="#35C6E8" stroke-width="3" stroke-linecap="round"><path d="M3 -16 l9 4"/><path d="M11 -11 l9 4"/><path d="M19 -6 l9 4"/></g><path d="M-33 1 H34 V8 Q34 15 27 15 H-27 Q-35 15 -35 8 V1 Z" fill="#FF6FA5" stroke="#E0508A" stroke-width="2.2" stroke-linejoin="round"/><path d="M-28 8 H28" stroke="#FFFFFF" stroke-width="2.6" opacity=".8"/><rect x="-34" y="-14" width="7" height="16" rx="3" fill="#FFD34E" stroke="#E0A800" stroke-width="1.6"/>';
+const BRUSH_SVG='<g transform="rotate(-28)"><rect x="-34" y="-5" width="54" height="10" rx="5" fill="#7A5BE8" stroke="#5B3FC4" stroke-width="2"/><rect x="-34" y="-5" width="11" height="10" rx="5" fill="#A277FF"/><rect x="17" y="-7" width="20" height="14" rx="6" fill="#FFFFFF" stroke="#C2A9C6" stroke-width="2.2"/><g fill="#35C6E8"><rect x="20" y="-19" width="4.5" height="12" rx="2"/><rect x="26" y="-20" width="4.5" height="13" rx="2"/><rect x="32" y="-19" width="4.5" height="12" rx="2"/></g><rect x="19" y="-9" width="17" height="5" rx="2.5" fill="#FF6FA5"/></g>';
 function hShape(k,cx,cy,s){
   const r=s/2, T='translate('+cx+','+cy+')';
   if(k==='shirt') return '<g transform="'+T+'"><path d="M-'+(r*0.5)+' -'+(r*0.58)+' L-'+(r*0.9)+' -'+(r*0.18)+' L-'+(r*0.62)+' '+(r*0.04)+' L-'+(r*0.42)+' -'+(r*0.12)+' V'+(r*0.62)+' H'+(r*0.42)+' V-'+(r*0.12)+' L'+(r*0.62)+' '+(r*0.04)+' L'+(r*0.9)+' -'+(r*0.18)+' L'+(r*0.5)+' -'+(r*0.58)+' Q0 -'+(r*0.34)+' -'+(r*0.5)+' -'+(r*0.58)+' Z" fill="#35C6E8" stroke="#1BA3C4" stroke-width="2.5" stroke-linejoin="round"/><path d="M-'+(r*0.2)+' -'+(r*0.54)+' Q0 -'+(r*0.3)+' '+(r*0.2)+' -'+(r*0.54)+'" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="-'+(r*0.1)+'" cy="-'+(r*0.1)+'" rx="'+(r*0.08)+'" ry="'+(r*0.16)+'" fill="#FFFFFF" opacity=".35"/></g>';
   if(k==='shorts') return '<g transform="'+T+'"><path d="M-'+(r*0.55)+' -'+(r*0.5)+' H'+(r*0.55)+' V'+(r*0.55)+' H'+(r*0.06)+' L0 '+(r*0.05)+' L-'+(r*0.06)+' '+(r*0.55)+' H-'+(r*0.55)+' Z" fill="#FF6FA5" stroke="#E0508A" stroke-width="2.5" stroke-linejoin="round"/><rect x="-'+(r*0.55)+'" y="-'+(r*0.5)+'" width="'+(r*1.1)+'" height="'+(r*0.18)+'" fill="#FFFFFF" opacity=".45"/></g>';
+  if(k==='shoes') return '<g transform="'+T+' scale('+(s/80)+')">'+SHOE_SVG+'</g>';
+  if(k==='brush') return '<g transform="'+T+' scale('+(s/80)+')">'+BRUSH_SVG+'</g>';
   if(k==='cap') return '<g transform="'+T+'"><path d="M-'+(r*0.6)+' '+(r*0.12)+' q0 -'+(r*0.62)+' '+(r*0.6)+' -'+(r*0.62)+' q'+(r*0.6)+' 0 '+(r*0.6)+' '+(r*0.62)+' Z" fill="#FF6FA5" stroke="#E0508A" stroke-width="2.5"/><path d="M-'+(r*0.66)+' '+(r*0.1)+' q'+(r*0.72)+' '+(r*0.05)+' '+(r*0.86)+' '+(r*0.34)+' q-'+(r*0.2)+' '+(r*0.1)+' -'+(r*0.86)+' '+(r*0.02)+' Z" fill="#FF8FB8" stroke="#E0508A" stroke-width="2.5" stroke-linejoin="round"/><circle cx="0" cy="-'+(r*0.5)+'" r="'+(r*0.09)+'" fill="#FFD34E"/><path d="M-'+(r*0.3)+' -'+(r*0.2)+' q'+(r*0.3)+' -'+(r*0.16)+' '+(r*0.3)+' '+(r*0.02)+'" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".6"/></g>';
-  if(k==='shoes') return '<g transform="'+T+'"><rect x="-'+(r*0.55)+'" y="-'+(r*0.3)+'" width="'+(r*1.1)+'" height="'+(r*0.5)+'" rx="'+(r*0.2)+'" fill="#FFFFFF" stroke="#C9B7C9" stroke-width="2.5"/><circle cx="'+(r*0.45)+'" cy="'+(r*0.02)+'" r="'+(r*0.3)+'" fill="#FFFFFF" stroke="#C9B7C9" stroke-width="2.5"/><rect x="-'+(r*0.72)+'" y="'+(r*0.16)+'" width="'+(r*1.5)+'" height="'+(r*0.26)+'" rx="'+(r*0.13)+'" fill="#FF6FA5"/><g stroke="#35C6E8" stroke-width="3" stroke-linecap="round"><path d="M-'+(r*0.3)+' -'+(r*0.16)+' h'+(r*0.4)+'"/><path d="M-'+(r*0.3)+' '+(r*0.0)+' h'+(r*0.4)+'"/></g></g>';
-  if(k==='brush') return '<g transform="'+T+'"><rect x="-'+(r*0.7)+'" y="'+(r*0.02)+'" width="'+(r*1.5)+'" height="'+(r*0.26)+'" rx="'+(r*0.13)+'" fill="#7A5BE8"/><rect x="-'+(r*0.7)+'" y="'+(r*0.02)+'" width="'+(r*0.3)+'" height="'+(r*0.26)+'" rx="'+(r*0.13)+'" fill="#A277FF"/><rect x="'+(r*0.15)+'" y="-'+(r*0.42)+'" width="'+(r*0.55)+'" height="'+(r*0.44)+'" rx="'+(r*0.12)+'" fill="#FFFFFF" stroke="#D9CCE8" stroke-width="2"/><g stroke="#35C6E8" stroke-width="3" stroke-linecap="round"><path d="M'+(r*0.26)+' -'+(r*0.38)+' v-'+(r*0.16)+'"/><path d="M'+(r*0.4)+' -'+(r*0.38)+' v-'+(r*0.2)+'"/><path d="M'+(r*0.54)+' -'+(r*0.38)+' v-'+(r*0.16)+'"/></g></g>';
   if(k==='paste') return '<g transform="'+T+'"><rect x="-'+(r*0.22)+'" y="-'+(r*0.62)+'" width="'+(r*0.44)+'" height="'+(r*0.22)+'" rx="'+(r*0.06)+'" fill="#FFFFFF" stroke="#CFC3DD" stroke-width="2"/><path d="M-'+(r*0.34)+' -'+(r*0.42)+' H'+(r*0.34)+' L'+(r*0.2)+' '+(r*0.6)+' H-'+(r*0.2)+' Z" fill="#FFFFFF" stroke="#CFC3DD" stroke-width="2.5" stroke-linejoin="round"/><path d="M-'+(r*0.26)+' -'+(r*0.1)+' H'+(r*0.26)+' L'+(r*0.2)+' '+(r*0.12)+' H-'+(r*0.2)+' Z" fill="#35C6E8"/><path d="M-'+(r*0.3)+' '+(r*0.2)+' H'+(r*0.3)+' L'+(r*0.24)+' '+(r*0.36)+' H-'+(r*0.24)+' Z" fill="#FF6FA5"/></g>';
   if(k==='cup') return '<g transform="'+T+'"><path d="M-'+(r*0.5)+' -'+(r*0.4)+' H'+(r*0.5)+' L'+(r*0.36)+' '+(r*0.6)+' H-'+(r*0.36)+' Z" fill="#FFFFFF" stroke="#CFC3DD" stroke-width="2.5" stroke-linejoin="round"/><path d="M-'+(r*0.44)+' -'+(r*0.02)+' H'+(r*0.44)+' L'+(r*0.36)+' '+(r*0.6)+' H-'+(r*0.36)+' Z" fill="#7EC8E3"/><ellipse cx="0" cy="-'+(r*0.4)+'" rx="'+(r*0.5)+'" ry="'+(r*0.12)+'" fill="#EAF7FF" stroke="#CFC3DD" stroke-width="2"/></g>';
   if(k==='can') return '<g transform="'+T+'"><rect x="-'+(r*0.5)+'" y="-'+(r*0.3)+'" width="'+(r*0.8)+'" height="'+(r*0.8)+'" rx="'+(r*0.14)+'" fill="#35C6E8" stroke="#1BA3C4" stroke-width="2.5"/><path d="M'+(r*0.3)+' -'+(r*0.1)+' L'+(r*0.85)+' -'+(r*0.45)+' L'+(r*0.95)+' -'+(r*0.3)+' L'+(r*0.4)+' '+(r*0.05)+' Z" fill="#35C6E8" stroke="#1BA3C4" stroke-width="2.5" stroke-linejoin="round"/><path d="M-'+(r*0.5)+' -'+(r*0.1)+' q-'+(r*0.3)+' '+(r*0.3)+' 0 '+(r*0.55)+'" fill="none" stroke="#1BA3C4" stroke-width="4" stroke-linecap="round"/><ellipse cx="-'+(r*0.18)+'" cy="'+(r*0.05)+'" rx="'+(r*0.08)+'" ry="'+(r*0.2)+'" fill="#FFFFFF" opacity=".4"/></g>';
@@ -1141,13 +1144,23 @@ function hShape(k,cx,cy,s){
   if(k==='bag') return '<g transform="'+T+'"><path d="M-'+(r*0.46)+' -'+(r*0.02)+' H'+(r*0.46)+' L'+(r*0.36)+' '+(r*0.6)+' H-'+(r*0.36)+' Z" fill="#FF8FB8" stroke="#E0508A" stroke-width="2.5" stroke-linejoin="round"/><path d="M-'+(r*0.22)+' -'+(r*0.06)+' v-'+(r*0.2)+' a'+(r*0.22)+' '+(r*0.22)+' 0 0 1 '+(r*0.44)+' 0 v'+(r*0.2)+'" fill="none" stroke="#E0508A" stroke-width="'+(r*0.09)+'" stroke-linecap="round"/><circle cx="0" cy="'+(r*0.26)+'" r="'+(r*0.09)+'" fill="#FFFFFF" opacity=".7"/></g>';
   return '';
 }
+const HBB={cap:[-26.4,-23.6,50.4,43.42],shirt:[-36,-23.2,72,48],shorts:[-22,-20,44,42],shoes:[-35,-26,69,41],
+  brush:[-39.41,-35.03,75.37,57.17],paste:[-13.6,-24.8,27.2,48.8],cup:[-20,-20.8,40,44.8],can:[-26,-18,64,38],
+  seed:[-16.8,-18.86,34.8,42.86],sun:[-36.8,-36.8,73.6,73.6],toy:[-28.8,-25.6,48.8,47.2],book:[-20,-22,39.2,44],
+  ball:[-24,-24,48,48],bottle:[-11.2,-20.8,22.4,44.8],apple:[-22,-32,44,54],tooth:[-22.44,-22,44.88,47.56],
+  pot:[-22.4,-37.2,44.8,61.2],box:[-26.4,-13.6,52.8,37.6],bag:[-18.4,-19.2,36.8,43.2]};
+function hFit(k,size,s){
+  const b=HBB[k]||[-40,-40,80,80];
+  const cx=b[0]+b[2]/2, cy=b[1]+b[3]/2, side=Math.max(b[2],b[3])*1.04;
+  return '<svg viewBox="'+(cx-side/2).toFixed(1)+' '+(cy-side/2).toFixed(1)+' '+side.toFixed(1)+' '+side.toFixed(1)+'" width="'+size+'" height="'+size+'" style="display:block">'+hShape(k,0,0,s||80)+'</svg>';
+}
 function hItemSvg(k,size){
-  if(DRAWN[k]) return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'">'+hShape(k,50,50,80)+'</svg>';
+  if(DRAWN[k]) return hFit(k,size,80);
   return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'">'+artImg(k,4,4,92,92,'')+'</svg>';
 }
 function hTargetSvg(t,size){
   if(t==='tooti') return '<svg viewBox="0 0 120 210" width="'+(size*0.6)+'" height="'+size+'"><image href="'+IMG.tooti+'" x="0" y="0" width="120" height="210" preserveAspectRatio="xMidYMid meet"/></svg>';
-  return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'">'+hShape(t,50,50,86)+'</svg>';
+  return hFit(t,size,86);
 }
 let HELP={kind:'sandwich',need:[],placed:[],order:[]};
 function helpNew(kind){
@@ -1157,19 +1170,88 @@ function helpNew(kind){
   HELP.placed=[];
   HELP.order=shuffleArr(HELP.need.map(function(k,i){return i;}));
 }
+function helpFly(el,idx){
+  const pl=document.getElementById('hplate'); if(!pl) return;
+  const pr=pl.getBoundingClientRect(), r=el.getBoundingClientRect();
+  const dx=(pr.left+pr.width/2)-(r.left+r.width/2), dy=(pr.top+pr.height/2)-(r.top+r.height/2);
+  el.style.transition='transform .3s ease-out,opacity .3s ease-out';
+  el.style.transform='translate('+dx+'px,'+dy+'px) scale(.5)';
+  el.style.opacity='.25';
+  setTimeout(function(){ helpPlace(idx); },290);
+}
+function helpPlace(idx){
+  if(HELP.placed.indexOf(idx)>=0) return;
+  HELP.placed.push(idx);
+  try{ sPop(); }catch(e){}
+  if(HELP.placed.length>=HELP.need.length){
+    try{ sCheer(); }catch(e){}
+    addStar('help');
+    setTimeout(function(){ winLine(); setNext(true); },520);
+  }
+  render();
+}
+let HELP_BOUND=0, HELP_DRAG=null;
+function helpBind(){
+  if(HELP_BOUND) return; HELP_BOUND=1;
+  stage.addEventListener('pointerdown',function(e){
+    const el=e.target&&e.target.closest?e.target.closest('.hitem'):null; if(!el) return;
+    if(HELP.placed.length>=HELP.need.length) return;
+    const idx=+el.getAttribute('data-id'); if(isNaN(idx)||HELP.placed.indexOf(idx)>=0) return;
+    const r=el.getBoundingClientRect();
+    HELP_DRAG={el:el,idx:idx,moved:false,sx:e.clientX,sy:e.clientY,offX:e.clientX-r.left,offY:e.clientY-r.top,id:e.pointerId};
+    try{ el.setPointerCapture(e.pointerId); }catch(x){}
+    try{ e.preventDefault(); }catch(x){}
+  });
+  stage.addEventListener('pointermove',function(e){
+    const d=HELP_DRAG; if(!d||e.pointerId!==d.id) return;
+    if(Math.abs(e.clientX-d.sx)>8||Math.abs(e.clientY-d.sy)>8) d.moved=true;
+    if(d.moved){ d.el.style.position='fixed'; d.el.style.left=(e.clientX-d.offX)+'px'; d.el.style.top=(e.clientY-d.offY)+'px'; d.el.style.zIndex='8'; }
+  });
+  function helpEnd(e){
+    const d=HELP_DRAG; if(!d||e.pointerId!==d.id) return; HELP_DRAG=null;
+    const pl=document.getElementById('hplate');
+    let near=false;
+    if(pl){ const pr=pl.getBoundingClientRect(); near = e.clientX>pr.left-60&&e.clientX<pr.right+60&&e.clientY>pr.top-60&&e.clientY<pr.bottom+60; }
+    const bigZone = e.clientY > window.innerHeight*0.40;
+    if(!d.moved||near||bigZone){ helpCommit(d); }
+    else { d.el.style.transition='left .18s ease-out,top .18s ease-out'; d.el.style.left=''; d.el.style.top=''; d.el.style.position=''; setTimeout(function(){ try{ d.el.style.transition=''; }catch(x){} },220); }
+  }
+  stage.addEventListener('pointerup',helpEnd);
+  stage.addEventListener('pointercancel',helpEnd);
+}
+function helpCommit(d){
+  const idx=d.idx, el=d.el;
+  if(HELP.placed.indexOf(idx)>=0) return;
+  HELP.placed.push(idx);
+  try{ sPop(); }catch(e){}
+  const done = HELP.placed.length>=HELP.need.length;
+  try{
+    const r=el.getBoundingClientRect(), pl=document.getElementById('hplate');
+    const cl=document.createElement('div');
+    cl.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none;z-index:11;transition:transform .26s ease-out,opacity .26s ease-out';
+    cl.innerHTML=el.innerHTML;
+    document.body.appendChild(cl);
+    let dx=0, dy=-120;
+    if(pl){ const pr=pl.getBoundingClientRect(); dx=(pr.left+pr.width/2)-(r.left+r.width/2); dy=(pr.bottom-46)-(r.top+r.height/2); }
+    requestAnimationFrame(function(){ cl.style.transform='translate('+dx+'px,'+dy+'px) scale(.4)'; cl.style.opacity='0'; });
+    setTimeout(function(){ try{ cl.remove(); }catch(x){} },320);
+  }catch(e){}
+  render();
+  if(done){ try{ sCheer(); }catch(e){} addStar('help'); setTimeout(function(){ winLine(); setNext(true); },420); }
+}
 SCENES.help={html:function(S){
   if(!S.done.__laid){ helpNew(S.arg||null); S.done.__laid=1; }
   const K=HELP_KINDS[HELP.kind], need=HELP.need;
   let pile='';
-  HELP.placed.forEach(function(k){ pile+='<div class="hpileitem">'+hItemSvg(need[k],74)+'</div>'; });
+  HELP.placed.forEach(function(k){ pile+='<div class="hpileitem">'+hItemSvg(need[k],66)+'</div>'; });
   let items='';
   HELP.order.forEach(function(idx){
     if(HELP.placed.indexOf(idx)>=0) return;
-    items+='<div class="hitem" data-id="'+idx+'">'+hItemSvg(need[idx],120)+'</div>';
+    items+='<div class="hitem" data-id="'+idx+'">'+hItemSvg(need[idx],112)+'</div>';
   });
   const plateInner = K.target==='plate'
     ? '<div class="hring"></div>'
-    : '<div class="htarget">'+hTargetSvg(K.target,175)+'</div>';
+    : '<div class="htarget">'+hTargetSvg(K.target,152)+'</div>';
   return '<div class="hwrap">'+
     '<div class="hplate'+(K.target==='plate'?'':' solid')+'" id="hplate">'+plateInner+'<div class="hpile">'+pile+'</div></div>'+
     '<div class="hrow">'+items+'</div>'+
@@ -1177,43 +1259,7 @@ SCENES.help={html:function(S){
     '</div>';
 },after:function(S){
   setNext(false);
-  const plate=document.getElementById('hplate'); if(!plate) return;
-  const pr=plate.getBoundingClientRect();
-  Array.prototype.forEach.call(document.querySelectorAll('.hitem'),function(el){
-    let dragging=false, offX=0, offY=0;
-    el.addEventListener('pointerdown',function(e){
-      if(HELP.placed.length>=HELP.need.length) return;
-      dragging=true; el.classList.add('drag');
-      const r=el.getBoundingClientRect(); offX=e.clientX-r.left; offY=e.clientY-r.top;
-      el.style.position='fixed'; el.style.width='90px'; el.style.height='90px';
-      el.style.left=(r.left)+'px'; el.style.top=(r.top)+'px';
-      try{ el.setPointerCapture(e.pointerId); }catch(x){}
-      e.preventDefault();
-    });
-    el.addEventListener('pointermove',function(e){
-      if(!dragging) return;
-      el.style.left=(e.clientX-offX)+'px';
-      el.style.top=(e.clientY-offY)+'px';
-    });
-    function drop(e){
-      if(!dragging) return; dragging=false; el.classList.remove('drag');
-      const idx=+el.getAttribute('data-id');
-      const over = e.clientX>pr.left-30 && e.clientX<pr.right+30 && e.clientY>pr.top-30 && e.clientY<pr.bottom+30;
-      if(over && HELP.placed.indexOf(idx)<0){
-        HELP.placed.push(idx); try{ sExplode(); }catch(x){}
-        if(HELP.placed.length>=HELP.need.length){
-          try{ sCheer(); }catch(x){} addStar('help');
-          setTimeout(function(){ winLine(); setNext(true); },520);
-        }
-        render();
-      } else {
-        try{ sNo(); }catch(x){}
-        el.style.position=''; el.style.left=''; el.style.top=''; el.style.width=''; el.style.height='';
-      }
-    }
-    el.addEventListener('pointerup',drop);
-    el.addEventListener('pointercancel',drop);
-  });
+  helpBind();
 },next:function(){ go('map'); }};
 
 /* ---------- adventure 14: كاندي توتي (match-3) ---------- */
@@ -1255,7 +1301,7 @@ function cdShape(k,cx,cy,s){
     '<ellipse cx="'+(cx-s*0.1)+'" cy="'+(cy-s*0.16)+'" rx="'+(s*0.07)+'" ry="'+(s*0.1)+'" fill="#FFFFFF" opacity=".55"/>'+
     '<path d="M'+cx+' '+(cy+s*0.3)+' q'+(s*0.06)+' '+(s*0.14)+' 0 '+(s*0.2)+'" stroke="#C08497" stroke-width="1.6" fill="none"/></g>';
 }
-let CD={b:[],sel:null,score:0,goal:8,busy:false,won:false,hint:null,bad:null,hintTimer:null,swipeGuard:0};
+let CD={b:[],sel:null,score:0,goal:8,busy:false,won:false,hint:null,bad:null,hintTimer:null,swipeGuard:0,pending:null,gestureSwipe:false};
 function cdRand(){ return Math.floor(Math.random()*CD_TYPES.length); }
 function cdNew(){
   CD.b=[]; CD.sel=null; CD.score=0; CD.goal=8; CD.busy=false; CD.won=false; CD.hint=null; CD.bad=null;
@@ -1278,7 +1324,9 @@ function cdCompact(){
 }
 function cdResolve(){
   const m=cdMatches();
-  if(!m.length){ CD.busy=false; if(!CD.won) render(); return; }
+  if(!m.length){ CD.busy=false;
+    if(!CD.won && CD.pending){ const p=CD.pending; CD.pending=null; cdSwap(p[0],p[1],p[2],p[3]); return; }
+    if(!CD.won) render(); return; }
   m.forEach(function(k){ const p=k.split(','); CD.b[+p[0]][+p[1]]=null; });
   CD.score+=m.length*10;
   try{ sExplode(); }catch(e){}
@@ -1322,6 +1370,29 @@ function cdJar(x,y){
     '<rect x="7" y="0" width="16" height="7" rx="3" fill="#FF8FB8"/>'+
     '<circle cx="10" cy="26" r="5" fill="#FF6FA5"/><circle cx="21" cy="30" r="5" fill="#FFC02E"/><circle cx="17" cy="19" r="4.5" fill="#7EC8E3"/></g>';
 }
+let CANDY_BOUND=0;
+function candyBind(){
+  if(CANDY_BOUND) return; CANDY_BOUND=1;
+  let s0=null, sx=0, sy=0;
+  stage.addEventListener('pointerdown',function(e){
+    CD.gestureSwipe=false;
+    const g=e.target&&e.target.closest?e.target.closest('[data-act=candy]'):null; if(!g) return;
+    s0=[+g.getAttribute('data-r'),+g.getAttribute('data-c')]; sx=e.clientX; sy=e.clientY;
+  });
+  stage.addEventListener('pointerup',function(e){
+    if(!s0) return; const a=s0; s0=null;
+    const dx=e.clientX-sx, dy=e.clientY-sy;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<22) return;
+    if(CD.won) return;
+    let nr=a[0], nc=a[1];
+    if(Math.abs(dx)>Math.abs(dy)) nc+= dx>0?1:-1; else nr+= dy>0?1:-1;
+    if(nr<0||nc<0||nr>=CD_N||nc>=CD_N) return;
+    CD.gestureSwipe=true;
+    if(CD.busy){ CD.pending=[a[0],a[1],nr,nc]; return; }
+    CD.swipeGuard=Date.now(); try{ sPop(); }catch(x){}
+    cdSwap(a[0],a[1],nr,nc);
+  });
+}
 SCENES.candy={html:function(S){
   if(!S.done.__laid){ cdNew(); S.done.__laid=1; }
   if(!CD.busy && !CD.won && !cdHasMove()) cdNew();
@@ -1356,33 +1427,17 @@ SCENES.candy={html:function(S){
    '</svg>';
 },after:function(){
   setNext(false);
-  const svg=document.querySelector('svg.scene'); if(!svg) return;
-  let s0=null, sx=0, sy=0;
-  svg.addEventListener('pointerdown',function(e){
-    const g=e.target.closest?e.target.closest('[data-act=candy]'):null; if(!g) return;
-    s0=[+g.getAttribute('data-r'),+g.getAttribute('data-c')]; sx=e.clientX; sy=e.clientY;
-  });
-  svg.addEventListener('pointerup',function(e){
-    if(!s0) return; const a=s0; s0=null;
-    const dx=e.clientX-sx, dy=e.clientY-sy;
-    if(Math.max(Math.abs(dx),Math.abs(dy))<16) return;
-    if(CD.busy||CD.won) return;
-    let nr=a[0], nc=a[1];
-    if(Math.abs(dx)>Math.abs(dy)) nc+= dx>0?1:-1; else nr+= dy>0?1:-1;
-    if(nr<0||nc<0||nr>=CD_N||nc>=CD_N) return;
-    CD.swipeGuard=Date.now(); try{ sPop(); }catch(x){}
-    cdSwap(a[0],a[1],nr,nc);
-  });
+  candyBind();
   if(CD.hintTimer) clearTimeout(CD.hintTimer);
   if(!CD.won && !CD.busy && !CD.hint) CD.hintTimer=setTimeout(function(){
     if(CD.hint||CD.won||CD.busy) return;
     const mv=cdFindMove(); if(!mv) return;
     CD.hint=mv; render();
-  },6000);
-},next:function(){ go('map'); }};
+  },6000);},next:function(){ go('map'); }};
 ACTS.candy=function(t){
-  if(CD.busy||CD.won) return;
-  if(Date.now()-(CD.swipeGuard||0)<350) return;
+  if(CD.won) return;
+  if(CD.gestureSwipe){ CD.gestureSwipe=false; return; }
+  if(CD.busy) return;
   const r=+t.getAttribute('data-r'), c=+t.getAttribute('data-c');
   if(!CD.sel){ CD.sel=[r,c]; CD.hint=null; try{ sPop(); }catch(e){} render(); return; }
   const sr=CD.sel[0], sc=CD.sel[1];
