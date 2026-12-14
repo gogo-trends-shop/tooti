@@ -119,6 +119,18 @@ svg.scene{width:100%;height:100%;display:block}
 .bl:after{content:'';position:absolute;left:50%;top:100%;width:2px;height:26px;margin-left:-1px;background:rgba(0,0,0,.13)}
 .bl.pop{transform:scale(1.45);opacity:0}
 @keyframes floaty{0%{transform:translate(0,0)}100%{transform:translate(0,-26px)}}
+.jumper{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));width:126px;margin-left:-63px;z-index:9;pointer-events:none;
+  transform-origin:50% 100%;animation:jumpJoy 2.4s cubic-bezier(.4,0,.5,1) forwards}
+@keyframes jumpJoy{
+  0%{transform:translateY(0) scale(1,1);opacity:1}
+  10%{transform:translateY(0) scale(1.1,.88)}
+  28%{transform:translateY(-104px) scale(.94,1.08)}
+  44%{transform:translateY(0) scale(1.12,.86)}
+  58%{transform:translateY(-70px) scale(.96,1.05)}
+  72%{transform:translateY(0) scale(1.08,.9)}
+  86%{transform:translateY(-34px) scale(1,1)}
+  100%{transform:translateY(-6px) scale(1,1);opacity:0}
+}
 .balitem{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.4);opacity:0;transition:transform .45s cubic-bezier(.2,1.6,.5,1),opacity .3s}
 .balitem.show{transform:translate(-50%,-50%) scale(1);opacity:1}
 .ball{position:fixed;width:34px;height:44px;border-radius:50% 50% 46% 46%;pointer-events:none;animation:balloonUp 2.7s ease-in forwards}
@@ -341,10 +353,20 @@ function tone(f,d,t,v,at,lp){ if(muted)return; const a=ac(); if(!a)return; try{
   else o.connect(g);
   g.connect(a.destination); o.start(t0); o.stop(t0+d+.06);
 }catch(e){} }
-function sPop(){ tone(392,.13,'sine',.085,0,1400); tone(523,.11,'sine',.04,.045,1400); }
-function sDing(){ tone(784,.22,'sine',.07,0,2600); tone(1047,.26,'sine',.055,.08,2600); }
-function sNo(){ tone(330,.15,'sine',.065,0,900); tone(262,.2,'sine',.055,.1,900); }
-function sGiggle(){ const p=[760,850,720]; for(let i=0;i<3;i++) tone(p[i],.085,'triangle',.05,i*.085,1900); }
+function noiseHit(dur,vol,freq,q,when){
+  const a=ac(); if(!a) return; const bus=sfxBus(); if(!bus) return;
+  const len=Math.max(64,Math.floor(a.sampleRate*dur)), b=a.createBuffer(1,len,a.sampleRate), d=b.getChannelData(0);
+  for(let i=0;i<len;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2); }
+  const src=a.createBufferSource(); src.buffer=b;
+  const f=a.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq||1200; f.Q.value=q||1;
+  const g=a.createGain(); g.gain.value=vol||.4;
+  src.connect(f); f.connect(g); g.connect(bus); src.start(a.currentTime+(when||0));
+}
+function sPop(){ tone(660,.09,'triangle',.16,0,2400); tone(880,.08,'sine',.10,.035,2600); noiseHit(.05,.22,2400,1.2,0); }
+function sExplode(){ tone(520,.14,'triangle',.16,0,2600); tone(780,.12,'sine',.11,.05,3000); noiseHit(.09,.34,1700,.9,0); noiseHit(.07,.22,2600,1.4,.06); }
+function sDing(){ tone(784,.22,'sine',.16,0,2600); tone(1047,.26,'sine',.12,.08,2800); tone(1568,.3,'sine',.07,.14,3000); }
+function sNo(){ tone(300,.14,'triangle',.10,0,800); tone(230,.18,'sine',.08,.09,700); }
+function sGiggle(){ const p=[820,900,780,860]; for(let i=0;i<4;i++) tone(p[i],.08,'triangle',.09,i*.08,2000); }
 function sCheer(){ duckMusic(1400);
   [523,659,784].forEach(function(f,i){ tone(f,.34,'sine',.19,i*.1,3400); });
   const a=ac(); if(a){ const bus=sfxBus(); if(bus){
@@ -530,6 +552,11 @@ function setNext(v){
   const sc=S.scene;
   try{ confetti(); }catch(e){}
   try{ balloons(9); }catch(e){}
+  try{
+    const old=document.getElementById('jumper'); if(old) old.remove();
+    const j=document.createElement('img'); j.id='jumper'; j.className='jumper'; j.src=IMG.tooti; j.alt=''; j.draggable=false;
+    document.body.appendChild(j); setTimeout(function(){ try{ j.remove(); }catch(e){} },2450);
+  }catch(e){}
   try{ danceStart(); }catch(e){}
   nextTimer=setTimeout(function(){
     nextTimer=null;
@@ -696,6 +723,7 @@ SCENES.map={html:function(){
     '<img class="charimg" data-anim="breathe blink" src="'+IMG.tooti+'" data-ch="tooti" style="height:118px;display:block" draggable="false"></div>'+
     '<div style="position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));right:12px;z-index:3;display:flex;flex-direction:column;gap:8px">'+
 
+    '<button class="btn" data-act="candyGo" style="padding:10px 16px;font-size:16px;background:#FFC02E;box-shadow:0 5px 14px rgba(255,192,46,.4)"><svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.1l5.9-.8z" fill="#fff"/></svg>كاندي</button>'+
     '<button class="btn blue" data-act="album" style="padding:10px 16px;font-size:16px">'+bookSvg+'الألبوم</button>'+
     (ST.stars>=1?'<button class="btn" data-act="family" style="padding:10px 16px;font-size:16px;background:#FF8FB8;box-shadow:0 5px 14px rgba(255,143,184,.35)">'+heartSvg+'العيلة</button>':'')+'</div>'+
     '</div>';
@@ -708,6 +736,7 @@ ACTS.place=function(t){ const id=t.getAttribute('data-id'); const p=PLACES.filte
 ACTS.tootiName=function(){ sPop(); badge('توتي','#FF5F9E'); };
 ACTS.song=function(){ sDing(); sngStop(); go('song'); };
 ACTS.album=function(){ sPop(); go('album'); };
+ACTS.candyGo=function(){ sPop(); go('candy'); };
 /* ---------- family ---------- */
 const FAM=[['mama','ماما چوچو'],['tooti','توتي'],['baba','بابا مينا'],['lolly','لولي']];
 function famCard(id){ return document.querySelector('.famcard[data-id="'+id+'"]'); }
@@ -1059,6 +1088,97 @@ ACTS.wms=function(t){
   else { sPop(); try{ tone(300,.09,'sine',.03,0,600); }catch(e){} }
 };
 
+/* ---------- adventure 14: كاندي توتي (match-3) ---------- */
+const CD_TYPES=['banana','berry','cheese','cake','bread','milk'];
+const CD_N=6, CD_CELL=52, CD_X=24, CD_Y=186;
+let CD={b:[],sel:null,score:0,goal:10,busy:false,won:false};
+function cdDigit(n){ return String(n).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function cdRand(){ return Math.floor(Math.random()*CD_TYPES.length); }
+function cdNew(){
+  CD.b=[]; CD.sel=null; CD.score=0; CD.goal=10; CD.busy=false; CD.won=false;
+  for(let r=0;r<CD_N;r++){ const row=[]; for(let c=0;c<CD_N;c++){ let v=cdRand(), guard=0;
+      while(guard++<30 && ((c>=2 && row[c-1]===v && row[c-2]===v) || (r>=2 && CD.b[r-1][c]===v && CD.b[r-2][c]===v))) v=cdRand();
+      row.push(v); } CD.b.push(row); }
+}
+function cdMatches(){
+  const m={};
+  for(let r=0;r<CD_N;r++) for(let c=0;c<CD_N-2;c++){ const v=CD.b[r][c]; if(v==null) continue;
+    if(v===CD.b[r][c+1] && v===CD.b[r][c+2]){ m[r+','+c]=1; m[r+','+(c+1)]=1; m[r+','+(c+2)]=1; } }
+  for(let c=0;c<CD_N;c++) for(let r=0;r<CD_N-2;r++){ const v=CD.b[r][c]; if(v==null) continue;
+    if(v===CD.b[r+1][c] && v===CD.b[r+2][c]){ m[r+','+c]=1; m[(r+1)+','+c]=1; m[(r+2)+','+c]=1; } }
+  return Object.keys(m);
+}
+function cdCompact(){
+  for(let c=0;c<CD_N;c++){
+    const col=[];
+    for(let r=CD_N-1;r>=0;r--) if(CD.b[r][c]!=null) col.push(CD.b[r][c]);
+    for(let r=CD_N-1;r>=0;r--){ CD.b[r][c] = col[CD_N-1-r]!=null?col[CD_N-1-r]:cdRand(); }
+  }
+}
+function cdResolve(){
+  const m=cdMatches();
+  if(!m.length){ CD.busy=false; return; }
+  m.forEach(function(k){ const p=k.split(','); CD.b[+p[0]][+p[1]]=null; });
+  CD.score+=m.length;
+  try{ sExplode(); }catch(e){}
+  render();
+  setTimeout(function(){ cdCompact(); render(); setTimeout(cdResolve,170); },190);
+}
+function cdHasMove(){
+  for(let r=0;r<CD_N;r++) for(let c=0;c<CD_N;c++){
+    if(c<CD_N-1){ const t=CD.b[r][c]; CD.b[r][c]=CD.b[r][c+1]; CD.b[r][c+1]=t;
+      const m=cdMatches().length; const u=CD.b[r][c]; CD.b[r][c]=CD.b[r][c+1]; CD.b[r][c+1]=u;
+      if(m) return true; }
+    if(r<CD_N-1){ const t=CD.b[r][c]; CD.b[r][c]=CD.b[r+1][c]; CD.b[r+1][c]=t;
+      const m=cdMatches().length; const u=CD.b[r][c]; CD.b[r][c]=CD.b[r+1][c]; CD.b[r+1][c]=u;
+      if(m) return true; }
+  }
+  return false;
+}
+function cdCheckWin(){
+  if(CD.won) return;
+  if(CD.score>=CD.goal){ CD.won=true; try{ sCheer(); }catch(e){} addStar('candy'); setTimeout(function(){ winLine(); setNext(true); },600); }
+}
+SCENES.candy={html:function(S){
+  if(!S.done.__laid){ cdNew(); S.done.__laid=1; }
+  if(!CD.busy && !CD.won && !cdHasMove()) cdNew();
+  let g='';
+  for(let r=0;r<CD_N;r++) for(let c=0;c<CD_N;c++){
+    const x=CD_X+c*CD_CELL, y=CD_Y+r*CD_CELL, v=CD.b[r][c];
+    const on=CD.sel && CD.sel[0]===r && CD.sel[1]===c;
+    g+='<g data-act="candy" data-r="'+r+'" data-c="'+c+'" class="tap">'+
+      '<rect x="'+x+'" y="'+y+'" width="'+CD_CELL+'" height="'+CD_CELL+'" rx="12" fill="'+(on?'#FFE9B8':'#FFFFFF')+'" opacity="'+(on?'.95':'.55')+'" stroke="'+(on?'#FFC02E':'#F0E2CC')+'" stroke-width="'+(on?3:1.5)+'"/>'+
+      (v!=null?artImg(CD_TYPES[v],x+4,y+4,CD_CELL-8,CD_CELL-8,''):'')+
+      '</g>';
+  }
+  return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
+   '<rect width="360" height="740" fill="#FFF0F6"/>'+
+   '<rect x="14" y="120" width="332" height="430" rx="26" fill="#FFE3EF"/>'+
+   '<g transform="translate(300,96)"><circle r="26" fill="#fff"/><text y="9" text-anchor="middle" font-size="22" font-weight="900" fill="#E0508A">'+cdDigit(CD.score)+'</text></g>'+
+   '<g transform="translate(60,96)"><circle r="26" fill="#fff"/><text y="9" text-anchor="middle" font-size="22" font-weight="900" fill="#B4701F">'+cdDigit(CD.goal)+'</text></g>'+
+   g+
+   '</svg>';
+},after:function(){ setNext(false); },next:function(){ go('map'); }};
+ACTS.candy=function(t){
+  if(CD.busy||CD.won) return;
+  const r=+t.getAttribute('data-r'), c=+t.getAttribute('data-c');
+  if(!CD.sel){ CD.sel=[r,c]; try{ sPop(); }catch(e){} render(); return; }
+  const sr=CD.sel[0], sc=CD.sel[1];
+  if(Math.abs(sr-r)+Math.abs(sc-c)!==1){ CD.sel=[r,c]; try{ sPop(); }catch(e){} render(); return; }
+  CD.busy=true; CD.sel=null;
+  const tmp=CD.b[sr][sc]; CD.b[sr][sc]=CD.b[r][c]; CD.b[r][c]=tmp;
+  render();
+  setTimeout(function(){
+    if(!cdMatches().length){
+      const t2=CD.b[sr][sc]; CD.b[sr][sc]=CD.b[r][c]; CD.b[r][c]=t2;
+      CD.busy=false; render(); try{ sNo(); }catch(e){}
+    } else {
+      cdResolve();
+      setTimeout(function(){ cdCheckWin(); }, 900);
+    }
+  },150);
+};
+
 /* ---------- adventure 13: بلالين ---------- */
 const BAL_ITEMS=['banana','berry','cheese','bread','cake','milk','bag','clock'];
 let BAL={target:0,item:'banana',pos:[],cols:[],got:false};
@@ -1086,7 +1206,7 @@ ACTS.bal=function(t){
   const i=+t.getAttribute('data-id');
   if(t.classList.contains('pop')) return;
   t.classList.add('pop');
-  try{ tone(520,.09,'square',.05,0,1800); tone(300,.12,'sine',.04,.05,900); }catch(e){}
+  try{ noiseHit(.08,.5,900,.7,0); tone(720,.07,'triangle',.14,0,2600); tone(300,.12,'sine',.10,.05,900); }catch(e){}
   try{ const r=t.getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height/2,6); }catch(e){}
   if(i===BAL.target && !BAL.got){
     BAL.got=true;
