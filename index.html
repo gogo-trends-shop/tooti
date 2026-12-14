@@ -113,6 +113,14 @@ svg.scene{width:100%;height:100%;display:block}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
 .spark{position:fixed;width:11px;height:11px;border-radius:50%;pointer-events:none;animation:sparkF .8s ease-out forwards}
 .conf{position:fixed;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:conf 1.1s ease-out forwards}
+.blwrap{position:absolute;inset:0;overflow:hidden}
+.bl{position:absolute;width:92px;height:114px;border-radius:50% 50% 46% 46%;box-shadow:inset -10px -12px 22px rgba(0,0,0,.12);
+  animation:floaty 6s ease-in-out infinite alternate;transition:transform .22s ease,opacity .22s ease}
+.bl:after{content:'';position:absolute;left:50%;top:100%;width:2px;height:26px;margin-left:-1px;background:rgba(0,0,0,.13)}
+.bl.pop{transform:scale(1.45);opacity:0}
+@keyframes floaty{0%{transform:translate(0,0)}100%{transform:translate(0,-26px)}}
+.balitem{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.4);opacity:0;transition:transform .45s cubic-bezier(.2,1.6,.5,1),opacity .3s}
+.balitem.show{transform:translate(-50%,-50%) scale(1);opacity:1}
 .ball{position:fixed;width:34px;height:44px;border-radius:50% 50% 46% 46%;pointer-events:none;animation:balloonUp 2.7s ease-in forwards}
 .ball:after{content:'';position:absolute;left:50%;top:100%;width:2px;height:16px;margin-left:-1px;background:rgba(0,0,0,.16);border-radius:2px}
 @keyframes balloonUp{0%{opacity:0;transform:translate(0,0) scale(.85)}12%{opacity:1}100%{opacity:0;transform:translate(var(--bx),-820px) scale(1.05)}}
@@ -643,7 +651,7 @@ const PLACES=[
  {id:'market',name:'السوق',adv:'food',label:'الأكل',more:[{a:'count',label:'العدّ',ic:'plate'}],x:25,y:49,icon:'market'},
  {id:'beach',name:'البحر',adv:'hearts',label:'القلوب',more:[{a:'color',label:'اللون',ic:'beach'}],x:75,y:60,icon:'beach'},
  {id:'church',name:'الكنيسة',adv:'memory',label:'الذاكرة',more:[{a:'missing',label:'الناقص',ic:'clock'}],x:27,y:70,icon:'church'},
- {id:'garden',name:'الحديقة',adv:'maze',x:70,y:81,icon:'garden'}
+ {id:'garden',name:'الحديقة',adv:'maze',label:'المتاهة',more:[{a:'balloon',label:'بلالين',ic:'beach'}],x:70,y:81,icon:'garden'}
 ];
 function placeIcon(k){
   if(k==='home') return '<svg viewBox="0 0 64 64" width="64" height="64"><path d="M10 30L32 12l22 18v22a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FFE0B2"/><path d="M6 32L32 10l26 22" fill="none" stroke="#F07A6A" stroke-width="7" stroke-linecap="round"/><rect x="26" y="38" width="12" height="18" rx="3" fill="#B4703F"/><circle cx="35" cy="47" r="1.8" fill="#FFD34E"/></svg>';
@@ -1049,6 +1057,47 @@ ACTS.wms=function(t){
   const wi=+t.getAttribute('data-id');
   if(wi===WMS.missing){ addStar('missing'); sCheer(); setTimeout(function(){ winLine(); setNext(true); },600); }
   else { sPop(); try{ tone(300,.09,'sine',.03,0,600); }catch(e){} }
+};
+
+/* ---------- adventure 13: بلالين ---------- */
+const BAL_ITEMS=['banana','berry','cheese','bread','cake','milk','bag','clock'];
+let BAL={target:0,item:'banana',pos:[],cols:[],got:false};
+function balNew(){
+  BAL.got=false;
+  BAL.item=BAL_ITEMS[Math.floor(Math.random()*BAL_ITEMS.length)];
+  BAL.target=Math.floor(Math.random()*7);
+  BAL.pos=[]; BAL.cols=[];
+  const slots=[[10,24],[40,20],[70,26],[16,47],[46,43],[74,49],[30,68],[62,70]];
+  const order=shuffleArr(slots.map(function(x,i){return i;})).slice(0,7);
+  for(let i=0;i<7;i++){ BAL.pos.push(slots[order[i]]); BAL.cols.push(FXCOL[i%FXCOL.length]); }
+}
+SCENES.balloon={html:function(S){
+  if(!S.done.__laid){ balNew(); S.done.__laid=1; }
+  let b='';
+  for(let i=0;i<7;i++){
+    const p=BAL.pos[i];
+    b+='<div class="bl" data-act="bal" data-id="'+i+'" style="left:'+p[0]+'%;top:'+p[1]+'%;background:'+BAL.cols[i]+';animation-delay:'+(i*.4).toFixed(1)+'s"></div>';
+  }
+  return '<div class="blwrap">'+b+
+    '<div class="balitem" id="balitem"><svg viewBox="0 0 200 200" width="200" height="200">'+artImg(BAL.item,0,0,200,200,'')+'</svg></div>'+
+    '</div>';
+},after:function(){ setNext(false); },next:function(){ go('map'); }};
+ACTS.bal=function(t){
+  const i=+t.getAttribute('data-id');
+  if(t.classList.contains('pop')) return;
+  t.classList.add('pop');
+  try{ tone(520,.09,'square',.05,0,1800); tone(300,.12,'sine',.04,.05,900); }catch(e){}
+  try{ const r=t.getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height/2,6); }catch(e){}
+  if(i===BAL.target && !BAL.got){
+    BAL.got=true;
+    setTimeout(function(){
+      const el=document.getElementById('balitem'); if(el) el.classList.add('show');
+      try{ sCheer(); }catch(e){}
+      try{ confetti(); }catch(e){}
+      addStar('balloon');
+      setTimeout(function(){ winLine(); setNext(true); },1200);
+    },260);
+  }
 };
 
 /* ---------- adventure 6: المتاهة ---------- */
