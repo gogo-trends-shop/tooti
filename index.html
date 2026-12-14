@@ -312,6 +312,32 @@ let vA=null,vTimer=null,sayUntil=0,mEl=null,mKey=null,mFade=null,clapEl=null;
 const SAY_LAST={};const SAID_ONCE={};
 function sayOnce(t){ if(SAID_ONCE[t]) return; SAID_ONCE[t]=1; say(t,{nocap:true}); }
 const WIN_LINES=['برافو عليكي يا توتي!','شاطرة يا توتي!','إيه الجمال دا!'];
+function placeJumper(j){
+  /* put the celebration tooti in the first free gap on the right edge: never over scene text */
+  try{
+    const svg=document.querySelector('svg.scene'); if(!svg) return;
+    const w=parseFloat(getComputedStyle(j).width)||62;
+    const ar=(j.naturalWidth&&j.naturalHeight)?(j.naturalHeight/j.naturalWidth):1.86;
+    const h=Math.round(w*ar);
+    const W=window.innerWidth, H=window.innerHeight;
+    const bands=[];
+    svg.querySelectorAll('text, g[data-act]').forEach(function(e){
+      const b=e.getBoundingClientRect(); if(b.width<2||b.height<2) return;
+      bands.push([b.top-4,b.bottom+4]);
+    });
+    const top0=76, bottom0=H-110;
+    let y=top0;
+    bands.sort(function(a,b){return a[0]-b[0];});
+    for(let k=0;k<bands.length;k++){
+      const b=bands[k];
+      if(b[1]<=y) continue;
+      if(b[0]>=y+h) break;
+      y=b[1]+4;
+    }
+    if(y+h>bottom0){ j.style.display='none'; return; }   /* no free gap: hide rather than cover anything */
+    j.style.left=Math.round(W-14-w)+'px'; j.style.right='auto'; j.style.top=Math.round(y)+'px';
+  }catch(e){}
+}
 function winLine(){ for(var wi=0;wi<WIN_LINES.length;wi++){ var wt=WIN_LINES[wi]; if(!SAID_ONCE[wt]){ SAID_ONCE[wt]=1; say(wt,{nocap:true}); return; } } }
 
 function voiceEl(){ if(vA) return vA; try{ vA=new Audio(); vA.preload='auto'; vA.src=VOICE_SRC; }catch(e){ vA=null; } return vA; }
@@ -603,7 +629,7 @@ function setNext(v){
   try{
     const old=document.getElementById('jumper'); if(old) old.remove();
     const j=document.createElement('img'); j.id='jumper'; j.className='jumper'; j.src=IMG.tooti; j.alt=''; j.draggable=false;
-    if(!memWin){ document.body.appendChild(j); setTimeout(function(){ try{ j.remove(); }catch(e){} try{ document.body.classList.remove('winning'); }catch(e){} },2450); }
+    if(!memWin){ document.body.appendChild(j); placeJumper(j); setTimeout(function(){ try{ j.remove(); }catch(e){} try{ document.body.classList.remove('winning'); }catch(e){} },2450); }
   }catch(e){}
   try{ danceStart(); }catch(e){}
   if(memWin){ try{ nextBtn.classList.add('show'); }catch(e){} }
