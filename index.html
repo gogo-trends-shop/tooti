@@ -235,7 +235,7 @@ function laughAny(){ const i=stage.querySelector('img.charimg'); if(i) laughAt(i
 
 /* ---------- audio: voice sprite + music ---------- */
 const VOICE_SRC='voice/tooti-voice.mp3';
-const VOICE_MAP={"أهلاً بيكي في عالم توتي": [0.25, 1.56]};
+const VOICE_MAP={"أهلاً بيكي في عالم توتي": [0.0, 1.56], "الشنطة ضايعة، دوّري عليها": [1.56, 2.22]};
 const MUSIC={hw:'music/3-order.mp3',bf:'music/4-food.mp3',map:'music/1-map.mp3',find:'music/2-find.mp3',order:'music/3-order.mp3',food:'music/4-food.mp3',hearts:'music/5-hearts.mp3',memory:'music/6-memory.mp3'};
 let vA=null,vTimer=null,sayUntil=0,mEl=null,mKey=null,mFade=null,clapEl=null;
 const SAY_LAST={};const SAID_ONCE={};
