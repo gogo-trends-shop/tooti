@@ -94,7 +94,7 @@ svg.scene{width:100%;height:100%;display:block}
 .slot.done{border-style:solid;background:rgba(255,255,255,.75)}
 #dbg{position:absolute;bottom:0;left:0;right:0;background:#000c;color:#0f0;font:11px monospace;pointer-events:none;padding:4px 6px;z-index:20;display:none;white-space:pre-wrap;max-height:26%;overflow:auto}
 #dbg.on{display:block}
-@keyframes idleb{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes idleb{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.018)}}
 @keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
 @keyframes twk{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.12)}}
 @keyframes sparkF{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1.15)}}
@@ -126,6 +126,7 @@ svg.scene{width:100%;height:100%;display:block}
   padding:calc(58px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,#FFE9F3,#FFF7EC)}
 .famtitle{font-size:26px;font-weight:900;color:#E0508A}
+.famdeco{display:block;margin-bottom:-8px;opacity:.95}
 .famgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:326px}
 .famcard{background:#fff;border-radius:20px;padding:5px 5px 3px;box-shadow:0 3px 10px rgba(0,0,0,.10);
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:146px}
@@ -555,7 +556,9 @@ SCENES.family={html:function(){
   FAM.forEach(function(c){
     g+='<div class="famcard" data-act="fam" data-id="'+c[0]+'"><img class="charimg" src="'+IMG[c[0]]+'" data-ch="'+c[0]+'" alt="" draggable="false"><div class="fname">'+c[1]+'</div></div>';
   });
-  return '<div class="famwrap fade"><div class="famtitle">العيلة</div><div class="famgrid">'+g+'</div>'+
+  return '<div class="famwrap fade">'+
+    '<svg class="famdeco" viewBox="0 0 300 46" width="272" height="42" aria-hidden="true">'+flower(20,26,'#FF9BC2')+flower(150,26,'#FFD34E')+flower(280,26,'#A6E0FF')+'</svg>'+
+    '<div class="famtitle">العيلة</div><div class="famgrid">'+g+'</div>'+
     '<div class="famhint" id="famhint">دوسي على أي حد</div>'+
     '<button class="btn gold" data-act="dance" id="danceBtn" style="padding:12px 22px;font-size:17px">ارقصي مع العيلة</button></div>';
 },after:function(){ setNext(true); },next:function(){ go('map'); }};
@@ -730,6 +733,10 @@ SCENES.album={html:function(){
    '<div class="ptitle">ألبوم توتي</div>'+
    '<div style="font-size:16px;font-weight:800;color:#B0607E">كل ما تخلصي مغامرة تاخدي نجمة ⭐</div>'+
    '<div class="grid">'+g+'</div>'+
+   '<svg viewBox="0 0 300 46" width="268" height="42" aria-hidden="true" style="margin-top:6px">'+flower(22,26,'#FF9BC2')+flower(96,26,'#FFD34E')+flower(204,26,'#A6E0FF')+flower(278,26,'#FFB3D1')+'</svg>'+
+   '<div style="font-size:15px;font-weight:800;color:#C98BA4;text-align:center">كمّلي مغامرات تفتحي مفاجآت أكتر</div>'+
+   '<img src="'+IMG.tooti+'" alt="" draggable="false" style="height:150px;margin-top:2px;animation:idleb 3.4s ease-in-out infinite">'+
+   '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+ST.stars+' من ٦ ⭐</div>'+
    '<button class="btn" data-act="toMap" style="margin-top:auto">رجوع للخريطة</button></div>';
 },after:function(){}};
 ACTS.albTap=function(t){ const i=+t.getAttribute('data-id'); const a=ALBUM[i];
@@ -764,6 +771,14 @@ SCENES.find={html:function(S){
   '<rect x="18" y="160" width="96" height="86" rx="10" fill="#BFE6FF" stroke="#fff" stroke-width="7"/>'+sunFace(66,203,20)+
   '<rect x="210" y="170" width="120" height="60" rx="10" fill="#FFF1C9" stroke="#E8C9A6" stroke-width="4"/>'+
   '<rect x="216" y="220" width="108" height="12" rx="6" fill="#D9B48C"/>'+
+  '<rect x="222" y="196" width="10" height="24" rx="2" fill="#FF9B8A"/><rect x="236" y="192" width="10" height="28" rx="2" fill="#7FD8F2"/><rect x="250" y="198" width="10" height="22" rx="2" fill="#FFD34E"/>'+
+  '<rect x="12" y="152" width="14" height="102" rx="7" fill="#F2A9C4"/><rect x="106" y="152" width="14" height="102" rx="7" fill="#F2A9C4"/>'+
+  '<rect x="142" y="176" width="56" height="46" rx="6" fill="#fff" stroke="#D9B48C" stroke-width="4"/>'+
+  '<circle cx="158" cy="194" r="7" fill="#FFD34E"/><path d="M146 214l14 -12 10 8 12 -10 6 14z" fill="#8FD3F4"/>'+
+  '<rect x="252" y="250" width="100" height="124" rx="10" fill="#C98A5B"/><rect x="252" y="250" width="100" height="10" rx="5" fill="#B0734A"/>'+
+  '<line x1="302" y1="260" x2="302" y2="374" stroke="#B0734A" stroke-width="3"/><circle cx="294" cy="314" r="4" fill="#FFD34E"/><circle cx="310" cy="314" r="4" fill="#FFD34E"/>'+
+  '<circle cx="150" cy="300" r="24" fill="#fff" stroke="#E8C9A6" stroke-width="5"/><circle cx="150" cy="300" r="3" fill="#B4701F"/><path d="M150 284v16h12" stroke="#B4701F" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="150" cy="360" r="4" fill="#FFE0B2"/><circle cx="196" cy="372" r="4" fill="#FFE0B2"/>'+
   '<rect x="20" y="430" width="150" height="90" rx="12" fill="#C98A5B"/><rect x="20" y="380" width="20" height="140" rx="10" fill="#B0734A"/>'+
   '<rect x="40" y="398" width="70" height="44" rx="14" fill="#fff"/>'+
   '<rect x="196" y="380" width="150" height="150" rx="12" fill="#E8A87C"/><rect x="196" y="440" width="150" height="8" fill="#C98A5B"/>'+
@@ -774,7 +789,9 @@ SCENES.find={html:function(S){
   '<text x="180" y="126" text-anchor="middle" font-size="19" font-weight="800" fill="#C99A5E">دوري على ٥ حاجات</text>'+
   '<g transform="translate(320,660)"><rect x="-26" y="-24" width="52" height="48" rx="10" fill="#5FB0E8" opacity=".35"/>'+
   '<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="900" fill="#2B7BB0">'+got.length+'/5</text></g>'+
-  butterfly(300,240,'#FFD34E','fly1')+flower(50,660,'#FF9BC2')+flower(120,690,'#FFD34E')+
+  '<ellipse cx="180" cy="612" rx="150" ry="34" fill="none" stroke="#E8B98C" stroke-width="3" stroke-dasharray="10 8" opacity=".55"/>'+
+  '<g transform="translate(258,566)"><rect x="-13" y="6" width="26" height="24" rx="6" fill="#E07A5F"/><path d="M0 6c0 -16 -14 -18 -14 -30 10 2 14 12 14 30z" fill="#6FBF73"/><path d="M0 6c0 -14 12 -16 12 -28 -9 2 -12 11 -12 28z" fill="#8FD694"/></g>'+
+  butterfly(300,240,'#FFD34E','fly1')+flower(50,660,'#FF9BC2')+flower(120,690,'#FFD34E')+flower(236,700,'#A6E0FF')+flower(330,636,'#FFB3D1')+
   '</svg>';
 },after:function(S){ setTimeout(function(){ say('الشنطة ضايعة، دوّري عليها'); },150); }};
 ACTS.look=function(t){
@@ -814,7 +831,7 @@ SCENES.food={html:function(S){
   '<rect width="360" height="740" fill="url(#mk)"/><rect x="0" y="470" width="360" height="270" fill="#F2D6B8"/>'+
   '<path d="M0 480h360l-14 40H14z" fill="#F07A6A"/><path d="M14 520h332l-12 34H26z" fill="#FF9B8A" opacity=".7"/>'+
   '<text x="180" y="90" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">وصّلي الأكل لأصحابه</text>'+
-  '<text x="180" y="126" text-anchor="middle" font-size="19" font-weight="800" fill="#C99A5E">دوسي على الأكل وبعدين على الصاحب</text>'+
+  '<text x="180" y="126" text-anchor="middle" font-size="15" font-weight="800" fill="#C99A5E">دوسي على الأكل وبعدين على الصاحب</text>'+
   fr+fd+
   butterfly(40,200,'#FF8FB8','fly2')+butterfly(320,220,'#A6E0FF','fly1')+
   '</svg>';
@@ -853,8 +870,12 @@ SCENES.hearts={html:function(S){
   sunFace(300,86,26)+cloudS(80,96,.9,'drift')+cloudS(220,150,.7,'drift')+
   '<path d="M0 300q40 -18 80 0t80 0 80 0 80 0 40 0v440H0z" fill="#3FB0E0" opacity=".35"/>'+
   '<path d="M0 380q40 -16 80 0t80 0 80 0 80 0 40 0v360H0z" fill="#2E9BD6" opacity=".25"/>'+
+  '<path d="M24 740c0 -60 -18 -70 -6 -104 8 26 22 34 22 104z" fill="#3FA86B" opacity=".55"/>'+
+  '<path d="M338 740c0 -54 16 -66 6 -96 -8 24 -20 30 -20 96z" fill="#3FA86B" opacity=".45"/>'+
+  '<path d="M60 736c0 -40 -12 -46 -4 -70 6 18 14 22 14 70z" fill="#5BBF85" opacity=".4"/>'+
+  '<circle cx="290" cy="560" r="7" fill="#fff" opacity=".45"/><circle cx="272" cy="600" r="5" fill="#fff" opacity=".35"/><circle cx="304" cy="632" r="4" fill="#fff" opacity=".3"/><circle cx="74" cy="596" r="6" fill="#fff" opacity=".35"/>'+
   '<text x="180" y="180" text-anchor="middle" font-size="27" font-weight="900" fill="#0E6A96">قلوب في البحر</text>'+
-  '<text x="180" y="216" text-anchor="middle" font-size="19" font-weight="800" fill="#2E9BD6">دوسي تحت الميّة ودوّري على القلوب</text>'+
+  '<text x="180" y="216" text-anchor="middle" font-size="15" font-weight="800" fill="#2E9BD6">دوسي تحت الميّة ودوّري على القلوب</text>'+
   sp+
   '<g transform="translate(320,672)">'+heartS(0,0,.8,'#FF5F9E')+'<text x="0" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">'+found+'/6</text></g>'+
   butterfly(50,250,'#FFD34E','fly1')+
@@ -882,13 +903,15 @@ SCENES.memory={html:function(S){
   MEM.forEach(function(c,i){
     const show=c.up||c.done;
     g+='<div class="card'+(show?' up':'')+'" data-act="flip" data-id="'+i+'">'+
-      (show?'<img src="'+IMG[c.k]+'">':'<span style="font-size:26px">❔</span>')+'</div>';
+      (show?'<img src="'+IMG[c.k]+'">':'<svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="18" fill="#FFD1E8"/><text x="20" y="28" text-anchor="middle" font-size="23" font-weight="900" fill="#E0508A">؟</text></svg>')+'</div>';
   });
   return '<div class="panel" style="background:linear-gradient(180deg,#FFF6E9,#FFE9D6)">'+
    '<div class="ptitle">ذاكرة العيلة</div>'+
    '<div style="font-size:16px;font-weight:800;color:#B4701F">اقلبي كارتين زي بعض</div>'+
    '<div class="mem">'+g+'</div>'+
-   '<div style="font-size:16px;font-weight:800;color:#B4701F;margin-top:auto">لقيتي '+((S.done.pairs||0))+' من ٤</div></div>';
+   '<img src="'+IMG.tooti+'" alt="" draggable="false" style="height:132px;margin-top:14px;animation:idleb 3.4s ease-in-out infinite">'+
+   '<svg viewBox="0 0 300 46" width="250" height="38" aria-hidden="true" style="margin-top:2px">'+flower(26,26,'#FF9BC2')+flower(150,26,'#FFD34E')+flower(274,26,'#A6E0FF')+'</svg>'+
+   '<div style="font-size:16px;font-weight:800;color:#B4701F;margin-top:auto;margin-bottom:44px">لقيتي '+((S.done.pairs||0))+' من ٤</div></div>';
 },after:function(S){ setTimeout(function(){ say('ذاكرة العيلة، اقلبي كارتين زي بعض'); },150); }};
 let memLock=false, memOpen=[];
 ACTS.flip=function(t){
@@ -930,17 +953,19 @@ SCENES.order={html:function(S){
   let cards='';
   STEPS.forEach(function(s,i){
     if(placed.indexOf(i)>=0) return;
-    const x=54+(i%2)*126, y=430+Math.floor(i/2)*118;
-    cards+='<g data-act="step" data-id="'+i+'" class="tap"><rect x="'+(x-56)+'" y="'+(y-48)+'" width="112" height="96" rx="16" fill="#fff" stroke="#FFD1E8" stroke-width="3"/>'+
+    const x=118+(i%2)*124, y=430+Math.floor(i/2)*118;
+    cards+='<g data-act="step" data-id="'+i+'" class="tap"><rect x="'+(x-59)+'" y="'+(y-48)+'" width="118" height="96" rx="16" fill="#fff" stroke="#FFD1E8" stroke-width="3"/>'+
      '<g transform="translate('+x+','+(y-10)+')">'+s.art+'</g>'+
-     '<text x="'+x+'" y="'+(y+34)+'" text-anchor="middle" font-size="14" font-weight="900" fill="#8A5B3B">'+s.n+'</text></g>';
+     '<text x="'+x+'" y="'+(y+34)+'" text-anchor="middle" font-size="12" font-weight="900" fill="#8A5B3B">'+s.n+'</text></g>';
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
   '<rect width="360" height="740" fill="#EAF6FF"/><rect x="0" y="640" width="360" height="100" fill="#CFE9F7"/>'+
+  '<ellipse cx="180" cy="690" rx="140" ry="40" fill="#BDE3F5" opacity=".85"/><ellipse cx="180" cy="690" rx="104" ry="28" fill="#A5D8F0" opacity=".7"/>'+
+  '<circle cx="180" cy="700" r="0" fill="none"/>'+
   '<text x="180" y="96" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">رتّبي يومك</text>'+
   '<text x="180" y="132" text-anchor="middle" font-size="19" font-weight="800" fill="#5E9DBF">دوسي على الخطوة الصح</text>'+
   slots+cards+
-  butterfly(300,180,'#FF8FB8','fly1')+flower(40,660,'#FFD34E')+flower(320,672,'#FF9BC2')+
+  butterfly(292,700,'#FFD34E','fly2')+flower(40,660,'#FFD34E')+flower(320,672,'#FF9BC2')+
   '</svg>';
 },after:function(S){ setTimeout(function(){ say('رتّبي خطوات يومك من الصبح'); },150); }};
 ACTS.step=function(t){
