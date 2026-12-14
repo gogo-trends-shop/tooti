@@ -357,7 +357,7 @@ function sWhoosh(){ const a=ac(); if(!a)return; try{
 let amb=null;
 function noiseBuf(a,sec){ if(a._nb) return a._nb; const n=Math.floor(a.sampleRate*(sec||3)), b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0);
   let last=0; for(let i=0;i<n;i++){ const w=Math.random()*2-1; last=(last+.02*w)/1.02; d[i]=last*3.4; } a._nb=b; return b; }
-const AMB_OF={map:'birds',find:'home',order:'nursery',food:'market',hearts:'beach',memory:'church',hymn:'church',album:'birds',family:'nursery',song:'nursery',maze:'garden',hw:'nursery',bf:'home',count:'market',color:'beach',missing:'church'};
+const AMB_OF={map:'birds',find:'home',order:'nursery',food:'market',hearts:'beach',memory:'church',hymn:'church',album:'birds',family:'nursery',song:'nursery',maze:'birds',hw:'nursery',bf:'home',count:'market',color:'beach',missing:'church'};
 function ambBuild(kind){
   const a=ac(); if(!a) return null;
   const g=a.createGain(); g.gain.value=0.0001; g.connect(a.destination);
@@ -694,9 +694,9 @@ SCENES.map={html:function(){
 },after:function(){ setTimeout(function(){ sayOnce('أهلاً بيكي في عالم توتي'); },200); }};
 ACTS.place=function(t){ const id=t.getAttribute('data-id'); const p=PLACES.filter(function(x){return x.id===id;})[0];
   if(!p) return; sPop();
-  const all=[{a:p.adv,label:p.label||p.name,ic:p.icon}].concat(p.more||[]);
-  if(all.length>1){ openPick(all); return; }
-  setTimeout(function(){ go(p.adv); },350); };
+  const all=[p.adv].concat((p.more||[]).map(function(x){ return x.a; }));
+  const pick=all[Math.floor(Math.random()*all.length)];
+  setTimeout(function(){ go(pick); },350); };
 ACTS.tootiName=function(){ sPop(); badge('توتي','#FF5F9E'); };
 ACTS.song=function(){ sDing(); sngStop(); go('song'); };
 ACTS.album=function(){ sPop(); go('album'); };
@@ -937,7 +937,7 @@ function pickIcon(k){
   if(k==='clock') return '<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="22" fill="#FFF1C9" stroke="#F0C96A" stroke-width="4"/><path d="M32 18v15l10 7" stroke="#C98A3E" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
   return placeIcon(k);
 }
-function openPick(all){
+function openPick(all){ if(true) return;
   const box=document.getElementById('pickbox'); if(!box) return;
   box.innerHTML=all.map(function(x){
     return '<button class="pickc" data-act="pickGo" data-id="'+x.a+'"><span class="pico">'+pickIcon(x.ic)+'</span><span class="pl">'+x.label+'</span></button>';
