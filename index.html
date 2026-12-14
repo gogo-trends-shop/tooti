@@ -70,7 +70,7 @@ svg.scene{width:100%;height:100%;display:block}
 .drift{animation:drift 14s ease-in-out infinite alternate}
 .sway{animation:sway 3.4s ease-in-out infinite;transform-origin:bottom center}
 /* panels */
-.panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(58px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));gap:12px}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(104px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));gap:12px}
 .ptitle{font-size:26px;font-weight:900;color:#E0508A;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
 .alb{background:#fff;border-radius:18px;padding:8px;box-shadow:0 3px 10px rgba(0,0,0,.10);text-align:center;font-size:13px;font-weight:800;color:#8A6B76}
@@ -123,7 +123,7 @@ svg.scene{width:100%;height:100%;display:block}
 @keyframes bigDance{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.12,-.92) rotate(-6deg)}65%{transform:scale(.95,1.08) rotate(6deg)}}
 .hrt{position:fixed;font-size:17px;color:#FF5F9E;pointer-events:none;z-index:9;animation:sparkF 1s ease-out forwards}
 .famwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
-  padding:calc(58px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  padding:calc(104px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,#FFE9F3,#FFF7EC)}
 .famtitle{font-size:26px;font-weight:900;color:#E0508A}
 .famdeco{display:block;margin-bottom:-8px;opacity:.95}
@@ -183,6 +183,19 @@ svg.scene{width:100%;height:100%;display:block}
   <div id="dbg"></div>
 </div>
 <script>
+const APP_VER='2026-12-14a';
+try{
+  var _prev=localStorage.getItem('tooti_appver');
+  if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
+    sessionStorage.setItem('tooti_vr','1');
+    localStorage.setItem('tooti_appver',APP_VER);
+    location.reload();
+  } else {
+    localStorage.setItem('tooti_appver',APP_VER);
+    setTimeout(function(){ try{ sessionStorage.removeItem('tooti_vr'); }catch(e){} },4000);
+  }
+}catch(e){}
+
 "use strict";
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),capEl=$('#cap'),badgeEl=$('#badge'),nextBtn=$('#nextBtn'),starn=$('#starn'),dbgEl=$('#dbg'),flashEl=$('#flash');
@@ -480,11 +493,11 @@ function hills(){
 const SCENES={};const ACTS={};
 /* ---------- map ---------- */
 const PLACES=[
- {id:'home',name:'البيت',adv:'find',x:25,y:21,icon:'home'},
- {id:'nursery',name:'الحضانة',adv:'order',x:74,y:33,icon:'nursery'},
- {id:'market',name:'السوق',adv:'food',x:25,y:45,icon:'market'},
- {id:'beach',name:'البحر',adv:'hearts',x:75,y:57,icon:'beach'},
- {id:'church',name:'الكنيسة',adv:'memory',x:27,y:66,icon:'church'}
+ {id:'home',name:'البيت',adv:'find',x:25,y:27,icon:'home'},
+ {id:'nursery',name:'الحضانة',adv:'order',x:74,y:38,icon:'nursery'},
+ {id:'market',name:'السوق',adv:'food',x:25,y:49,icon:'market'},
+ {id:'beach',name:'البحر',adv:'hearts',x:75,y:60,icon:'beach'},
+ {id:'church',name:'الكنيسة',adv:'memory',x:27,y:70,icon:'church'}
 ];
 function placeIcon(k){
   if(k==='home') return '<svg viewBox="0 0 64 64" width="64" height="64"><path d="M10 30L32 12l22 18v22a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FFE0B2"/><path d="M6 32L32 10l26 22" fill="none" stroke="#F07A6A" stroke-width="7" stroke-linecap="round"/><rect x="26" y="38" width="12" height="18" rx="3" fill="#B4703F"/><circle cx="35" cy="47" r="1.8" fill="#FFD34E"/></svg>';
@@ -502,10 +515,10 @@ SCENES.map={html:function(){
   }
   let bg='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6E0FF"/><stop offset="1" stop-color="#E9F8FF"/></linearGradient></defs>'+
    '<rect width="360" height="740" fill="url(#sky)"/>'+
-   sunFace(312,110,24)+cloudS(64,120,.95,'drift')+cloudS(240,196,.75,'drift')+cloudS(96,300,.65,'drift')+
+   sunFace(312,146,24)+cloudS(64,138,.95,'drift')+cloudS(240,210,.75,'drift')+cloudS(96,300,.65,'drift')+
    hills()+
    '<path d="'+path+'" stroke="#F7E3B8" stroke-width="15" fill="none" stroke-linecap="round" opacity=".9"/>'+
-   butterfly(62,250,'#FF8FB8','fly1')+butterfly(302,340,'#FFD34E','fly2')+butterfly(150,470,'#A6E0FF','fly1')+
+   butterfly(56,152,'#FF8FB8','fly1')+butterfly(332,338,'#FFD34E','fly2')+butterfly(176,600,'#A6E0FF','fly1')+
    flower(26,606,'#FF9BC2')+flower(330,596,'#FFD34E')+flower(196,690,'#FF8FB8')+flower(300,700,'#C7A6F5')+
    starS(60,64,6,'#FFF3A8','twk')+starS(196,48,5,'#FFF3A8','twk')+starS(150,146,5,'#FFF3A8','twk');
   let places='';
@@ -520,7 +533,7 @@ SCENES.map={html:function(){
   const heartSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M12 20s-7-4.4-7-9.1A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.9C19 15.6 12 20 12 20z" fill="#fff"/></svg>';
   const bookSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="8.5" cy="9.5" r="2" fill="#fff"/><path d="M4 17l5-5 4 4 3-3 4 4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
   return '<div class="map"><svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+bg+'</svg>'+
-    '<div style="position:absolute;top:calc(58px + env(safe-area-inset-top));right:0;left:0;text-align:center;z-index:2">'+
+    '<div style="position:absolute;top:calc(104px + env(safe-area-inset-top));right:0;left:0;text-align:center;z-index:2">'+
     '<span style="font-size:27px;font-weight:900;color:#fff;text-shadow:0 3px 0 #FF5F9E,0 0 12px rgba(255,95,158,.55)">عالم توتي</span></div>'+
     places+
     '<div style="position:absolute;bottom:calc(6px + env(safe-area-inset-bottom));left:8px;z-index:3" data-act="tootiName">'+
@@ -768,13 +781,13 @@ SCENES.find={html:function(S){
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
   '<rect width="360" height="740" fill="#FFE7C7"/><rect x="0" y="600" width="360" height="140" fill="#E8C9A6"/>'+
   '<rect x="0" y="592" width="360" height="14" fill="#D9B48C"/>'+
-  '<rect x="18" y="160" width="96" height="86" rx="10" fill="#BFE6FF" stroke="#fff" stroke-width="7"/>'+sunFace(66,203,20)+
+  '<rect x="18" y="178" width="96" height="86" rx="10" fill="#BFE6FF" stroke="#fff" stroke-width="7"/>'+sunFace(66,221,20)+
   '<rect x="210" y="170" width="120" height="60" rx="10" fill="#FFF1C9" stroke="#E8C9A6" stroke-width="4"/>'+
   '<rect x="216" y="220" width="108" height="12" rx="6" fill="#D9B48C"/>'+
   '<rect x="222" y="196" width="10" height="24" rx="2" fill="#FF9B8A"/><rect x="236" y="192" width="10" height="28" rx="2" fill="#7FD8F2"/><rect x="250" y="198" width="10" height="22" rx="2" fill="#FFD34E"/>'+
-  '<rect x="12" y="152" width="14" height="102" rx="7" fill="#F2A9C4"/><rect x="106" y="152" width="14" height="102" rx="7" fill="#F2A9C4"/>'+
-  '<rect x="142" y="176" width="56" height="46" rx="6" fill="#fff" stroke="#D9B48C" stroke-width="4"/>'+
-  '<circle cx="158" cy="194" r="7" fill="#FFD34E"/><path d="M146 214l14 -12 10 8 12 -10 6 14z" fill="#8FD3F4"/>'+
+  '<rect x="12" y="170" width="14" height="102" rx="7" fill="#F2A9C4"/><rect x="106" y="170" width="14" height="102" rx="7" fill="#F2A9C4"/>'+
+  '<rect x="142" y="194" width="56" height="46" rx="6" fill="#fff" stroke="#D9B48C" stroke-width="4"/>'+
+  '<circle cx="158" cy="212" r="7" fill="#FFD34E"/><path d="M146 232l14 -12 10 8 12 -10 6 14z" fill="#8FD3F4"/>'+
   '<rect x="252" y="250" width="100" height="124" rx="10" fill="#C98A5B"/><rect x="252" y="250" width="100" height="10" rx="5" fill="#B0734A"/>'+
   '<line x1="302" y1="260" x2="302" y2="374" stroke="#B0734A" stroke-width="3"/><circle cx="294" cy="314" r="4" fill="#FFD34E"/><circle cx="310" cy="314" r="4" fill="#FFD34E"/>'+
   '<circle cx="150" cy="300" r="24" fill="#fff" stroke="#E8C9A6" stroke-width="5"/><circle cx="150" cy="300" r="3" fill="#B4701F"/><path d="M150 284v16h12" stroke="#B4701F" stroke-width="3" fill="none" stroke-linecap="round"/>'+
@@ -785,13 +798,13 @@ SCENES.find={html:function(S){
   '<rect x="196" y="500" width="150" height="8" fill="#C98A5B"/><circle cx="250" cy="470" r="4" fill="#8A5B3B"/>'+
   '<ellipse cx="180" cy="612" rx="150" ry="34" fill="#F2D6B8"/>'+
   objs+tray+
-  '<text x="180" y="90" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">الشنطة الضايعة</text>'+
-  '<text x="180" y="126" text-anchor="middle" font-size="19" font-weight="800" fill="#C99A5E">دوري على ٥ حاجات</text>'+
+  '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">الشنطة الضايعة</text>'+
+  '<text x="180" y="168" text-anchor="middle" font-size="19" font-weight="800" fill="#C99A5E">دوري على ٥ حاجات</text>'+
   '<g transform="translate(320,660)"><rect x="-26" y="-24" width="52" height="48" rx="10" fill="#5FB0E8" opacity=".35"/>'+
   '<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="900" fill="#2B7BB0">'+got.length+'/5</text></g>'+
   '<ellipse cx="180" cy="612" rx="150" ry="34" fill="none" stroke="#E8B98C" stroke-width="3" stroke-dasharray="10 8" opacity=".55"/>'+
   '<g transform="translate(258,566)"><rect x="-13" y="6" width="26" height="24" rx="6" fill="#E07A5F"/><path d="M0 6c0 -16 -14 -18 -14 -30 10 2 14 12 14 30z" fill="#6FBF73"/><path d="M0 6c0 -14 12 -16 12 -28 -9 2 -12 11 -12 28z" fill="#8FD694"/></g>'+
-  butterfly(300,240,'#FFD34E','fly1')+flower(50,660,'#FF9BC2')+flower(120,690,'#FFD34E')+flower(236,700,'#A6E0FF')+flower(330,636,'#FFB3D1')+
+  butterfly(300,240,'#FFD34E','fly1')+flower(50,660,'#FF9BC2')+flower(120,690,'#FFD34E')+flower(236,700,'#A6E0FF')+flower(308,714,'#FFB3D1')+
   '</svg>';
 },after:function(S){ setTimeout(function(){ say('الشنطة ضايعة، دوّري عليها'); },150); }};
 ACTS.look=function(t){
@@ -830,8 +843,8 @@ SCENES.food={html:function(S){
   '<defs><linearGradient id="mk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3D6"/><stop offset="1" stop-color="#FFE7C7"/></linearGradient></defs>'+
   '<rect width="360" height="740" fill="url(#mk)"/><rect x="0" y="470" width="360" height="270" fill="#F2D6B8"/>'+
   '<path d="M0 480h360l-14 40H14z" fill="#F07A6A"/><path d="M14 520h332l-12 34H26z" fill="#FF9B8A" opacity=".7"/>'+
-  '<text x="180" y="90" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">وصّلي الأكل لأصحابه</text>'+
-  '<text x="180" y="126" text-anchor="middle" font-size="15" font-weight="800" fill="#C99A5E">دوسي على الأكل وبعدين على الصاحب</text>'+
+  '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">وصّلي الأكل لأصحابه</text>'+
+  '<text x="180" y="168" text-anchor="middle" font-size="15" font-weight="800" fill="#C99A5E">دوسي على الأكل وبعدين على الصاحب</text>'+
   fr+fd+
   butterfly(40,200,'#FF8FB8','fly2')+butterfly(320,220,'#A6E0FF','fly1')+
   '</svg>';
@@ -867,7 +880,7 @@ SCENES.hearts={html:function(S){
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
   '<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6E0FF"/><stop offset=".42" stop-color="#7FD8F2"/><stop offset="1" stop-color="#2E9BD6"/></linearGradient></defs>'+
   '<rect width="360" height="740" fill="url(#sea)"/>'+
-  sunFace(300,86,26)+cloudS(80,96,.9,'drift')+cloudS(220,150,.7,'drift')+
+  sunFace(300,126,26)+cloudS(78,136,.9,'drift')+cloudS(222,168,.7,'drift')+
   '<path d="M0 300q40 -18 80 0t80 0 80 0 80 0 40 0v440H0z" fill="#3FB0E0" opacity=".35"/>'+
   '<path d="M0 380q40 -16 80 0t80 0 80 0 80 0 40 0v360H0z" fill="#2E9BD6" opacity=".25"/>'+
   '<path d="M24 740c0 -60 -18 -70 -6 -104 8 26 22 34 22 104z" fill="#3FA86B" opacity=".55"/>'+
@@ -877,7 +890,7 @@ SCENES.hearts={html:function(S){
   '<text x="180" y="180" text-anchor="middle" font-size="27" font-weight="900" fill="#0E6A96">قلوب في البحر</text>'+
   '<text x="180" y="216" text-anchor="middle" font-size="15" font-weight="800" fill="#2E9BD6">دوسي تحت الميّة ودوّري على القلوب</text>'+
   sp+
-  '<g transform="translate(320,672)">'+heartS(0,0,.8,'#FF5F9E')+'<text x="0" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">'+found+'/6</text></g>'+
+  '<g transform="translate(320,640)">'+heartS(0,0,.8,'#FF5F9E')+'<text x="0" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">'+found+'/6</text></g>'+
   butterfly(50,250,'#FFD34E','fly1')+
   '</svg>';
 },after:function(S){ setTimeout(function(){ say('قلوب مخبية في البحر، دوّري عليها'); },150); }};
@@ -962,8 +975,8 @@ SCENES.order={html:function(S){
   '<rect width="360" height="740" fill="#EAF6FF"/><rect x="0" y="640" width="360" height="100" fill="#CFE9F7"/>'+
   '<ellipse cx="180" cy="690" rx="140" ry="40" fill="#BDE3F5" opacity=".85"/><ellipse cx="180" cy="690" rx="104" ry="28" fill="#A5D8F0" opacity=".7"/>'+
   '<circle cx="180" cy="700" r="0" fill="none"/>'+
-  '<text x="180" y="96" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">رتّبي يومك</text>'+
-  '<text x="180" y="132" text-anchor="middle" font-size="19" font-weight="800" fill="#5E9DBF">دوسي على الخطوة الصح</text>'+
+  '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">رتّبي يومك</text>'+
+  '<text x="180" y="174" text-anchor="middle" font-size="19" font-weight="800" fill="#5E9DBF">دوسي على الخطوة الصح</text>'+
   slots+cards+
   butterfly(292,700,'#FFD34E','fly2')+flower(40,660,'#FFD34E')+flower(320,672,'#FF9BC2')+
   '</svg>';
@@ -978,7 +991,7 @@ ACTS.step=function(t){
 </script>
 <style>
 .kara{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-  background:linear-gradient(180deg,#FFF3F8,#FFE0EF);padding:20px}
+  background:linear-gradient(180deg,#FFF3F8,#FFE0EF);padding:calc(96px + env(safe-area-inset-top)) 20px 20px}
 .ktitle{font-size:25px;font-weight:900;color:#E0508A;text-align:center}
 .kstage{width:100%;min-height:30vh;display:flex;align-items:center;justify-content:center;padding:0 6px}
 #kline{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;font-size:40px;font-weight:900;line-height:1.45;color:#8A6B76}
