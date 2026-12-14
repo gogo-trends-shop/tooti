@@ -61,14 +61,14 @@ svg.scene{width:100%;height:100%;display:block}
 .place.locked .bubble{filter:grayscale(.6) brightness(.95);opacity:.85}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .float{animation:floaty 3s ease-in-out infinite}
-@keyframes fly1{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(40px,-24px) rotate(8deg)}100%{transform:translate(0,0) rotate(0)}}
-@keyframes fly2{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(-46px,18px) rotate(-10deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes fly1{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,-14px) rotate(6deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes fly2{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(-20px,12px) rotate(-8deg)}100%{transform:translate(0,0) rotate(0)}}
 @keyframes drift{0%{transform:translateX(0)}100%{transform:translateX(60px)}}
 @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .fly1{animation:fly1 7s ease-in-out infinite}
 .fly2{animation:fly2 9s ease-in-out infinite}
 .drift{animation:drift 14s ease-in-out infinite alternate}
-.sway{animation:sway 3.4s ease-in-out infinite;transform-origin:bottom center}
+.sway{animation:sway 3.4s ease-in-out infinite;transform-origin:bottom center;transform-box:fill-box}
 /* panels */
 .panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(104px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));gap:12px}
 .ptitle{font-size:26px;font-weight:900;color:#E0508A;text-align:center}
@@ -190,8 +190,8 @@ html,body{overflow:hidden}
 .sngwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   padding:calc(56px + env(safe-area-inset-top)) 10px calc(96px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,#FFF3F9,#FFF9EE)}
-.sngtitle{font-size:24px;font-weight:900;color:#E0508A;text-align:center}
-.sngcircle{position:relative;width:min(296px,82vw);height:min(296px,82vw);flex:0 0 auto;margin:2px auto 6px}
+.sngtitle{font-size:24px;font-weight:900;color:#E0508A;text-align:center;margin-bottom:8px}
+.sngcircle{position:relative;width:min(320px,86vw);height:min(320px,86vw);flex:0 0 auto;margin:2px auto 6px}
 .sng{position:absolute;transform:translate(-50%,-50%);cursor:pointer}
 .sngin{position:relative;width:98px;display:flex;flex-direction:column;align-items:center;transition:transform .25s ease}
 .sng img{height:82px;width:auto;display:block}
@@ -410,7 +410,7 @@ function sWhoosh(){ const a=ac(); if(!a)return; try{
 let amb=null;
 function noiseBuf(a,sec){ if(a._nb) return a._nb; const n=Math.floor(a.sampleRate*(sec||3)), b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0);
   let last=0; for(let i=0;i<n;i++){ const w=Math.random()*2-1; last=(last+.02*w)/1.02; d[i]=last*3.4; } a._nb=b; return b; }
-const AMB_OF={map:'birds',find:'home',order:'nursery',food:'market',hearts:'beach',memory:'church',hymn:'church',album:'birds',family:'nursery',song:'nursery',maze:'birds',hw:'nursery',bf:'home',count:'market',color:'beach',missing:'church'};
+const AMB_OF={map:'birds',find:'home',order:'nursery',food:'market',hearts:'beach',memory:'playroom',hymn:'playroom',album:'birds',family:'nursery',song:'nursery',maze:'birds',hw:'nursery',bf:'home',count:'market',color:'beach',missing:'playroom'};
 function ambBuild(kind){
   const a=ac(); if(!a) return null;
   const g=a.createGain(); g.gain.value=0.0001; g.connect(a.destination);
@@ -441,7 +441,7 @@ function ambBuild(kind){
   else if(kind==='beach'){ bed(430,.16,.08); every(7600,function(){ chirp(.026,780,1150); }); }
   else if(kind==='market'){ bed(620,.11,.13); every(2600,function(){ if(Math.random()<.7) blip(1250+Math.random()*500,.011,.09,'triangle'); });
     every(4100,function(){ if(Math.random()<.5) chirp(.018,1500,2200); }); }
-  else if(kind==='church'){ const d=a.createOscillator(), dg=a.createGain(); d.type='sine'; d.frequency.value=131;
+  else if(kind==='playroom'){ const d=a.createOscillator(), dg=a.createGain(); d.type='sine'; d.frequency.value=131;
     dg.gain.value=.035; d.connect(dg); dg.connect(g); d.start(); L.nodes.push(d);
     every(11000,function(){ blip(523,.022,1.1,'sine'); setTimeout(function(){blip(392,.012,.9,'sine');},420); }); }
   L.target=(kind==='beach'||kind==='market')?.55:.8;
@@ -574,7 +574,6 @@ function setNext(v){
   if(!v) return;
   const sc=S.scene;
   try{ confetti(); }catch(e){}
-  try{ balloons(9); }catch(e){}
   try{ document.body.classList.add('winning'); }catch(e){}
   try{
     const old=document.getElementById('jumper'); if(old) old.remove();
@@ -616,6 +615,7 @@ stage.addEventListener('click',function(ev){
 <script>
 /* ---------- cute props ---------- */
 function sunFace(x,y,r){
+  const _m=Math.max(14,r+26); x=Math.min(360-_m,Math.max(_m,x)); y=Math.min(740-_m,Math.max(_m,y));
   let rays='';
   for(let i=0;i<12;i++){ const a=i*Math.PI/6,c=Math.cos(a),s=Math.sin(a);
     rays+='<line x1="'+(x+c*(r+7))+'" y1="'+(y+s*(r+7))+'" x2="'+(x+c*(r+20))+'" y2="'+(y+s*(r+20))+'" stroke="#FFC93C" stroke-width="6" stroke-linecap="round"/>'; }
@@ -630,7 +630,7 @@ function sunFace(x,y,r){
 function cloudS(x,y,s,cls){ s=s||1;
   return '<g transform="translate('+x+','+y+') scale('+s+')"><g class="'+(cls||'drift')+'"><ellipse cx="0" cy="0" rx="34" ry="19" fill="#fff"/><ellipse cx="26" cy="6" rx="23" ry="14" fill="#fff"/><ellipse cx="-26" cy="7" rx="21" ry="13" fill="#fff"/></g></g>';
 }
-function butterfly(x,y,c,cls){ c=c||'#FF8FB8';
+function butterfly(x,y,c,cls){ c=c||'#FF8FB8'; x=Math.min(326,Math.max(34,x)); y=Math.min(700,Math.max(30,y));
   return '<g transform="translate('+x+','+y+')"><g class="'+(cls||'fly1')+'">'+
    '<ellipse cx="-9" cy="-5" rx="10" ry="12" fill="'+c+'" opacity=".9" transform="rotate(-20 -9 -5)"/>'+
    '<ellipse cx="9" cy="-5" rx="10" ry="12" fill="'+c+'" opacity=".9" transform="rotate(20 9 -5)"/>'+
@@ -639,7 +639,7 @@ function butterfly(x,y,c,cls){ c=c||'#FF8FB8';
    '<rect x="-1.6" y="-8" width="3.2" height="18" rx="1.6" fill="#5A3A2A"/>'+
    '<path d="M0 -8q-4 -6 -7 -7M0 -8q4 -6 7 -7" stroke="#5A3A2A" stroke-width="1.4" fill="none"/></g></g>';
 }
-function flower(x,y,c,cls){ c=c||'#FF9BC2';
+function flower(x,y,c,cls){ c=c||'#FF9BC2'; x=Math.min(334,Math.max(26,x)); y=Math.min(716,Math.max(24,y));
   let p='';
   for(let i=0;i<5;i++){ const a=i*Math.PI*2/5-Math.PI/2;
     p+='<circle cx="'+(Math.cos(a)*7).toFixed(1)+'" cy="'+(Math.sin(a)*7).toFixed(1)+'" r="6" fill="'+c+'"/>'; }
@@ -697,12 +697,12 @@ document.addEventListener('visibilitychange',function(){
 const SCENES={};const ACTS={};
 /* ---------- map ---------- */
 const PLACES=[
- {id:'home',name:'البيت',adv:'find',label:'الشنطة',more:[{a:'bf',label:'الفطار',ic:'plate'},{a:'help',label:'ساعدي توتي',ic:'plate'}],x:25,y:27,icon:'home'},
- {id:'nursery',name:'الحضانة',adv:'hw',label:'الواجب',more:[{a:'order',label:'يومك',ic:'clock'}],x:74,y:38,icon:'nursery'},
- {id:'market',name:'السوق',adv:'food',label:'الأكل',more:[{a:'count',label:'العدّ',ic:'plate'}],x:25,y:49,icon:'market'},
- {id:'beach',name:'البحر',adv:'hearts',label:'القلوب',more:[{a:'color',label:'اللون',ic:'beach'}],x:75,y:60,icon:'beach'},
- {id:'church',name:'الكنيسة',adv:'memory',label:'الذاكرة',more:[{a:'missing',label:'الناقص',ic:'clock'}],x:27,y:70,icon:'church'},
- {id:'garden',name:'الحديقة',adv:'maze',label:'المتاهة',more:[{a:'balloon',label:'بلالين',ic:'beach'}],x:70,y:81,icon:'garden'}
+ {id:'home',name:'البيت',adv:'find',label:'لمّي الحاجات',more:[{a:'bf',label:'فطّري توتي',ic:'plate'},{a:'help',label:'جهّزي الأكل',ic:'plate'}],x:25,y:27,icon:'home'},
+ {id:'nursery',name:'الحضانة',adv:'hw',label:'حلّي الواجب',more:[{a:'order',label:'رتّبي يومك',ic:'clock'}],x:74,y:38,icon:'nursery'},
+ {id:'market',name:'السوق',adv:'food',label:'وزّعي الأكل',more:[{a:'count',label:'عدّي الحاجات',ic:'plate'}],x:25,y:49,icon:'market'},
+ {id:'beach',name:'البحر',adv:'hearts',label:'دوّري على القلوب',more:[{a:'color',label:'طابقي اللون',ic:'beach'}],x:75,y:60,icon:'beach'},
+ {id:'playroom',name:'أوضة اللعب',adv:'memory',label:'اقلبي الكروت',more:[{a:'missing',label:'دوري على الناقص',ic:'clock'}],x:27,y:70,icon:'playroom'},
+ {id:'garden',name:'الحديقة',adv:'maze',label:'وصّلي توتي',more:[{a:'balloon',label:'فرقعي البلالين',ic:'beach'}],x:70,y:81,icon:'garden'}
 ];
 function placeIcon(k){
   if(k==='home') return '<svg viewBox="0 0 64 64" width="64" height="64"><path d="M10 30L32 12l22 18v22a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FFE0B2"/><path d="M6 32L32 10l26 22" fill="none" stroke="#F07A6A" stroke-width="7" stroke-linecap="round"/><rect x="26" y="38" width="12" height="18" rx="3" fill="#B4703F"/><circle cx="35" cy="47" r="1.8" fill="#FFD34E"/></svg>';
@@ -710,6 +710,12 @@ function placeIcon(k){
   if(k==='market') return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="10" y="28" width="44" height="26" rx="3" fill="#FFE9C9"/><path d="M8 28h48l-6-12H14z" fill="#F07A6A"/><path d="M8 28h48v6H8z" fill="#FF9B8A"/><rect x="18" y="38" width="12" height="16" rx="2" fill="#BFE6FF"/><rect x="36" y="38" width="10" height="10" rx="2" fill="#FFD34E"/></svg>';
   if(k==='beach') return '<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="46" cy="16" r="9" fill="#FFD34E"/><path d="M0 40q10 -6 20 0t20 0 24 0v24H0z" fill="#5FC4E8"/><path d="M0 46q12 -5 24 0t24 0 16 0v18H0z" fill="#7FD8F2"/><path d="M20 22v22" stroke="#C98A5B" stroke-width="3"/><path d="M8 24q12 -12 24 0z" fill="#FF5F9E"/></svg>';
 if(k==='garden') return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="6" y="40" width="52" height="18" rx="9" fill="#8FD694"/><rect x="30" y="26" width="4" height="20" rx="2" fill="#8A5B3B"/><circle cx="32" cy="22" r="13" fill="#5FB35F"/><circle cx="22" cy="28" r="8" fill="#6FC46B"/><circle cx="42" cy="28" r="8" fill="#6FC46B"/><circle cx="18" cy="18" r="6" fill="#7FD07A"/><circle cx="46" cy="17" r="6" fill="#7FD07A"/><circle cx="26" cy="20" r="2" fill="#FF9BC2"/><circle cx="38" cy="26" r="2" fill="#FFD34E"/></svg>';
+  if(k==='playroom') return '<svg viewBox="0 0 64 64" width="64" height="64">'+
+    '<rect x="6" y="34" width="52" height="22" rx="7" fill="#FFD1E8"/>'+
+    '<rect x="10" y="14" width="20" height="20" rx="5" fill="#7FD8F2"/>'+
+    '<rect x="34" y="14" width="20" height="20" rx="5" fill="#FFD34E"/>'+
+    '<circle cx="20" cy="24" r="4" fill="#fff"/><rect x="38" y="19" width="12" height="10" rx="3" fill="#FF9BC2"/>'+
+    '<path d="M10 44h18l-3 9H13z" fill="#A6E0FF"/><circle cx="45" cy="45" r="7" fill="#FF7043"/></svg>';
   return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="14" y="26" width="36" height="28" rx="3" fill="#FFF6E6" stroke="#E8D5B5" stroke-width="2"/><path d="M32 14q16 0 16 14v4H16v-4q0 -14 16 -14z" fill="#F0C96A"/><rect x="30" y="4" width="4" height="12" fill="#C9A44A"/><rect x="25" y="8" width="14" height="4" rx="2" fill="#C9A44A"/><path d="M26 44V38a6 6 0 0 1 12 0v6z" fill="#B4703F"/><rect x="18" y="34" width="6" height="8" rx="2" fill="#BFE6FF"/><rect x="40" y="34" width="6" height="8" rx="2" fill="#BFE6FF"/></svg>';  
 }
 SCENES.map={html:function(){
@@ -812,7 +818,7 @@ SCENES.family={html:function(){
   });
   return '<div class="famwrap fade">'+
     '<svg class="famdeco" viewBox="0 0 300 46" width="272" height="42" aria-hidden="true">'+flower(20,26,'#FF9BC2')+flower(150,26,'#FFD34E')+flower(280,26,'#A6E0FF')+'</svg>'+
-    '<div class="famtitle">العيلة</div><div class="famgrid">'+g+'</div>'+
+    '<div class="famtitle">ارقصي مع العيلة</div><div class="famgrid">'+g+'</div>'+
     '<button class="btn gold" data-act="dance" id="danceBtn" style="padding:12px 22px;font-size:17px">ارقصي مع العيلة</button></div>';
 },after:function(){ setNext(true); },next:function(){ go('map'); }};
 ACTS.family=function(){ sPop(); go('family'); };
@@ -906,7 +912,7 @@ function sngFinish(){
   setNext(true);
 }
 SCENES.song={html:function(){
-  const pos=[['mama',50,17],['baba',86,50],['lolly',50,83],['tooti',14,50]];
+  const pos=[['mama',50,22],['baba',86,50],['lolly',50,80],['tooti',14,50]];
   const nm={mama:'ماما چوچو',baba:'بابا مينا',lolly:'لولي',tooti:'توتي'};
   let g='';
   pos.forEach(function(c){
@@ -915,7 +921,7 @@ SCENES.song={html:function(){
        '<img class="charimg" src="'+IMG[c[0]]+'" data-ch="'+c[0]+'" alt="" draggable="false">'+
        '<div class="sngnm">'+nm[c[0]]+'</div></div></div>';
   });
-  return '<div class="sngwrap fade"><div class="sngtitle" id="sngtitle">غنّي لتوتي</div>'+
+  return '<div class="sngwrap fade"><div class="sngtitle" id="sngtitle">دوسي على اللي بيغني</div>'+
     '<div class="sngcircle">'+g+'</div>'+
     '<div class="sngbar"><i id="sngprog"></i></div></div>';
 },after:function(){ SNG.active=true; SNG.idx=0; SNG.waiting=false; SNG.timer=null; sngLine(); },
@@ -978,7 +984,7 @@ SCENES.album={html:function(){
       '<div>'+a.n+'</div></div>';
   });
   return '<div class="panel" style="background:linear-gradient(180deg,#FFF3F8,#FFE3EF)">'+
-   '<div class="ptitle">ألبوم توتي</div>'+
+   '<div class="ptitle">شوفي صور توتي</div>'+
    '<div style="font-size:16px;font-weight:800;color:#B0607E">كل ما تخلصي مغامرة تاخدي نجمة ⭐</div>'+
    '<div class="grid">'+g+'</div>'+
    '<svg viewBox="0 0 300 46" width="268" height="42" aria-hidden="true" style="margin-top:6px">'+flower(22,26,'#FF9BC2')+flower(96,26,'#FFD34E')+flower(204,26,'#A6E0FF')+flower(278,26,'#FFB3D1')+'</svg>'+
@@ -1063,7 +1069,7 @@ SCENES.color={html:function(S){
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="#EAF6FF"/>'+
-   '<text x="180" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">زي بعض؟</text>'+
+   '<text x="180" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">طابقي اللون</text>'+
    '<rect x="66" y="200" width="228" height="228" rx="30" fill="#fff"/>'+
    artImg(COL.target,84,218,192,192,'')+
    ans+
@@ -1100,7 +1106,7 @@ SCENES.missing={html:function(S){
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="#FFF3F8"/>'+
-   '<text x="180" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#E0508A">مين الناقص؟</text>'+
+   '<text x="180" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#E0508A">دوري على الناقص</text>'+
    row+
    '<text x="180" y="470" text-anchor="middle" font-size="30" font-weight="900" fill="#C79BAF">؟</text>'+
    ans+
@@ -1527,13 +1533,13 @@ SCENES.maze={html:function(S){
    '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="#EAF7E4"/>'+
    '<rect x="'+(ox-16)+'" y="'+(oy-16)+'" width="'+(MZ_C*cw+32)+'" height="'+(MZ_R*ch+32)+'" rx="26" fill="#DFF3D0"/>'+
-   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#3E8B4A">المتاهة</text>'+
+   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#3E8B4A">وصّلي توتي</text>'+
    ''+
    walls+fam+
    '<circle cx="'+sC[0]+'" cy="'+sC[1]+'" r="21" fill="#FFF4D6" opacity=".8"/>'+
    '<g id="mzToon" style="transition:transform .17s ease-out;transform:translate('+sC[0]+'px,'+sC[1]+'px)">'+
      '<image data-anim="breathe blink" href="'+IMG.tooti+'" x="-11" y="-21" width="22" height="42" preserveAspectRatio="xMidYMid meet"/></g>'+
-   butterfly(16,700,'#FFD34E','fly1')+butterfly(322,152,'#FF8FB8','fly2')+flower(28,540,'#FF9BC2')+flower(328,436,'#FFD34E')+
+   butterfly(32,688,'#FFD34E','fly1')+butterfly(312,152,'#FF8FB8','fly2')+flower(40,540,'#FF9BC2')+flower(310,436,'#FFD34E')+
    '</svg>'+
    '</div>';
 },after:function(S){
@@ -1638,7 +1644,7 @@ SCENES.hw={html:function(S){
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="#FDF3E3"/>'+
    '<rect x="0" y="600" width="360" height="140" fill="#F6E3C6"/>'+
-   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#C97B3C">واجب الحضانة</text>'+
+   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#C97B3C">حلّي الواجب</text>'+
    '<text x="180" y="172" text-anchor="middle" font-size="18" font-weight="800" fill="#D3A46E">'+(HW.won?'خلصتي الواجب':'حلّي ٤ أسئلة')+'</text>'+
    '<rect x="34" y="'+cardY+'" width="292" height="'+cardH+'" rx="26" fill="#fff" stroke="#F0DCC0" stroke-width="5"/>'+
    '<rect x="34" y="'+cardY+'" width="292" height="18" rx="9" fill="#FFE0EF" opacity=".7"/>'+
@@ -1675,26 +1681,45 @@ const BF_ITEMS=[
  {n:'موزة',k:'banana',art:'<path d="M-16 -8q16 -14 32 3q-12 16 -32 -3z" fill="#FFE066" stroke="#E8C23A" stroke-width="2.5"/>'},
  {n:'توت',k:'berry',art:'<circle r="7" fill="#B23A6B"/><circle cx="9" cy="4" r="7" fill="#C9457A"/><circle cx="2" cy="10" r="7" fill="#A62F60"/><path d="M-2 -8l4 -7 4 7z" fill="#6FBF73"/>'}
 ];
-const BF_SPOT=[[100,612],[202,612],[100,646],[202,646]];
+const BF_SPOT=[[84,606],[176,606],[84,640],[176,640]];
 const BF={eaten:[],milk:false,won:false};
 function bfChew(){ try{ tone(190,.07,'sine',.05,0,700); tone(150,.08,'sine',.045,.09,600); }catch(e){} }
 function bfGulp(){ try{ tone(260,.1,'sine',.05,0,900); tone(180,.12,'sine',.045,.1,500); }catch(e){} }
+function bfGlass(x,y){
+  return '<g transform="translate('+x+','+y+')">'+
+   '<path d="M-27 -102 L-21 -2 Q-21 5 -14 5 H14 Q21 5 21 -2 L27 -102 Z" fill="#F4FBFF" stroke="#BFE0F2" stroke-width="3" stroke-linejoin="round"/>'+
+   '<path d="M-25 -66 L-20 -3 Q-20 2 -14 2 H14 Q20 2 20 -3 L25 -66 Z" fill="#FFFFFF"/>'+
+   '<ellipse cx="0" cy="-102" rx="27" ry="6.5" fill="#FFFFFF" stroke="#BFE0F2" stroke-width="3"/>'+
+   '<ellipse cx="0" cy="-66" rx="24" ry="5" fill="#EAF6FF"/>'+
+   '<path d="M-16 -92 L-11 -18" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".95"/>'+
+   '</g>';
+}
+function bfCake(x,y){
+  return '<g transform="translate('+x+','+y+')">'+
+   '<ellipse cx="0" cy="0" rx="56" ry="13" fill="#FFFFFF" stroke="#E4D6E0" stroke-width="3"/>'+
+   '<path d="M-32 -16 L-28 -58 Q0 -64 28 -58 L32 -16 Q0 -8 -32 -16 Z" fill="#FFE0AE"/>'+
+   '<path d="M-31 -40 Q0 -34 31 -40 L30 -30 Q0 -24 -30 -30 Z" fill="#FF9BC2"/>'+
+   '<path d="M-28 -58 Q0 -64 28 -58 L31 -46 Q0 -40 -31 -46 Z" fill="#FFC2DB"/>'+
+   '<path d="M-28 -58 Q0 -64 28 -58 Q0 -52 -28 -58 Z" fill="#FFF3F8"/>'+
+   '<circle cx="0" cy="-66" r="6" fill="#FF3D6E"/>'+
+   '</g>';
+}
 SCENES.bf={html:function(S){
-  let plate='<ellipse cx="150" cy="626" rx="106" ry="36" fill="#EAF1F6"/><ellipse cx="150" cy="626" rx="88" ry="27" fill="#fff"/>';
+  let plate='<ellipse cx="128" cy="622" rx="86" ry="29" fill="#EAF1F6"/><ellipse cx="128" cy="622" rx="71" ry="21" fill="#fff"/>';
   let food='';
   if(!BF.milk && !BF.won){
     for(let i=0;i<BF_ITEMS.length;i++){
       if(BF.eaten.indexOf(i)>=0) continue;
-      food+='<g class="tap" data-act="bite" data-id="'+i+'" transform="translate('+BF_SPOT[i][0]+','+BF_SPOT[i][1]+')">'+artImg(BF_ITEMS[i].k,-31,-31,62,62,BF_ITEMS[i].art)+'</g>';
+      food+='<g class="tap" data-act="bite" data-id="'+i+'" transform="translate('+BF_SPOT[i][0]+','+BF_SPOT[i][1]+')">'+cdImg(BF_ITEMS[i].k,-31,-31,62,62)+'</g>';
     }
   }
   if(BF.won){
-    food='<g transform="translate(180,404)">'+artImg('cake',-84,-64,168,128,'<g transform="scale(2.1)"><rect x="-26" y="-6" width="52" height="30" rx="8" fill="#FFD9E8"/><rect x="-26" y="-16" width="52" height="12" rx="6" fill="#FFF3F8"/><path d="M-26 -4h52v6h-52z" fill="#FF9BC2"/></g>')+'</g>';
+    food=bfCake(128,600);
   } else if(BF.milk){
-    food='<g class="tap" data-act="milk" transform="translate(150,606)">'+artImg('milk',-58,-96,116,180,'<rect x="-34" y="-58" width="68" height="112" rx="12" fill="#EAF6FF" stroke="#BFE0F2" stroke-width="4"/><rect x="-29" y="-6" width="58" height="56" rx="8" fill="#FFFDF5"/>')+'</g>';
+    food='<g class="tap" data-act="milk">'+bfGlass(128,604)+'</g>';
   }
   const cheer=BF.won?'<text x="180" y="236" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">برافو عليكي يا توتي!</text><text x="180" y="268" text-anchor="middle" font-size="18" font-weight="800" fill="#B98AA0">فطارك خلص، وخدتي نجمة</text>':'';
-  const hint=BF.won?'':(BF.milk?'<text x="150" y="742" text-anchor="middle" font-size="18" font-weight="900" fill="#8A5B3B">اشربي اللبن</text>':'');
+  const hint=BF.won?'':(BF.milk?'<text x="180" y="700" text-anchor="middle" font-size="19" font-weight="900" fill="#8A5B3B">اشربي اللبن</text>':'');
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="#FFF6EA"/>'+
    '<rect x="0" y="556" width="360" height="184" fill="#F3DCC0"/>'+
@@ -1702,12 +1727,12 @@ SCENES.bf={html:function(S){
    '<path d="M40 300h140" stroke="#E8C9A6" stroke-width="6" stroke-linecap="round"/>'+
    '<g transform="translate(66,282)"><rect x="-9" y="-4" width="18" height="20" rx="4" fill="#E8A87C"/><path d="M0 -4c0 -12 -10 -13 -10 -22 8 1 10 9 10 22z" fill="#6FBF73"/><path d="M0 -4c0 -10 9 -12 9 -20 -7 1 -9 8 -9 20z" fill="#8FD694"/></g>'+
    '<g transform="translate(116,286)"><rect x="-11" y="-2" width="22" height="16" rx="5" fill="#C7A6F5"/><circle cx="0" cy="-10" r="7" fill="#FF9BC2"/></g>'+
-   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#C97B3C">يلا نفطر</text>'+
+   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#C97B3C">فطّري توتي</text>'+
    cheer+
-   '<g id="bfToon" style="transition:transform .18s ease-out;transform:translate(276px,478px)">'+
+   '<g id="bfToon" style="transition:transform .18s ease-out;transform:translate(282px,478px)">'+
      '<image data-anim="breathe blink" href="'+IMG.tooti+'" x="-66" y="-122" width="132" height="245" preserveAspectRatio="xMidYMid meet"/></g>'+
    plate+food+hint+
-   flower(330,690,'#FF9BC2')+flower(44,706,'#FFD34E')+
+   flower(312,688,'#FF9BC2')+flower(52,700,'#FFD34E')+
    '</svg>';
 },after:function(S){
   setTimeout(function(){ sayOnce('يلا نفطر'); },150);
@@ -1718,13 +1743,13 @@ ACTS.bite=function(t){
   const g=t; const m=g.getAttribute('transform')||'';
   const mm=m.match(/translate\(([-\d.]+),([-\d.]+)\)/);
   if(mm){
-    g.setAttribute('style','transition:transform .3s ease-in;transform:translate(278px,360px) scale(.45)');
+    g.setAttribute('style','transition:transform .3s ease-in;transform:translate(262px,352px) scale(.45)');
   }
   try{ sPop(); }catch(e){}
   setTimeout(function(){
     BF.eaten.push(i); bfChew();
     const toon=document.getElementById('bfToon');
-    if(toon){ toon.style.transform='translate(276px,478px) scale(1.07)'; setTimeout(function(){ if(toon) toon.style.transform='translate(276px,478px) scale(1)'; },200); }
+    if(toon){ toon.style.transform='translate(282px,478px) scale(1.07)'; setTimeout(function(){ if(toon) toon.style.transform='translate(282px,478px) scale(1)'; },200); }
     if(BF.eaten.length>=BF_ITEMS.length){ BF.milk=true; }
     render();
   },300);
@@ -1749,7 +1774,7 @@ const FIND_ITEMS=[
  {n:'كورة',k:'ball',spot:3,art:'<circle r="16" fill="#fff" stroke="#333" stroke-width="2.5"/><path d="M0 -16l6 10h-12z" fill="#333"/><path d="M-16 4l6 -6M16 4l-6 -6" stroke="#333" stroke-width="2.5"/>'},
  {n:'دبدوب',k:'teddy',spot:4,art:'<circle cy="2" r="15" fill="#B98A5E"/><circle cx="-11" cy="-11" r="7" fill="#B98A5E"/><circle cx="11" cy="-11" r="7" fill="#B98A5E"/><circle cx="-5" cy="0" r="2.4" fill="#3B2417"/><circle cx="5" cy="0" r="2.4" fill="#3B2417"/><circle cy="6" r="2" fill="#3B2417"/>'}
 ];
-const FIND_SPOTS=[[62,470],[150,505],[232,455],[300,500],[96,560],[196,556],[286,566],[40,520]];
+const FIND_SPOTS=[[62,470],[150,505],[232,455],[296,500],[96,560],[196,556],[286,566],[50,520]];
 let FIND_NOW=[];
 function findNew(){
   const pool=FIND_ITEMS.slice();
@@ -1790,14 +1815,14 @@ SCENES.find={html:function(S){
   '<rect x="196" y="500" width="150" height="8" fill="#C98A5B"/><circle cx="250" cy="470" r="4" fill="#8A5B3B"/>'+
   '<ellipse cx="180" cy="612" rx="150" ry="34" fill="#F2D6B8"/>'+
   objs+tray+
-  '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">الشنطة الضايعة</text>'+
+  '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">لمّي الحاجات</text>'+
   '<g transform="translate(320,660)"><rect x="-26" y="-24" width="52" height="48" rx="10" fill="#5FB0E8" opacity=".35"/>'+
   '<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="900" fill="#2B7BB0">'+got.length+'/'+FIND_NOW.length+'</text></g>'+
   '<ellipse cx="180" cy="612" rx="150" ry="34" fill="none" stroke="#E8B98C" stroke-width="3" stroke-dasharray="10 8" opacity=".55"/>'+
   '<g transform="translate(258,566)"><rect x="-13" y="6" width="26" height="24" rx="6" fill="#E07A5F"/><path d="M0 6c0 -16 -14 -18 -14 -30 10 2 14 12 14 30z" fill="#6FBF73"/><path d="M0 6c0 -14 12 -16 12 -28 -9 2 -12 11 -12 28z" fill="#8FD694"/></g>'+
   butterfly(300,240,'#FFD34E','fly1')+flower(50,660,'#FF9BC2')+flower(120,690,'#FFD34E')+flower(236,700,'#A6E0FF')+flower(308,714,'#FFB3D1')+
   '</svg>';
-},after:function(S){ setTimeout(function(){ sayOnce('الشنطة ضايعة، دوّري عليها'); },150); }};
+},after:function(S){ setTimeout(function(){ sayOnce('لمّي الحاجات اللي في الأوضة'); },150); }};
 ACTS.look=function(t){
   const i=+t.getAttribute('data-id'); S.done.got=S.done.got||[];
   if(S.done.got.indexOf(i)>=0){ sPop(); return; }
@@ -1813,11 +1838,11 @@ SCENES.food={html:function(S){
   const given=S.done.given||[]; const sel=S.done.sel;
   let fr='';
   FRIENDS.forEach(function(f,i){
-    const x=62+i*118;
-    fr+='<g data-act="give" data-id="'+i+'" class="tap"><circle cx="'+x+'" cy="300" r="56" fill="'+(given.indexOf(i)>=0?'#C8F0C0':'#fff')+'" opacity=".9"/>'+
+    const x=76+i*104;
+    fr+='<g data-act="give" data-id="'+i+'" class="tap"><circle cx="'+x+'" cy="300" r="52" fill="'+(given.indexOf(i)>=0?'#C8F0C0':'#fff')+'" opacity=".9"/>'+
       '<image href="'+IMG[f.k]+'" x="'+(x-40)+'" y="252" width="80" height="112" preserveAspectRatio="xMidYMid meet"/>'+
       (given.indexOf(i)>=0?'<text x="'+x+'" y="404" text-anchor="middle" font-size="24">✓</text>':'<g transform="translate('+x+',404)">'+artImg(FOODS[S.done.__map[i]].k,-30,-30,60,60,'')+'</g>')+
-      '<circle cx="'+x+'" cy="330" r="66" fill="transparent"/></g>';
+      '<circle cx="'+x+'" cy="330" r="56" fill="transparent"/></g>';
   });
   let fd='';
   FOODS.forEach(function(f,i){
@@ -1830,7 +1855,7 @@ SCENES.food={html:function(S){
   '<defs><linearGradient id="mk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3D6"/><stop offset="1" stop-color="#FFE7C7"/></linearGradient></defs>'+
   '<rect width="360" height="740" fill="url(#mk)"/><rect x="0" y="470" width="360" height="270" fill="#F2D6B8"/>'+
   '<path d="M0 480h360l-14 40H14z" fill="#F07A6A"/><path d="M14 520h332l-12 34H26z" fill="#FF9B8A" opacity=".7"/>'+
-  '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">وصّلي الأكل لأصحابه</text>'+
+  '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">وزّعي الأكل</text>'+
   fr+fd+
   butterfly(40,200,'#FF8FB8','fly2')+butterfly(320,220,'#A6E0FF','fly1')+
   '</svg>';
@@ -1905,11 +1930,11 @@ SCENES.memory={html:function(S){
       (show?'<img src="'+IMG[c.k]+'">':'<svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="18" fill="#FFD1E8"/><text x="20" y="28" text-anchor="middle" font-size="23" font-weight="900" fill="#E0508A">؟</text></svg>')+'</div>';
   });
   return '<div class="panel" style="background:linear-gradient(180deg,#FFF6E9,#FFE9D6)">'+
-   '<div class="ptitle">ذاكرة العيلة</div>'+
+   '<div class="ptitle">اقلبي الكروت</div>'+
    '<div class="mem">'+g+'</div>'+
    '<img src="'+IMG.tooti+'" alt="" draggable="false" style="height:132px;margin-top:14px;animation:idleb 3.4s ease-in-out infinite">'+
    '<svg viewBox="0 0 300 46" width="250" height="38" aria-hidden="true" style="margin-top:2px">'+flower(26,26,'#FF9BC2')+flower(150,26,'#FFD34E')+flower(274,26,'#A6E0FF')+'</svg>'+
-   '<div style="font-size:16px;font-weight:800;color:#B4701F;margin-top:auto;margin-bottom:44px">لقيتي '+((S.done.pairs||0))+' من ٢</div></div>';
+   '<div style="font-size:16px;font-weight:800;color:#B4701F;margin-top:auto;margin-bottom:44px">لقيتي '+String(S.done.pairs||0).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];})+' من ٢</div></div>';
 },after:function(S){ setTimeout(function(){ sayOnce('اقلبي كارتين زي بعض'); },150); }};
 let memLock=false, memOpen=[];
 ACTS.flip=function(t){
@@ -1937,6 +1962,22 @@ const STEPS=[
  {n:'أفطر',k:'bread',art:'<ellipse rx="20" ry="12" fill="#E8B86A"/><ellipse rx="13" ry="7" fill="#F5D9A8"/>'},
  {n:'أروح الحضانة',k:'bag',art:'<rect x="-18" y="-14" width="36" height="28" rx="6" fill="#5FB0E8"/><rect x="-18" y="-14" width="36" height="9" rx="4" fill="#4A9BD4"/>'},
 ];
+let _mtx=null;
+function txtW(s,fs,weight){
+  if(!_mtx){ const c=document.createElement('canvas'); _mtx=c.getContext('2d'); }
+  _mtx.font=(weight||900)+' '+fs+'px '+getComputedStyle(document.body).fontFamily;
+  return _mtx.measureText(String(s)).width;
+}
+function fitLines(s,maxW,base,weight,maxLines){
+  const words=String(s).split(/\s+/); const ml=maxLines||2;
+  function pack(fs){ const out=[]; let cur='';
+    words.forEach(function(w){ const t=cur?cur+' '+w:w;
+      if(!cur||txtW(t,fs,weight)<=maxW){ cur=t; } else { out.push(cur); cur=w; } });
+    if(cur) out.push(cur); return out; }
+  let fs=base, arr=pack(fs);
+  while(fs>8.5 && (arr.length>ml || arr.some(function(l){ return txtW(l,fs,weight)>maxW; }))){ fs-=0.5; arr=pack(fs); }
+  return {arr:arr.slice(0,ml), fs:+fs.toFixed(1)};
+}
 SCENES.order={html:function(S){
   const placed=S.done.placed||[];
   let slots='';
@@ -1944,16 +1985,21 @@ SCENES.order={html:function(S){
     const x=88+i*92;
     const pi=placed[i];
     slots+='<g><rect x="'+(x-36)+'" y="250" width="72" height="82" rx="14" fill="'+(pi!=null?'#FFF6E9':'#ffffff')+'" stroke="#E8D5B5" stroke-width="3"/>'+
-     '<text x="'+x+'" y="238" text-anchor="middle" font-size="18" font-weight="900" fill="#B4701F">'+['١','٢','٣'][i]+'</text>'+
+     '<text x="'+x+'" y="240" text-anchor="middle" font-size="22" font-weight="900" fill="#B4701F">'+['١','٢','٣'][i]+'</text>'+
      (pi!=null?'<g transform="translate('+x+',291)">'+artImg(STEPS[pi].k,-30,-30,60,60,STEPS[pi].art)+'</g>':'')+'</g>';
   }
   let cards='';
   STEPS.forEach(function(s,i){
     if(placed.indexOf(i)>=0) return;
     const x=118+(i%2)*124, y=430+Math.floor(i/2)*118;
+    const fit=fitLines(s.n,104,13,900,2);
+    let lbl='';
+    fit.arr.forEach(function(ln,li){
+      const ly=(fit.arr.length>1? y+25+li*14 : y+36);
+      lbl+='<text x="'+x+'" y="'+ly+'" text-anchor="middle" font-size="'+fit.fs+'" font-weight="900" fill="#8A5B3B">'+ln+'</text>';
+    });
     cards+='<g data-act="step" data-id="'+i+'" class="tap"><rect x="'+(x-59)+'" y="'+(y-48)+'" width="118" height="96" rx="16" fill="#fff" stroke="#FFD1E8" stroke-width="3"/>'+
-     '<g transform="translate('+x+','+(y-10)+')">'+artImg(s.k,-30,-30,60,60,s.art)+'</g>'+
-     '<text x="'+x+'" y="'+(y+34)+'" text-anchor="middle" font-size="12" font-weight="900" fill="#8A5B3B">'+s.n+'</text></g>';
+     '<g transform="translate('+x+','+(y-14)+')">'+artImg(s.k,-27,-27,54,54,s.art)+'</g>'+lbl+'</g>';
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
   '<rect width="360" height="740" fill="#EAF6FF"/><rect x="0" y="640" width="360" height="100" fill="#CFE9F7"/>'+
@@ -1961,7 +2007,7 @@ SCENES.order={html:function(S){
   '<circle cx="180" cy="700" r="0" fill="none"/>'+
   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">رتّبي يومك</text>'+
   slots+cards+
-  butterfly(292,700,'#FFD34E','fly2')+flower(40,660,'#FFD34E')+flower(320,672,'#FF9BC2')+
+  butterfly(292,706,'#FFD34E','fly2')+flower(40,690,'#FFD34E')+flower(320,698,'#FF9BC2')+
   '</svg>';
 },after:function(S){ setTimeout(function(){ sayOnce('رتّبي يومك من الصبح'); },150); }};
 ACTS.step=function(t){
@@ -1996,14 +2042,13 @@ ACTS.step=function(t){
 </style>
 <script>
 const SONGS={
- tooti:{title:'غنّي لتوتي',lines:[
+ tooti:{title:'غنّي الترنيمة',lines:[
   'توتي توتي يا قمر','توتي توتي أحلى خبر',
   'صباح الخير يا توتي','الشمس طلعت قومي بدري',
   'لبن وبسكوتة وجبنة','فطار توتي يبقى حلو',
   'بابا مينا ماسك إيدي','رايحين الحضانة سوا',
   'واحد اتنين تلاتة أربعة','أصحاب توتي كلهم هنا',
   'چوچو بتنادي ولولي بتضحك','توتي بتحضنها وتبوسها',
-  'يوم الجمعة نروح الكنيسة','مدارس الأحد وترنيمة حلوة',
   'توتي توتي يا قمر','توتي توتي أحلى خبر']},
  hymn:{title:'ترنيمة مدارس الأحد',get lines(){return HYMN_LINES;}}
 };
