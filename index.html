@@ -1222,14 +1222,14 @@ SCENES.color={html:function(S){
   let ans='';
   COL.opts.forEach(function(k,i){
     const x=76+i*104;
-    ans+='<g data-act="col" data-id="'+k+'" class="tap">'+artImg(k,x-46,554,92,92,'')+
+    ans+='<g data-act="col" data-id="'+k+'" class="tap">'+itemArt(k,x-46,554,92,92,'')+
       '<rect x="'+(x-48)+'" y="552" width="96" height="96" rx="20" fill="none" stroke="#FFD9A8" stroke-width="4"/></g>';
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="#EAF6FF"/>'+
    '<text x="180" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">طابقي اللون</text>'+
    '<rect x="66" y="200" width="228" height="228" rx="30" fill="#fff"/>'+
-   artImg(COL.target,84,218,192,192,'')+
+   itemArt(COL.target,84,218,192,192,'')+
    ans+
    '</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
@@ -1324,7 +1324,7 @@ function hFit(k,size,s){
 }
 function hItemSvg(k,size){
   if(DRAWN[k]) return hFit(k,size,80);
-  return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'">'+artImg(k,4,4,92,92,'')+'</svg>';
+  return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'">'+itemArt(k,4,4,92,92,'')+'</svg>';
 }
 function hTargetSvg(t,size){
   if(t==='tooti') return '<svg viewBox="0 0 120 210" width="'+(size*0.6)+'" height="'+size+'"><image href="'+IMG.tooti+'" x="0" y="0" width="120" height="210" preserveAspectRatio="xMidYMid meet"/></svg>';
@@ -1600,7 +1600,7 @@ SCENES.balloon={html:function(S){
     b+='<div class="bl" data-act="bal" data-id="'+i+'" style="left:'+p[0]+'%;top:'+p[1]+'%;background:'+BAL.cols[i]+';animation-delay:'+(i*.4).toFixed(1)+'s"></div>';
   }
   return '<div class="blwrap">'+b+
-    '<div class="balitem" id="balitem"><svg viewBox="0 0 200 200" width="200" height="200">'+artImg(BAL.item,0,0,200,200,'')+'</svg></div>'+
+    '<div class="balitem" id="balitem"><svg viewBox="0 0 200 200" width="200" height="200">'+itemArt(BAL.item,0,0,200,200,'')+'</svg></div>'+
     '</div>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.bal=function(t){
@@ -1766,11 +1766,11 @@ function hwArt(q){
     for(let i=0;i<q.n;i++){
       const r=Math.floor(i/cols), c=i%cols;
       const x=cx+(c-(cols-1)/2)*104, y=(cy-40)+r*104;
-      a+=artImg('berry',x-44,y-44,88,88,'');
+      a+=itemArt('berry',x-44,y-44,88,88,'');
     }
     return a;
   }
-  if(q.t==='same') return artImg(q.k,cx-88,cy-88,176,176,'');
+  if(q.t==='same') return itemArt(q.k,cx-88,cy-88,176,176,'');
   return '<text x="'+cx+'" y="'+(cy+30)+'" text-anchor="middle" font-size="110" font-weight="900" fill="#5FB0E8">'+q.k+'</text>';
 }
 SCENES.hw={html:function(S){
@@ -1796,7 +1796,7 @@ SCENES.hw={html:function(S){
     for(let i=0;i<3;i++){
       const v=q.opts[i]; let inner;
       if(q.t==='count') inner='<text x="'+xs[i]+'" y="562" text-anchor="middle" font-size="44" font-weight="900" fill="#E07A5F">'+hwDigit(v)+'</text>';
-      else if(q.t==='same') inner=artImg(v,xs[i]-42,512,84,84,'');
+      else if(q.t==='same') inner=itemArt(v,xs[i]-42,512,84,84,'');
       else inner='<text x="'+xs[i]+'" y="566" text-anchor="middle" font-size="44" font-weight="900" fill="#2B7BB0">'+v+'</text>';
       ans+='<g data-act="hwAns" data-id="'+i+'"><rect x="'+(xs[i]-48)+'" y="514" width="96" height="84" rx="20" fill="#FFF6E6" stroke="#FFD9A8" stroke-width="4"/>'+inner+'</g>';
     }
@@ -2201,7 +2201,7 @@ SCENES.order={html:function(S){
     const pi=placed[i];
     slots+='<g><rect x="'+(x-36)+'" y="250" width="72" height="82" rx="14" fill="'+(pi!=null?'#FFF6E9':'#ffffff')+'" stroke="#E8D5B5" stroke-width="3"/>'+
      '<text x="'+x+'" y="240" text-anchor="middle" font-size="22" font-weight="900" fill="#B4701F">'+['١','٢','٣'][i]+'</text>'+
-     (pi!=null?'<g transform="translate('+x+',291)">'+artImg(STEPS[pi].k,-30,-30,60,60,STEPS[pi].art)+'</g>':'')+'</g>';
+     (pi!=null?'<g transform="translate('+x+',291)">'+itemArt(STEPS[pi].k,-30,-30,60,60,STEPS[pi].art)+'</g>':'')+'</g>';
   }
   let cards='';
   STEPS.forEach(function(s,i){
@@ -2214,7 +2214,7 @@ SCENES.order={html:function(S){
       lbl+='<text x="'+x+'" y="'+ly+'" text-anchor="middle" font-size="'+fit.fs+'" font-weight="900" fill="#8A5B3B">'+ln+'</text>';
     });
     cards+='<g data-act="step" data-id="'+i+'" class="tap"><rect x="'+(x-59)+'" y="'+(y-48)+'" width="118" height="96" rx="16" fill="#fff" stroke="#FFD1E8" stroke-width="3"/>'+
-     '<g transform="translate('+x+','+(y-14)+')">'+artImg(s.k,-27,-27,54,54,s.art)+'</g>'+lbl+'</g>';
+     '<g transform="translate('+x+','+(y-14)+')">'+itemArt(s.k,-27,-27,54,54,s.art)+'</g>'+lbl+'</g>';
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
   '<rect width="360" height="740" fill="#EAF6FF"/><rect x="0" y="640" width="360" height="100" fill="#CFE9F7"/>'+
