@@ -173,6 +173,7 @@ html,body{overflow:hidden}
   padding:calc(104px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,#FFE9F3,#FFF7EC)}
 .famtitle{font-size:26px;font-weight:900;color:#E0508A}
+.famhint{font-size:14px;font-weight:800;color:#C79BAF;min-height:18px;text-align:center}
 .famdeco{display:block;margin-bottom:-8px;opacity:.95}
 .famgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:326px}
 .famcard{background:#fff;border-radius:20px;padding:5px 5px 3px;box-shadow:0 3px 10px rgba(0,0,0,.10);
@@ -822,11 +823,12 @@ SCENES.family={html:function(){
   });
   return '<div class="famwrap fade">'+
     '<svg class="famdeco" viewBox="0 0 300 46" width="272" height="42" aria-hidden="true">'+flower(20,26,'#FF9BC2')+flower(150,26,'#FFD34E')+flower(280,26,'#A6E0FF')+'</svg>'+
-    '<div class="famtitle">ارقصي مع العيلة</div><div class="famgrid">'+g+'</div>'+
+    '<div class="famtitle">ارقصي مع العيلة</div><div class="famhint" id="famhint"></div><div class="famgrid">'+g+'</div>'+
     '<button class="btn gold" data-act="dance" id="danceBtn" style="padding:12px 22px;font-size:17px">ارقصي مع العيلة</button></div>';
-},after:function(){ setNext(true); },next:function(){ go('map'); }};
+},after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.family=function(){ sPop(); go('family'); };
 ACTS.fam=function(t){
+  const hh=document.getElementById('famhint');
   const id=t.getAttribute('data-id');
   if(S.dance){ famDanceTap(id); return; }
   const img=t.querySelector('img'); if(img) laughAt(img);
@@ -837,6 +839,7 @@ ACTS.fam=function(t){
   else { cardAnim('tooti','spinS',1000); if(hh)hh.textContent='توتي بترقص وتضحك'; }
 };
 function famDanceTap(id){
+  const hh=document.getElementById('famhint');
   S.danceCount=(S.danceCount||0)+1;
   const c=famCard(id); const img=c?c.querySelector('img'):null;
   if(img) laughAt(img);
@@ -852,6 +855,7 @@ function famDanceTap(id){
     if(hh) hh.textContent='برافو عليكي يا توتي! رقصتي مع العيلة';
     const db=document.getElementById('danceBtn'); if(db){ db.textContent='تاني'; db.setAttribute('data-act','dance'); db.style.display=''; }
     winLine();
+    setNext(true);          // manual only: shows the next button, no auto jump
   }
 }
 ACTS.dance=function(){
