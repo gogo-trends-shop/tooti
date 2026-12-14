@@ -311,12 +311,38 @@ function laughAt(el){
 function laughAny(){ const i=stage.querySelector('img.charimg'); if(i) laughAt(i); }
 
 /* ---------- audio: voice sprite + music ---------- */
-const VOICE_SRC='voice/tooti-voice.mp3';
-const VOICE_MAP={};
+/* one mp3 per line lives in audio/<file>.mp3 ; if the file is missing we fall back to the browser voice */
+const LINE_FILE={
+ 'أهلاً بيكي في عالم توتي':'hello',
+ 'توتي تايهة، وصّليها لماما وبابا':'maze',
+ 'يلا نحل الواجب':'hw',
+ 'يلا نفطر':'bf',
+ 'لمّي الحاجات اللي في الأوضة':'find',
+ 'اختاري الأكل الأول':'food',
+ 'قلوب مخبية في البحر':'hearts',
+ 'اقلبي كارتين زي بعض':'memory',
+ 'رتّبي يومك من الصبح':'order',
+ 'برافو عليكي يا توتي!':'win1',
+ 'شاطرة يا توتي!':'win2',
+ 'جهّزي الأكل مع ماما':'help',
+ 'كاندي! يلا نلعب':'candy',
+ 'دي عيلتنا الحلوة':'family',
+ 'شوفي صور توتي':'album',
+ 'يلا نغني مع بعض':'song',
+ 'عدّي الحاجات معايا':'count',
+ 'طابقي اللون':'color',
+ 'دوري على الناقص':'missing',
+ 'فرقعي البلالين':'balloon',
+ 'رتّبي الأصداف على الرمل':'shells',
+ 'إيه الجمال دا!':'win3'
+};
+const AUDIO_DIR='audio/';
+const BADF={};
 const MUSIC={hw:'music/3-order.mp3',bf:'music/4-food.mp3',map:'music/1-map.mp3',find:'music/2-find.mp3',order:'music/3-order.mp3',food:'music/4-food.mp3',hearts:'music/5-hearts.mp3',memory:'music/6-memory.mp3'};
 let vA=null,vTimer=null,sayUntil=0,mEl=null,mKey=null,mFade=null,clapEl=null;
 const SAY_LAST={};const SAID_ONCE={};
 function sayOnce(t){ if(SAID_ONCE[t]) return; SAID_ONCE[t]=1; say(t,{nocap:true}); }
+const SCENE_LINE={help:'جهّزي الأكل مع ماما',candy:'كاندي! يلا نلعب',family:'دي عيلتنا الحلوة',album:'شوفي صور توتي',song:'يلا نغني مع بعض',count:'عدّي الحاجات معايا',color:'طابقي اللون',missing:'دوري على الناقص',balloon:'فرقعي البلالين',shells:'رتّبي الأصداف على الرمل'};
 const WIN_LINES=['برافو عليكي يا توتي!','شاطرة يا توتي!','إيه الجمال دا!'];
 function placeJumper(j){
   /* put the celebration tooti in the first free gap on the right edge: never over scene text */
@@ -346,26 +372,59 @@ function placeJumper(j){
 }
 function winLine(){ for(var wi=0;wi<WIN_LINES.length;wi++){ var wt=WIN_LINES[wi]; if(!SAID_ONCE[wt]){ SAID_ONCE[wt]=1; say(wt,{nocap:true}); return; } } }
 
-function voiceEl(){ if(vA) return vA; try{ vA=new Audio(); vA.preload='auto'; vA.src=VOICE_SRC; }catch(e){ vA=null; } return vA; }
-function preloadVoice(){ try{ voiceEl(); }catch(e){} }
+function ttsSay(text,o){
+  /* browser voice: only when the mp3 is missing or the device cannot play it */
+  try{
+    if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='ar-EG'; u.rate=(o&&o.rate)||0.95; u.pitch=(o&&o.pitch)||1.15;
+    const vs=speechSynthesis.getVoices()||[];
+    const ar=vs.filter(function(v){ return /^ar/i.test(v.lang||''); })[0];
+    if(ar) u.voice=ar;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function playLine(file,text,o,ms){
+  /* try audio/<file>.mp3 first; fall back to the browser voice on any error */
+  const url=AUDIO_DIR+file+'.mp3';
+  const fb=function(){ ttsSay(text,o); };
+  if(BADF[url]){ fb(); return; }
+  let settled=false;
+  try{
+    const a=new Audio(url); a.preload='auto';
+    a.addEventListener('error',function(){ if(settled) return; settled=true; BADF[url]=1; fb(); });
+    a.addEventListener('ended',function(){ if(settled) return; settled=true; duck=false; musicDuck(); });
+    const p=a.play();
+    if(p&&p.catch) p.catch(function(){ if(settled) return; settled=true; BADF[url]=1; fb(); });
+  }catch(e){ settled=true; BADF[url]=1; fb(); }
+  if(ms){
+    clearTimeout(vTimer);
+    vTimer=setTimeout(function(){ duck=false; musicDuck(); },ms+200);
+  }
+}
+function preloadVoice(){ try{ const f=LINE_FILE['\u0623\u0647\u0644\u0627\u064b \u0628\u064a\u0643\u064a \u0641\u064a \u0639\u0627\u0644\u0645 \u062a\u0648\u062a\u064a']; if(f&&!BADF[AUDIO_DIR+f+'.mp3']){ const a=new Audio(AUDIO_DIR+f+'.mp3'); a.preload='auto'; } }catch(e){} }
 function say(text,o){
   o=o||{};
   if(!o.nocap) cap(text);
   if(muted) return;
-  const seg=VOICE_MAP[text];
-  if(!seg) return;                      /* no file -> silent, never a robot fallback */
   const now=Date.now();
-  if(SAY_LAST[text] && now-SAY_LAST[text]<20000) return;   /* same line: 20s cooldown */
-  if(now<sayUntil) return;                                 /* don't cut a running line */
-  const a=voiceEl(); if(!a) return;
+  if(!o.force){
+    if(SAY_LAST[text] && now-SAY_LAST[text]<20000) return;   /* same line: 20s cooldown */
+    if(now<sayUntil) return;                                 /* don't cut a running line */
+  }
   SAY_LAST[text]=now;
-  try{ a.currentTime=seg[0]; const p=a.play(); if(p&&p.catch)p.catch(function(){}); }catch(e){}
-  const ms=Math.max(500,(seg[1]||1)*1000);
+  const ms=Math.max(900,(text||'').length*95);
   sayUntil=now+ms; duck=true; musicDuck();
-  clearTimeout(vTimer);
-  vTimer=setTimeout(function(){ try{ a.pause(); }catch(e){} duck=false; musicDuck(); },ms+40);
+  const f=LINE_FILE[text];
+  if(f) playLine(f,text,o,ms);
+  else { ttsSay(text,o); clearTimeout(vTimer); vTimer=setTimeout(function(){ duck=false; musicDuck(); },ms+200); }
 }
-function speak(){ return null; }
+function saySong(i,line){
+  if(muted) return;
+  playLine('song'+(i+1),line,{rate:.95,pitch:1.2},0);
+}
+function speak(t,o){ return say(t,Object.assign({nocap:true,force:true},o||{})); }
 function playFile(){ return false; }
 function musicSet(key){
   if(mKey===key) return;
@@ -620,6 +679,7 @@ function render(){
   stage.firstElementChild&&stage.firstElementChild.classList.add('fade');
   setNext(false); starn.textContent=ST.stars;
   if(f.after) setTimeout(function(){ f.after(S); },60);
+  try{ const sl=SCENE_LINE[S.scene]; if(sl) setTimeout(function(){ sayOnce(sl); },260); }catch(e){}
   try{ animScan(); }catch(e){}
   log('scene',S.scene);
 }
@@ -1043,7 +1103,7 @@ function singStep(){
     heartsAt(50+Math.random()*260,240+Math.random()*280,3);
   }
   try{ sparkle(40+Math.random()*280,180+Math.random()*300,4); }catch(e){}
-  try{ speak(line,{rate:.95,pitch:1.2}); }catch(e){}
+  try{ saySong(SING.idx,line); }catch(e){}
   const dur=1500+line.length*70;
   SING.idx++;
   SING.timer=setTimeout(function(){ if(SING.on&&SING.id===id) singStep(); },dur);
@@ -1186,7 +1246,7 @@ SCENES.missing={html:function(S){
   if(!S.done.__laid){ wmsNew(); S.done.__laid=1; }
   let row='';
   WMS.shown.forEach(function(wi,i){
-    const x=64+i*118;
+    const x=68+i*112;
     row+='<rect x="'+(x-52)+'" y="230" width="104" height="150" rx="18" fill="#fff" stroke="#E8D5B5" stroke-width="3"/>'+
       '<image data-anim="breathe" href="'+IMG[WHO_ALL[wi][0]]+'" x="'+(x-42)+'" y="244" width="84" height="122" preserveAspectRatio="xMidYMid meet"/>';
   });
@@ -1365,7 +1425,7 @@ SCENES.help={html:function(S){
 },next:function(){ go('map'); }};
 
 /* ---------- adventure 14: كاندي توتي (مطابقة الأزواج) ---------- */
-const CD_COLS=4, CD_ROWS=3, CD_CELL=82, CD_GAPX=4, CD_GAPY=34, CD_LEFT=8, CD_TOPY=196;
+const CD_COLS=4, CD_ROWS=3, CD_CELL=80, CD_GAPX=2, CD_GAPY=34, CD_LEFT=17, CD_TOPY=196;
 const CD_POOL=['donut','lolli','star','balloon','teddy','cake','icecream','candy','heart','flower'];
 function cdShape(k,cx,cy,s){
   const r=s/2, h='';
@@ -1486,12 +1546,12 @@ SCENES.candy={html:function(S){
    '<rect width="360" height="740" fill="url(#cdpage)"/>'+
    '<rect x="2" y="168" width="356" height="378" rx="30" fill="url(#cdw)"/>'+
    '<rect x="2" y="168" width="356" height="378" rx="30" fill="none" stroke="#35C6E8" stroke-width="3" opacity=".5"/>'+
-   '<g class="cdbar" transform="translate(10,120)"><rect width="286" height="44" rx="22" fill="#FFFFFF" stroke="#FF8FB8" stroke-width="2.5"/>'+
+   '<g class="cdbar" transform="translate(16,120)"><rect width="286" height="44" rx="22" fill="#FFFFFF" stroke="#FF8FB8" stroke-width="2.5"/>'+
      '<rect x="4" y="4" width="'+(278*prog).toFixed(1)+'" height="36" rx="18" fill="url(#cdFill)"/>'+
      '<text x="143" y="31" text-anchor="middle" font-size="22" font-weight="900" fill="#6B3B57">'+String(CD.score)+'</text></g>'+
    '<g class="cdjar">'+cdJar(316,124)+'</g>'+
    g+
-   '<g class="cdtooti" style="pointer-events:none"><image href="'+IMG.tooti+'" x="266" y="528" width="84" height="146" preserveAspectRatio="xMidYMid meet"/></g>'+
+   '<g class="cdtooti" style="pointer-events:none"><image href="'+IMG.tooti+'" x="254" y="528" width="84" height="146" preserveAspectRatio="xMidYMid meet"/></g>'+
    '</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.cdpair=function(t){
@@ -1683,11 +1743,14 @@ function hwMake(){
   const qs=[];
   let n=2+Math.floor(Math.random()*4);
   let pool=[1,2,3,4,5,6].filter(function(x){return x!==n;});
-  qs.push({t:'count',n:n,opts:hwShuffle([n,hwPick(pool),hwPick(pool.filter(function(x){return x!==n;}))])});
+  const d1=hwPick(pool), d2=hwPick(pool.filter(function(x){return x!==d1;}));
+  qs.push({t:'count',n:n,opts:hwShuffle([n,d1,d2])});
   const fp=hwPick(HW_FRUIT); const fo=HW_FRUIT.filter(function(k){return k!==fp;});
-  qs.push({t:'same',k:fp,opts:hwShuffle([fp,hwPick(fo),hwPick(fo.filter(function(k){return k!==fp;}))])});
+  const f1=hwPick(fo), f2=hwPick(fo.filter(function(k){return k!==f1;}));
+  qs.push({t:'same',k:fp,opts:hwShuffle([fp,f1,f2])});
   const L=hwPick(HW_LET); const lo=HW_LET.filter(function(k){return k!==L;});
-  qs.push({t:'letter',k:L,opts:hwShuffle([L,hwPick(lo),hwPick(lo.filter(function(k){return k!==L;}))])});
+  const l1=hwPick(lo), l2=hwPick(lo.filter(function(k){return k!==l1;}));
+  qs.push({t:'letter',k:L,opts:hwShuffle([L,l1,l2])});
   return hwShuffle(qs);
 }
 function hwArt(q){
@@ -1732,16 +1795,18 @@ SCENES.hw={html:function(S){
       ans+='<g data-act="hwAns" data-id="'+i+'"><rect x="'+(xs[i]-48)+'" y="514" width="96" height="84" rx="20" fill="#FFF6E6" stroke="#FFD9A8" stroke-width="4"/>'+inner+'</g>';
     }
   }
-  const hint=HW.won?'':(HW.bad?'<text x="180" y="504" text-anchor="middle" font-size="20" font-weight="900" fill="#E07A5F">جرّبي تاني</text>':'<text x="180" y="240" text-anchor="middle" font-size="19" font-weight="800" fill="#C9A98A">'+(q.t==='count'?'كام واحدة؟':'زي إيه؟')+'</text>');
+  const sub=HW.won?'خلصتي الواجب':(HW.bad?'جرّبي تاني':(q.t==='count'?'كام واحدة؟':'زي إيه؟'));
+  const subFill=(!HW.won&&HW.bad)?'#E07A5F':'#D3A46E';
+  const hint='';
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="#FDF3E3"/>'+
    '<rect x="0" y="600" width="360" height="140" fill="#F6E3C6"/>'+
    '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#C97B3C">حلّي الواجب</text>'+
-   '<text x="180" y="172" text-anchor="middle" font-size="18" font-weight="800" fill="#D3A46E">'+(HW.won?'خلصتي الواجب':'حلّي ٤ أسئلة')+'</text>'+
+   '<text x="180" y="172" text-anchor="middle" font-size="18" font-weight="800" fill="'+subFill+'">'+sub+'</text>'+
    '<rect x="34" y="'+cardY+'" width="292" height="'+cardH+'" rx="26" fill="#fff" stroke="#F0DCC0" stroke-width="5"/>'+
    '<rect x="34" y="'+cardY+'" width="292" height="18" rx="9" fill="#FFE0EF" opacity=".7"/>'+
    body+hint+ans+
-   '<g transform="translate(306,612)"><image data-anim="breathe blink" href="'+IMG.tooti+'" x="-34" y="-64" width="68" height="126" preserveAspectRatio="xMidYMid meet"/></g>'+
+   '<g transform="translate(56,664)"><image data-anim="breathe blink" href="'+IMG.tooti+'" x="-34" y="-64" width="68" height="126" preserveAspectRatio="xMidYMid meet"/></g>'+
    flower(150,700,'#FF9BC2')+flower(232,706,'#FFD34E')+
    '</svg>';
 },after:function(S){
@@ -1915,8 +1980,8 @@ SCENES.find={html:function(S){
   '<rect x="12" y="170" width="14" height="102" rx="7" fill="#F2A9C4"/><rect x="106" y="170" width="14" height="102" rx="7" fill="#F2A9C4"/>'+
   '<rect x="142" y="194" width="56" height="46" rx="6" fill="#fff" stroke="#D9B48C" stroke-width="4"/>'+
   '<circle cx="158" cy="212" r="7" fill="#FFD34E"/><path d="M146 232l14 -12 10 8 12 -10 6 14z" fill="#8FD3F4"/>'+
-  '<rect x="252" y="250" width="100" height="124" rx="10" fill="#C98A5B"/><rect x="252" y="250" width="100" height="10" rx="5" fill="#B0734A"/>'+
-  '<line x1="302" y1="260" x2="302" y2="374" stroke="#B0734A" stroke-width="3"/><circle cx="294" cy="314" r="4" fill="#FFD34E"/><circle cx="310" cy="314" r="4" fill="#FFD34E"/>'+
+  '<rect x="242" y="250" width="100" height="124" rx="10" fill="#C98A5B"/><rect x="242" y="250" width="100" height="10" rx="5" fill="#B0734A"/>'+
+  '<line x1="292" y1="260" x2="292" y2="374" stroke="#B0734A" stroke-width="3"/><circle cx="284" cy="314" r="4" fill="#FFD34E"/><circle cx="300" cy="314" r="4" fill="#FFD34E"/>'+
   '<circle cx="150" cy="300" r="24" fill="#fff" stroke="#E8C9A6" stroke-width="5"/><circle cx="150" cy="300" r="3" fill="#B4701F"/><path d="M150 284v16h12" stroke="#B4701F" stroke-width="3" fill="none" stroke-linecap="round"/>'+
   '<circle cx="150" cy="360" r="4" fill="#FFE0B2"/><circle cx="196" cy="372" r="4" fill="#FFE0B2"/>'+
   '<rect x="20" y="430" width="150" height="90" rx="12" fill="#C98A5B"/><rect x="20" y="380" width="20" height="140" rx="10" fill="#B0734A"/>'+
@@ -2029,7 +2094,7 @@ SCENES.hearts={html:function(S){
     else if(k==='shell'){ art='<path d="M-16 8a16 16 0 0 1 32 0z" fill="#FFC6DC"/><path d="M0 8V-6M-8 8l2 -12M8 8L6 -4" stroke="#F0A9C6" stroke-width="2"/>'; }
     else if(k==='fish'){ art='<ellipse rx="16" ry="10" fill="#FFB74D"/><path d="M14 0l10 -8v16z" fill="#FF9B3D"/><circle cx="-6" cy="-2" r="2" fill="#3B2417"/>'; }
     else { art=starS(0,0,13,'#FF8FB8'); }
-    sp+='<g data-act="dive" data-id="'+i+'" class="tap" transform="translate('+pt[0]+','+pt[1]+')">'+art+'<circle r="32" fill="transparent"/></g>';
+    sp+='<g data-act="dive" data-id="'+i+'" class="tap" transform="translate('+Math.max(46,Math.min(314,pt[0]))+','+pt[1]+')">'+art+'<circle r="32" fill="transparent"/></g>';
   });
   const found=(S.done.found||0);
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
