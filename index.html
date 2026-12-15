@@ -837,7 +837,10 @@ function paintMute(){ const x=document.getElementById('muteX'), w=document.getEl
   if(!x) return; x.style.display=muted?'block':'none'; w.style.display=muted?'none':'block'; s.setAttribute('fill',muted?'#B9C6CE':'#5FB0E8'); }
 muteBtn.addEventListener('click',function(){ unlock(); muted=!muted; lsSet('tooti_mute',muted); paintMute(); ambLevel();
   if(!muted){ sPop(); melodyStart(); musicSet(S.scene); } else { melodyStop(); musicStop(); try{ if(vA) vA.pause(); }catch(e){} } });
-document.addEventListener('visibilitychange',function(){ try{ ambLevel(); }catch(e){} });
+document.addEventListener('visibilitychange',function(){ try{ ambLevel(); }catch(e){}
+  /* the ambient bed is muted when hidden; the melody has to stop too, or the tune
+     keeps playing over whatever the child switched to */
+  try{ if(document.hidden){ melodyStop(); } else if(!muted){ melodyStart(S.scene); } }catch(e){} });
 paintMute();
 document.getElementById('songBtn').addEventListener('click',function(){ unlock(); singToggle(); });
 document.getElementById('homeBtn').addEventListener('click',function(){ unlock(); sPop(); go('map'); });
@@ -2590,6 +2593,14 @@ function winFlush(){
   var q=WIN_Q; WIN_Q=null;
   (q||[]).forEach(function(f){ try{ f(); }catch(e){} });
 }
+function winCancel(){
+  /* the child left this round: drop the queued transition and any gemila still playing */
+  try{ clearTimeout(WIN_T); }catch(e){}
+  WIN_T=null; WIN_Q=null;
+  try{ if(vA && String(vA.src).indexOf('gemila.mp3')>=0){ vA.pause(); vA=null; voiceEnd(); } }catch(e){}
+}
+var _goWin=go;
+go=function(n,a){ try{ winCancel(); }catch(e){} return _goWin(n,a); };
 function winGemila(){
   try{ if(WIN_Q && WIN_Q.length) winFlush(); }catch(e){}
   WIN_Q=[];
@@ -3013,7 +3024,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<div id="buildTag">v84</div><style>
+<div id="buildTag">v85</div><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-head{text-align:center;line-height:1.35}.nn-mark{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.02em;border-radius:999px;padding:4px 12px;background:#E8DBFF;color:#573993}.nn-head h1{font-size:clamp(23px,6.5vw,31px);margin:7px 0 2px;color:#362252}.nn-head p{font-size:15px;font-weight:800;color:#574467;margin:0;min-height:21px}.nn-body{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);padding-block:6px}.nn-row{display:flex;justify-content:center;align-items:center;gap:8px;width:100%}.nn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:390px}.nn-btn,.nn-tile{position:relative;display:grid;place-items:center;overflow:hidden;min-width:60px;min-height:60px;width:100%;margin:0;border:2px solid #E3D5F4;border-radius:19px;background:#fff;color:#362252;font:inherit;font-weight:900;box-sizing:border-box;padding:4px;flex:1 1 0;box-shadow:0 3px 0 #DDCDED}.nn-btn{cursor:pointer;touch-action:none}.nn-btn:focus-visible{outline:3px solid #563A92;outline-offset:2px}.nn-btn[aria-pressed=true],.nn-btn.nn-selected{border-color:#9258E5;background:#F0E6FF}.nn-good{border-color:#61BA9A!important;background:#E4FBED!important;box-shadow:0 3px 0 #AFE8CB!important}.nn-miss{animation:nn-shake .21s ease-in-out;border-color:#D26392!important}@keyframes nn-shake{30%{transform:translateX(-4px)}65%{transform:translateX(4px)}}.nn-pic{width:100%;height:100%;object-fit:contain;pointer-events:none;min-height:0;border-radius:12px}.nn-card{height:clamp(66px,15vh,135px)}.nn-grid .nn-card{height:clamp(65px,16vh,130px)}.nn-back{background:#AA81E8;color:#fff;font-size:30px;border-color:#976CD4}.nn-art{width:100%;height:min(100%,80px);pointer-events:none;display:grid;place-items:center}.nn-art svg{width:100%;height:100%;max-height:80px;max-width:80px}.nn-emoji{font-size:clamp(32px,9vw,50px);line-height:1;pointer-events:none}.nn-num{font-size:42px;line-height:1}.nn-count{display:flex;align-items:center;gap:12px;padding:7px 16px;border-radius:24px;background:#fff;color:#514373}.nn-dot{display:inline-block;border-radius:50%;width:11px;height:11px;background:#B4A4CD;margin-inline:3px}.nn-dot.on{background:#3EA980}.nn-prompt{font-size:15px;font-weight:800;color:#624989;text-align:center}.nn-smallpic{max-width:145px;height:clamp(63px,12vh,96px)}.nn-preview{flex:0 1 180px;min-height:70px;width:min(100%,190px)}.nn-tiny-tile{height:67px}.nn-gap{color:#775DA0;font-size:32px;border-style:dashed;background:#F8F2FF}.nn-drop{min-height:76px}.nn-ghost{position:fixed!important;z-index:50;pointer-events:none;opacity:.88;transform:translate(-50%,-50%);width:74px;height:74px;box-shadow:0 7px 16px #34214c40}.nn-winlabel{font-weight:900;color:#237657}.nn-face{max-width:180px;max-height:145px;min-height:65px;object-fit:contain;border-radius:20px}.nn-big{font-size:54px}.nn-path{width:min(100%,320px);height:min(100%,330px);min-height:175px;background:white;border-radius:22px;touch-action:none}.nn-svg-target{cursor:pointer}.nn-sort-row .nn-card{height:clamp(61px,13vh,100px)}.nn-cap{font-size:15px;font-weight:900}.nn-target-label{font-size:13px}.nn-gamepic{height:clamp(75px,16vh,140px);width:min(100%,180px)}
