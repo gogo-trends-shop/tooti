@@ -184,8 +184,8 @@ html,body{overflow:hidden}
 .fname{font-size:14px;font-weight:800;color:#8A6B76;margin-top:2px}
 .famhint{font-size:16px;font-weight:800;color:#B98CA0;text-align:center;min-height:20px}
 .gst{position:absolute;top:5px;width:23px;height:23px;opacity:0;pointer-events:none;transform:scale(.55);z-index:2}
-.gst.wk{left:5px}
-.gst.ks{right:5px}
+.gst.wk{left:0}
+.gst.ks{right:0}
 .famcard:nth-child(1){--gd:0s}
 .famcard:nth-child(2){--gd:.48s}
 .famcard:nth-child(3){--gd:.96s}
@@ -194,9 +194,9 @@ html,body{overflow:hidden}
 .famgrid.dancing .gst.ks{animation:gKiss 3.84s ease-in-out infinite;animation-delay:calc(var(--gd) + 1.92s)}
 @keyframes gWink{0%{opacity:0;transform:translateY(2px) scale(.55)}6%{opacity:1;transform:translateY(0) scale(1.08)}10%{transform:translateY(0) scale(1)}17%{opacity:1}24%{opacity:0;transform:translateY(-3px) scale(1)}100%{opacity:0;transform:translateY(-3px) scale(1)}}
 @keyframes gKiss{0%{opacity:0;transform:translateY(3px) scale(.55)}6%{opacity:1;transform:translateY(0) scale(1.08)}10%{transform:translateY(0) scale(1)}18%{opacity:1}26%{opacity:0;transform:translateY(-9px) scale(1.02)}100%{opacity:0;transform:translateY(-9px) scale(1.02)}}
-.famgrid.dancing .imgwrap{animation:charDance .96s ease-in-out infinite;will-change:transform}
-.famgrid.dancing .expr.wk{animation:gWinkExpr 3.84s ease-in-out infinite;animation-delay:var(--gd)}
-.famgrid.dancing .expr.ks{animation:gKissExpr 3.84s ease-in-out infinite;animation-delay:calc(var(--gd) + 1.92s)}
+.famgrid.dancing .imgwrap{animation:charDance .96s ease-in-out infinite}
+.famgrid.dancing .expr.wk{animation:none}
+.famgrid.dancing .expr.ks{animation:none}
 @keyframes gWinkExpr{0%,7%{opacity:0}9%,15%{opacity:1}18%,100%{opacity:0}}
 @keyframes gKissExpr{0%,7%{opacity:0}9%,16%{opacity:1}19%,100%{opacity:0}}
 @keyframes charDance{0%{transform:translate(0,0) rotate(0deg) scale(1)}25%{transform:translate(-3px,-3px) rotate(-2.5deg) scale(1.02)}50%{transform:translate(0,-4px) rotate(0deg) scale(1.015)}75%{transform:translate(3px,-3px) rotate(2.5deg) scale(1.02)}100%{transform:translate(0,0) rotate(0deg) scale(1)}}
@@ -953,6 +953,25 @@ ACTS.album=function(){ sPop(); go('album'); };
 ACTS.candyGo=function(){ sPop(); go('candy'); };
 /* ---------- family ---------- */
 const FAM=[['mama','ماما چوچو'],['tooti','توتي'],['baba','بابا مينا'],['lolly','لولي']];
+function exprLoop(wrap,gd){
+  if(!wrap||wrap.__ex) return; wrap.__ex=true;
+  const base=wrap.querySelector('.charimg'), wk=wrap.querySelector('.expr.wk'), ks=wrap.querySelector('.expr.ks');
+  if(!base||(!wk&&!ks)) return;
+  const show=function(el,ms){
+    if(!el) return;
+    try{ base.style.opacity='0'; el.style.opacity='1'; }catch(e){}
+    setTimeout(function(){ try{ el.style.opacity='0'; base.style.opacity='1'; }catch(e){} },ms);
+  };
+  const start=function(){
+    setTimeout(function(){
+      if(!document.body.contains(wrap)) return;
+      show(wk,240); setTimeout(function(){ if(document.body.contains(wrap)) show(ks,280); },1920);
+    },(gd||0)*1000);
+  };
+  start();
+  setInterval(function(){ if(!document.body.contains(wrap)) return;
+    show(wk,240); setTimeout(function(){ if(document.body.contains(wrap)) show(ks,280); },1920); },3840);
+}
 function famCard(id){ return document.querySelector('.famcard[data-id="'+id+'"]'); }
 /* ---------- pose-frame dancing on the beat ---------- */
 const DANCE_BPM=125, DANCE_BEAT=Math.round(60000/DANCE_BPM);
@@ -1012,7 +1031,10 @@ SCENES.family={html:function(){
     '<svg class="famdeco" viewBox="0 0 300 46" width="272" height="42" aria-hidden="true">'+flower(20,26,'#FF9BC2')+flower(150,26,'#FFD34E')+flower(280,26,'#A6E0FF')+'</svg>'+
     '<div class="famtitle">ارقصي مع العيلة</div><div class="famhint" id="famhint"></div><div class="famgrid">'+g+'</div>'+
     '<button class="btn gold" data-act="dance" id="danceBtn" style="padding:12px 22px;font-size:17px">ارقصي مع العيلة</button></div>';
-},after:function(){ setNext(false); },next:function(){ go('map'); }};
+},after:function(){ setNext(false);
+    var gd=[0,.48,.96,1.44];
+    Array.prototype.forEach.call(document.querySelectorAll('.famcard .imgwrap'),function(w,i){ try{ exprLoop(w,gd[i%4]); }catch(e){} });
+  },next:function(){ go('map'); }};
 ACTS.family=function(){ sPop(); go('family'); };
 ACTS.fam=function(t){
   const hh=document.getElementById('famhint');
