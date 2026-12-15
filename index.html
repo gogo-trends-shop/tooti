@@ -2857,7 +2857,7 @@ SCENES.n2={html:function(S){
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#FFF3F8"/>'+
     '<text x="180" y="112" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">علّقي الحاجات في الخزنة</text>'+
-    g+items+'<text x="180" y="512" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">اسحبي كل حاجه على خزنتها</text></svg>';
+    g+items+'<text x="180" y="512" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">اسحبي كل حاجة على خزنتها</text></svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.n2tap=function(){};
 /* ---- game 6: bigger / smaller ---- */
@@ -2876,7 +2876,7 @@ SCENES.n6={html:function(S){
     : '<text x="180" y="196" text-anchor="middle" font-size="30" font-weight="900" fill="#2B7BB0">دوسي على الأصغر</text>';
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#EAF6FF"/>'+
     '<text x="180" y="112" text-anchor="middle" font-size="26" font-weight="900" fill="#2B7BB0">البالونات</text>'+cue+b+
-    '<text x="180" y="640" text-anchor="middle" font-size="17" font-weight="800" fill="#7FA9C4">واحده بس هي الصح</text></svg>';
+    '<text x="180" y="640" text-anchor="middle" font-size="17" font-weight="800" fill="#7FA9C4">واحدة بس هي الصح</text></svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.n6=function(t){
   var si=+t.getAttribute('data-id'), s=N6.sizes[si];
@@ -2939,8 +2939,8 @@ SCENES.n9={html:function(S){
   }
   var piece=N9.done?'':'<g class="tap" data-drag="piece" data-act="n9tap"><rect x="132" y="520" width="120" height="120" rx="16" fill="#fff" stroke="#FFD1E8" stroke-width="4"/>'+quad(PHOTO.cake,138,526,108,N9.q)+'</g>';
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#FFF3F8"/>'+
-    '<text x="180" y="120" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">كمّلي الصوره</text>'+parts+
-    '<text x="180" y="486" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">اسحبي القطعه لمكانها</text>'+piece+'</svg>';
+    '<text x="180" y="120" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">كمّلي الصورة</text>'+parts+
+    '<text x="180" y="486" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">اسحبي القطعة لمكانها</text>'+piece+'</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.n9tap=function(){};
 /* ---- game 12: trace the path to nursery ---- */
@@ -2958,7 +2958,7 @@ SCENES.n12={html:function(S){
   });
   var last=N12.pts[N12.pts.length-1];
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#EAF6FF"/>'+
-    '<text x="180" y="104" text-anchor="middle" font-size="25" font-weight="900" fill="#2B7BB0">ودّي توتي الحضانه</text><text x="180" y="146" text-anchor="middle" font-size="18" font-weight="800" fill="#7FA9C4">اسحبي توتي على الطريق</text>'+
+    '<text x="180" y="104" text-anchor="middle" font-size="25" font-weight="900" fill="#2B7BB0">ودّي توتي الحضانة</text><text x="180" y="146" text-anchor="middle" font-size="18" font-weight="800" fill="#7FA9C4">اسحبي توتي على الطريق</text>'+
     '<path d="'+d+'" stroke="#F7E3B8" stroke-width="22" fill="none" stroke-linecap="round" opacity=".9"/>'+
     '<path d="'+d+'" stroke="#FFFDF6" stroke-width="6" fill="none" stroke-dasharray="12 14" stroke-linecap="round"/>'+dots+
     '<g transform="translate('+last[0]+','+(last[1]-30)+')"><rect x="-34" y="-30" width="68" height="58" rx="10" fill="#FFD9A8" stroke="#C97B3C" stroke-width="3"/><path d="M-34 -6h68" stroke="#C97B3C" stroke-width="3"/><path d="M-20 0h40v24h-40z" fill="#FFB3D2"/></g>'+
@@ -2990,7 +2990,8 @@ SCENES.n10={html:function(S){
        '</g>';
   }
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#EAF6FF"/>'+
-    '<text x="180" y="96" text-anchor="middle" font-size="25" font-weight="900" fill="#2B7BB0">فرقعي البالون اللي عليه</text>'+
+    '<text x="180" y="64" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">فرقعي البالون</text>'+
+    '<text x="180" y="100" text-anchor="middle" font-size="18" font-weight="800" fill="#7FA9C4">فرقعي البالون اللي عليه نفس الصورة</text>'+
     '<g><rect x="126" y="120" width="108" height="108" rx="18" fill="#FFFFFF" stroke="#FFD1E8" stroke-width="4"/>'+cardImg(N10.item,132,126,96)+'</g>'+
     b+'</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
@@ -3074,7 +3075,7 @@ try{
   var NUR=['order','n2','memory','color','count','n6','missing','n8','n9','n10','n11','n12'];
   PLACES.forEach(function(p){
     if(p.id!=='nursery') return;
-    p.label='العبي في الحضانه';
+    p.label='العبي في الحضانة';
     p.adv=NUR[0];
     p.more=NUR.slice(1).map(function(a){ return {a:a,label:'لعبه',ic:'clock'}; });
   });
@@ -4337,7 +4338,7 @@ addSea('seaSound','مين بيقول ووو؟','دوسي على اللي بيع�
    if(id==='play'){ playSfx(st.order[st.round]||'wave'); return; }
    if(id===st.order[st.round]){ good(); st.round++; draw();
      if(st.round>=3){ setTimeout(function(){ finish(st); },600); }
-     else setTimeout(function(){ if(S.done.sea===st&&!st.won) playSfx(st.order[st.round]); },700);
+     else setTimeout(function(){ if(S.done.sea===st&&!st.won) playSfx(st.order[st.round]||'wave'); },700);
    } else { nope(t); }
  });
 /* sound effects for مين بيقول ووو؟
