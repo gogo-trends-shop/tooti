@@ -2879,6 +2879,18 @@ try{
   var done=false;
   var wake=function(){
     if(done) return; done=true;
+    /* the tap that wakes her must not also press whatever sits under it on the map */
+    var swallow=function(e){ try{ e.stopPropagation(); e.preventDefault(); }catch(x){} };
+    try{
+      document.addEventListener('click',swallow,true);
+      document.addEventListener('pointerup',swallow,true);
+      document.addEventListener('mousedown',swallow,true);
+      setTimeout(function(){
+        document.removeEventListener('click',swallow,true);
+        document.removeEventListener('pointerup',swallow,true);
+        document.removeEventListener('mousedown',swallow,true);
+      },700);
+    }catch(e){}
     try{ w.classList.add('gone'); }catch(e){}
     setTimeout(function(){ try{ w.parentNode&&w.parentNode.removeChild(w); }catch(e){} },600);
   };
@@ -2914,5 +2926,5 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<div id="buildTag">v77</div></body>
+<div id="buildTag">v78</div></body>
 </html>
