@@ -505,14 +505,14 @@ function musicSet(key){
     let v=0;
     mFade=setInterval(function(){
       if(!mEl){ clearInterval(mFade); return; }
-      const capv=(duck||voiceOn)?0:0.18;
+      const capv=0.5;
       v=Math.min(capv,v+0.015); mEl.volume=v;
       if(v>=capv) clearInterval(mFade);
     },60);
   }catch(e){}
 }
 function musicStop(){ if(mFade){ clearInterval(mFade); mFade=null; } if(mEl){ try{ mEl.pause(); }catch(e){} mEl=null; } mKey=null; }
-function musicDuck(){ if(!mEl) return; try{ mEl.volume=(duck||voiceOn)?0:0.18; }catch(e){} }
+function musicDuck(){ if(!mEl) return; try{ mEl.volume=0.5; }catch(e){} }
 function sfxBus(){ const a=ac(); if(!a) return null;
   if(!a._bus){ const c=a.createDynamicsCompressor(); c.threshold.value=-6; c.knee.value=0; c.ratio.value=12; c.attack.value=.003; c.release.value=.25; c.connect(a.destination); a._bus=c; }
   return a._bus; }
@@ -553,7 +553,7 @@ let muted=false, duck=false, lastTouch=Date.now();
 function tone(f,d,t,v,at,lp){ if(muted)return; const a=ac(); if(!a)return; try{
   const o=a.createOscillator(),g=a.createGain(); o.type=t||'sine'; o.frequency.value=f;
   const t0=a.currentTime+(at||0); g.gain.setValueAtTime(.0001,t0);
-  g.gain.linearRampToValueAtTime((v||.15)*(duck?.35:1),t0+.02);
+  g.gain.linearRampToValueAtTime(Math.min(.9,(v||.15)*2.6),t0+.02);
   g.gain.exponentialRampToValueAtTime(.0001,t0+d);
   if(lp){ const b=a.createBiquadFilter(); b.type='lowpass'; b.frequency.value=lp; o.connect(b); b.connect(g); }
   else o.connect(g);
@@ -640,7 +640,7 @@ function ambStop(fade){
 }
 function ambLevel(){
   if(!amb) return; const a=ac(); if(!a) return;
-  const want=(muted||document.hidden)?0.0001:amb.target*(duck?.3:1);
+  const want=(muted||document.hidden)?0.0001:amb.target*1.8;
   try{ amb.gain.gain.cancelScheduledValues(a.currentTime); amb.gain.gain.linearRampToValueAtTime(want,a.currentTime+.4); }catch(e){}
 }
 function ambFor(scene){
@@ -669,9 +669,7 @@ const MEL={
 let melTimer=null,melStep=0,melKey=null;
 function melFor(k){ return MEL[k]||MEL.map; }
 function melodyTick(){
-  if(voiceOn) return;
   if(Date.now()-lastTouch>600000){ melodyStop(); return; }
-  if(duck) return;
   const m=melFor(melKey);
   const semi=m.sc[m.pat[melStep%m.pat.length]];
   tone(m.r*Math.pow(2,semi/12),.5,m.w,m.v,0,2200);
