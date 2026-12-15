@@ -397,10 +397,15 @@ function armAudio(){
   if(AARMED) return; AARMED=true;
   const h=function(){ document.removeEventListener('pointerdown',h,true); document.removeEventListener('keydown',h,true);
     try{ ac(); }catch(e){}
-    const q=QLINE.splice(0,QLINE.length);
-    if(q.length){ const it=q[0]; playLine(it.file,it.text,it.o,it.ms); } };
+    flushLine(); };
   document.addEventListener('pointerdown',h,true); document.addEventListener('keydown',h,true);
 }
+function stopVoice(){
+  try{ if(vA){ vA.pause(); vA.currentTime=0; } }catch(e){}
+  vA=null;
+  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+}
+function flushLine(){ if(!QLINE.length) return; var it=QLINE[0]; QLINE.length=0; playLine(it.file,it.text,it.o,it.ms); }
 function playLine(file,text,o,ms){
   /* try audio/<file>.mp3 first; fall back to the browser voice on any error */
   const url=AUDIO_DIR+file+'.mp3';
@@ -408,13 +413,16 @@ function playLine(file,text,o,ms){
   if(BADF[url]){ fb(); return; }
   let settled=false;
   try{
-    const a=new Audio(url); a.preload='auto';
+    stopVoice();
+    const a=new Audio(url); a.preload='auto'; vA=a;
     a.addEventListener('error',function(){ if(settled) return; settled=true; BADF[url]=1; fb(); });
     a.addEventListener('ended',function(){ if(settled) return; settled=true; duck=false; musicDuck(); });
     const p=a.play();
     if(p&&p.catch) p.catch(function(err){ if(settled) return;
       const nm=(err&&err.name)||'';
-      if(nm==='NotAllowedError'||nm==='AbortError'){ settled=true; QLINE.push({file:file,text:text,o:o,ms:ms}); armAudio(); return; }
+      if(nm==='NotAllowedError'||nm==='AbortError'){ settled=true;
+        if(!QLINE.some(function(q){return q.file===file;})) QLINE.push({file:file,text:text,o:o,ms:ms});
+        armAudio(); return; }
       settled=true; BADF[url]=1; fb(); });
   }catch(e){ settled=true; BADF[url]=1; fb(); }
   if(ms){
@@ -2311,14 +2319,12 @@ SCENES.memory.next=function(){ go('map'); };
     if(done) return; done=true;
     try{ unlock(); }catch(e){}
     try{ muted=false; paintMute(); }catch(e){}
-    try{ melodyStart(); musicSet(S.scene); }catch(e){}
-    try{ if(QLINE.length){ var it=QLINE.shift(); playLine(it.file,it.text,it.o,it.ms); } }catch(e){}
     try{ ambLevel(); }catch(e){}
   }
   ['pointerdown','touchstart','mousedown','click','keydown'].forEach(function(t){
     try{ window.addEventListener(t,boot,{capture:true,once:true}); }catch(e){}
   });
-  try{ unlock(); melodyStart(); musicSet(S.scene); }catch(e){}
+  try{ unlock(); }catch(e){}
 })();
 </script>
 </body>
