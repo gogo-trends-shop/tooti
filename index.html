@@ -749,7 +749,7 @@ function saveState(){ lsSet(K_STARS,ST.stars); lsSet(K_DONE,ST.done); lsSet(K_AL
 function addStar(id){ if(ST.done.indexOf(id)<0){ ST.done.push(id); ST.stars++; saveState(); try{confetti();}catch(e){} try{laughAny();}catch(e){} try{clap();}catch(e){} } starn.textContent=ST.stars; }
 
 /* ---------- state / nav ---------- */
-const S={scene:'map',done:{},taps:0};
+const S={played:{},place:null,scene:'map',done:{},taps:0};
 function go(name,arg){ melodyStop(); musicStop();
   try{ danceStop(); }catch(e){}
   try{ if(S.scene==='song'&&name!=='song'&&typeof sngStop==='function') sngStop(); }catch(e){}
@@ -772,6 +772,24 @@ function render(){
   log('scene',S.scene);
 }
 let nextTimer=null;
+function placeGames(pid){ if(typeof PLACES==='undefined') return []; var p=PLACES.filter(function(x){return x.id===pid;})[0]; if(!p) return []; return [p.adv].concat((p.more||[]).map(function(x){return x.a;})); }
+function placeOfGame(sc){ if(typeof PLACES==='undefined') return null; for(var i=0;i<PLACES.length;i++){ var g=placeGames(PLACES[i].id); if(g.indexOf(sc)>=0) return PLACES[i].id; } return null; }
+function nextInPlace(sc){
+  var pid=S.place||placeOfGame(sc);
+  var all=placeGames(pid);
+  if(!all.length) return null;
+  var other=all.filter(function(g){ return g!==sc; });
+  if(!other.length) return all[0]===sc?null:all[0];
+  var fresh=other.filter(function(g){ return !S.played[g]; });
+  var pick=(fresh.length?fresh:other)[0];
+  S.played[pick]=true;
+  return pick;
+}
+function afterVoice(fn,ms){
+  var done=false; var run=function(){ if(done) return; done=true; try{ fn(); }catch(e){} };
+  try{ if(vA&&!vA.paused){ vA.addEventListener('ended',run,{once:true}); setTimeout(run,ms||5000); return; } }catch(e){}
+  setTimeout(run,ms||1400);
+}
 function setNext(v){
   nextBtn.classList.remove('show');
   if(nextTimer){ clearTimeout(nextTimer); nextTimer=null; }
@@ -790,14 +808,19 @@ function setNext(v){
   nextTimer=setTimeout(function(){
     nextTimer=null;
     if(S.scene!==sc) return;
-    try{ danceStop(); }catch(e){}
-    try{ sWhoosh(); }catch(e){}
-    if(SCENES[S.scene]&&SCENES[S.scene].next) SCENES[S.scene].next(); else go('map');
-  },memWin?6500:2600);
+    afterVoice(function(){
+      if(S.scene!==sc) return;
+      try{ danceStop(); }catch(e){}
+      try{ sWhoosh(); }catch(e){}
+      var nxt=nextInPlace(sc);
+      if(nxt){ go(nxt); return; }
+      if(SCENES[S.scene]&&SCENES[S.scene].next) SCENES[S.scene].next(); else go('map');
+    }, memWin?7000:5200);
+  },memWin?1800:600);
 }
 function unlock(){ if(S.unlocked)return; S.unlocked=true; ac();
   preloadVoice(); }
-nextBtn.addEventListener('click',function(){ unlock(); sWhoosh(); if(SCENES[S.scene].next) SCENES[S.scene].next(); else go('map'); });
+nextBtn.addEventListener('click',function(){ unlock(); sWhoosh(); var sc2=S.scene; var nxt=nextInPlace(sc2); if(nxt){ go(nxt); return; } if(SCENES[sc2]&&SCENES[sc2].next) SCENES[sc2].next(); else go('map'); });
 const muteBtn=document.getElementById('muteBtn');
 function paintMute(){ const x=document.getElementById('muteX'), w=document.getElementById('muteWave'), s=document.getElementById('muteSpk');
   if(!x) return; x.style.display=muted?'block':'none'; w.style.display=muted?'none':'block'; s.setAttribute('fill',muted?'#B9C6CE':'#5FB0E8'); }
@@ -967,7 +990,9 @@ SCENES.map={html:function(){
 ACTS.place=function(t){ const id=t.getAttribute('data-id'); const p=PLACES.filter(function(x){return x.id===id;})[0];
   if(!p) return; sPop();
   const all=[p.adv].concat((p.more||[]).map(function(x){ return x.a; }));
-  const pick=all[Math.floor(Math.random()*all.length)];
+  const fresh=all.filter(function(g){ return !S.played[g]; });
+  const pick=(fresh.length?fresh:all)[Math.floor(Math.random()*(fresh.length?fresh.length:all.length))];
+  S.place=id; S.played[pick]=true;
   setTimeout(function(){ go(pick); },350); };
 ACTS.tootiName=function(){ sPop(); badge('توتي','#FF5F9E'); };
 ACTS.song=function(){ sDing(); sngStop(); go('song'); };
@@ -2889,5 +2914,5 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<div id="buildTag">v70</div></body>
+<div id="buildTag">v73</div></body>
 </html>
