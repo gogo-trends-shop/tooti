@@ -501,7 +501,7 @@ function badge(t,c){ badgeEl.textContent=t; badgeEl.style.background=c||'#FF5F9E
 let AC=null;
 function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;} }
   if(AC&&AC.state==='suspended'){ try{AC.resume();}catch(e){} } return AC; }
-let muted=lsGet('tooti_mute',false), duck=false, lastTouch=Date.now();
+let muted=false, duck=false, lastTouch=Date.now();
 function tone(f,d,t,v,at,lp){ if(muted)return; const a=ac(); if(!a)return; try{
   const o=a.createOscillator(),g=a.createGain(); o.type=t||'sine'; o.frequency.value=f;
   const t0=a.currentTime+(at||0); g.gain.setValueAtTime(.0001,t0);
@@ -2300,6 +2300,25 @@ SCENES.memory.next=function(){ go('map'); };
   fitVP(); window.addEventListener('resize',fitVP); window.addEventListener('orientationchange',fitVP);
   if(window.visualViewport){ try{ visualViewport.addEventListener('resize',fitVP); visualViewport.addEventListener('scroll',fitVP); }catch(e){} }
   window.__fitVP=fitVP;
+})();
+
+/* ---------- autoplay bootstrap: no mute button, sound on at the first touch ---------- */
+(function(){
+  try{ if(muteBtn) muteBtn.style.display='none'; }catch(e){}
+  try{ muted=false; lsSet('tooti_mute',false); paintMute(); }catch(e){}
+  var done=false;
+  function boot(){
+    if(done) return; done=true;
+    try{ unlock(); }catch(e){}
+    try{ muted=false; paintMute(); }catch(e){}
+    try{ melodyStart(); musicSet(S.scene); }catch(e){}
+    try{ if(QLINE.length){ var it=QLINE.shift(); playLine(it.file,it.text,it.o,it.ms); } }catch(e){}
+    try{ ambLevel(); }catch(e){}
+  }
+  ['pointerdown','touchstart','mousedown','click','keydown'].forEach(function(t){
+    try{ window.addEventListener(t,boot,{capture:true,once:true}); }catch(e){}
+  });
+  try{ unlock(); melodyStart(); musicSet(S.scene); }catch(e){}
 })();
 </script>
 </body>
