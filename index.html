@@ -258,7 +258,11 @@ html,body{overflow:hidden}
 @keyframes wTw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.95;transform:scale(1.15)}}
 #wakeScr .wmoon{position:absolute;top:6%;right:9%;width:70px;height:70px;border-radius:50%;
   box-shadow:inset -14px -8px 0 0 #ffe9a8;transform:rotate(-18deg)}
-#wakeScr .wbox{position:relative;width:min(92vw,520px);display:flex;align-items:center;justify-content:center}
+#wakeScr .wbox{position:relative;width:min(97vw,600px);display:flex;align-items:center;justify-content:center;animation:wBob 3.2s ease-in-out infinite}
+@keyframes wBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+#wakeScr .wzz{position:absolute;top:18%;right:12%;font:800 26px/1 system-ui,sans-serif;color:#fff;opacity:0;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+#wakeScr .wzz.b{top:11%;right:6%;font-size:19px}
+#wakeScr .wzz.c{top:4%;right:1%;font-size:14px}
 #wakeScr .wimg{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 26px rgba(0,0,0,.45))}
 #wakeScr .wfallback{position:relative;width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
 #wakeScr .wbed{position:absolute;bottom:14%;left:8%;right:8%;height:34%;border-radius:18px;background:linear-gradient(#f4e2c8,#e6cba6)}
@@ -2851,6 +2855,14 @@ try{
     try{ w.classList.add('gone'); }catch(e){}
     setTimeout(function(){ try{ w.parentNode&&w.parentNode.removeChild(w); }catch(e){} },600);
   };
+  var zs=[document.getElementById('wz1'),document.getElementById('wz2'),document.getElementById('wz3')];
+  var zi=0;
+  setInterval(function(){ if(!document.body.contains(w)) return;
+    zs.forEach(function(z){ if(z) z.style.opacity='0'; });
+    var z=zs[zi%3]; if(z){ z.style.opacity='0.95'; }
+    zi++;
+    setTimeout(function(){ if(z) z.style.opacity='0'; },900);
+  },900);
   w.addEventListener('pointerdown',wake,{passive:true});
   w.addEventListener('touchstart',wake,{passive:true});
   w.addEventListener('click',wake);
@@ -2871,6 +2883,7 @@ try{
       <div class="wzzz">z</div>
     </div>
     <img class="wimg" id="wSticker" alt="" draggable="false" style="display:none">
+    <span class="wzz" id="wz1">z</span><span class="wzz b" id="wz2">z</span><span class="wzz c" id="wz3">z</span>
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
