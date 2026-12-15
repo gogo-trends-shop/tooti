@@ -1364,7 +1364,7 @@ const ALBUM=[
  {k:'fam1',n:'عيلتنا في الحديقة',need:0},{k:'fam2',n:'ماما وبابا ولولي',need:0},
  {k:'fam3',n:'توتي بترقص',need:0},{k:'fam4',n:'بابا شايل توتي',need:0},
  {k:'fam5',n:'بابا في الحديقة',need:0},{k:'fam6',n:'توتي في الجنينة',need:0},
- {k:'fam7',n:'بابا وماما الحلوين',need:0},{k:'fam8',n:'توتي عند البحر',need:0},
+ {k:'fam8',n:'توتي عند البحر',need:0},
  {k:'fam9',n:'توتي وبابا عند لولي',need:0},{k:'fam10',n:'توتي شايلة لولي',need:0}
 ];
 SCENES.album={html:function(){
@@ -3188,7 +3188,7 @@ function finish(st){if(st.won)return;st.won=true;refresh();const scene=S.scene; 
 function add(id,title,entry,prior,init,draw,act,extra={}){const g={id,title,entry,prior,init,draw,act,...extra};games.push(g);SCENES[id]={html(){const st=S.done.nn||(S.done.nn=init());return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">الحضانة · ${ar(games.indexOf(g)+1)}</span><h1>${title}</h1><p>${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},after(){const st=S.done.nn;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;const f=entryFiles[id];if(f){const line=id==='nnDay'?'رتّبي يومك '+entry:entry;LINE_FILE[line]=f;say(line,{nocap:true,force:true});}else say(prior,{nocap:true,force:true});}};}
 ACTS.nnAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.nn;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
 
-add('nnPairs','كروت العيلة','اقلبي كارتين زي بعض','اقلبي كارتين زي بعض',()=>({deck:mix(['fam7','fam4','fam6','fam7','fam4','fam6']),open:[],ok:[]}),st=>
+add('nnPairs','كروت العيلة','اقلبي كارتين زي بعض','اقلبي كارتين زي بعض',()=>({deck:mix(['fam3','fam4','fam6','fam3','fam4','fam6']),open:[],ok:[]}),st=>
  grid(st.deck.map((k,i)=>{const ok=st.ok.includes(i),shown=ok||st.open.includes(i);return button(i,shown?pic(k,'صورة من الألبوم'):'✦',shown?'كارت مفتوح':'اقلبي الكارت','nn-card '+(ok?'nn-good':shown?'':'nn-back'),`aria-pressed="${shown}"`);}))+
  `<div class="nn-count" aria-label="${ar(st.ok.length/2)} من ٣">${[0,1,2].map(i=>`<span class="nn-dot ${st.ok.length/2>i?'on':''}"></span>`).join('')}</div>`,(st,key)=>{const i=+key;if(st.ok.includes(i)||st.open.includes(i)||st.open.length===2)return;st.open.push(i);refresh();if(st.open.length===2){const [a,b]=st.open;if(st.deck[a]===st.deck[b]){st.ok.push(a,b);st.open=[];good();if(st.ok.length===6)return finish(st);refresh();}else{setTimeout(()=>{if(S.done.nn===st){st.open=[];refresh();}},740);}}});
 
@@ -3213,14 +3213,14 @@ add('nnDay','رتّبي يومك','من أول ما تصحي لحد الحضان
 
 const toys={ball:'كورة',book:'كتاب',bag:'شنطة',cap:'كاب',bottle:'إزازة مية'};
 const toy=k=>prop(k);
-const pics={fam1:'صورة العيلة',fam5:'بابا شايل لولي',fam6:'توتي في الجنينة',fam7:'بابا وماما الحلوين',fam8:'توتي عند البحر'};
+const pics={fam1:'صورة العيلة',fam5:'بابا شايل لولي',fam6:'توتي في الجنينة',fam8:'توتي عند البحر'};
 add('nnOdd','مين المختلف؟','دوسي على الحاجة اللي مش شبه الباقيين','دوري على الناقص',()=>({d:mix(['ball','ball','book'])}),st=>
  row(st.d.map((k,i)=>button(i,toy(k),toys[k],'nn-card '+(st.won&&k==='book'?'nn-good':'')))),
  (st,key,t)=>{if(st.d[+key]!=='book')return miss(t);good();finish(st);});
 
-add('nnFamily','فين بابا؟','دوسي على الصورة اللي فيها بابا','دي عيلتنا الحلوة',()=>({d:mix(['fam7','fam6','fam8'])}),st=>
- row(st.d.map((k,i)=>button(i,pic(k,pics[k]),pics[k],'nn-card '+(st.won&&k==='fam7'?'nn-good':'')))),
- (st,key,t)=>{if(st.d[+key]!=='fam7')return miss(t);good();finish(st);});
+add('nnFamily','فين بابا؟','دوسي على الصورة اللي فيها بابا','دي عيلتنا الحلوة',()=>({d:mix(['fam5','fam6','fam8'])}),st=>
+ row(st.d.map((k,i)=>button(i,pic(k,pics[k]),pics[k],'nn-card '+(st.won&&k==='fam5'?'nn-good':'')))),
+ (st,key,t)=>{if(st.d[+key]!=='fam5')return miss(t);good();finish(st);});
 
 const track=[[70,231],[105,208],[142,195],[209,195],[237,167],[211,131],[150,120],[124,93],[132,58],[181,49],[239,49]];
 function trackArt(st){const pts=track.map(p=>p.join(',')).join(' '), painted=track.slice(0,st.i+1).map(p=>p.join(',')).join(' ');return `<svg class="nn-path" viewBox="0 0 300 260" aria-label="الطريق من توتي لماما وبابا" style="overflow:hidden"><polyline points="${pts}" fill="none" stroke="#D8CAEF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="#FFF" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><polyline class="nn-trace-done" points="${painted}" fill="none" stroke="#66BF98" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><image href="${IMG.tooti}" x="5" y="180" width="51" height="70" pointer-events="none"/><image href="${FAMP.fam1}" x="242" y="15" width="49" height="66" preserveAspectRatio="xMidYMid meet" pointer-events="none"/><circle cx="70" cy="231" r="17" fill="#8054C0" stroke="white" stroke-width="3"/><path d="M63 231h12m-5-5 5 5-5 5" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
