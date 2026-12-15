@@ -249,6 +249,30 @@ html,body{overflow:hidden}
 .famboxIn{background:#fff;border-radius:22px;padding:10px 10px 12px;max-width:92vw;max-height:84vh;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .famboxIn img{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:16px}
 .famboxCap{font-size:17px;font-weight:900;color:#8A4A66;text-align:center;margin-top:8px}
+
+/* ---------- wake screen: the first touch that unlocks the sound ---------- */
+#wakeScr{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(120% 80% at 50% 12%,#33427a 0%,#202a55 52%,#131a38 100%);transition:opacity .5s ease;overflow:hidden}
+#wakeScr.gone{opacity:0;pointer-events:none}
+#wakeScr .wstar{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85;animation:wTw 2.6s ease-in-out infinite}
+@keyframes wTw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.95;transform:scale(1.15)}}
+#wakeScr .wmoon{position:absolute;top:6%;right:9%;width:70px;height:70px;border-radius:50%;
+  box-shadow:inset -14px -8px 0 0 #ffe9a8;transform:rotate(-18deg)}
+#wakeScr .wbox{position:relative;width:min(92vw,520px);display:flex;align-items:center;justify-content:center}
+#wakeScr .wimg{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 26px rgba(0,0,0,.45))}
+#wakeScr .wfallback{position:relative;width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+#wakeScr .wbed{position:absolute;bottom:14%;left:8%;right:8%;height:34%;border-radius:18px;background:linear-gradient(#f4e2c8,#e6cba6)}
+#wakeScr .wpillow{position:absolute;bottom:34%;left:14%;width:34%;height:16%;border-radius:14px;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+#wakeScr .wtooti{position:relative;width:62%;height:auto;margin-bottom:16%}
+#wakeScr .wblanket{position:absolute;bottom:14%;left:8%;right:8%;height:22%;border-radius:0 0 18px 18px;
+  background:linear-gradient(#ff9ec2,#ff7fae);box-shadow:inset 0 6px 0 rgba(255,255,255,.35)}
+#wakeScr .wzzz{position:absolute;top:16%;left:58%;font:700 30px/1 system-ui,sans-serif;color:#fff;opacity:.9;
+  animation:wZ 2.2s ease-in-out infinite;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+@keyframes wZ{0%{transform:translateY(0) scale(.9);opacity:.2}50%{opacity:.95}100%{transform:translateY(-26px) scale(1.15);opacity:0}}
+#wakeScr .wtxt{margin-top:2vh;font:800 clamp(19px,5.4vw,26px)/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;
+  text-align:center;text-shadow:0 3px 10px rgba(0,0,0,.45);animation:wPulse 1.8s ease-in-out infinite}
+@keyframes wPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+
 </style>
 </head>
 <body>
@@ -2811,6 +2835,44 @@ try{
 }catch(e){}
 })();
 
+
+/* wake screen: shown before anything else; the first tap wakes Tooti and unlocks sound */
+(function(){
+  var boot=function(){
+  var w=document.getElementById('wakeScr'); if(!w||w.__woke) return; w.__woke=true;
+  var stars=''; for(var i=0;i<16;i++){ stars+='<span class="wstar" style="left:'+(Math.random()*96).toFixed(1)+'%;top:'+(Math.random()*62).toFixed(1)+'%;animation-delay:'+(Math.random()*2.6).toFixed(2)+'s"></span>'; }
+  w.insertAdjacentHTML('afterbegin',stars);
+  try{ var ti=document.getElementById('wTooti'); if(ti&&typeof IMG!=='undefined'&&IMG.tooti) ti.src=IMG.tooti; }catch(e){}
+  var st=document.getElementById('wSticker');
+  if(st){ st.addEventListener('load',function(){ st.style.display='block'; var f=document.getElementById('wFallback'); if(f) f.style.display='none'; }); st.src='img/tooti-sleep.webp'; }
+  var done=false;
+  var wake=function(){
+    if(done) return; done=true;
+    try{ w.classList.add('gone'); }catch(e){}
+    setTimeout(function(){ try{ w.parentNode&&w.parentNode.removeChild(w); }catch(e){} },600);
+  };
+  w.addEventListener('pointerdown',wake,{passive:true});
+  w.addEventListener('touchstart',wake,{passive:true});
+  w.addEventListener('click',wake);
+  };
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',boot); } else { boot(); }
+  window.addEventListener('load',boot);
+})();
 </script>
+
+<div id="wakeScr">
+  <div class="wmoon"></div>
+  <div class="wbox">
+    <div class="wfallback" id="wFallback">
+      <div class="wbed"></div>
+      <div class="wpillow"></div>
+      <img class="wtooti" id="wTooti" alt="" draggable="false">
+      <div class="wblanket"></div>
+      <div class="wzzz">z</div>
+    </div>
+    <img class="wimg" id="wSticker" alt="" draggable="false" style="display:none">
+  </div>
+  <div class="wtxt">المسي توتي تصحّى</div>
+</div>
 </body>
 </html>
