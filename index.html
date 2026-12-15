@@ -2313,6 +2313,7 @@ SCENES.memory.next=function(){ go('map'); };
 /* ---------- autoplay bootstrap: no mute button, sound on at the first touch ---------- */
 (function(){
   try{ if(muteBtn) muteBtn.style.display='none'; }catch(e){}
+  try{ var _sb=document.getElementById('songBtn'); if(_sb) _sb.style.display='none'; }catch(e){}
   try{ muted=false; lsSet('tooti_mute',false); paintMute(); }catch(e){}
   var done=false;
   function boot(){
