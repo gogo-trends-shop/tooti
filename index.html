@@ -71,6 +71,7 @@ svg.scene{width:100%;height:100%;display:block}
 .sway{animation:sway 3.4s ease-in-out infinite;transform-origin:bottom center;transform-box:fill-box}
 /* panels */
 .panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(104px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));gap:12px}
+.albpanel{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .ptitle{font-size:26px;font-weight:900;color:#E0508A;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
 .alb{background:#fff;border-radius:18px;padding:8px;box-shadow:0 3px 10px rgba(0,0,0,.10);text-align:center;font-size:13px;font-weight:800;color:#8A6B76}
@@ -373,6 +374,8 @@ const LINE_FILE={
 };
 const AUDIO_DIR='audio/';
 const BADF={};
+/* lines with no recording yet: stay silent instead of switching to the browser voice */
+const NO_TTS={fam7:1};
 const MUSIC={hw:'music/3-order.mp3',bf:'music/4-food.mp3',map:'music/1-map.mp3',find:'music/2-find.mp3',order:'music/3-order.mp3',food:'music/4-food.mp3',hearts:'music/5-hearts.mp3',memory:'music/6-memory.mp3'};
 let vA=null,vTimer=null,sayUntil=0,mEl=null,mKey=null,mFade=null,clapEl=null;
 let voiceOn=false,voiceT=null;
@@ -411,17 +414,10 @@ function placeJumper(j){
 function winLine(){ for(var wi=0;wi<WIN_LINES.length;wi++){ var wt=WIN_LINES[wi]; if(!SAID_ONCE[wt]){ SAID_ONCE[wt]=1; say(wt,{nocap:true}); return; } } }
 
 function ttsSay(text,o){
-  /* browser voice: only when the mp3 is missing or the device cannot play it */
-  try{
-    if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);
-    u.lang='ar-EG'; u.rate=(o&&o.rate)||0.95; u.pitch=(o&&o.pitch)||1.15;
-    const vs=speechSynthesis.getVoices()||[];
-    const ar=vs.filter(function(v){ return /^ar/i.test(v.lang||''); })[0];
-    if(ar) u.voice=ar;
-    speechSynthesis.speak(u);
-  }catch(e){}
+  /* browser voice removed on Osama's request: no speechSynthesis line may ever speak.
+     A missing, blocked or failed clip is now silent; we only release the voice channel. */
+  try{ voiceEnd(); }catch(e){}
+  try{ clearTimeout(vTimer); vTimer=setTimeout(function(){ duck=false; musicDuck(); },Math.max(900,((text||'').length)*95)+200); }catch(e){}
 }
 const QLINE=[];let AARMED=false;
 let homeSongDone=false;
@@ -467,7 +463,7 @@ function playLine(file,text,o,ms){
   try{ if(file!=='hello' && vA && !vA.paused && String(vA.src).indexOf('/hello.mp3')>=0) return; }catch(e){}
   /* try audio/<file>.mp3 first; fall back to the browser voice on any error */
   const url=AUDIO_DIR+file+'.mp3';
-  const fb=function(){ ttsSay(text,o); };
+  const fb=function(){ if(NO_TTS[file]){ voiceEnd(); return; } ttsSay(text,o); };
   if(BADF[url]){ fb(); return; }
   let settled=false;
   try{
@@ -894,6 +890,10 @@ function animScan(){
   const els=document.querySelectorAll('[data-anim]');
   for(let i=0;i<els.length;i++){
     const el=els[i], m=el.getAttribute('data-anim')||'';
+    /* SVG children default to transform-box:view-box, so 'transform-origin:50% 100%'
+       resolves against the whole viewBox: the walk flip/rotate then throws the sprite
+       right across the board (through walls). Anchor the origin to the element itself. */
+    try{ if(el.ownerSVGElement) el.style.transformBox='fill-box'; }catch(e){}
     ANIM.push({el:el,breathe:m.indexOf('breathe')>=0,blink:m.indexOf('blink')>=0,
       next:Date.now()+1500+Math.random()*2500,blinkUntil:0,walkUntil:0,dir:0,flip:1});
   }
@@ -1248,7 +1248,7 @@ const ALBUM=[
  {k:'fam1',n:'عيلتنا في الحديقة',need:0},{k:'fam2',n:'ماما وبابا ولولي',need:0},
  {k:'fam3',n:'توتي بترقص',need:0},{k:'fam4',n:'بابا شايل توتي',need:0},
  {k:'fam5',n:'بابا في الحديقة',need:0},{k:'fam6',n:'توتي في الجنينة',need:0},
- {k:'fam7',n:'في الفرح',need:0},{k:'fam8',n:'توتي عند البحر',need:0}
+ {k:'fam7',n:'بابا وماما',need:0},{k:'fam8',n:'توتي عند البحر',need:0}
 ];
 SCENES.album={html:function(){
   let g='';
@@ -1258,7 +1258,7 @@ SCENES.album={html:function(){
       (ok?(FAMP[a.k]?'<img src="'+FAMP[a.k]+'">':a.k.indexOf('sur')===0?(i===4?'<div style="height:74px;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="62" height="62"><path d="M2.6 18.6a9.4 9.4 0 0 1 18.8 0" fill="none" stroke="#FF5F9E" stroke-width="3.2" stroke-linecap="round"/><path d="M6 18.6a6 6 0 0 1 12 0" fill="none" stroke="#FFD34E" stroke-width="3.2" stroke-linecap="round"/><path d="M9.4 18.6a2.6 2.6 0 0 1 5.2 0" fill="none" stroke="#7FD8F2" stroke-width="3.2" stroke-linecap="round"/></svg></div>':'<div style="height:74px;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="58" height="58"><rect x="4" y="10" width="16" height="11" rx="2.2" fill="#FF8FB8"/><rect x="3" y="6.4" width="18" height="4.6" rx="1.6" fill="#FF5F9E"/><rect x="10.7" y="6.4" width="2.6" height="14.6" fill="#FFD34E"/><path d="M12 6.4C10 6.4 8.3 5.5 8.3 4.1 8.3 3 9.3 2.1 10.5 2.1c1.6 0 1.5 2.1 1.5 4.3zM12 6.4c2 0 3.7-.9 3.7-2.3 0-1.1-1-2-2.2-2-1.6 0-1.5 2.1-1.5 4.3z" fill="#FFD34E"/></svg></div>'):'<img src="'+IMG[a.k]+'">'):'<div style="height:74px;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="44" height="44"><rect x="5" y="10.4" width="14" height="10.2" rx="3" fill="#D9C7CE"/><path d="M8.2 10.4V8a3.8 3.8 0 0 1 7.6 0v2.4" fill="none" stroke="#D9C7CE" stroke-width="2.4"/><circle cx="12" cy="15.4" r="1.9" fill="#fff"/></svg></div>')+
       '<div>'+a.n+'</div></div>';
   });
-  return '<div class="panel" style="background:linear-gradient(180deg,#FFF3F8,#FFE3EF)">'+
+  return '<div class="panel albpanel" style="background:linear-gradient(180deg,#FFF3F8,#FFE3EF)">'+
    '<div class="ptitle">شوفي صور توتي</div>'+
    '<div style="font-size:16px;font-weight:800;color:#B0607E">دوسي على أي صورة تكبّرها</div>'+
    '<div class="grid">'+g+'</div>'+
@@ -1752,17 +1752,39 @@ ACTS.bal=function(t){
 };
 
 /* ---------- adventure 6: المتاهة ---------- */
+/* every design is ONE corridor: an ordered list of cells, each step to an
+   orthogonally adjacent cell. Walls are drawn on every edge the corridor does
+   not use, and the walk rules only ever allow the next/previous cell. */
 const MZ_DESIGNS=[
+ /* the four original 4x4 corridors */
  [[0,0],[0,1],[1,1],[2,1],[2,2],[3,2],[3,3]],
  [[0,0],[1,0],[1,1],[1,2],[2,2],[3,2],[3,3]],
  [[0,0],[0,1],[0,2],[1,2],[2,2],[2,3],[3,3]],
- [[0,0],[1,0],[2,0],[2,1],[2,2],[2,3],[3,3]]
+ [[0,0],[1,0],[2,0],[2,1],[2,2],[2,3],[3,3]],
+ /* seven new layouts: 5x5, 4x5, 5x4 and 6x5 corridors */
+ [[0,0],[1,0],[1,1],[1,2],[2,2],[2,3],[3,3],[3,2],[4,2],[4,3],[4,4]],
+ [[0,0],[0,1],[0,2],[1,2],[1,3],[2,3],[2,2],[3,2],[4,2],[4,3],[3,3],[3,4],[4,4]],
+ [[0,0],[1,0],[2,0],[3,0],[3,1],[2,1],[2,2],[1,2],[1,3],[2,3],[2,4],[3,4],[3,3],[4,3],[4,4]],
+ [[0,0],[0,1],[0,2],[0,3],[1,3],[2,3],[2,2],[2,1],[3,1],[3,0],[4,0],[4,1],[4,2],[3,2],[3,3],[4,3],[4,4]],
+ [[0,0],[1,0],[2,0],[2,1],[3,1],[3,2],[2,2],[1,2],[1,3],[2,3],[2,4],[3,4]],
+ [[0,0],[1,0],[1,1],[0,1],[0,2],[0,3],[1,3],[1,2],[2,2],[2,1],[3,1],[3,2],[4,2],[4,3]],
+ [[0,0],[0,1],[0,2],[1,2],[1,3],[1,4],[2,4],[2,3],[3,3],[3,2],[4,2],[5,2],[5,3],[4,3],[4,4],[5,4]]
 ];
 let MZ_PATH=MZ_DESIGNS[0];
-const MZ_R=4,MZ_C=4,MZ_CELL=70,MZ_X=40,MZ_Y=214;
+let MZ_R=4,MZ_C=4,MZ_CELL=70,MZ_X=40,MZ_Y=214;
 const MZP={r:0,c:0,won:false};
 let MZ_ON={};
-function mzSetPath(p){ MZ_PATH=p; MZ_ON={}; MZ_PATH.forEach(function(q){ MZ_ON[q[0]+','+q[1]]=1; }); }
+let MZ_LASTSTEP=0;
+function mzSetPath(p){
+  MZ_PATH=p; MZ_ON={}; MZ_R=1; MZ_C=1;
+  MZ_PATH.forEach(function(q){
+    MZ_ON[q[0]+','+q[1]]=1;
+    if(q[0]+1>MZ_R) MZ_R=q[0]+1;
+    if(q[1]+1>MZ_C) MZ_C=q[1]+1;
+  });
+  MZ_CELL=Math.min(70,Math.floor(320/Math.max(MZ_R,MZ_C)));
+  MZ_X=Math.round((360-MZ_C*MZ_CELL)/2); MZ_Y=214;
+}
 function mzLink(r,c,r2,c2){
   for(let i=0;i<MZ_PATH.length-1;i++){
     const a=MZ_PATH[i], b=MZ_PATH[i+1];
@@ -1782,10 +1804,13 @@ function mzPlace(){
   g.style.transform='translate('+p[0]+'px,'+p[1]+'px)';
 }
 function mzStep(d){
-  if(MZP.won) return;
+  if(MZP.won) return false;
+  const now=Date.now();
+  if(now-MZ_LASTSTEP<110) return false;   /* one step per slide: never retarget mid-move */
   const dr=d==='u'?-1:(d==='d'?1:0), dc=d==='l'?-1:(d==='r'?1:0);
   const nr=MZP.r+dr, nc=MZP.c+dc;
   if(nr<0||nc<0||nr>=MZ_R||nc>=MZ_C||!mzOpen(MZP.r,MZP.c,dr,dc)){ try{ tone(300,.06,'sine',.028,0,700); }catch(e){} return false; }
+  MZ_LASTSTEP=now;
   MZP.r=nr; MZP.c=nc; mzPlace(); try{ tone(700,.05,'sine',.03,0,1400); }catch(e){}
   try{ animPoke(document.querySelector('#mzToon image'),190,d==='l'?-1:(d==='r'?1:0)); }catch(e){}
   if(nr===MZ_R-1&&nc===MZ_C-1){
@@ -1798,6 +1823,7 @@ function mzStep(d){
 SCENES.maze={html:function(S){
   if(!S.done.__laid){ mzSetPath(MZ_DESIGNS[Math.floor(Math.random()*MZ_DESIGNS.length)]); S.done.__laid=1; }
   const cw=MZ_CELL, ch=MZ_CELL, ox=MZ_X, oy=MZ_Y;
+  const tw=Math.round(MZ_CELL*0.31), th=Math.round(MZ_CELL*0.60);
   let walls='';
   function seg(x1,y1,x2,y2){
     return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#4FA35B" stroke-width="12" stroke-linecap="round"/>'+
@@ -1811,52 +1837,46 @@ SCENES.maze={html:function(S){
     if(!mzLink(r,c,r,c+1)) walls+=seg(x+cw,y,x+cw,y+ch);
   }
   const eC=mzCenter(MZ_R-1,MZ_C-1), sC=mzCenter(0,0);
-  const fam='<image data-anim="breathe" href="'+IMG.mama+'" x="'+(eC[0]-19)+'" y="'+(eC[1]-19)+'" width="19" height="35" preserveAspectRatio="xMidYMid meet"/>'+
-            '<image data-anim="breathe" href="'+IMG.baba+'" x="'+(eC[0]+1)+'" y="'+(eC[1]-19)+'" width="19" height="35" preserveAspectRatio="xMidYMid meet"/>';
-  const pad=function(id,left,rot){
-    return '<button class="btn" data-act="mz" data-id="'+id+'" aria-label="'+id+'" style="position:absolute;left:'+left+'%;bottom:calc(44px + env(safe-area-inset-bottom));transform:translateX(-50%);width:66px;height:62px;border-radius:22px;padding:0;display:flex;align-items:center;justify-content:center;background:#FFE9B8;box-shadow:0 5px 12px rgba(140,110,60,.22)">'+
+  const fs=Math.round(35*MZ_CELL/70), fw=Math.round(19*MZ_CELL/70);
+  const fam='<image data-anim="breathe" href="'+IMG.mama+'" x="'+(eC[0]-fw)+'" y="'+(eC[1]-fs/2)+'" width="'+fw+'" height="'+fs+'" preserveAspectRatio="xMidYMid meet"/>'+
+            '<image data-anim="breathe" href="'+IMG.baba+'" x="'+(eC[0]+1)+'" y="'+(eC[1]-fs/2)+'" width="'+fw+'" height="'+fs+'" preserveAspectRatio="xMidYMid meet"/>';
+  /* on-screen arrows: a real target for small fingers, drag still works too */
+  const pad=function(id,left,bottom,rot,label){
+    return '<button class="btn mzpad" data-act="mz" data-id="'+id+'" aria-label="'+label+'" style="position:absolute;left:'+left+'%;bottom:calc('+bottom+'px + env(safe-area-inset-bottom));transform:translateX(-50%);width:66px;height:62px;border-radius:22px;padding:0;display:flex;align-items:center;justify-content:center;background:#FFE9B8;box-shadow:0 5px 12px rgba(140,110,60,.22)">'+
       '<svg width="32" height="32" viewBox="0 0 24 24" style="transform:rotate('+rot+'deg)"><path d="M12 4.5l7.5 10.5H4.5z" fill="#C98A3E"/></svg></button>';
   };
   return '<div class="map" id="mzbox" style="touch-action:none">'+
    '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="#EAF7E4"/>'+
    '<rect x="'+(ox-16)+'" y="'+(oy-16)+'" width="'+(MZ_C*cw+32)+'" height="'+(MZ_R*ch+32)+'" rx="26" fill="#DFF3D0"/>'+
-   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#3E8B4A">وصّلي توتي</text>'+
+   ''+
    ''+
    walls+fam+
    '<circle cx="'+sC[0]+'" cy="'+sC[1]+'" r="21" fill="#FFF4D6" opacity=".8"/>'+
    '<g id="mzToon" style="transition:transform .17s ease-out;transform:translate('+sC[0]+'px,'+sC[1]+'px)">'+
-     '<image data-anim="breathe blink" href="'+IMG.tooti+'" x="-11" y="-21" width="22" height="42" preserveAspectRatio="xMidYMid meet"/></g>'+
+     '<image data-anim="breathe blink" href="'+IMG.tooti+'" x="'+(-tw/2)+'" y="'+(-th/2)+'" width="'+tw+'" height="'+th+'" preserveAspectRatio="xMidYMid meet"/></g>'+
    butterfly(32,688,'#FFD34E','fly1')+butterfly(312,152,'#FF8FB8','fly2')+flower(40,540,'#FF9BC2')+flower(310,436,'#FFD34E')+
    '</svg>'+
+   pad('u',50,112,0,'فوق')+pad('l',30,46,270,'شمال')+pad('d',50,46,180,'تحت')+pad('r',70,46,90,'يمين')+
    '</div>';
 },after:function(S){
-  MZP.r=0; MZP.c=0; MZP.won=false; mzPlace();
+  MZP.r=0; MZP.c=0; MZP.won=false; MZ_LASTSTEP=0; mzPlace();
   setTimeout(function(){ sayOnce('توتي تايهة، وصّليها لماما وبابا'); },150);
   const box=document.getElementById('mzbox'); if(!box) return;
-  let ax=0,ay=0,drag=false,dir=null,walk=null;
-  function stopWalk(){ if(walk){ clearInterval(walk); walk=null; } dir=null; }
-  function startWalk(d){
-    if(dir===d && walk) return;
-    stopWalk(); dir=d;
-    mzStep(d);
-    walk=setInterval(function(){
-      if(!drag){ stopWalk(); return; }
-      if(!mzStep(dir)) stopWalk();
-    },150);
-  }
-  box.addEventListener('pointerdown',function(e){ drag=true; ax=e.clientX; ay=e.clientY; dir=null; });
+  let ax=0,ay=0,drag=false,stepped=false;
+  /* one swipe = exactly one step: she moves once per gesture and never keeps
+     walking after the finger stops or overshoots past a wall. */
+  box.addEventListener('pointerdown',function(e){ drag=true; stepped=false; ax=e.clientX; ay=e.clientY; });
   box.addEventListener('pointermove',function(e){
-    if(!drag) return;
+    if(!drag||stepped) return;
     const dx=e.clientX-ax, dy=e.clientY-ay;
-    if(Math.abs(dx)<22&&Math.abs(dy)<22) return;
-    const d=(Math.abs(dx)>Math.abs(dy))?(dx>0?'r':'l'):(dy>0?'d':'u');
-    startWalk(d);
-    ax=e.clientX; ay=e.clientY;
+    if(Math.abs(dx)<18&&Math.abs(dy)<18) return;
+    stepped=true;
+    mzStep((Math.abs(dx)>Math.abs(dy))?(dx>0?'r':'l'):(dy>0?'d':'u'));
   });
-  box.addEventListener('pointerup',function(){ drag=false; stopWalk(); });
-  box.addEventListener('pointercancel',function(){ drag=false; stopWalk(); });
-  box.addEventListener('pointerleave',function(){ drag=false; stopWalk(); });
+  box.addEventListener('pointerup',function(){ drag=false; stepped=false; });
+  box.addEventListener('pointercancel',function(){ drag=false; stepped=false; });
+  box.addEventListener('pointerleave',function(){ drag=false; stepped=false; });
 }};
 ACTS.mz=function(t){ sPop(); mzStep(t.getAttribute('data-id')); };
 
@@ -2940,5 +2960,5 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<div id="buildTag">v81</div></body>
+<div id="buildTag">v82</div></body>
 </html>
