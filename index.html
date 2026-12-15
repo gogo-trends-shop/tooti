@@ -3141,7 +3141,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<div id="buildTag">v94</div><style>
+<div id="buildTag">v95</div><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-head{text-align:center;line-height:1.35}.nn-mark{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.02em;border-radius:999px;padding:4px 12px;background:#E8DBFF;color:#573993}.nn-head h1{font-size:clamp(23px,6.5vw,31px);margin:7px 0 2px;color:#362252}.nn-head p{font-size:15px;font-weight:800;color:#574467;margin:0;min-height:21px}.nn-body{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);padding-block:6px}.nn-row{display:flex;justify-content:center;align-items:center;gap:8px;width:100%}.nn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:390px}.nn-btn,.nn-tile{position:relative;display:grid;place-items:center;overflow:hidden;min-width:60px;min-height:60px;width:100%;margin:0;border:2px solid #E3D5F4;border-radius:19px;background:#fff;color:#362252;font:inherit;font-weight:900;box-sizing:border-box;padding:4px;flex:1 1 0;box-shadow:0 3px 0 #DDCDED}.nn-btn{cursor:pointer;touch-action:none}.nn-btn:focus-visible{outline:3px solid #563A92;outline-offset:2px}.nn-btn[aria-pressed=true],.nn-btn.nn-selected{border-color:#9258E5;background:#F0E6FF}.nn-good{border-color:#61BA9A!important;background:#E4FBED!important;box-shadow:0 3px 0 #AFE8CB!important}.nn-miss{animation:nn-shake .21s ease-in-out;border-color:#D26392!important}@keyframes nn-shake{30%{transform:translateX(-4px)}65%{transform:translateX(4px)}}.nn-pic{width:100%;height:100%;object-fit:contain;pointer-events:none;min-height:0;border-radius:12px}.nn-card{height:clamp(66px,15vh,135px)}.nn-grid .nn-card{height:clamp(65px,16vh,130px)}.nn-back{background:#AA81E8;color:#fff;font-size:30px;border-color:#976CD4}.nn-art{width:100%;height:min(100%,80px);pointer-events:none;display:grid;place-items:center}.nn-art svg{width:100%;height:100%;max-height:80px;max-width:80px}.nn-emoji{font-size:clamp(32px,9vw,50px);line-height:1;pointer-events:none}.nn-num{font-size:42px;line-height:1}.nn-count{display:flex;align-items:center;gap:12px;padding:7px 16px;border-radius:24px;background:#fff;color:#514373}.nn-dot{display:inline-block;border-radius:50%;width:11px;height:11px;background:#B4A4CD;margin-inline:3px}.nn-dot.on{background:#3EA980}.nn-prompt{font-size:15px;font-weight:800;color:#624989;text-align:center}.nn-smallpic{max-width:145px;height:clamp(63px,12vh,96px)}.nn-preview{flex:0 1 180px;min-height:70px;width:min(100%,190px)}.nn-tiny-tile{height:67px}.nn-gap{color:#775DA0;font-size:32px;border-style:dashed;background:#F8F2FF}.nn-drop{min-height:76px}.nn-ghost{position:fixed!important;z-index:50;pointer-events:none;opacity:.88;transform:translate(-50%,-50%);width:74px;height:74px;box-shadow:0 7px 16px #34214c40}.nn-winlabel{font-weight:900;color:#237657}.nn-face{max-width:180px;max-height:145px;min-height:65px;object-fit:contain;border-radius:20px}.nn-big{font-size:54px}.nn-path{width:min(100%,320px);height:min(100%,330px);min-height:175px;background:white;border-radius:22px;touch-action:none}.nn-svg-target{cursor:pointer}.nn-sort-row .nn-card{height:clamp(61px,13vh,100px)}.nn-cap{font-size:15px;font-weight:900}.nn-target-label{font-size:13px}.nn-gamepic{height:clamp(75px,16vh,140px);width:min(100%,180px)}
@@ -3943,6 +3943,597 @@ function warmPics(){ if(warm) return; warm=true; Object.keys(P).forEach(k=>{cons
   ;['obj-rose','obj-bag','obj-watch'].forEach(n=>{const im=new Image();im.src='img/fam/'+n+'.webp';}); }
 try{ const _p=ACTS.place; ACTS.place=function(t){ try{ if(t&&t.getAttribute('data-id')==='home') warmPics(); }catch(e){} return _p.apply(this,arguments); }; }catch(e){}
 try{ warmPics(); }catch(e){}
+})();
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="sea-css">
+/* ===== البحر: styles for the thirteen sea games ===== */
+.sx-room .nn-body{position:relative}
+.sx-body{position:relative;width:100%;display:grid!important;gap:10px;
+  grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;justify-items:stretch!important;align-content:stretch}
+.sx-sea{position:relative;width:100%;max-width:390px;justify-self:center;height:100%;min-height:440px;border-radius:22px;overflow:hidden;
+  background:linear-gradient(180deg,#BFE9FF 0%,#DFF4FF 46%,#FFE9C7 100%);box-shadow:inset 0 0 0 3px #EAF6FF}
+.sx-water{position:absolute;left:0;right:0;bottom:0;height:44%;
+  background:linear-gradient(180deg,#4FC3F7,#1E88C7);border-radius:50% 50% 0 0/26px 26px 0 0}
+.sx-water::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 14px,transparent 14px 34px);
+  animation:sxWave 3.4s linear infinite;opacity:.5}
+@keyframes sxWave{from{transform:translateX(0)}to{transform:translateX(34px)}}
+.sx-shallow{height:34%;background:linear-gradient(180deg,#7FD8F2,#2FA8DC)}
+.sx-deep{height:62%;background:linear-gradient(180deg,#2E9FD4,#0B5C8A)}
+.sx-bigwater{height:56%}
+.sx-sand{background:linear-gradient(180deg,#BFE9FF 0%,#DFF4FF 26%,#FFE7C4 40%,#F8D6A6 70%,#EFC48C 100%)}
+.sx-sand::before{content:"";position:absolute;left:0;right:0;top:26%;height:12%;
+  background:linear-gradient(180deg,#7FD8F2,#2FA8DC);opacity:.95;z-index:0}
+.sx-sand::after{content:"";position:absolute;left:-6%;right:-6%;top:36%;height:34px;z-index:0;border-radius:50% 50% 0 0/26px 26px 0 0;
+  background:linear-gradient(180deg,#9BE4F7,#4FBEE6);box-shadow:0 -3px 0 rgba(255,255,255,.75) inset;animation:sxShore 4.4s ease-in-out infinite}
+@keyframes sxShore{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.sx-sand .sx-water{display:none}
+.sx-sand .sx-water{background:linear-gradient(180deg,#8FDCEC,#3BAFD6);height:26%}
+.sx-sand .sx-shellrow{bottom:22%}
+.sx-skyday{background:linear-gradient(180deg,#9FE3FF,#E8F8FF 60%,#FFEFD2)}
+.sx-sunset{background:linear-gradient(180deg,color-mix(in srgb,#8FD2F5 calc((1 - var(--sun))*100%),#FF8A4C) 0%,
+  color-mix(in srgb,#CFEFFF calc((1 - var(--sun))*100%),#FFD08A) 55%,#FFE0B8)}
+.sx-sealine{height:30%}
+.sx-deepsea{background:linear-gradient(180deg,#1C6E9C,#083F62)}
+.sx-channel{background:linear-gradient(180deg,#A9E6FF,#2E9FD4)}
+.sx-whirl,.sx-bubblegame{background:linear-gradient(180deg,#5CC7E8,#0B5C8A)}
+
+.sx-img{display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
+
+/* 1 · rod + hook + fish */
+.sx-fishwrap{position:absolute;left:26%;top:34%;width:104px;background:none;border:0;padding:0;animation:sxSwim 5s ease-in-out infinite alternate}
+.sx-fish{width:100%;height:auto}
+@keyframes sxSwim{from{transform:translate(0,0)}to{transform:translate(150px,-18px)}}
+.sx-fishwrap.sx-caught{animation:none;transition:transform .7s ease;transform:translate(60px,-120px)}
+.sx-rod{position:absolute;left:2%;bottom:-4%;width:170px;transform:rotate(-24deg);transform-origin:bottom left}
+.sx-rodimg{width:100%}
+.sx-hook{position:absolute;right:-2px;top:38px;width:56px;cursor:grab;touch-action:none}
+.sx-hookimg{width:100%}
+.sx-grab{filter:drop-shadow(0 0 10px #FFD34E)}
+
+/* 2 · sail */
+.sx-boatwrap{position:absolute;left:6%;bottom:26%;width:190px;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.sx-boat{width:100%;height:auto;animation:sxBoat 2.6s ease-in-out infinite}
+@keyframes sxBoat{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.sx-boatbtn{background:none;border:0;padding:0;width:100%}
+.sx-puffs{position:absolute;right:14px;top:14px;display:flex;gap:6px}
+.sx-puff{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.sx-puff.on{background:#FFD34E}
+
+/* 3 · shells */
+.sx-shellrow{position:absolute;left:0;right:0;bottom:8%;display:flex;justify-content:center;gap:14px}
+.sx-shellbtn{background:none;border:0;padding:0;width:104px;position:relative;transition:transform .3s}
+.sx-shellbtn .sx-shell{width:100%}
+.sx-shellbtn .open{transform:scale(1.06)}
+.sx-pearl{position:absolute;left:50%;top:38%;width:38px;transform:translate(-50%,-50%);
+  animation:sxPop .45s ease both}
+@keyframes sxPop{from{transform:translate(-50%,-50%) scale(.2);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+
+/* 4 · sun */
+.sx-sunwrap{position:absolute;left:50%;top:8%;width:110px;margin-left:-55px;cursor:grab;touch-action:none;z-index:3}
+.sx-sun{width:100%}
+.sx-stars i{position:absolute;width:7px;height:7px;border-radius:50%;background:#FFF6C9;box-shadow:0 0 10px #FFE27A}
+
+/* 5 · float */
+.sx-tray{position:absolute;left:8px;right:8px;top:12px;display:flex;justify-content:center;align-items:center;gap:14px;z-index:3;
+  padding:8px 10px;border-radius:16px;background:linear-gradient(180deg,#F6E3C4,#E7CDA4);box-shadow:0 4px 0 #D3B68A}
+.sx-dragitem{width:62px;height:62px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.sx-small{width:100%}
+.sx-slot{width:62px;height:62px;border-radius:14px;border:2px dashed rgba(120,90,50,.45)}
+.sx-bubbles b{position:absolute;bottom:30%;left:50%;width:10px;height:10px;border-radius:50%;
+  background:rgba(255,255,255,.75);animation:sxBub 1.6s linear infinite}
+.sx-bubbles b:nth-child(2){left:40%;animation-delay:.3s}
+.sx-bubbles b:nth-child(3){left:60%;animation-delay:.6s}
+@keyframes sxBub{from{transform:translateY(0);opacity:.9}to{transform:translateY(-90px);opacity:0}}
+
+/* 6 · sound */
+.sx-speaker{position:absolute;left:50%;top:16px;margin-left:-40px;width:80px;height:80px;border-radius:50%;
+  border:0;background:#FFD34E;font-size:36px;box-shadow:0 6px 0 #D9A93A;animation:sxPulse 2.2s ease-in-out infinite}
+.sx-pickrow{position:absolute;left:8px;right:8px;bottom:14px;display:flex;justify-content:center;gap:14px;
+  padding:10px 8px;border-radius:18px;background:linear-gradient(180deg,#F6E3C4,#E7CDA4);box-shadow:0 5px 0 #D3B68A;z-index:3}
+.sx-pick{background:none;border:0;padding:0;width:104px;border-radius:16px}
+.sx-pickimg{width:100%;transition:transform .25s}
+.sx-glow .sx-pickimg{transform:scale(1.14);filter:drop-shadow(0 0 14px #FFE27A)}
+
+/* 7 · channel */
+.sx-rock{position:absolute;top:30%;width:104px}
+.sx-rockL{transform:scaleX(-1)}
+.sx-rockimg{width:100%}
+.sx-swim{position:absolute;left:5%;top:54%;width:96px;cursor:grab;touch-action:none;z-index:3}
+.sx-swimfish{width:100%}
+
+/* 8 · dolphin */
+.sx-waveband{position:absolute;left:0;right:0;bottom:38%;height:34px;
+  background:radial-gradient(circle at 20% 100%,#2E9FD4 12px,transparent 13px) 0 0/46px 34px repeat-x}
+.sx-dolphin{position:absolute;left:50%;margin-left:-70px;bottom:30%;width:140px;cursor:grab;touch-action:none;z-index:3}
+.sx-dolphinimg{width:100%}
+
+/* 9 · castle */
+.sx-castle{position:absolute;left:46%;bottom:12%;width:196px;margin-left:-98px;z-index:2}
+.sx-castleimg{width:100%;opacity:.55;transition:opacity .4s;filter:drop-shadow(0 6px 8px rgba(120,90,40,.25))}
+.sx-castle.full .sx-castleimg{opacity:1}
+.sx-layer{position:absolute;left:8%;right:8%;height:22px;border-radius:8px;background:#E8C79A;opacity:0;transition:opacity .35s}
+.sx-layer.on{opacity:.9}
+.sx-bucket{position:absolute;right:8%;bottom:20%;width:84px;cursor:grab;touch-action:none;z-index:3}
+.sx-bucketimg{width:100%}
+
+/* 10 · whirlpool */
+.sx-vortex{position:absolute;left:50%;top:52%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.85) 0 8%,rgba(120,210,240,.75) 30%,rgba(20,110,160,.85) 62%,transparent 72%);
+  animation:sxSpin calc(2.6s - var(--spin)*1.6s) linear infinite}
+.sx-vortex i{position:absolute;inset:14%;border-radius:50%;border:3px solid rgba(255,255,255,.55);border-right-color:transparent}
+.sx-vortex i:nth-child(2){inset:26%}
+.sx-vortex i:nth-child(3){inset:38%}
+@keyframes sxSpin{to{transform:rotate(360deg)}}
+.sx-jumpfish{position:absolute;left:58%;top:26%;width:80px;animation:sxJump 1.1s ease-in-out infinite}
+@keyframes sxJump{0%,100%{transform:translateY(0) rotate(-14deg)}50%{transform:translateY(-34px) rotate(10deg)}}
+
+/* 12 · bubble */
+.sx-bubble{position:absolute;left:50%;bottom:22%;margin-left:-75px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.95),rgba(190,235,255,.55) 60%,rgba(120,200,235,.35));
+  box-shadow:inset 0 0 18px rgba(255,255,255,.8),0 6px 18px rgba(0,0,0,.15);transition:width .08s,height .08s;
+  touch-action:none;cursor:pointer;left:50%;transform:translateX(-50%);margin-left:0}
+.sx-bubble.hold{animation:sxPulse .7s ease-in-out infinite}
+@keyframes sxPulse{50%{box-shadow:inset 0 0 26px rgba(255,255,255,.95),0 8px 22px rgba(0,0,0,.18)}}
+.sx-fishside{position:absolute;right:8%;bottom:30%;width:86px;animation:sxSwim 4s ease-in-out infinite alternate}
+
+/* 13 · ball */
+.sx-ballbtn{position:absolute;left:16%;bottom:28%;width:72px;background:none;border:0;padding:0;transition:transform .8s cubic-bezier(.4,-.4,.6,1)}
+.sx-ballbtn.fly{transform:translate(120px,-110px) rotate(320deg)}
+.sx-ballbtn .sx-ball{width:100%;height:auto}
+.sx-splash{position:absolute;left:52%;bottom:38%;width:120px;height:60px;
+  background:radial-gradient(circle at 30% 80%,rgba(255,255,255,.95) 6px,transparent 7px),
+             radial-gradient(circle at 55% 60%,rgba(255,255,255,.9) 5px,transparent 6px),
+             radial-gradient(circle at 74% 84%,rgba(255,255,255,.85) 4px,transparent 5px);
+  animation:sxSplash .9s ease-out both}
+@keyframes sxSplash{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* shared feedback */
+.sx-miss{animation:sxShake .3s}
+@keyframes sxShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.sx-tap{-webkit-tap-highlight-color:transparent}
+
+/* 6 · the wave picture */
+.sx-wavepic{display:block;width:104px;height:84px;border-radius:12px;overflow:hidden;position:relative;
+  background:linear-gradient(180deg,#CFEFFF 0 46%,#2E9FD4 46% 100%)}
+.sx-wavepic i{position:absolute;left:-10%;right:-10%;height:16px;border-radius:50%;background:#7FD8F2;opacity:.95}
+.sx-wavepic i:nth-child(1){top:26%;animation:sxWv 2.2s ease-in-out infinite}
+.sx-wavepic i:nth-child(2){top:46%;animation:sxWv 2.2s ease-in-out .4s infinite}
+.sx-wavepic i:nth-child(3){top:66%;animation:sxWv 2.2s ease-in-out .8s infinite}
+@keyframes sxWv{0%,100%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+
+/* soft clouds for the sky scenes */
+.sx-cloud{position:absolute;background:#fff;border-radius:50%;opacity:.92;z-index:0}
+.sx-cloud.c1{width:72px;height:26px;left:10%;top:8%;box-shadow:28px 7px 0 -4px #fff,56px -2px 0 -9px #fff;animation:sxDrift 18s ease-in-out infinite}
+.sx-cloud.c2{width:54px;height:20px;right:12%;top:15%;box-shadow:22px 5px 0 -3px #fff;animation:sxDrift 24s ease-in-out infinite reverse}
+@keyframes sxDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(16px)}}
+
+</style>
+<script id="sea-js">
+/* ===== البحر: thirteen sea games =====
+   Injected as its own <script> before </body>. Self-contained: it registers its own
+   SCENES/ACTS/state under S.done.sea and adds the games to the beach place. */
+(function(){
+if(window.__SEA_READY) return; window.__SEA_READY=1;
+
+var IMG={
+  rod:'img/sea/rod.webp', hook:'img/sea/hook.webp', fish:'img/sea/fish.webp', boat:'img/sea/boat.webp',
+  shellOpen:'img/sea/shell-open.webp', shellClosed:'img/sea/shell-closed.webp', pearl:'img/sea/pearl.webp',
+  sun:'img/sea/sun.webp', ball:'img/sea/ball.webp', bucket:'img/sea/bucket.webp', castle:'img/sea/castle.webp',
+  dolphin:'img/sea/dolphin.webp', seagull:'img/sea/seagull.webp', crab:'img/sea/crab.webp', rock:'img/sea/rock.webp',
+  wood:'img/sea/wood.webp', key:'img/sea/key.webp'
+};
+var games=[], byId={};
+
+function el(tag,cls,html){ var d=document.createElement(tag); if(cls)d.className=cls; if(html!=null)d.innerHTML=html; return d; }
+var CLOUDS='<span class="sx-cloud c1"></span><span class="sx-cloud c2"></span>';
+function img(k,cls,style){ return '<img class="sx-img '+(cls||'')+'" src="'+IMG[k]+'" alt="" draggable="false"'+(style?' style="'+style+'"':'')+'>'; }
+function stageEl(){ return document.getElementById('stage')||document.body; }
+function roomEl(){ return document.querySelector('.sx-room'); }
+function draw(){ var r=roomEl(); if(!r) return; var g=byId[S.scene]; if(!g) return; var body=r.querySelector('.sx-body'); if(body) body.innerHTML=g.draw(S.done.sea); r.setAttribute('data-won', S.done.sea.won?'1':'0'); }
+function good(){ try{ sDing(); }catch(e){} }
+function nope(t){ if(t){ t.classList.remove('sx-miss'); void t.offsetWidth; t.classList.add('sx-miss'); } try{ tone(330,.15,'sine',.045); }catch(e){} }
+function finish(st){
+  if(st.won) return; st.won=true; var scene=S.scene; try{ draw(); }catch(e){}
+  try{ addStar(scene); }catch(e){} try{ sCheer(); }catch(e){}
+  setTimeout(function(){ if(S.scene===scene && S.done.sea===st){ try{ winLine(); }catch(e){} try{ setNext(true); }catch(e){} } },520);
+}
+function addSea(id,title,entry,clip,init,drawFn,actFn,dragFn){
+  var g={id:id,title:title,entry:entry,clip:clip,init:init,draw:drawFn,act:actFn,drag:dragFn};
+  games.push(g); byId[id]=g;
+  SCENES[id]={ html:function(){
+      var st=S.done.sea||(S.done.sea=init());
+      return '<section class="nn-room sx-room" aria-label="'+title+'"><div class="nn-wrap">'+
+        '<header class="nn-head"><span class="nn-mark">البحر</span><h1>'+title+'</h1><p>'+entry+'</p></header>'+
+        '<div class="nn-body sx-body">'+drawFn(st)+'</div></div></section>';
+    }, after:function(){
+      var st=S.done.sea; if(S.scene!==id||!st) return;
+      try{ LINE_FILE[entry]=clip; }catch(e){}
+      try{ say(entry,{nocap:true,force:true}); }catch(e){}
+      if(g.tick) g.tick(st);
+    }};
+}
+ACTS.seaAct=function(t){ var g=byId[S.scene], st=S.done.sea; if(g&&st&&!st.won&&g.act) g.act(st,t.getAttribute('data-id'),t); };
+
+/* ---------- shared drag plumbing ---------- */
+var DR=null;
+function onDown(e){
+  var t=e.target.closest?e.target.closest('[data-sea-drag]'):null; if(!t) return;
+  var st=S.done.sea, g=byId[S.scene]; if(!st||!g||st.won) return;
+  e.preventDefault();
+  var r=t.getBoundingClientRect();
+  DR={el:t,id:t.getAttribute('data-sea-drag'),sx:e.clientX,sy:e.clientY,ox:0,oy:0,w:r.width,h:r.height,cx:r.left+r.width/2,cy:r.top+r.height/2};
+  t.classList.add('sx-grab');
+  if(g.dragStart) g.dragStart(st,DR.id,t);
+}
+function onMove(e){
+  if(!DR) return; e.preventDefault();
+  var dx=e.clientX-DR.sx, dy=e.clientY-DR.sy; DR.ox=dx; DR.oy=dy;
+  DR.el.style.transform='translate('+dx+'px,'+dy+'px)';
+  var g=byId[S.scene]; if(g&&g.dragMove) g.dragMove(S.done.sea,DR.id,DR.el,dx,dy);
+}
+function onUp(e){
+  if(!DR) return; var d=DR; DR=null; d.el.classList.remove('sx-grab');
+  var g=byId[S.scene]; if(g&&g.drag) g.drag(S.done.sea,d.id,d.el,d.ox,d.oy,e);
+}
+document.addEventListener('pointerdown',onDown,{passive:false});
+document.addEventListener('pointermove',onMove,{passive:false});
+document.addEventListener('pointerup',onUp);
+document.addEventListener('pointercancel',onUp);
+
+/* helpers for hit tests */
+function rectOf(sel,root){ var e=(root||document).querySelector(sel); return e?e.getBoundingClientRect():null; }
+function moved(r,dx,dy){ return r?{left:r.left+dx,right:r.right+dx,top:r.top+dy,bottom:r.bottom+dy,cx:r.left+r.width/2+dx,cy:r.top+r.height/2+dy}:null; }
+function hit(a,b){ return !!(a&&b&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top); }
+
+/* ---------- 1 · اسحبي الصنارة ---------- */
+addSea('seaRod','اسحبي الصنارة','اسحبي الصنارة ناحية السمكة','sea-01',
+ function(){ return {won:false,caught:false}; },
+ function(st){
+   return '<div class="sx-sea">'+CLOUDS+
+     '<div class="sx-water"></div>'+
+     '<button class="sx-tap sx-fishwrap'+(st.caught?' sx-caught':'')+'" data-act="seaAct" data-id="fish" aria-label="السمكة">'+img('fish','sx-fish')+'</button>'+
+     '<div class="sx-rod">'+img('rod','sx-rodimg')+
+       '<div class="sx-hook'+(st.caught?' sx-caught':'')+'" data-sea-drag="hook">'+img('hook','sx-hookimg')+'</div>'+
+     '</div></div>';
+ },
+ function(st,id,t){
+   if(id!=='fish') return;
+   good(); st.caught=true; draw();
+   setTimeout(function(){ finish(st); },700);
+ },
+ function(st,id,node){
+   if(id!=='hook') return;
+   var fish=rectOf('.sx-fishwrap'), hook=rectOf('.sx-hook');
+   var near=false;
+   if(fish&&hook){ var dx=(fish.left+fish.width/2)-(hook.left+hook.width/2), dy=(fish.top+fish.height/2)-(hook.top+hook.height/2);
+     near=Math.sqrt(dx*dx+dy*dy) < Math.max(90, fish.width*0.9); }
+   if(hit(fish,hook)||near){ good(); st.caught=true; draw();
+     setTimeout(function(){ finish(st); },700);
+   } else { node.style.transform=''; }
+ });
+
+/* ---------- 2 · نفخي الشراع ---------- */
+addSea('seaSail','نفخي الشراع','دوسي على الشراع ثلاث مرات','sea-02',
+ function(){ return {won:false,puffs:0}; },
+ function(st){
+   var p=st.puffs;
+   return '<div class="sx-sea sx-skyday">'+CLOUDS+'<div class="sx-water"></div>'+
+     '<div class="sx-boatwrap" style="transform:translateX('+(p*62)+'px) scale('+(1+p*0.03)+')">'+
+       '<button class="sx-tap sx-boatbtn" data-act="seaAct" data-id="sail" aria-label="الشراع">'+img('boat','sx-boat')+'</button>'+
+     '</div>'+
+     '<div class="sx-puffs">'+[0,1,2].map(function(i){ return '<span class="sx-puff'+(i<p?' on':'')+'"></span>'; }).join('')+'</div>'+
+   '</div>';
+ },
+ function(st,id,t){
+   if(id!=='sail') return;
+   st.puffs++; good(); draw();
+   if(st.puffs>=3){ setTimeout(function(){ finish(st); },600); }
+ });
+
+/* ---------- 3 · الصدفة المفتوحة ---------- */
+addSea('seaShell','الصدفة المفتوحة','دوسي على الصدفة المفتوحة','sea-03',
+ function(){ var n=3, sh=[]; for(var i=0;i<n;i++) sh.push({open:i===0,pearl:false}); return {won:false,sh:sh,t:0}; },
+ function(st){
+   return '<div class="sx-sea sx-sand"><div class="sx-water sx-shallow"></div>'+
+     '<div class="sx-shellrow">'+st.sh.map(function(s,i){
+        return '<button class="sx-tap sx-shellbtn" data-act="seaAct" data-id="'+i+'" aria-label="صدفة">'+
+          img(s.open?'shellOpen':'shellClosed','sx-shell'+(s.open?' open':''))+
+          (s.pearl?img('pearl','sx-pearl'):'')+'</button>';
+     }).join('')+'</div></div>';
+ },
+ function(st,id,t){
+   var i=+id; var s=st.sh[i]; if(!s) return;
+   if(s.open){ s.pearl=true; s.open=false; good(); draw();
+     setTimeout(function(){ finish(st); },650);
+   } else { nope(t); }
+ });
+/* the shells open and close on their own, slowly */
+byId.seaShell.tick=function(st){
+  if(st.won||st.timer) return;
+  st.timer=setInterval(function(){
+    if(S.scene!=='seaShell'||S.done.sea!==st||st.won){ clearInterval(st.timer); st.timer=null; return; }
+    var opens=st.sh.filter(function(s){return s.open;}).length;
+    st.sh.forEach(function(s){ if(!s.pearl) s.open=false; });
+    var pick=st.sh.filter(function(s){return !s.pearl;})[Math.random()*Math.max(1,st.sh.filter(function(s){return !s.pearl;}).length)|0];
+    if(pick) pick.open=true;
+    try{ draw(); }catch(e){}
+  },1700);
+};
+
+/* ---------- 4 · نزّلي الشمس ---------- */
+addSea('seaSun','نزّلي الشمس','نزلي الشمس لتحت','sea-04',
+ function(){ return {won:false,y:0}; },
+ function(st){
+   var p=Math.min(1,st.y/180);
+   return '<div class="sx-sea sx-sunset" style="--sun:'+p+'">'+CLOUDS+
+     '<div class="sx-stars" style="opacity:'+p.toFixed(2)+'">'+[0,1,2,3,4].map(function(i){return '<i style="left:'+(12+i*19)+'%;top:'+(10+(i%3)*9)+'%"></i>';}).join('')+'</div>'+
+     '<div class="sx-sunwrap" data-sea-drag="sun" style="transform:translateY('+st.y+'px)">'+img('sun','sx-sun')+'</div>'+
+     '<div class="sx-water sx-sealine"></div></div>';
+ },
+ null,
+ function(st,id,node,dx,dy){
+   if(id!=='sun') return;
+   st.y=Math.max(0,Math.min(200,st.y+dy));
+   draw();
+   if(st.y>=180){ good(); setTimeout(function(){ finish(st); },500); }
+ });
+
+/* ---------- 5 · هيطفو ولا هيغرق؟ ---------- */
+addSea('seaFloat','هيطفو ولا هيغرق؟','حطي كل حاجة جوه البحر','sea-05',
+ function(){ return {won:false,items:[
+    {k:'ball',x:0,y:0,in:false,float:true},{k:'wood',x:0,y:0,in:false,float:true},
+    {k:'shellClosed',x:0,y:0,in:false,float:false},{k:'key',x:0,y:0,in:false,float:false}], n:0}; },
+ function(st){
+   return '<div class="sx-sea sx-float">'+
+     '<div class="sx-water sx-bigwater"></div>'+
+     '<div class="sx-tray">'+st.items.map(function(it,i){
+        if(it.in) return '<span class="sx-slot"></span>';
+        return '<span class="sx-dragitem" data-sea-drag="'+i+'">'+img(it.k,'sx-small')+'</span>';
+     }).join('')+'</div>'+
+     '<div class="sx-bubbles">'+st.items.filter(function(i){return i.in&&!i.float;}).map(function(){return '<b></b>';}).join('')+'</div>'+
+   '</div>';
+ },
+ null,
+ function(st,id,node){
+   var i=+id, it=st.items[i]; if(!it) return;
+   var w=rectOf('.sx-bigwater');
+   var box=node.getBoundingClientRect();
+   if(hit(box,w)){
+     it.in=true; good();
+     if(it.float){ node.style.transform='translate(0px,-6px)'; } else { node.style.transform='translate(0px,60px)'; }
+     st.n++;
+     draw();
+     if(st.n>=st.items.length) setTimeout(function(){ finish(st); },650);
+   } else { node.style.transform=''; }
+ });
+
+/* ---------- 6 · مين بيقول ووو؟ ---------- */
+addSea('seaSound','مين بيقول ووو؟','دوسي على اللي بيعمل الصوت','sea-06',
+ function(){ var order=['dolphin','seagull','wave']; return {won:false,round:0,order:order,pick:null,right:0}; },
+ function(st){
+   var choice=['dolphin','seagull','wave'];
+   return '<div class="sx-sea sx-sound"><div class="sx-water sx-shallow"></div>'+
+     '<button class="sx-tap sx-speaker" data-act="seaAct" data-id="play" aria-label="اسمع">🔊</button>'+
+     '<div class="sx-pickrow">'+choice.map(function(k){
+        var inner=(k==='wave')?'<span class="sx-wavepic"><i></i><i></i><i></i></span>':img(k,'sx-pickimg');
+        return '<button class="sx-tap sx-pick" data-act="seaAct" data-id="'+k+'" aria-label="'+k+'">'+inner+'</button>';
+     }).join('')+'</div></div>';
+ },
+ function(st,id,t){
+   if(id==='play'){ playSfx(st.order[st.round]||'wave'); return; }
+   if(id===st.order[st.round]){ good(); st.round++; draw();
+     if(st.round>=3){ setTimeout(function(){ finish(st); },600); }
+     else setTimeout(function(){ if(S.done.sea===st&&!st.won) playSfx(st.order[st.round]); },700);
+   } else { nope(t); }
+ });
+/* sound effects for مين بيقول ووو؟
+   sea-sfx-seagull.mp3 — real seagull recording from Wikimedia Commons, free licence (Ryan Hodnett)
+   sea-sfx-wave.mp3    — wave recording, free licence
+   sea-sfx-dolphin.mp3 — dolphin chirp synthesised in-house with ffmpeg */
+function playSfx(k){
+  try{
+    var a=new Audio('audio/sea-sfx-'+k+'.mp3'); a.volume=.9; a.play().catch(function(){});
+  }catch(e){}
+}
+
+/* ---------- 7 · حرّكي السمكة ---------- */
+addSea('seaFish','حرّكي السمكة','خلي السمكة تعدي بين الصخرتين','sea-07',
+ function(){ return {won:false,gap:26,x:0}; },
+ function(st){
+   return '<div class="sx-sea sx-channel"><div class="sx-water sx-deep"></div>'+
+     '<div class="sx-rock sx-rockL" style="right:calc(50% + '+st.gap+'px)">'+img('rock','sx-rockimg')+'</div>'+
+     '<div class="sx-rock sx-rockR" style="left:calc(50% + '+st.gap+'px)">'+img('rock','sx-rockimg')+'</div>'+
+     '<div class="sx-swim" data-sea-drag="fish" style="transform:translate('+st.x+'px,0)">'+img('fish','sx-swimfish')+'</div></div>';
+ },
+ null,
+ function(st,id,node,dx,dy){
+   if(id!=='fish') return;
+   var rocks=document.querySelectorAll('.sx-rock');
+   var box=node.getBoundingClientRect();
+   var bump=false;
+   rocks.forEach(function(r){ if(hit(box,r.getBoundingClientRect())) bump=true; });
+   if(bump){ st.gap=Math.min(120,st.gap+20); try{ tone(300,.12,'sine',.05); }catch(e){} }
+   st.x=Math.max(st.x, Math.min(170, st.x+Math.max(dx,0)));
+   node.style.transform='translate('+st.x+'px,0)';
+   draw();
+   if(st.x>=100){ good(); setTimeout(function(){ finish(st); },500); }
+ });
+
+/* ---------- 8 · نطّطي الدلفين ---------- */
+addSea('seaDolphin','نطّطي الدلفين','اسحبي الدولفين لفوق','sea-08',
+ function(){ return {won:false,y:0}; },
+ function(st){
+   return '<div class="sx-sea sx-skyday">'+CLOUDS+'<div class="sx-waveband"></div><div class="sx-water"></div>'+
+     '<div class="sx-dolphin" data-sea-drag="dolphin" style="transform:translateY('+st.y+'px) rotate('+Math.min(0,st.y/4)+'deg)">'+img('dolphin','sx-dolphinimg')+'</div>'+
+     '</div>';
+ },
+ null,
+ function(st,id,node,dx,dy){
+   if(id!=='dolphin') return;
+   st.y=Math.min(0,st.y+dy);
+   draw();
+   if(st.y<=-90){ good(); setTimeout(function(){ finish(st); },500); }
+ });
+
+/* ---------- 9 · اعملي قلعة رمل ---------- */
+addSea('seaCastle','اعملي قلعة رمل','اعملي قلعة من الرمل','sea-09',
+ function(){ return {won:false,n:0}; },
+ function(st){
+   var layers=[0,1,2].map(function(i){
+     return '<div class="sx-layer'+(st.n>i?' on':'')+'" style="bottom:'+(i*26)+'px"></div>';
+   }).join('');
+   return '<div class="sx-sea sx-sand"><div class="sx-water sx-shallow"></div>'+
+     '<div class="sx-castle'+(st.n>=3?' full':'')+'">'+layers+
+       '<div class="sx-castleimg">'+img('castle','sx-castle')+'</div>'+
+     '</div>'+
+     '<div class="sx-bucket" data-sea-drag="bucket">'+img('bucket','sx-bucketimg')+'</div></div>';
+ },
+ null,
+ function(st,id,node){
+   if(id!=='bucket') return;
+   var c=rectOf('.sx-castle');
+   var box=node.getBoundingClientRect();
+   if(hit(box,c)){ st.n++; good(); draw();
+     if(st.n>=3) setTimeout(function(){ finish(st); },700);
+   } else { node.style.transform=''; }
+ });
+
+/* ---------- 10 · لفّي الدوّامة ---------- */
+addSea('seaWhirl','لفّي الدوّامة','لفي إيدك حوالين الدوامة','sea-10',
+ function(){ return {won:false,ang:0,last:null}; },
+ function(st){
+   var p=Math.min(1,st.ang/720);
+   return '<div class="sx-sea sx-whirl"><div class="sx-water sx-bigwater"></div>'+
+     '<div class="sx-vortex" style="--spin:'+p.toFixed(2)+'"><i></i><i></i><i></i></div>'+
+     (p>.75?img('fish','sx-jumpfish'):'')+'</div>';
+ },
+ null, null);
+/* the whirlpool reads the finger angle itself */
+(function(){
+  var last=null;
+  document.addEventListener('pointermove',function(e){
+    if(S.scene!=='seaWhirl') { last=null; return; }
+    var st=S.done.sea; if(!st||st.won) return;
+    var v=document.querySelector('.sx-vortex'); if(!v) return;
+    var r=v.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    var dx=e.clientX-cx, dy=e.clientY-cy;
+    if(Math.sqrt(dx*dx+dy*dy)>r.width*0.9) return;
+    var a=Math.atan2(dy,dx)*180/Math.PI;
+    if(last!=null){ var d=a-last; while(d>180)d-=360; while(d<-180)d+=360; st.ang+=Math.abs(d); }
+    last=a;
+    var p=Math.min(1,st.ang/720);
+    v.style.setProperty('--spin',p.toFixed(2));
+    if(p>.75){ var rj=document.querySelector('.sx-jumpfish'); if(!rj){ try{ var f=document.createElement('img'); f.className='sx-img sx-jumpfish'; f.src=IMG.fish; v.parentNode.appendChild(f); }catch(e){} } }
+    if(st.ang>=720 && !st.done){ st.done=true; good(); setTimeout(function(){ finish(st); },600); }
+  });
+})();
+
+/* ---------- 11 · كرّري ورايا ---------- */
+addSea('seaRepeat','كرّري ورايا','دوسي زي السمكة','sea-11',
+ function(){ return {won:false,seq:['dolphin','crab'],at:0,glow:-1}; },
+ function(st){
+   return '<div class="sx-sea sx-deepsea"><div class="sx-water sx-deep"></div>'+
+     '<div class="sx-pickrow">'+['dolphin','crab'].map(function(k,i){
+        return '<button class="sx-tap sx-pick'+(st.glow===i?' sx-glow':'')+'" data-act="seaAct" data-id="'+k+'" aria-label="'+k+'">'+img(k,'sx-pickimg')+'</button>';
+     }).join('')+'</div></div>';
+ },
+ function(st,id,t){
+   if(id===st.seq[st.at]){ good(); st.at++; draw();
+     if(st.at>=st.seq.length){ setTimeout(function(){ finish(st); },500); }
+   } else { st.at=0; nope(t); draw(); showSeq(st); }
+ });
+function showSeq(st){
+  var i=0;
+  (function step(){
+    if(S.done.sea!==st||st.won) return;
+    if(i>=st.seq.length){ st.glow=-1; draw(); return; }
+    st.glow=i; draw();
+    setTimeout(function(){ st.glow=-1; draw(); i++; setTimeout(step,420); },560);
+  })();
+}
+byId.seaRepeat.tick=function(st){ setTimeout(function(){ if(S.done.sea===st&&!st.won) showSeq(st); },600); };
+
+/* ---------- 12 · كبّري الفقاعة ---------- */
+addSea('seaBubble','كبّري الفقاعة','سيبي صباعك على الفقاعة','sea-12',
+ function(){ return {won:false,r:64,holding:false}; },
+ function(st){
+   return '<div class="sx-sea sx-bubblegame"><div class="sx-water sx-deep"></div>'+
+     img('fish','sx-fishside')+
+     '<div class="sx-bubble'+(st.holding?' hold':'')+'" data-sea-hold="bubble" style="width:'+st.r+'px;height:'+st.r+'px"></div></div>';
+ },
+ null, null);
+(function(){
+  var iv=null;
+  function start(e){
+    var t=e.target.closest?e.target.closest('[data-sea-hold]'):null; if(!t) return;
+    var st=S.done.sea; if(!st||st.won||S.scene!=='seaBubble') return;
+    e.preventDefault(); st.holding=true; t.classList.add('hold');
+    clearInterval(iv);
+    iv=setInterval(function(){
+      var b=document.querySelector('.sx-bubble');
+      if(!st.holding||st.won){ clearInterval(iv); return; }
+      st.r=Math.min(150,st.r+3);
+      if(b){ b.style.width=st.r+'px'; b.style.height=st.r+'px'; }
+    },70);
+  }
+  function end(){
+    var st=S.done.sea; if(!st||S.scene!=='seaBubble'||!st.holding) return;
+    st.holding=false; clearInterval(iv); draw();
+    if(st.r>=100){ good(); setTimeout(function(){ finish(st); },450); }
+  }
+  document.addEventListener('pointerdown',start,{passive:false});
+  document.addEventListener('pointerup',end);
+  document.addEventListener('pointercancel',end);
+})();
+
+/* ---------- 13 · شوطي الكورة ---------- */
+addSea('seaBall','شوطي الكورة','اشوط الكورة في البحر','sea-13',
+ function(){ return {won:false,shot:false}; },
+ function(st){
+   return '<div class="sx-sea sx-skyday">'+CLOUDS+'<div class="sx-water"></div>'+
+     '<button class="sx-tap sx-ballbtn'+(st.shot?' fly':'')+'" data-act="seaAct" data-id="ball" aria-label="الكورة">'+img('ball','sx-ball')+'</button>'+
+     (st.shot?'<div class="sx-splash"></div>':'')+'</div>';
+ },
+ function(st,id,t){
+   if(id!=='ball'||st.shot) return;
+   st.shot=true; good(); draw();
+   setTimeout(function(){ finish(st); },900);
+ });
+
+/* ---------- register the thirteen games in the beach place ---------- */
+try{
+  var beach=PLACES.filter(function(p){ return p.id==='beach'; })[0];
+  if(beach){
+    var have={}; (beach.more||[]).forEach(function(x){ have[x.a]=1; });
+    games.forEach(function(g){ if(!have[g.id]) beach.more=(beach.more||[]).concat([{a:g.id,label:g.title,ic:'beach'}]); });
+    try{ localStorage.removeItem('tooti_bag_beach'); localStorage.removeItem('tooti_last_beach'); }catch(e){}
+  }
+}catch(e){}
+
+/* warm the pictures when the beach opens */
+try{
+  var _place=ACTS.place;
+  ACTS.place=function(t){
+    try{ if(t&&t.getAttribute('data-id')==='beach'){ Object.keys(IMG).forEach(function(k){ var i=new Image(); i.src=IMG[k]; }); } }catch(e){}
+    return _place.apply(this,arguments);
+  };
+}catch(e){}
+
+window.__SEA={games:games};
 })();
 
 </script>
