@@ -20,14 +20,14 @@ svg.scene{width:100%;height:100%;display:block}
 .tap{cursor:pointer}
 #hud{position:absolute;top:calc(12px + env(safe-area-inset-top));left:0;right:0;display:flex;align-items:center;justify-content:space-between;
   padding:0 14px;z-index:6;pointer-events:none;gap:10px;flex-wrap:nowrap}
-.hudlogo{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.hudlogo img{display:block;width:clamp(150px,48vw,240px);height:auto;max-width:100%;
+.hudlogo{flex:1 1 0%;min-width:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.hudlogo svg{display:block;width:clamp(130px,44vw,190px);height:auto;max-width:100%;overflow:visible;
   filter:drop-shadow(0 3px 6px rgba(190,30,100,.20));animation:hLogoBob 5s ease-in-out infinite;transform-origin:50% 60%}
 @keyframes hLogoBob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-3px) rotate(.6deg)}}
 #app:has(.maplogo) .hudlogo{visibility:hidden}
 /* wide screens: the game layout is phone-shaped, so keep the logo inside the same band as the HUD buttons */
-@media (min-width:760px){.hudlogo img{width:156px}}
-@media (prefers-reduced-motion:reduce){.hudlogo img{animation:none}}
+
+@media (prefers-reduced-motion:reduce){.hudlogo svg{animation:none}}
 /* short screens: the scene design is cropped from the top, so its own title would slide under the logo */
 @media (max-height:720px){.scene text.gtitle{transform:translateY(48px)}}
 #stars{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.86);padding:6px 12px;border-radius:99px;
@@ -296,31 +296,17 @@ html,body{overflow:hidden}
 .maplogo{position:absolute;top:calc(69px + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;
   z-index:7;pointer-events:none}
 .maplogo .logosvg{height:clamp(50px,8.4vh,74px);width:auto;max-width:92vw;display:block;overflow:visible}
-.maplogo{padding:0 6px;pointer-events:none}
-.maplogo .mwrap{position:relative;display:inline-flex;align-items:center;justify-content:center;
-  width:min(74vw,330px);max-width:100%}
-.maplogo .logowm{display:block;width:100%;height:auto;
-  filter:drop-shadow(0 6px 11px rgba(190,30,100,.24));
-  animation:mLogoBob 4.8s ease-in-out infinite;transform-origin:50% 60%}
-.maplogo .mb-fly{position:absolute;width:26px;height:26px;will-change:transform}
-.maplogo .mb-fly.a{left:-9%;top:-22%;animation:mFlyA 7.4s ease-in-out infinite}
-.maplogo .mb-fly.b{right:-8%;top:-18%;width:22px;height:22px;animation:mFlyB 8.6s ease-in-out infinite}
-.maplogo .mb-fly.c{left:44%;bottom:-24%;width:20px;height:20px;animation:mFlyC 9.4s ease-in-out infinite}
 /* short screens: the map is squeezed, so the big map logo would sit on the first place bubble;
    use the HUD logo there instead (same size as the other screens, still moving) */
 @media (max-height:720px){.maplogo{display:none}#app:has(.maplogo) .hudlogo{visibility:visible}}
-
-@keyframes mLogoBob{0%,100%{transform:translateY(0) rotate(-.7deg)}50%{transform:translateY(-5px) rotate(.7deg)}}
-@keyframes mFlyA{0%,100%{transform:translate(0,0) rotate(-8deg) scaleX(1)}30%{transform:translate(9px,-6px) rotate(7deg) scaleX(.72)}65%{transform:translate(-5px,5px) rotate(-5deg) scaleX(1)}}
-@keyframes mFlyB{0%,100%{transform:translate(0,0) rotate(6deg) scaleX(1)}35%{transform:translate(-8px,5px) rotate(-7deg) scaleX(.7)}70%{transform:translate(6px,-4px) rotate(5deg) scaleX(1)}}
-@keyframes mFlyC{0%,100%{transform:translate(0,0) rotate(4deg) scaleX(1)}45%{transform:translate(7px,4px) rotate(-6deg) scaleX(.74)}80%{transform:translate(-4px,-3px) rotate(3deg) scaleX(1)}}
-@media (prefers-reduced-motion:reduce){.maplogo .logowm,.maplogo .mb-fly{animation:none}}
 @media (max-height:660px){.maplogo .logosvg{height:46px}}
-.maplogo .lw,.maplogo .lwo{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:900;font-size:46px;
+/* bigger than v98b: the drawn wordmark fills the width it is given; butterflies and sparkles ride with it */
+.maplogo .logosvg{width:min(90%,430px);height:auto!important;max-width:100%!important;display:block}
+.logosvg .lw,.logosvg .lwo{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:900;font-size:46px;
   paint-order:stroke;stroke-linejoin:round;stroke-linecap:round;letter-spacing:.3px}
-.maplogo .lwo{fill:none;stroke:#AE0F58;stroke-width:11;opacity:.35}
-.maplogo .lw{fill:url(#lgGrad);stroke:#fff;stroke-width:9.5}
-.maplogo .lbob{transform-box:fill-box;transform-origin:50% 60%;animation:logoBreathe 4.6s ease-in-out infinite}
+.logosvg .lwo{fill:none;stroke:#AE0F58;stroke-width:11;opacity:.35}
+.logosvg .lw{stroke:#fff;stroke-width:9.5}
+.logosvg .lbob{transform-box:fill-box;transform-origin:50% 60%;animation:logoBreathe 4.6s ease-in-out infinite}
 @keyframes logoBreathe{0%,100%{transform:scale(1) rotate(-1.1deg)}
   50%{transform:scale(1.055) rotate(-1.1deg)}}
 </style>
@@ -329,12 +315,7 @@ html,body{overflow:hidden}
 <div id="logoBoot" aria-hidden="true">
   <div class="lbx">
     <div class="lbring"></div>
-    <img class="lbwm" src="img/logo/wm2-640.webp" srcset="img/logo/wm2-640.webp 640w, img/logo/wm2-960.webp 960w, img/logo/wm2.webp 1200w" sizes="76vw" alt="" draggable="false">
-    <img class="lbbf f1" src="img/logo/bf2-1.webp" alt="" draggable="false">
-    <img class="lbbf f2" src="img/logo/bf2-2.webp" alt="" draggable="false">
-    <img class="lbbf f3" src="img/logo/bf2-3.webp" alt="" draggable="false">
-    <img class="lbbf f4" src="img/logo/bf2-4.webp" alt="" draggable="false">
-    <img class="lbbf f5" src="img/logo/bf2-5.webp" alt="" draggable="false">
+    <div class="lbwm" id="lbwmSlot"></div>
   </div>
 </div>
 <style>
@@ -342,7 +323,7 @@ html,body{overflow:hidden}
   background:radial-gradient(125% 95% at 50% 24%,#FFF8FC 0%,#FCE4F1 44%,#E8F6FF 100%);
   transition:opacity .45s ease;overflow:hidden}
 #logoBoot.gone{opacity:0;pointer-events:none}
-.lbx{position:relative;width:min(76vw,330px)}
+.lbx{position:relative;width:min(92vw,440px)}
 .lbring{position:absolute;inset:-30% -14%;border-radius:50%;z-index:0;
   background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,206,232,.35) 55%,rgba(255,214,235,0) 72%);
   animation:lbPulse 2.8s ease-in-out infinite}
@@ -355,6 +336,7 @@ html,body{overflow:hidden}
 .lbbf.f3{left:74%;top:-32%;width:30px;height:30px;animation:lbF3 8.2s ease-in-out infinite}
 .lbbf.f4{left:6%;bottom:-40%;animation:lbF4 10s ease-in-out infinite}
 .lbbf.f5{left:62%;bottom:-34%;width:26px;height:26px;animation:lbF5 8.8s ease-in-out infinite}
+.lbwm svg{display:block;width:100%;height:auto;overflow:visible}
 @keyframes lbBob{0%,100%{transform:translateY(0) rotate(-.9deg)}50%{transform:translateY(-6px) rotate(.9deg)}}
 @keyframes lbPulse{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.06);opacity:.95}}
 @keyframes lbF1{0%{transform:translate(0,0) rotate(-8deg) scaleX(1)}25%{transform:translate(15px,-11px) rotate(7deg) scaleX(.72)}50%{transform:translate(31px,2px) rotate(-5deg) scaleX(1)}75%{transform:translate(13px,11px) rotate(9deg) scaleX(.74)}100%{transform:translate(0,0) rotate(-8deg) scaleX(1)}}
@@ -362,7 +344,7 @@ html,body{overflow:hidden}
 @keyframes lbF3{0%{transform:translate(0,0) rotate(-4deg) scaleX(1)}40%{transform:translate(-16px,-9px) rotate(8deg) scaleX(.73)}70%{transform:translate(-4px,10px) rotate(-3deg) scaleX(1)}100%{transform:translate(0,0) rotate(-4deg) scaleX(1)}}
 @keyframes lbF4{0%{transform:translate(0,0) rotate(5deg) scaleX(1)}35%{transform:translate(12px,10px) rotate(-7deg) scaleX(.71)}65%{transform:translate(-9px,4px) rotate(6deg) scaleX(1)}100%{transform:translate(0,0) rotate(5deg) scaleX(1)}}
 @keyframes lbF5{0%{transform:translate(0,0) rotate(-6deg) scaleX(1)}45%{transform:translate(10px,-8px) rotate(5deg) scaleX(.75)}80%{transform:translate(-6px,7px) rotate(-4deg) scaleX(1)}100%{transform:translate(0,0) rotate(-6deg) scaleX(1)}}
-@media (prefers-reduced-motion:reduce){.lbwm,.lbbf,.lbring{animation:none}}
+@media (prefers-reduced-motion:reduce){.lbwm,.lbring{animation:none}}
 </style>
 <script>(function(){var b=document.getElementById('logoBoot');if(!b)return;var t0=Date.now(),done=false;
 function hide(){if(done)return;done=true;try{b.classList.add('gone');}catch(e){}
@@ -375,7 +357,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   <div id="stage"></div>
   <div id="hud">
     <button id="homeBtn" aria-label="الخريطة"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3.2 3.6 10.4v10.1h5.6v-5.6h5.6v5.6h5.6V10.4z" fill="#E0508A"/></svg></button>
-    <div class="hudlogo" aria-hidden="true"><img src="img/logo/wm2-640.webp" alt="" draggable="false"></div>
+    <div class="hudlogo" aria-hidden="true"></div>
     <div class="hudr"><button id="songBtn" aria-label="غنّي"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M9.4 17.2V6.6l9.2-1.7v10.3" fill="none" stroke="#FF8FB8" stroke-width="2.2" stroke-linecap="round"/><circle cx="7.2" cy="17.4" r="2.6" fill="#FF8FB8"/><circle cx="16.4" cy="15.6" r="2.6" fill="#FF8FB8"/></svg></button><button id="muteBtn" aria-label="الصوت"><svg width="26" height="26" viewBox="0 0 24 24"><path id="muteSpk" d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="#5FB0E8"/><path id="muteWave" d="M15.4 8.6a4.6 4.6 0 0 1 0 6.8M18 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="#5FB0E8" stroke-width="2" stroke-linecap="round"/><path id="muteX" d="M16 9.6l4.4 4.4M20.4 9.6L16 14" fill="none" stroke="#FF5F9E" stroke-width="2.2" stroke-linecap="round" style="display:none"/></svg></button>
     <div id="stars"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z" fill="#FFC02E"/></svg><span id="starn">0</span></div></div>
   </div>
@@ -985,11 +967,12 @@ stage.addEventListener('click',function(ev){
 </script>
 <script>
 /* ---------- cute props ---------- */
-function sunFace(x,y,r){
+function sunFace(x,y,r,rayLen){
   const _m=Math.max(14,r+26); x=Math.min(360-_m,Math.max(_m,x)); y=Math.min(740-_m,Math.max(_m,y));
   let rays='';
   for(let i=0;i<12;i++){ const a=i*Math.PI/6,c=Math.cos(a),s=Math.sin(a);
-    rays+='<line x1="'+(x+c*(r+7))+'" y1="'+(y+s*(r+7))+'" x2="'+(x+c*(r+20))+'" y2="'+(y+s*(r+20))+'" stroke="#FFC93C" stroke-width="6" stroke-linecap="round"/>'; }
+    var rr=r+(rayLen||20);
+    rays+='<line x1="'+(x+c*(r+6))+'" y1="'+(y+s*(r+6))+'" x2="'+(x+c*rr)+'" y2="'+(y+s*rr)+'" stroke="#FFC93C" stroke-width="6" stroke-linecap="round"/>'; }
   return '<g class="spin">'+rays+'</g><g><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#FFD34E"/>'+
    '<circle cx="'+(x-r*.3)+'" cy="'+(y-r*.28)+'" r="'+(r*.5)+'" fill="#FFE38A" opacity=".75"/>'+
    '<circle cx="'+(x-r*.3)+'" cy="'+(y-r*.05)+'" r="'+(r*.11)+'" fill="#7A4A00"/>'+
@@ -1095,12 +1078,31 @@ if(k==='garden') return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x
 }
 /* ---- «عالم توتي» logo: cartoon wordmark with butterflies and sparkles ---- */
 function mapLogo(){
-  /* real logo asset (variant 2) - big, gently moving, butterflies stay in the logo band */
-  const wm='<img class="logowm" src="img/logo/wm2-960.webp" '+
-    'srcset="img/logo/wm2-640.webp 640w, img/logo/wm2-960.webp 960w, img/logo/wm2.webp 1200w" '+
-    'sizes="(max-width:520px) 74vw, 330px" alt="\u062a\u0648\u062a\u064a \u0639\u0627\u0644\u0645" draggable="false">';
-  const bf=function(n,cls){ return '<img class="mb-fly '+cls+'" src="img/logo/bf2-'+n+'.webp" alt="" draggable="false">'; };
-  return '<div class="mwrap">'+wm+bf(1,'a')+bf(3,'b')+bf(5,'c')+'</div>';
+  /* the drawn logo. ids are unique per copy: three copies live on one page and the map copy is
+     hidden on short screens, so a shared id would leave the other copies without their gradient */
+  window.__lgN=(window.__lgN||0)+1; var u='lg'+window.__lgN+'_';
+  const spark=function(x,y,r,delay){ return '<path class="twk" style="animation-delay:'+delay+'s" d="M0 '+(-r)+' L'+(r*.3)+' '+(-r*.3)+' L'+r+' 0 L'+(r*.3)+' '+(r*.3)+' L0 '+r+' L'+(-r*.3)+' '+(r*.3)+' L'+(-r)+' 0 L'+(-r*.3)+' '+(-r*.3)+' Z" fill="#FFF6C9" transform="translate('+x+','+y+')"/>'; };
+  const fly=function(x,y,scale,c,cls){ return '<g transform="translate('+x+','+y+') scale('+scale+')"><g class="'+cls+'">'+
+    '<ellipse cx="-9" cy="-5" rx="10" ry="12" fill="'+c+'" opacity=".95" transform="rotate(-20 -9 -5)"/>'+
+    '<ellipse cx="9" cy="-5" rx="10" ry="12" fill="'+c+'" opacity=".95" transform="rotate(20 9 -5)"/>'+
+    '<ellipse cx="-7" cy="8" rx="7" ry="9" fill="'+c+'" opacity=".8"/>'+
+    '<ellipse cx="7" cy="8" rx="7" ry="9" fill="'+c+'" opacity=".8"/>'+
+    '<rect x="-1.6" y="-8" width="3.2" height="18" rx="1.6" fill="#5A3A2A"/>'+
+    '<path d="M0 -8q-4 -6 -7 -7M0 -8q4 -6 7 -7" stroke="#5A3A2A" stroke-width="1.4" fill="none"/></g></g>'; };
+  return '<svg class="logosvg" viewBox="0 0 280 64" role="img" aria-label="\u0639\u0627\u0644\u0645 \u062a\u0648\u062a\u064a">'+
+    '<defs>'+
+      '<linearGradient id="'+u+'g" x1="0" y1="0" x2="0" y2="1">'+
+        '<stop offset="0" stop-color="#FFB3D6"/><stop offset=".38" stop-color="#FF5CA0"/>'+
+        '<stop offset="1" stop-color="#D41A6B"/></linearGradient>'+
+      '<filter id="'+u+'s" x="-25%" y="-25%" width="150%" height="170%">'+
+        '<feDropShadow dx="0" dy="2.2" stdDeviation="1.7" flood-color="#8E1B4E" flood-opacity=".42"/></filter>'+
+    '</defs>'+
+    '<g class="lbob">'+
+      spark(12,44,5.5,0)+spark(268,42,5,.8)+spark(52,8,3.6,1.4)+spark(228,7,3.2,.4)+
+      fly(24,15,.60,'#FF6FAE','fly1')+fly(256,17,.55,'#FFD34E','fly2')+
+      '<text class="lwo" x="140" y="46" text-anchor="middle">\u0639\u0627\u0644\u0645 \u062a\u0648\u062a\u064a</text>'+
+      '<text class="lw" x="140" y="46" text-anchor="middle" fill="url(#'+u+'g)" filter="url(#'+u+'s)">\u0639\u0627\u0644\u0645 \u062a\u0648\u062a\u064a</text>'+
+    '</g></svg>';
 }
 SCENES.map={html:function(){
   const W=360,H=740;
@@ -1111,7 +1113,7 @@ SCENES.map={html:function(){
   }
   let bg='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6E0FF"/><stop offset="1" stop-color="#E9F8FF"/></linearGradient></defs>'+
    '<rect width="360" height="740" fill="url(#sky)"/>'+
-   sunFace(312,146,24)+cloudS(64,138,.95,'drift')+cloudS(240,210,.75,'drift')+cloudS(96,300,.65,'drift')+
+   sunFace(310,186,20,12)+cloudS(64,138,.95,'drift')+cloudS(196,200,.72,'drift')+cloudS(96,300,.65,'drift')+
    hills()+
    '<path d="'+path+'" stroke="#F7E3B8" stroke-width="15" fill="none" stroke-linecap="round" opacity=".9"/>'+
    butterfly(56,152,'#FF8FB8','fly1')+butterfly(332,338,'#FFD34E','fly2')+butterfly(176,600,'#A6E0FF','fly1')+
@@ -3244,7 +3246,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<div id="buildTag">v98c</div><style>
+<div id="buildTag">v98e</div><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-head{text-align:center;line-height:1.35}.nn-mark{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.02em;border-radius:999px;padding:4px 12px;background:#E8DBFF;color:#573993}.nn-head h1{font-size:clamp(23px,6.5vw,31px);margin:7px 0 2px;color:#362252}.nn-head p{font-size:15px;font-weight:800;color:#574467;margin:0;min-height:21px}.nn-body{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);padding-block:6px}.nn-row{display:flex;justify-content:center;align-items:center;gap:8px;width:100%}.nn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:390px}.nn-btn,.nn-tile{position:relative;display:grid;place-items:center;overflow:hidden;min-width:60px;min-height:60px;width:100%;margin:0;border:2px solid #E3D5F4;border-radius:19px;background:#fff;color:#362252;font:inherit;font-weight:900;box-sizing:border-box;padding:4px;flex:1 1 0;box-shadow:0 3px 0 #DDCDED}.nn-btn{cursor:pointer;touch-action:none}.nn-btn:focus-visible{outline:3px solid #563A92;outline-offset:2px}.nn-btn[aria-pressed=true],.nn-btn.nn-selected{border-color:#9258E5;background:#F0E6FF}.nn-good{border-color:#61BA9A!important;background:#E4FBED!important;box-shadow:0 3px 0 #AFE8CB!important}.nn-miss{animation:nn-shake .21s ease-in-out;border-color:#D26392!important}@keyframes nn-shake{30%{transform:translateX(-4px)}65%{transform:translateX(4px)}}.nn-pic{width:100%;height:100%;object-fit:contain;pointer-events:none;min-height:0;border-radius:12px}.nn-card{height:clamp(66px,15vh,135px)}.nn-grid .nn-card{height:clamp(65px,16vh,130px)}.nn-back{background:#AA81E8;color:#fff;font-size:30px;border-color:#976CD4}.nn-art{width:100%;height:min(100%,80px);pointer-events:none;display:grid;place-items:center}.nn-art svg{width:100%;height:100%;max-height:80px;max-width:80px}.nn-emoji{font-size:clamp(32px,9vw,50px);line-height:1;pointer-events:none}.nn-num{font-size:42px;line-height:1}.nn-count{display:flex;align-items:center;gap:12px;padding:7px 16px;border-radius:24px;background:#fff;color:#514373}.nn-dot{display:inline-block;border-radius:50%;width:11px;height:11px;background:#B4A4CD;margin-inline:3px}.nn-dot.on{background:#3EA980}.nn-prompt{font-size:15px;font-weight:800;color:#624989;text-align:center}.nn-smallpic{max-width:145px;height:clamp(63px,12vh,96px)}.nn-preview{flex:0 1 180px;min-height:70px;width:min(100%,190px)}.nn-tiny-tile{height:67px}.nn-gap{color:#775DA0;font-size:32px;border-style:dashed;background:#F8F2FF}.nn-drop{min-height:76px}.nn-ghost{position:fixed!important;z-index:50;pointer-events:none;opacity:.88;transform:translate(-50%,-50%);width:74px;height:74px;box-shadow:0 7px 16px #34214c40}.nn-winlabel{font-weight:900;color:#237657}.nn-face{max-width:180px;max-height:145px;min-height:65px;object-fit:contain;border-radius:20px}.nn-big{font-size:54px}.nn-path{width:min(100%,320px);height:min(100%,330px);min-height:175px;background:white;border-radius:22px;touch-action:none}.nn-svg-target{cursor:pointer}.nn-sort-row .nn-card{height:clamp(61px,13vh,100px)}.nn-cap{font-size:15px;font-weight:900}.nn-target-label{font-size:13px}.nn-gamepic{height:clamp(75px,16vh,140px);width:min(100%,180px)}
@@ -5100,6 +5102,13 @@ window.__PLY={games:games};
 })();
 
 </script>
+<script>(function(){
+  try{
+    var svg=mapLogo();
+    var h=document.querySelector('.hudlogo'); if(h) h.innerHTML=svg;
+    var l=document.getElementById('lbwmSlot'); if(l) l.innerHTML=svg;
+  }catch(e){}
+})();</script>
 <style id="deskFrame">
 /* wide screens: the game is drawn for a phone, so give it a phone-width frame instead of
    stretching and cropping it. Everything the child sees sits inside the frame. */
