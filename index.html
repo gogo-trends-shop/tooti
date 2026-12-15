@@ -347,6 +347,9 @@ const AUDIO_DIR='audio/';
 const BADF={};
 const MUSIC={hw:'music/3-order.mp3',bf:'music/4-food.mp3',map:'music/1-map.mp3',find:'music/2-find.mp3',order:'music/3-order.mp3',food:'music/4-food.mp3',hearts:'music/5-hearts.mp3',memory:'music/6-memory.mp3'};
 let vA=null,vTimer=null,sayUntil=0,mEl=null,mKey=null,mFade=null,clapEl=null;
+let voiceOn=false,voiceT=null;
+function voiceBegin(){ voiceOn=true; try{clearTimeout(voiceT);}catch(e){} voiceT=setTimeout(function(){ voiceOn=false; musicDuck(); },9000); musicDuck(); }
+function voiceEnd(){ voiceOn=false; try{clearTimeout(voiceT);}catch(e){} musicDuck(); }
 const SAY_LAST={};const SAID_ONCE={};
 function sayOnce(t){ if(SAID_ONCE[t]) return; SAID_ONCE[t]=1; say(t,{nocap:true}); }
 const SCENE_LINE={help:'جهّزي الأكل مع ماما',candy:'كاندي! يلا نلعب',family:'دي عيلتنا الحلوة',album:'شوفي صور توتي',song:'يلا نغني مع بعض',count:'عدّي الحاجات معايا',color:'طابقي اللون',missing:'دوري على الناقص',balloon:'فرقعي البلالين',shells:'رتّبي الأصداف على الرمل'};
@@ -402,7 +405,7 @@ function armAudio(){
 }
 function stopVoice(){
   try{ if(vA){ vA.pause(); vA.currentTime=0; } }catch(e){}
-  vA=null;
+  vA=null; voiceOn=false;
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
 }
 function flushLine(){ if(!QLINE.length) return; var it=QLINE[0]; QLINE.length=0; playLine(it.file,it.text,it.o,it.ms); }
@@ -415,15 +418,18 @@ function playLine(file,text,o,ms){
   try{
     stopVoice();
     const a=new Audio(url); a.preload='auto'; vA=a;
-    a.addEventListener('error',function(){ if(settled) return; settled=true; BADF[url]=1; fb(); });
-    a.addEventListener('ended',function(){ if(settled) return; settled=true; duck=false; musicDuck(); });
+    a.addEventListener('error',function(){ if(settled) return; settled=true; BADF[url]=1; voiceEnd(); fb(); });
+    a.addEventListener('ended',function(){ if(settled) return; settled=true; duck=false; voiceEnd(); });
     const p=a.play();
-    if(p&&p.catch) p.catch(function(err){ if(settled) return;
-      const nm=(err&&err.name)||'';
-      if(nm==='NotAllowedError'||nm==='AbortError'){ settled=true;
-        if(!QLINE.some(function(q){return q.file===file;})) QLINE.push({file:file,text:text,o:o,ms:ms});
-        armAudio(); return; }
-      settled=true; BADF[url]=1; fb(); });
+    if(p&&p.then){
+      p.then(function(){ voiceBegin(); });
+      p.catch(function(err){ if(settled) return;
+        const nm=(err&&err.name)||'';
+        if(nm==='NotAllowedError'||nm==='AbortError'){ settled=true; voiceEnd();
+          if(!QLINE.some(function(q){return q.file===file;})) QLINE.push({file:file,text:text,o:o,ms:ms});
+          armAudio(); return; }
+        settled=true; BADF[url]=1; voiceEnd(); fb(); });
+    } else { voiceBegin(); }
   }catch(e){ settled=true; BADF[url]=1; fb(); }
   if(ms){
     clearTimeout(vTimer);
@@ -466,13 +472,14 @@ function musicSet(key){
     let v=0;
     mFade=setInterval(function(){
       if(!mEl){ clearInterval(mFade); return; }
-      v=Math.min(duck?0.05:0.18,v+0.015); mEl.volume=v;
-      if(v>=(duck?0.05:0.18)) clearInterval(mFade);
+      const capv=(duck||voiceOn)?0:0.18;
+      v=Math.min(capv,v+0.015); mEl.volume=v;
+      if(v>=capv) clearInterval(mFade);
     },60);
   }catch(e){}
 }
 function musicStop(){ if(mFade){ clearInterval(mFade); mFade=null; } if(mEl){ try{ mEl.pause(); }catch(e){} mEl=null; } mKey=null; }
-function musicDuck(){ if(!mEl) return; try{ mEl.volume=duck?0.05:0.18; }catch(e){} }
+function musicDuck(){ if(!mEl) return; try{ mEl.volume=(duck||voiceOn)?0:0.18; }catch(e){} }
 function sfxBus(){ const a=ac(); if(!a) return null;
   if(!a._bus){ const c=a.createDynamicsCompressor(); c.threshold.value=-6; c.knee.value=0; c.ratio.value=12; c.attack.value=.003; c.release.value=.25; c.connect(a.destination); a._bus=c; }
   return a._bus; }
@@ -629,6 +636,7 @@ const MEL={
 let melTimer=null,melStep=0,melKey=null;
 function melFor(k){ return MEL[k]||MEL.map; }
 function melodyTick(){
+  if(voiceOn) return;
   if(Date.now()-lastTouch>30000){ melodyStop(); return; }
   if(duck) return;
   const m=melFor(melKey);
