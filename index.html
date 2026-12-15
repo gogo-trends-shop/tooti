@@ -1165,6 +1165,7 @@ ACTS.albTap=function(t){ const i=+t.getAttribute('data-id'); const a=ALBUM[i];
   document.getElementById('famboxImg').src=src;
   document.getElementById('famboxCap').textContent=a.n;
   lb.classList.add('on');
+  try{ playLine(a.k,a.n); }catch(e){}
 };
 ACTS.toMap=function(){ go('map'); };
 function pickIcon(k){
