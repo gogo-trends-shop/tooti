@@ -864,12 +864,21 @@ function setNext(v){
       var nxt=nextInPlace(sc);
       if(nxt){ go(nxt); return; }
       if(SCENES[S.scene]&&SCENES[S.scene].next) SCENES[S.scene].next(); else go('map');
-    }, memWin?7000:5200);
-  },memWin?1800:600);
+    }, memWin?2600:1500);
+  },memWin?900:250);
 }
 function unlock(){ if(S.unlocked)return; S.unlocked=true; ac();
   preloadVoice(); }
 nextBtn.addEventListener('click',function(){ unlock(); sWhoosh(); var sc2=S.scene; var nxt=nextInPlace(sc2); if(nxt){ go(nxt); return; } if(SCENES[sc2]&&SCENES[sc2].next) SCENES[sc2].next(); else go('map'); });
+/* a tap during the win moment skips the rest of it: no waiting for the line to finish */
+document.addEventListener('pointerdown',function(ev){
+  try{
+    if(!document.getElementById('winb')) return;
+    var t=ev.target;
+    if(t&&t.closest&&t.closest('#homeBtn,#muteBtn,#songBtn')) return;
+    nextBtn.click();
+  }catch(e){}
+},true);
 const muteBtn=document.getElementById('muteBtn');
 function paintMute(){ const x=document.getElementById('muteX'), w=document.getElementById('muteWave'), s=document.getElementById('muteSpk');
   if(!x) return; x.style.display=muted?'block':'none'; w.style.display=muted?'none':'block'; s.setAttribute('fill',muted?'#B9C6CE':'#5FB0E8'); }
@@ -1350,12 +1359,13 @@ function singStep(){
   SING.timer=setTimeout(function(){ if(SING.on&&SING.id===id) singStep(); },dur);
 }
 /* ---------- album ---------- */
-const FAMP={"fam1":"img/fam/alb1.webp","fam2":"img/fam/alb2.webp","fam3":"img/fam/fam-tooti-dress.webp","fam4":"img/fam/alb4.webp","fam5":"img/fam/fam-baba.webp","fam6":"img/fam/fam-tooti.webp","fam7":"img/fam/alb7.webp","fam8":"img/fam/alb8.webp"};
+const FAMP={"fam1":"img/album/alb1.webp","fam2":"img/album/alb2.webp","fam3":"img/album/alb3.webp","fam4":"img/album/alb4.webp","fam5":"img/album/alb5.webp","fam6":"img/album/alb6.webp","fam7":"img/album/alb7.webp","fam8":"img/album/alb8.webp","fam9":"img/album/alb9.webp","fam10":"img/album/alb10.webp"};
 const ALBUM=[
  {k:'fam1',n:'عيلتنا في الحديقة',need:0},{k:'fam2',n:'ماما وبابا ولولي',need:0},
  {k:'fam3',n:'توتي بترقص',need:0},{k:'fam4',n:'بابا شايل توتي',need:0},
  {k:'fam5',n:'بابا في الحديقة',need:0},{k:'fam6',n:'توتي في الجنينة',need:0},
- {k:'fam7',n:'بابا وماما الحلوين',need:0},{k:'fam8',n:'توتي عند البحر',need:0}
+ {k:'fam7',n:'بابا وماما الحلوين',need:0},{k:'fam8',n:'توتي عند البحر',need:0},
+ {k:'fam9',n:'توتي وبابا عند لولي',need:0},{k:'fam10',n:'توتي شايلة لولي',need:0}
 ];
 SCENES.album={html:function(){
   let g='';
@@ -2724,9 +2734,9 @@ function winGemila(file){
   try{ if(WIN_Q && WIN_Q.length) winFlush(); }catch(e){}
   WIN_Q=[];
   clearTimeout(WIN_T); WIN_T=setTimeout(winFlush,9000);   /* hard cap: a missing or stuck clip never traps the game */
-  /* the praise line say() just started is the only audio of the win moment: the transition follows
-     that clip's own end, so nothing cuts a long line and no second clip plays on top */
-  afterVoice(function(){ setTimeout(winFlush,300); },9000);
+  /* the win moment starts at once: the star, the jumper and the move to the next game run while the
+     praise line is still speaking, so the child never waits through the clip */
+  setTimeout(winFlush,120);
 }
 
 /* ---- album: speak the caption when a photo opens ---- */
@@ -3131,7 +3141,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<div id="buildTag">v91</div><style>
+<div id="buildTag">v93</div><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-head{text-align:center;line-height:1.35}.nn-mark{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.02em;border-radius:999px;padding:4px 12px;background:#E8DBFF;color:#573993}.nn-head h1{font-size:clamp(23px,6.5vw,31px);margin:7px 0 2px;color:#362252}.nn-head p{font-size:15px;font-weight:800;color:#574467;margin:0;min-height:21px}.nn-body{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);padding-block:6px}.nn-row{display:flex;justify-content:center;align-items:center;gap:8px;width:100%}.nn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:390px}.nn-btn,.nn-tile{position:relative;display:grid;place-items:center;overflow:hidden;min-width:60px;min-height:60px;width:100%;margin:0;border:2px solid #E3D5F4;border-radius:19px;background:#fff;color:#362252;font:inherit;font-weight:900;box-sizing:border-box;padding:4px;flex:1 1 0;box-shadow:0 3px 0 #DDCDED}.nn-btn{cursor:pointer;touch-action:none}.nn-btn:focus-visible{outline:3px solid #563A92;outline-offset:2px}.nn-btn[aria-pressed=true],.nn-btn.nn-selected{border-color:#9258E5;background:#F0E6FF}.nn-good{border-color:#61BA9A!important;background:#E4FBED!important;box-shadow:0 3px 0 #AFE8CB!important}.nn-miss{animation:nn-shake .21s ease-in-out;border-color:#D26392!important}@keyframes nn-shake{30%{transform:translateX(-4px)}65%{transform:translateX(4px)}}.nn-pic{width:100%;height:100%;object-fit:contain;pointer-events:none;min-height:0;border-radius:12px}.nn-card{height:clamp(66px,15vh,135px)}.nn-grid .nn-card{height:clamp(65px,16vh,130px)}.nn-back{background:#AA81E8;color:#fff;font-size:30px;border-color:#976CD4}.nn-art{width:100%;height:min(100%,80px);pointer-events:none;display:grid;place-items:center}.nn-art svg{width:100%;height:100%;max-height:80px;max-width:80px}.nn-emoji{font-size:clamp(32px,9vw,50px);line-height:1;pointer-events:none}.nn-num{font-size:42px;line-height:1}.nn-count{display:flex;align-items:center;gap:12px;padding:7px 16px;border-radius:24px;background:#fff;color:#514373}.nn-dot{display:inline-block;border-radius:50%;width:11px;height:11px;background:#B4A4CD;margin-inline:3px}.nn-dot.on{background:#3EA980}.nn-prompt{font-size:15px;font-weight:800;color:#624989;text-align:center}.nn-smallpic{max-width:145px;height:clamp(63px,12vh,96px)}.nn-preview{flex:0 1 180px;min-height:70px;width:min(100%,190px)}.nn-tiny-tile{height:67px}.nn-gap{color:#775DA0;font-size:32px;border-style:dashed;background:#F8F2FF}.nn-drop{min-height:76px}.nn-ghost{position:fixed!important;z-index:50;pointer-events:none;opacity:.88;transform:translate(-50%,-50%);width:74px;height:74px;box-shadow:0 7px 16px #34214c40}.nn-winlabel{font-weight:900;color:#237657}.nn-face{max-width:180px;max-height:145px;min-height:65px;object-fit:contain;border-radius:20px}.nn-big{font-size:54px}.nn-path{width:min(100%,320px);height:min(100%,330px);min-height:175px;background:white;border-radius:22px;touch-action:none}.nn-svg-target{cursor:pointer}.nn-sort-row .nn-card{height:clamp(61px,13vh,100px)}.nn-cap{font-size:15px;font-weight:900}.nn-target-label{font-size:13px}.nn-gamepic{height:clamp(75px,16vh,140px);width:min(100%,180px)}
@@ -3833,6 +3843,10 @@ ACTS.place=function(t){
 @keyframes fmGlow{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,209,77,0)}50%{transform:scale(1.04);box-shadow:0 0 0 8px rgba(255,209,77,.45)}}
 
 .fm-grid2{grid-template-columns:repeat(2,1fr)!important}
+.fm-slots.fm-s4{gap:8px}
+.fm-slots.fm-s4 .fm-slot{width:70px;height:94px}
+.fm-door .fm-in{flex:0 1 auto;min-width:0}
+.albpanel .grid>.alb:last-child:nth-child(3n+1){grid-column:2}
 .fm-objimg{width:132px;height:132px;object-fit:contain;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
 .fm-object{margin:0 0 6px}
 
@@ -3845,6 +3859,7 @@ const games=[];
 const ids=()=>games.map(g=>g.id);
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;const t=a[i];a[i]=a[j];a[j]=t;}return a;};
 const P={
+  lolly:{n:'لولي',img:'img/fam/fam-lolly.webp'},
   tooti:{n:'توتي',img:'img/fam/fam-tooti.webp'},
   mama:{n:'ماما چوچو',img:'img/fam/fam-mama.webp'},
   baba:{n:'بابا مينا',img:'img/fam/fam-baba.webp'},
@@ -3853,7 +3868,7 @@ const P={
 };
 const pic=k=>`<img class="fm-pic" src="${P[k].img}" alt="${P[k].n}" draggable="false">`;
 const button=(id,inside,label,cls='')=>`<button type="button" class="nn-btn ${cls}" data-act="fmAction" data-id="${id}" aria-label="${label}">${inside}</button>`;
-const grid=a=>`<div class="nn-grid">${a.join('')}</div>`;
+const grid=(a,extra='')=>`<div class="nn-grid ${extra}">${a.join('')}</div>`;
 const entryFiles={famWho:'fam-who',famMissing:'fam-missing',famOrder:'fam-order',famWhom:'fam-whom'};
 const mark={'famWho':'العيلة','famMissing':'العيلة','famOrder':'العيلة','famWhom':'العيلة'};
 
@@ -3879,18 +3894,18 @@ ACTS.fmAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.fm;if(
 
 /* 1 · مين في البيت؟ — the name is written in the top band and spoken by the game clip */
 add('famWho','مين في البيت؟','دوسي على اللي أقول اسمه',
- ()=>{const deck=mix(['tooti','mama','baba']);return {deck,target:deck[Math.random()*3|0],done:[]};},
+ ()=>{const deck=mix(['lolly','tooti','mama','baba']);return {deck,target:deck[Math.random()*deck.length|0],done:[]};},
  st=>`<div class="fm-house"><div class="fm-roof"></div><div class="fm-door">${st.done.length?st.done.map(k=>`<span class="fm-in">${pic(k)}</span>`).join(''):'<span class="fm-q">؟</span>'}</div></div>`+
    `<div class="fm-ask">${P[st.target].n}</div>`+
-   grid(st.deck.map(k=>button(k,pic(k),P[k].n,'nn-card fm-card'+(st.done.includes(k)?' fm-gone':'')))),
+   grid(st.deck.map(k=>button(k,pic(k),P[k].n,'nn-card fm-card'+(st.done.includes(k)?' fm-gone':''))),'fm-grid2'),
  (st,id,el)=>{ if(id===st.target){good();st.done.push(id);finish(st);} else miss(el); });
 
 /* 2 · مين الناقص؟ — three portraits, one hides, tap the hidden one */
 add('famMissing','مين الناقص؟','خليكي شاطرة، مين اللي ناقص؟',
- ()=>{const deck=mix(['tooti','mama','baba']);const hide=deck[Math.random()*3|0];return {deck,hide,shown:false};},
+ ()=>{const deck=mix(['lolly','tooti','mama','baba']);const hide=deck[Math.random()*deck.length|0];return {deck,hide,shown:false};},
  st=>grid(st.deck.map(k=>(k===st.hide&&!st.shown)
       ?button(k,`<span class="fm-q">؟</span>`,P[k].n,'nn-card fm-card fm-hidden')
-      :button(k,pic(k),P[k].n,'nn-card fm-card'))),
+      :button(k,pic(k),P[k].n,'nn-card fm-card')),'fm-grid2'),
  (st,id,el)=>{ if(st.shown) return;
    if(id===st.hide){ good(); st.shown=true; refresh();
      setTimeout(()=>{ if(S.scene==='famMissing'&&S.done.fm===st) finish(st); },700); }
@@ -3898,10 +3913,10 @@ add('famMissing','مين الناقص؟','خليكي شاطرة، مين الل�
 
 /* 3 · رتّبيهم من الصغير للكبير */
 add('famOrder','من الصغير للكبير','رتّبيهم من الصغير للكبير',
- ()=>({order:['tooti','mama','baba'],deck:mix(['tooti','mama','baba']),at:0}),st=>{
- const slots=st.order.map((k,i)=>`<div class="fm-slot${i<st.at?' on':''}">${i<st.at?pic(st.order[i]):`<span class="fm-num">${'١٢٣'[i]}</span>`}</div>`).join('');
- return `<div class="fm-slots">${slots}</div>`+
-   grid(st.deck.filter(k=>st.order.indexOf(k)>=st.at).map(k=>button(k,pic(k),P[k].n,'nn-card fm-card')));
+ ()=>({order:['lolly','tooti','mama','baba'],deck:mix(['lolly','tooti','mama','baba']),at:0}),st=>{
+ const slots=st.order.map((k,i)=>`<div class="fm-slot${i<st.at?' on':''}">${i<st.at?pic(st.order[i]):`<span class="fm-num">${'١٢٣٤'[i]}</span>`}</div>`).join('');
+ return `<div class="fm-slots${st.order.length>3?' fm-s4':''}">${slots}</div>`+
+   grid(st.deck.filter(k=>st.order.indexOf(k)>=st.at).map(k=>button(k,pic(k),P[k].n,'nn-card fm-card')),'fm-grid2');
  },(st,id,el)=>{ if(id===st.order[st.at]){good();st.at++;if(st.at>=st.order.length)finish(st);else refresh();} else miss(el); });
 
 /* 4 · مين اللي يخص الحاجة دي؟ — one real object, four portraits in a 2x2 grid */
@@ -3915,7 +3930,7 @@ add('famWhom','مين اللي يخص الحاجة دي؟','مين اللي يخ
  (st,id,el)=>{ if(id===st.o.who){good();finish(st);} else miss(el); });
 
 /* the album cards that show one person now show the approved cartoon portrait */
-try{ window.__FAMPIC={'fam1':'img/fam/alb1.webp','fam2':'img/fam/alb2.webp','fam3':'img/fam/fam-tooti-dress.webp','fam4':'img/fam/alb4.webp','fam5':'img/fam/fam-baba.webp','fam6':'img/fam/fam-tooti.webp','fam7':'img/fam/alb7.webp','fam8':'img/fam/alb8.webp'}; }catch(e){}
+try{ window.__FAMPIC=null; }catch(e){}
 
 /* ---------- البيت: the four family games join the home roster ---------- */
 const place=PLACES.find(p=>p.id==='home');
@@ -3924,7 +3939,8 @@ try{ localStorage.removeItem('tooti_bag_home'); localStorage.removeItem('tooti_l
 /* the portraits are small: warm them as soon as the home screen opens */
 let warm=false;
 function warmPics(){ if(warm) return; warm=true; Object.keys(P).forEach(k=>{const im=new Image();im.src=P[k].img;})
-  ;['alb1','alb2','alb4','alb7','alb8','obj-rose','obj-bag','obj-watch'].forEach(n=>{const im=new Image();im.src='img/fam/'+n+'.webp';}); }
+  ;['alb1','alb2','alb3','alb4','alb5','alb6','alb7','alb8','alb9','alb10'].forEach(n=>{const im=new Image();im.src='img/album/'+n+'.webp';});
+  ;['obj-rose','obj-bag','obj-watch'].forEach(n=>{const im=new Image();im.src='img/fam/'+n+'.webp';}); }
 try{ const _p=ACTS.place; ACTS.place=function(t){ try{ if(t&&t.getAttribute('data-id')==='home') warmPics(); }catch(e){} return _p.apply(this,arguments); }; }catch(e){}
 try{ warmPics(); }catch(e){}
 })();
