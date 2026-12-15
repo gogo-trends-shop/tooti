@@ -55,7 +55,9 @@ svg.scene{width:100%;height:100%;display:block}
 .place .bubble{width:96px;height:96px;margin:0 auto;border-radius:50%;background:#fff;
   box-shadow:0 6px 16px rgba(0,0,0,.16),inset 0 -4px 0 rgba(0,0,0,.05);display:grid;place-items:center;overflow:hidden;
   border:4px solid #fff}
-.place .nm{margin-top:8px;font-size:15px;font-weight:900;color:#fff;background:rgba(60,40,60,.34);border-radius:99px;padding:2px 11px;display:inline-block;white-space:nowrap}
+.place .nm{position:relative;z-index:2;margin-top:8px;font-size:15px;font-weight:900;color:#fff;background:rgba(60,40,60,.34);border-radius:14px;padding:2px 11px;display:inline-block;white-space:normal;max-width:100%;line-height:1.22;text-align:center;overflow-wrap:break-word}
+.plabels{position:absolute;inset:0;z-index:5;pointer-events:none}
+.plabel{position:absolute;transform:translateX(-50%);max-width:44vw;white-space:normal;overflow-wrap:break-word;font-size:15px;font-weight:900;line-height:1.22;text-align:center;color:#fff;background:rgba(60,40,60,.34);border-radius:14px;padding:2px 11px}
 .place .st{position:absolute;top:-6px;left:-6px;font-size:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
 .place:active .bubble{transform:scale(.94)}
 .place.locked .bubble{filter:grayscale(.6) brightness(.95);opacity:.85}
@@ -986,7 +988,13 @@ SCENES.map={html:function(){
     places+='<div class="place'+(done?' done':'')+'" style="left:'+p.x+'%;top:'+p.y+'%" data-act="place" data-id="'+p.id+'">'+
       '<div class="bubble">'+placeIcon(p.icon)+'</div>'+
       (done?'<div class="st"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z" fill="#FFC02E" stroke="#fff" stroke-width="1.5"/></svg></div>':'')+
-      '<div class="nm">'+p.name+'</div></div>';
+      '</div>';
+  });
+  /* labels live in their own top layer: a bubble from the next place must never
+     cover a name, and the name must never be pushed off the edge of a small screen */
+  let labels='';
+  PLACES.forEach(function(p){
+    labels+='<div class="plabel" style="left:'+p.x+'%;top:calc('+p.y+'% + 41px)">'+p.name+'</div>';
   });
   const noteSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M9 17V5l11-2v12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="7" cy="17" r="3" fill="#fff"/><circle cx="18" cy="15" r="3" fill="#fff"/></svg>';
   const heartSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M12 20s-7-4.4-7-9.1A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.9C19 15.6 12 20 12 20z" fill="#fff"/></svg>';
@@ -995,16 +1003,37 @@ SCENES.map={html:function(){
     '<div style="position:absolute;top:calc(104px + env(safe-area-inset-top));right:0;left:0;text-align:center;z-index:2">'+
     '<span style="font-size:27px;font-weight:900;color:#fff;text-shadow:0 3px 0 #FF5F9E,0 0 12px rgba(255,95,158,.55)">عالم توتي</span></div>'+
     places+
+    '<div class="plabels">'+labels+'</div>'+
     '<div id="pick" class="pick" style="display:none" data-act="pickClose"><div class="pickbox" id="pickbox"></div></div>'+
     '<div style="position:absolute;bottom:calc(6px + env(safe-area-inset-bottom));left:8px;z-index:3" data-act="tootiName">'+
     '<img class="charimg" data-anim="breathe blink" src="'+IMG.tooti+'" data-ch="tooti" style="height:118px;display:block" draggable="false"></div>'+
     '<div style="position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:0;right:0;z-index:6;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px;padding:0 8px;box-sizing:border-box">'+
 
-    '<button class="btn" data-act="candyGo" style="padding:9px 12px;font-size:14px;background:#FFC02E;box-shadow:0 5px 14px rgba(255,192,46,.4)"><svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-left:5px"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.1l5.9-.8z" fill="#fff"/></svg>كاندي</button>'+
-    '<button class="btn blue" data-act="album" style="padding:9px 12px;font-size:14px">'+bookSvg+'الألبوم</button>'+
-    (ST.stars>=1?'<button class="btn" data-act="family" style="padding:9px 12px;font-size:14px;background:#FF8FB8;box-shadow:0 5px 14px rgba(255,143,184,.35)">'+heartSvg+'العيلة</button>':'')+'</div>'+
+    '<button class="btn" data-act="candyGo" style="padding:0 14px;min-height:48px;min-width:88px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#FFC02E;box-shadow:0 5px 14px rgba(255,192,46,.4)"><svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-left:5px"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.1l5.9-.8z" fill="#fff"/></svg>كاندي</button>'+
+    '<button class="btn blue" data-act="album" style="padding:0 14px;min-height:48px;min-width:88px;display:inline-flex;align-items:center;justify-content:center;font-size:15px">'+bookSvg+'الألبوم</button>'+
+    (ST.stars>=1?'<button class="btn" data-act="family" style="padding:0 12px;min-height:48px;min-width:84px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#FF8FB8;box-shadow:0 5px 14px rgba(255,143,184,.35)">'+heartSvg+'العيلة</button>':'')+'</div>'+
     '</div>';
-},after:function(){ setTimeout(function(){ sayOnce('أهلاً بيكي في عالم توتي'); },200); }};
+},after:function(){
+  setTimeout(function(){ sayOnce('أهلاً بيكي في عالم توتي'); },200);
+  /* on short screens the last name would sit under the bottom button row: lift that
+     one label above its bubble instead of letting the buttons cover it */
+  setTimeout(function(){
+    try{
+      const row=document.querySelector('#stage .map > div:last-child');
+      const labels=[...document.querySelectorAll('.plabel')];
+      const bubbles=[...document.querySelectorAll('.place .bubble')];
+      if(!row||!labels.length) return;
+      const rowTop=row.getBoundingClientRect().top;
+      labels.forEach(function(l,i){
+        const r=l.getBoundingClientRect();
+        if(r.bottom>rowTop-4 && bubbles[i]){
+          const b=bubbles[i].getBoundingClientRect();
+          l.style.top=Math.max(4,b.top-r.height-6)+'px';
+        }
+      });
+    }catch(e){}
+  },120);
+}};
 ACTS.place=function(t){ const id=t.getAttribute('data-id'); const p=PLACES.filter(function(x){return x.id===id;})[0];
   if(!p) return; sPop();
   const all=[p.adv].concat((p.more||[]).map(function(x){ return x.a; }));
@@ -3024,7 +3053,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<div id="buildTag">v85</div><style>
+<div id="buildTag">v86</div><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-head{text-align:center;line-height:1.35}.nn-mark{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.02em;border-radius:999px;padding:4px 12px;background:#E8DBFF;color:#573993}.nn-head h1{font-size:clamp(23px,6.5vw,31px);margin:7px 0 2px;color:#362252}.nn-head p{font-size:15px;font-weight:800;color:#574467;margin:0;min-height:21px}.nn-body{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);padding-block:6px}.nn-row{display:flex;justify-content:center;align-items:center;gap:8px;width:100%}.nn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:390px}.nn-btn,.nn-tile{position:relative;display:grid;place-items:center;overflow:hidden;min-width:60px;min-height:60px;width:100%;margin:0;border:2px solid #E3D5F4;border-radius:19px;background:#fff;color:#362252;font:inherit;font-weight:900;box-sizing:border-box;padding:4px;flex:1 1 0;box-shadow:0 3px 0 #DDCDED}.nn-btn{cursor:pointer;touch-action:none}.nn-btn:focus-visible{outline:3px solid #563A92;outline-offset:2px}.nn-btn[aria-pressed=true],.nn-btn.nn-selected{border-color:#9258E5;background:#F0E6FF}.nn-good{border-color:#61BA9A!important;background:#E4FBED!important;box-shadow:0 3px 0 #AFE8CB!important}.nn-miss{animation:nn-shake .21s ease-in-out;border-color:#D26392!important}@keyframes nn-shake{30%{transform:translateX(-4px)}65%{transform:translateX(4px)}}.nn-pic{width:100%;height:100%;object-fit:contain;pointer-events:none;min-height:0;border-radius:12px}.nn-card{height:clamp(66px,15vh,135px)}.nn-grid .nn-card{height:clamp(65px,16vh,130px)}.nn-back{background:#AA81E8;color:#fff;font-size:30px;border-color:#976CD4}.nn-art{width:100%;height:min(100%,80px);pointer-events:none;display:grid;place-items:center}.nn-art svg{width:100%;height:100%;max-height:80px;max-width:80px}.nn-emoji{font-size:clamp(32px,9vw,50px);line-height:1;pointer-events:none}.nn-num{font-size:42px;line-height:1}.nn-count{display:flex;align-items:center;gap:12px;padding:7px 16px;border-radius:24px;background:#fff;color:#514373}.nn-dot{display:inline-block;border-radius:50%;width:11px;height:11px;background:#B4A4CD;margin-inline:3px}.nn-dot.on{background:#3EA980}.nn-prompt{font-size:15px;font-weight:800;color:#624989;text-align:center}.nn-smallpic{max-width:145px;height:clamp(63px,12vh,96px)}.nn-preview{flex:0 1 180px;min-height:70px;width:min(100%,190px)}.nn-tiny-tile{height:67px}.nn-gap{color:#775DA0;font-size:32px;border-style:dashed;background:#F8F2FF}.nn-drop{min-height:76px}.nn-ghost{position:fixed!important;z-index:50;pointer-events:none;opacity:.88;transform:translate(-50%,-50%);width:74px;height:74px;box-shadow:0 7px 16px #34214c40}.nn-winlabel{font-weight:900;color:#237657}.nn-face{max-width:180px;max-height:145px;min-height:65px;object-fit:contain;border-radius:20px}.nn-big{font-size:54px}.nn-path{width:min(100%,320px);height:min(100%,330px);min-height:175px;background:white;border-radius:22px;touch-action:none}.nn-svg-target{cursor:pointer}.nn-sort-row .nn-card{height:clamp(61px,13vh,100px)}.nn-cap{font-size:15px;font-weight:900}.nn-target-label{font-size:13px}.nn-gamepic{height:clamp(75px,16vh,140px);width:min(100%,180px)}
