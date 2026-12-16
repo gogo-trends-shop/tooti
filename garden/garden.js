@@ -1014,6 +1014,7 @@ addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم
        '<i class="gd-dust" id="gdDust"></i></div>'+
      its+
      '<div class="gd-edge"><i class="gd-strip" id="gdEA"></i><i class="gd-strip" id="gdEB"></i></div>'+
+     '<div class="gd-fringe"><i class="gd-strip" id="gdGA"></i><i class="gd-strip" id="gdGB"></i></div>'+
      '<div class="gd-verge"><i class="gd-strip" id="gdVA"></i><i class="gd-strip" id="gdVB"></i></div>'+
      '<div class="gd-count" id="gdCount">'+st.n+' من '+RIDE_GOAL+'</div>'+
      '<div class="gd-desttag" id="gdDestTag">إلى '+set.name+'</div>'+
@@ -1113,7 +1114,8 @@ function rideTick(st){
   var road=document.getElementById('gdRoad'), r=roomEl();
   if(!st.layersSet){ st.layersSet=1;
     ['gdFA','gdFB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/bg-pan.webp)'; });
-    ['gdVA','gdVB','gdEA','gdEB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/road-detail.webp)'; }); }
+    ['gdVA','gdVB','gdEA','gdEB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/road-detail.webp)'; });
+    ['gdGA','gdGB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/road-fringe.webp)'; }); }
   if(road&&!st.stripSet){ st.stripSet=1;
     rideGroundFor(rideSet(st),function(url){
       var u='url('+url+')';
@@ -1139,6 +1141,9 @@ function rideTick(st){
       if(fa&&fb){ fa.style.transform='translate3d('+(-fx).toFixed(1)+'px,0,0)'; fb.style.transform='translate3d('+(PER-fx).toFixed(1)+'px,0,0)'; }
       var va=document.getElementById('gdVA'), vb=document.getElementById('gdVB');
       if(va&&vb){ va.style.transform='translate3d('+(-vx).toFixed(1)+'px,0,0)'; vb.style.transform='translate3d('+(PER-vx).toFixed(1)+'px,0,0)'; }
+      var gx=st.road%PER;
+      var ga=document.getElementById('gdGA'), gb=document.getElementById('gdGB');
+      if(ga&&gb){ ga.style.transform='translate3d('+(-gx).toFixed(1)+'px,0,0)'; gb.style.transform='translate3d('+(PER-gx).toFixed(1)+'px,0,0)'; }
       var ex=(st.road*0.62)%PER;
       var ea=document.getElementById('gdEA'), eb=document.getElementById('gdEB');
       if(ea&&eb){ ea.style.transform='translate3d('+(-ex).toFixed(1)+'px,0,0)'; eb.style.transform='translate3d('+(PER-ex).toFixed(1)+'px,0,0)'; }
