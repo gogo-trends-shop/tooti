@@ -421,6 +421,8 @@ function cdImg(k,x,y,w,h){ if(ITEMFILE_ON&&ITEMFILE[k]) return '<image href="'+I
 window.ART3DFILE={'icecream':'img/art/icecream.webp','home':'img/art/home.webp','balloon':'img/art/balloon.webp','cup':'img/art/cup.webp','toy':'img/art/toy.webp','flower':'img/art/flower.webp','bottle':'img/art/bottle.webp','shorts':'img/art/shorts.webp','blanket':'img/art/blanket.webp','circle':'img/art/circle.webp','car':'img/art/car.webp','bed':'img/art/bed.webp','book':'img/art/book.webp','nursery':'img/art/nursery.webp','dress':'img/art/dress.webp','dust':'img/art/dust.webp','curtain':'img/art/curtain.webp','box':'img/art/box.webp','drop':'img/art/drop.webp','shirt':'img/art/shirt.webp','plate':'img/art/plate.webp','lolli':'img/art/lolli.webp','can':'img/art/can.webp','towel':'img/art/towel.webp','apple':'img/art/apple.webp','playroom':'img/art/playroom.webp','bag':'img/art/bag.webp','table':'img/art/table.webp','heart':'img/art/heart.webp','plant':'img/art/plant.webp','soap':'img/art/soap.webp','star':'img/art/star.webp','tooth':'img/art/tooth.webp','market':'img/art/market.webp','pillow':'img/art/pillow.webp','garden':'img/art/garden.webp','ball':'img/art/ball.webp','cake':'img/art/cake.webp','sock':'img/art/sock.webp','cap':'img/art/cap.webp','brush':'img/art/brush.webp','teddy':'img/art/teddy.webp','window':'img/art/window.webp','basket':'img/art/basket.webp','broom':'img/art/broom.webp','shoes':'img/art/shoes.webp','pot':'img/art/pot.webp','candy':'img/art/candy.webp','clock':'img/art/clock.webp','water':'img/art/water.webp','seed':'img/art/seed.webp','donut':'img/art/donut.webp','paste':'img/art/paste.webp','beach':'img/art/beach.webp','sun':'img/art/sun.webp','chair':'img/art/chair.webp','chairs':'img/art/chair.webp','tooti':'img/fam/fam-tooti.webp','mama':'img/fam/fam-mama.webp','baba':'img/fam/fam-baba.webp','lolly':'img/fam/fam-lolly.webp'};
 function a3d(k,size,cls){ var f=window.ART3DFILE[k]; if(!f) return '';
   return '<img class="'+(cls||'hm-art')+'" src="'+f+'" alt="" draggable="false" onerror="this.style.display=\'none\'" style="width:'+size+'px;height:'+size+'px;object-fit:contain;display:block">'; }
+const PLY='img/ply/';
+function plyImg(f,cls,style){ return '<img class="ply-art '+(cls||'')+'" src="'+PLY+f+'" alt="" draggable="false"'+(style?' style="'+style+'"':'')+'>'; }
 function artImg(k,x,y,w,h,fb){ const a3=window.ART3DFILE[k];
   if(a3) return '<image href="'+a3+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"/>';
   const a=ART[k]; if(a) return '<image href="'+a+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"/>'; return fb||''; }
@@ -2468,28 +2470,25 @@ SCENES.find={html:function(S){
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
   '<rect width="360" height="740" fill="#FFE7C7"/><rect x="0" y="600" width="360" height="140" fill="#E8C9A6"/>'+
   '<rect x="0" y="592" width="360" height="14" fill="#D9B48C"/>'+
-  '<rect x="18" y="178" width="96" height="86" rx="10" fill="#BFE6FF" stroke="#fff" stroke-width="7"/>'+sunFace(66,221,20)+
+  artImg('window',14,172,104,98,'<rect x="18" y="178" width="96" height="86" rx="10" fill="#BFE6FF" stroke="#fff" stroke-width="7"/>')+artImg('sun',44,199,44,44,sunFace(66,221,20))+
   '<rect x="210" y="170" width="120" height="60" rx="10" fill="#FFF1C9" stroke="#E8C9A6" stroke-width="4"/>'+
   '<rect x="216" y="220" width="108" height="12" rx="6" fill="#D9B48C"/>'+
-  '<rect x="222" y="196" width="10" height="24" rx="2" fill="#FF9B8A"/><rect x="236" y="192" width="10" height="28" rx="2" fill="#7FD8F2"/><rect x="250" y="198" width="10" height="22" rx="2" fill="#FFD34E"/>'+
-  '<rect x="12" y="170" width="14" height="102" rx="7" fill="#F2A9C4"/><rect x="106" y="170" width="14" height="102" rx="7" fill="#F2A9C4"/>'+
-  '<rect x="142" y="194" width="56" height="46" rx="6" fill="#fff" stroke="#D9B48C" stroke-width="4"/>'+
-  '<circle cx="158" cy="212" r="7" fill="#FFD34E"/><path d="M146 232l14 -12 10 8 12 -10 6 14z" fill="#8FD3F4"/>'+
+  artImg('book',219,186,20,34,'<rect x="222" y="196" width="10" height="24" rx="2" fill="#FF9B8A"/>')+artImg('book',235,182,20,38,'<rect x="236" y="192" width="10" height="28" rx="2" fill="#7FD8F2"/>')+artImg('book',251,188,20,32,'<rect x="250" y="198" width="10" height="22" rx="2" fill="#FFD34E"/>')+
+  artImg('curtain',2,162,34,120,'<rect x="12" y="170" width="14" height="102" rx="7" fill="#F2A9C4"/>')+artImg('curtain',96,162,34,120,'<rect x="106" y="170" width="14" height="102" rx="7" fill="#F2A9C4"/>')+
+  artImg('home',140,192,60,50,'<rect x="142" y="194" width="56" height="46" rx="6" fill="#fff" stroke="#D9B48C" stroke-width="4"/><circle cx="158" cy="212" r="7" fill="#FFD34E"/><path d="M146 232l14 -12 10 8 12 -10 6 14z" fill="#8FD3F4"/>')+
   '<rect x="242" y="250" width="100" height="124" rx="10" fill="#C98A5B"/><rect x="242" y="250" width="100" height="10" rx="5" fill="#B0734A"/>'+
   '<line x1="292" y1="260" x2="292" y2="374" stroke="#B0734A" stroke-width="3"/><circle cx="284" cy="314" r="4" fill="#FFD34E"/><circle cx="300" cy="314" r="4" fill="#FFD34E"/>'+
-  '<circle cx="150" cy="300" r="24" fill="#fff" stroke="#E8C9A6" stroke-width="5"/><circle cx="150" cy="300" r="3" fill="#B4701F"/><path d="M150 284v16h12" stroke="#B4701F" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  artImg('clock',122,272,56,56,'<circle cx="150" cy="300" r="24" fill="#fff" stroke="#E8C9A6" stroke-width="5"/><circle cx="150" cy="300" r="3" fill="#B4701F"/><path d="M150 284v16h12" stroke="#B4701F" stroke-width="3" fill="none" stroke-linecap="round"/>')+
   '<circle cx="150" cy="360" r="4" fill="#FFE0B2"/><circle cx="196" cy="372" r="4" fill="#FFE0B2"/>'+
-  '<rect x="20" y="430" width="150" height="90" rx="12" fill="#C98A5B"/><rect x="20" y="380" width="20" height="140" rx="10" fill="#B0734A"/>'+
-  '<rect x="40" y="398" width="70" height="44" rx="14" fill="#fff"/>'+
-  '<rect x="196" y="380" width="150" height="150" rx="12" fill="#E8A87C"/><rect x="196" y="440" width="150" height="8" fill="#C98A5B"/>'+
-  '<rect x="196" y="500" width="150" height="8" fill="#C98A5B"/><circle cx="250" cy="470" r="4" fill="#8A5B3B"/>'+
+  artImg('bed',4,386,186,144,'<rect x="20" y="430" width="150" height="90" rx="12" fill="#C98A5B"/><rect x="20" y="380" width="20" height="140" rx="10" fill="#B0734A"/><rect x="40" y="398" width="70" height="44" rx="14" fill="#fff"/>')+
+  artImg('table',190,374,162,162,'<rect x="196" y="380" width="150" height="150" rx="12" fill="#E8A87C"/><rect x="196" y="440" width="150" height="8" fill="#C98A5B"/><rect x="196" y="500" width="150" height="8" fill="#C98A5B"/><circle cx="250" cy="470" r="4" fill="#8A5B3B"/>')+
   '<ellipse cx="180" cy="612" rx="150" ry="34" fill="#F2D6B8"/>'+
   objs+tray+
   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">لمّي الحاجات</text>'+
   '<g transform="translate(320,660)"><rect x="-26" y="-24" width="52" height="48" rx="10" fill="#5FB0E8" opacity=".35"/>'+
   '<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="900" fill="#2B7BB0">'+String(got.length)+'/'+String(FIND_NOW.length)+'</text></g>'+
   '<ellipse cx="180" cy="612" rx="150" ry="34" fill="none" stroke="#E8B98C" stroke-width="3" stroke-dasharray="10 8" opacity=".55"/>'+
-  '<g transform="translate(258,566)"><rect x="-13" y="6" width="26" height="24" rx="6" fill="#E07A5F"/><path d="M0 6c0 -16 -14 -18 -14 -30 10 2 14 12 14 30z" fill="#6FBF73"/><path d="M0 6c0 -14 12 -16 12 -28 -9 2 -12 11 -12 28z" fill="#8FD694"/></g>'+
+  artImg('plant',232,536,52,64,'<g transform="translate(258,566)"><rect x="-13" y="6" width="26" height="24" rx="6" fill="#E07A5F"/><path d="M0 6c0 -16 -14 -18 -14 -30 10 2 14 12 14 30z" fill="#6FBF73"/><path d="M0 6c0 -14 12 -16 12 -28 -9 2 -12 11 -12 28z" fill="#8FD694"/></g>')+
   butterfly(300,240,'#FFD34E','fly1')+flower(50,660,'#FF9BC2')+flower(120,690,'#FFD34E')+flower(236,700,'#A6E0FF')+flower(308,714,'#FFB3D1')+
   '</svg>';
 },after:function(S){ setTimeout(function(){ sayOnce('لمّي الحاجات اللي في الأوضة'); },150); }};
@@ -4500,14 +4499,15 @@ document.addEventListener('pointercancel',function(){
 
 /* ---------- 1 · برج المكعبات ---------- */
 var CUBE_COLS=['#E0503F','#F2B333','#4CAF6E','#3A8FD0'];
+var TOWER_F=['ply-shape-circle.webp','ply-shape-square.webp','ply-shape-triangle.webp','ply-shape-star.webp'];
 add('prTower','برج المكعبات','حطي المكعب فوق المكعب','voice/pr-tower.wav',
  function(){ return {won:false,n:0,wob:false}; },
  function(st){
    var s='',i,tray='';
-   for(i=0;i<st.n;i++) s+='<span class="pxt-blk2" style="background:'+CUBE_COLS[i]+'"><i class="pxt-face"></i></span>';
-   for(i=st.n;i<4;i++) tray+='<span class="px-drag pxt-cube2" data-ply-drag="'+i+'" style="background:'+CUBE_COLS[i]+'"><i class="pxt-face"></i></span>';
+   for(i=0;i<st.n;i++) s+='<span class="pxt-blk2 pxt-art">'+plyImg(TOWER_F[i])+'</span>';
+   for(i=st.n;i<4;i++) tray+='<span class="px-drag pxt-cube2 pxt-art" data-ply-drag="'+i+'">'+plyImg(TOWER_F[i])+'</span>';
    return '<div class="px-scene"><div class="px-floor"></div>'+
-     '<div class="pxt-stack'+(st.wob?' pxt-wob':'')+'" data-ply-tgt="stack"><span class="pxt-base"></span><span class="pxt-slot"></span>'+s+'</div>'+
+     '<div class="pxt-stack'+(st.wob?' pxt-wob':'')+'" data-ply-tgt="stack">'+s+'</div>'+
      '<div class="px-tray">'+tray+'</div>'+dots(st.n,4)+'</div>';
  },
  { hint:'[data-ply-tgt="stack"]',
@@ -4547,8 +4547,8 @@ function turnPage(st,el){
 add('prBook','افتحي الكتاب','اسحبي الصفحة عشان نقلبها','voice/pr-book.wav',
  function(){ return {won:false,p:0,flip:false}; },
  function(st){
-   return '<div class="px-scene"><div class="pxb-book"><div class="pxb-under"></div>'+
-     '<div class="pxb-sheet'+(st.flip?' pxb-flip':'')+'" data-ply-drag="page"><div class="pxb-art">'+pageArt(PAGES[st.p].a)+'</div></div>'+
+   return '<div class="px-scene"><div class="pxb-book"><div class="pxb-under">'+plyImg('ply-book.webp')+'</div>'+
+     '<div class="pxb-sheet'+(st.flip?' pxb-flip':'')+'" data-ply-drag="page"><div class="pxb-art">'+plyImg('ply-book.webp')+'</div></div>'+
      '</div><div class="pxb-tap">اسحبي الصفحة</div>'+dots(st.p,4)+'</div>';
  },
  { hint:'[data-ply-drag="page"]',
@@ -4587,6 +4587,8 @@ add('prBox','مين جوه الصندوق؟','دوسي على الصندوق ا�
 
 /* ---------- 4 · ركّبي الشكل ---------- */
 var SHAPES=[{k:'star'},{k:'circle'},{k:'tri'}];
+var SHAPE_F={star:'ply-shape-star.webp',circle:'ply-shape-circle.webp',tri:'ply-shape-triangle.webp'};
+function shapeImg(k,ghost){ return '<img class="ply-art pss-img'+(ghost?' pss-ghost':'')+'" src="'+PLY+SHAPE_F[k]+'" alt="" draggable="false">'; }
 function shapeSvg(k,hole){
   if(hole){
     if(k==='star') return '<svg viewBox="0 0 100 100"><path d="M50 6l13.4 27.2 30 4.4-21.7 21.2 5.1 29.9L50 74.6 23.2 88.7l5.1-29.9L6.6 37.6l30-4.4z" fill="#A8794A"/></svg>';
@@ -4602,11 +4604,11 @@ add('prShape','ركّبي الشكل','حطي الشكل في مكانه','voice
  function(st){
    var holes='',tray='',i,s;
    for(i=0;i<3;i++){ s=SHAPES[i];
-     holes+='<div class="pss-hole" data-ply-hole="'+s.k+'" style="left:'+(i*30+20)+'%;top:50%;margin:-28px 0 0 -28px">'+shapeSvg(s.k,true)+'</div>';
+     holes+='<div class="pss-hole" data-ply-hole="'+s.k+'" style="left:'+(i*30+20)+'%;top:50%;margin:-28px 0 0 -28px">'+shapeImg(s.k,true)+'</div>';
    }
    for(i=0;i<3;i++){ s=SHAPES[i];
      if(st.put[s.k]) continue;
-     tray+='<span class="px-drag pss-piece" data-ply-drag="'+s.k+'">'+shapeSvg(s.k,false)+'</span>';
+     tray+='<span class="px-drag pss-piece" data-ply-drag="'+s.k+'">'+shapeImg(s.k,false)+'</span>';
    }
    return '<div class="px-scene"><div class="px-floor"></div>'+
      '<div class="pss-board"><svg viewBox="0 0 300 150" style="position:absolute;inset:0;width:100%;height:100%">'+
@@ -4828,8 +4830,8 @@ add('prDough','الصلصال','دوسي على الصلصال بصباعك','vo
  function(st){
    return '<div class="px-scene"><div class="px-floor"></div>'+
      '<div class="pxd-board"><div class="pxd-dough'+(st.imprint?' pxd-press pxd-show':'')+'" data-ply-press="dough">'+
-       imprintSvg(st.imprint?st.n:0)+'</div></div>'+
-     '<div class="px-tray pxd-tray">دوسي بصباعك</div>'+dots(st.n,3)+'</div>';
+       plyImg('ply-dough.webp')+'</div></div>'+
+     '<div class="px-tray pxd-tray"><span class="pxd-cutters">'+plyImg('ply-cutters.webp')+'</span></div>'+dots(st.n,3)+'</div>';
  },
  { hint:'[data-ply-press="dough"]',
    press:function(st,el,phase){
@@ -4859,11 +4861,11 @@ add('prPhone','تليفون اللعب','دوسي على التليفون لما
  function(st){
    if(st.ans) return '<div class="px-scene"><div class="px-floor"></div>'+
      '<div class="pxp-ala">ألو</div>'+
-     '<div class="pxp-phone" style="animation:none">'+phoneSvg(false)+'</div>'+
+     '<div class="pxp-phone" style="animation:none">'+plyImg('ply-phone.webp')+'</div>'+
      '<div class="px-sparkles"><i></i><i></i><i></i><i></i></div>'+dots(1,1)+'</div>';
    return '<div class="px-scene"><div class="px-floor"></div>'+
      '<div class="pxp-wave"></div>'+
-     '<button class="pxp-phone pxp-ring" data-act="plyAct" data-id="ph" aria-label="تليفون">'+phoneSvg(true)+'</button>'+dots(0,1)+'</div>';
+     '<button class="pxp-phone pxp-ring" data-act="plyAct" data-id="ph" aria-label="تليفون">'+plyImg('ply-phone.webp')+'</button>'+dots(0,1)+'</div>';
  },
  { hint:'.pxp-phone',
    act:function(st,id){
@@ -4882,9 +4884,7 @@ add('prRug','افردي السجادة','اسحبي السجادة عشان تت
  function(){ return {won:false,w:10}; },
  function(st){
    return '<div class="px-scene"><div class="px-floor"></div>'+
-     '<div class="pxr-sheet" data-ply-sheet="1" style="width:'+st.w+'%"></div>'+
-     '<div class="pxr-fringe" style="left:calc('+st.w+'% - 12px)"></div>'+
-     '<div class="pxr-roll" data-ply-drag="rug" style="left:calc('+st.w+'% - 24px)"></div>'+
+     '<div class="pxr-sheet" data-ply-sheet="1" data-ply-drag="rug" style="width:'+st.w+'%"></div>'+
      dots(Math.round(st.w/34),3)+'</div>';
  },
  { hint:'[data-ply-drag="rug"]',
@@ -4893,9 +4893,7 @@ add('prRug','افردي السجادة','اسحبي السجادة عشان تت
      var r=sc.getBoundingClientRect();
      var pct=Math.max(10,Math.min(100,((cx-r.left)/r.width)*100));
      st.w=pct;
-     el.style.left='calc('+pct+'% - 24px)';
      var sh=document.querySelector('[data-ply-sheet]'); if(sh) sh.style.width=pct+'%';
-     var fr=document.querySelector('.pxr-fringe'); if(fr) fr.style.left='calc('+pct+'% - 12px)';
    },
    drop:function(st,id,el,dx,dy,moved){
      if(!moved){ st.w=Math.min(100,st.w+16); }
@@ -4905,6 +4903,8 @@ add('prRug','افردي السجادة','اسحبي السجادة عشان تت
    }});
 
 /* ---------- 13 · ارسمي بالقلم ---------- */
+var DRAW_COLS=['#E0503F','#2F7FD0','#3AA45C'];
+var DRAW_HUE=['none','hue-rotate(190deg) saturate(1.2)','hue-rotate(110deg) saturate(1.1)'];
 function crayonSvg(col){
   var dark=col==='#2F7FD0'?'#1E5C9C':'#A8352A';
   return '<svg viewBox="0 0 60 78">'+
@@ -4959,16 +4959,13 @@ add('prDraw','ارسمي بالقلم','ارسمي بالقلم على الور�
  function(st){
    return '<div class="px-scene"><div class="pxw-paper"><canvas data-ply-canvas="1"></canvas></div>'+
      '<div class="pxw-crayons">'+
-       '<button class="pxw-crayon'+(st.col==='#E0503F'?' pxw-on':'')+'" data-act="plyAct" data-id="red" aria-label="قلم أحمر">'+crayonSvg('#E0503F')+'</button>'+
-       '<button class="pxw-crayon'+(st.col==='#2F7FD0'?' pxw-on':'')+'" data-act="plyAct" data-id="blue" aria-label="قلم أزرق">'+crayonSvg('#2F7FD0')+'</button>'+
+       '<button class="pxw-crayon pxw-on" data-act="plyAct" data-id="col" aria-label="قلم" style="filter:'+DRAW_HUE[st.coli||0]+'">'+plyImg('ply-crayons.webp')+'</button>'+
      '</div>'+dots(Math.round(st.n/DRAW_CELLS*12),12)+'</div>';
  },
  { hint:'[data-ply-canvas]', keepOnWin:true,
    act:function(st,id){
-     st.col=(id==='blue')?'#2F7FD0':'#E0503F'; sfxClick();
-     var bs=document.querySelectorAll('.pxw-crayon');
-     if(bs[0]) bs[0].classList.toggle('pxw-on',id!=='blue');
-     if(bs[1]) bs[1].classList.toggle('pxw-on',id==='blue');
+     st.coli=((st.coli||0)+1)%3; st.col=DRAW_COLS[st.coli]; sfxClick();
+     var b=document.querySelector('.pxw-crayon'); if(b) b.style.filter=DRAW_HUE[st.coli];
    },
    afterDraw:function(st){ initCanvas(st); }});
 
@@ -5088,6 +5085,18 @@ window.__PLY={games:games,order:order};
 .osama .osfaceimg{object-fit:cover;object-position:50% 4%;border-radius:50%}
 .osbig{width:132px;height:132px;border-radius:26px;background:transparent;box-shadow:none;overflow:visible}
 .osbig .osfacebigimg{object-fit:contain;border-radius:0}
+.ply-art{display:block;object-fit:contain;pointer-events:none;-webkit-user-select:none;user-select:none}
+.pxt-art{background:none!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center}
+.pxt-art .ply-art{width:100%;height:100%}
+.pss-img{width:100%;height:100%;object-fit:contain}
+.pss-ghost{opacity:.26;filter:grayscale(.55)}
+.pxd-dough .ply-art{width:100%;height:100%;object-fit:contain}
+.pxd-cutters{display:block;width:100%;height:100%}
+.pxd-cutters .ply-art{width:100%;height:100%}
+.pxp-phone .ply-art{width:100%;height:100%;object-fit:contain}
+.pxb-art .ply-art,.pxb-under .ply-art{width:100%;height:100%;object-fit:contain}
+.pxw-crayon .ply-art{width:100%;height:100%;object-fit:contain}
+.pxr-sheet{background:url(img/ply/ply-rug.webp) left center/100% 100% no-repeat;border-radius:6px 16px 16px 6px;overflow:hidden}
 </style>
 <link rel="stylesheet" href="garden/garden.css?v=1">
 <script src="garden/garden.js?v=1"></script>
