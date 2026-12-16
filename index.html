@@ -1231,6 +1231,10 @@ SCENES.map={html:function(){
       const bubbles=[...document.querySelectorAll('.place .bubble')];
       if(!row||!labels.length) return;
       const rowTop=row.getBoundingClientRect().top;
+      const os=document.getElementById('osamaCard'), osl=document.querySelector('.oslabel');
+      if(os&&osl){ const or=os.getBoundingClientRect(); let over=or.bottom-(rowTop-8);
+        const lr=osl.getBoundingClientRect(); over=Math.max(over, lr.bottom-(rowTop-8));
+        if(over>0){ const d=Math.ceil(over); os.style.transform='translateY(-'+d+'px)'; osl.style.transform='translateY(-'+d+'px)'; } }
       labels.forEach(function(l,i){
         const r=l.getBoundingClientRect();
         if(r.bottom>rowTop-4 && bubbles[i]){
@@ -1576,13 +1580,14 @@ ACTS.osamaTap=function(){
   const heart='<span class="osheart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21.2S3.6 16 3.6 10.4A4.9 4.9 0 0 1 12 7.1a4.9 4.9 0 0 1 8.4 3.3C20.4 16 12 21.2 12 21.2z" fill="#7B4DFF"/></svg></span>';
   const line1html=line1.replace('💜',heart);
   const line2='شكراً يا أوس أوس';
+  const stars2='<span class="osstar2" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><path id="osSt5" d="M5 0l1.5 3.1 3.4.5-2.5 2.4.6 3.4L5 7.9 2 9.4l.6-3.4L.1 3.6l3.4-.5z"/></defs><circle cx="12" cy="12" r="10.6" fill="#FFC93C"/><use href="#osSt5" transform="translate(4.3,6.1) scale(0.62)" fill="#5A3B00"/><use href="#osSt5" transform="translate(12.3,6.1) scale(0.62)" fill="#5A3B00"/><path d="M8 14.1h8a4 4 0 0 1-8 0z" fill="#8A4B2A"/></svg></span>';
   const d=document.createElement('div');
   d.className='ospanel'; d.id='osPanel'; d.setAttribute('data-act','osamaClose');
   d.innerHTML='<div class="osbox">'+
     '<div class="osbig"><span class="osfacebig"><span class="osfacedraw" style="display:none">'+osamaFaceSVG()+'</span>'+
       '<img class="osfacebigimg" src="img/owner-portrait-sticker.webp" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
     '<div class="osline" id="osLine1">'+line1html+'</div>'+
-    '<div class="osreply" id="osLine2" data-act="osamaThanks"><img class="osto" src="'+IMG.tooti+'" alt="" draggable="false"><span>'+line2+'</span></div>'+
+    '<div class="osreply" id="osLine2" data-act="osamaThanks"><img class="osto" src="'+IMG.tooti+'" alt="" draggable="false"><span>'+line2+stars2+'</span></div>'+
     '</div>';
   document.querySelector('.map').appendChild(d);
   /* her answer is written and waits for a tap: it never plays by itself */
@@ -3573,8 +3578,13 @@ stage.addEventListener('pointerup',dragEnd);stage.addEventListener('pointercance
 .hm-drop{position:absolute;top:5px;right:5px;width:20px;display:block;pointer-events:none}
 .hm-drop .hm-art{width:100%;height:auto}
 .hm-win{position:relative;width:min(300px,88vw);margin:0 auto;overflow:hidden;border-radius:16px}
-.hm-curtain{position:absolute;left:0;top:0;height:100%;width:58%;touch-action:none;transition:transform .3s ease-out;cursor:grab}
-.hm-curtain.hm-open{transform:translateX(-110%);transition:transform .45s ease-out}
+.hm-curtain{position:absolute;left:0;top:0;height:100%;width:100%;touch-action:none;transition:transform .3s ease-out;cursor:grab}
+.hm-curtain.hm-open{transform:none;transition:none}
+.hm-wimg{width:100%;display:block;border-radius:16px}
+.hm-cimg{width:100%;height:100%;object-fit:contain;display:block;border-radius:16px}
+.hm-cimg-open{display:none}
+.hm-curtain.hm-open .hm-cimg{display:none}
+.hm-curtain.hm-open .hm-cimg-open{display:block}
 .hm-curtain .hm-art{width:100%;height:100%}
 .hm-hint{font-size:14px;font-weight:900;color:#B0607E}
 
@@ -3734,14 +3744,14 @@ add('hmWater','اسقي الزرعة','دوسي على المرش، وبعدها
 
 /* 10 · افتحي الشباك */
 add('hmWindow','افتحي الشباك','اسحبي الستارة على جنب عشان الشمس تدخل',()=>({open:false}),st=>
- `<div class="hm-win">${art.window}<div class="hm-curtain${st.open?' hm-open':''}" id="hmCurtain" data-hm-drag="curtain">${art.curtain}</div></div>`+
+ `<div class="hm-win"><img class="hm-wimg" src="img/art/hm-window.webp" alt="" draggable="false"><div class="hm-curtain${st.open?' hm-open':''}" id="hmCurtain" data-hm-drag="curtain"><img class="hm-cimg" src="img/art/hm-curtain-closed.webp" alt="" draggable="false"><img class="hm-cimg hm-cimg-open" src="img/art/hm-curtain-open.webp" alt="" draggable="false"></div></div>`+
  `<div class="hm-hint">اسحبي الستارة</div>`,
  ()=>{},
  {dragMove(st,d){const c=document.getElementById('hmCurtain');if(!c)return;
    const x=d.dx<0?Math.max(-120,d.dx):Math.min(14,d.dx*.25);
    c.style.transform='translateX('+x+'px)';},
   dragEnd(st,d){const c=document.getElementById('hmCurtain');if(!c)return;
-   if(Math.abs(d.dx)>50){c.classList.add('hm-open');c.style.transform='translateX(-110%)';good();st.open=true;setTimeout(()=>finish(st),200);}
+   if(Math.abs(d.dx)>50){c.classList.add('hm-open');c.style.transform='';good();st.open=true;setTimeout(()=>finish(st),200);}
    else c.style.transform='translateX(0)';}});
 
 /* ---------- drag plumbing ---------- */
@@ -4501,12 +4511,13 @@ document.addEventListener('pointercancel',function(){
 var CUBE_COLS=['#E0503F','#F2B333','#4CAF6E','#3A8FD0'];
 var TOWER_F=['ply-shape-circle.webp','ply-shape-square.webp','ply-shape-triangle.webp','ply-shape-star.webp'];
 add('prTower','برج المكعبات','حطي المكعب فوق المكعب','voice/pr-tower.wav',
- function(){ return {won:false,n:0,wob:false}; },
+ function(){ return {won:false,n:1,wob:false}; },
  function(st){
    var s='',i,tray='';
    for(i=0;i<st.n;i++) s+='<span class="pxt-blk2 pxt-art">'+plyImg(TOWER_F[i])+'</span>';
    for(i=st.n;i<4;i++) tray+='<span class="px-drag pxt-cube2 pxt-art" data-ply-drag="'+i+'">'+plyImg(TOWER_F[i])+'</span>';
    return '<div class="px-scene"><div class="px-floor"></div>'+
+     '<div class="pxt-mat">'+plyImg('ply-rug.webp')+'</div>'+
      '<div class="pxt-stack'+(st.wob?' pxt-wob':'')+'" data-ply-tgt="stack">'+s+'</div>'+
      '<div class="px-tray">'+tray+'</div>'+dots(st.n,4)+'</div>';
  },
@@ -4520,7 +4531,7 @@ add('prTower','برج المكعبات','حطي المكعب فوق المكعب
    }});
 
 /* ---------- 2 · افتحي الكتاب ---------- */
-var PAGES=[{a:'duck'},{a:'moon'},{a:'bed'},{a:'end'}];
+var PAGES=[{f:'ply-book.webp'},{f:'ply-book-2.webp'},{f:'ply-book-3.webp'}];
 function pageArt(k){
   if(k==='duck') return '<svg viewBox="0 0 120 120" width="100%" height="100%">'+
     '<ellipse cx="60" cy="74" rx="34" ry="24" fill="#FFD34E"/><path d="M40 62q-14-10-4-24 6 12 18 16z" fill="#FFE07A"/>'+
@@ -4547,9 +4558,9 @@ function turnPage(st,el){
 add('prBook','افتحي الكتاب','اسحبي الصفحة عشان نقلبها','voice/pr-book.wav',
  function(){ return {won:false,p:0,flip:false}; },
  function(st){
-   return '<div class="px-scene"><div class="pxb-book"><div class="pxb-under">'+plyImg('ply-book.webp')+'</div>'+
-     '<div class="pxb-sheet'+(st.flip?' pxb-flip':'')+'" data-ply-drag="page"><div class="pxb-art">'+plyImg('ply-book.webp')+'</div></div>'+
-     '</div><div class="pxb-tap">اسحبي الصفحة</div>'+dots(st.p,4)+'</div>';
+   return '<div class="px-scene"><div class="pxb-book"><div class="pxb-under"></div>'+
+     '<div class="pxb-sheet'+(st.flip?' pxb-flip':'')+'" data-ply-drag="page"><div class="pxb-art">'+plyImg(PAGES[st.p].f)+'</div></div>'+
+     '</div><div class="pxb-tap">اسحبي الصفحة</div>'+dots(st.p,3)+'</div>';
  },
  { hint:'[data-ply-drag="page"]',
    drag:function(st,id,el,dx,dy,moved){
@@ -4829,8 +4840,8 @@ add('prDough','الصلصال','دوسي على الصلصال بصباعك','vo
  function(){ return {won:false,n:0,imprint:false}; },
  function(st){
    return '<div class="px-scene"><div class="px-floor"></div>'+
-     '<div class="pxd-board"><div class="pxd-dough'+(st.imprint?' pxd-press pxd-show':'')+'" data-ply-press="dough">'+
-       plyImg('ply-dough.webp')+'</div></div>'+
+     '<div class="pxd-dough'+(st.imprint?' pxd-press pxd-show':'')+'" data-ply-press="dough">'+
+       plyImg('ply-dough.webp')+'</div>'+
      '<div class="px-tray pxd-tray"><span class="pxd-cutters">'+plyImg('ply-cutters.webp')+'</span></div>'+dots(st.n,3)+'</div>';
  },
  { hint:'[data-ply-press="dough"]',
@@ -4862,10 +4873,10 @@ add('prPhone','تليفون اللعب','دوسي على التليفون لما
    if(st.ans) return '<div class="px-scene"><div class="px-floor"></div>'+
      '<div class="pxp-ala">ألو</div>'+
      '<div class="pxp-phone" style="animation:none">'+plyImg('ply-phone.webp')+'</div>'+
-     '<div class="px-sparkles"><i></i><i></i><i></i><i></i></div>'+dots(1,1)+'</div>';
+     '<div class="px-sparkles"><i></i><i></i><i></i><i></i></div></div>';
    return '<div class="px-scene"><div class="px-floor"></div>'+
      '<div class="pxp-wave"></div>'+
-     '<button class="pxp-phone pxp-ring" data-act="plyAct" data-id="ph" aria-label="تليفون">'+plyImg('ply-phone.webp')+'</button>'+dots(0,1)+'</div>';
+     '<button class="pxp-phone pxp-ring" data-act="plyAct" data-id="ph" aria-label="تليفون">'+plyImg('ply-phone.webp')+'</button></div>';
  },
  { hint:'.pxp-phone',
    act:function(st,id){
@@ -4881,24 +4892,24 @@ add('prPhone','تليفون اللعب','دوسي على التليفون لما
 
 /* ---------- 12 · افردي السجادة ---------- */
 add('prRug','افردي السجادة','اسحبي السجادة عشان تتفرد','voice/pr-rug.wav',
- function(){ return {won:false,w:10}; },
+ function(){ return {won:false,w:26}; },
  function(st){
    return '<div class="px-scene"><div class="px-floor"></div>'+
-     '<div class="pxr-sheet" data-ply-sheet="1" data-ply-drag="rug" style="width:'+st.w+'%"></div>'+
-     dots(Math.round(st.w/34),3)+'</div>';
+     '<div class="pxr-wrap"><div class="pxr-sheet" data-ply-sheet="1" data-ply-drag="rug" style="transform:scale('+(0.32+(st.w-26)/60*0.68).toFixed(3)+')"></div></div>'+
+     dots(Math.round((st.w-26)/20),3)+'</div>';
  },
  { hint:'[data-ply-drag="rug"]',
    move:function(st,id,el,dx,dy,cx,cy){
      var sc=document.querySelector('.px-scene'); if(!sc) return;
      var r=sc.getBoundingClientRect();
-     var pct=Math.max(10,Math.min(100,((cx-r.left)/r.width)*100));
+     var pct=Math.max(26,Math.min(86,((cx-r.left)/r.width)*100));
      st.w=pct;
-     var sh=document.querySelector('[data-ply-sheet]'); if(sh) sh.style.width=pct+'%';
+     var sh=document.querySelector('[data-ply-sheet]'); if(sh) sh.style.transform='scale('+(0.32+(pct-26)/60*0.68).toFixed(3)+')';
    },
    drop:function(st,id,el,dx,dy,moved){
-     if(!moved){ st.w=Math.min(100,st.w+16); }
+     if(!moved){ st.w=Math.min(86,st.w+20); }
      sfxCloth();
-     if(st.w>=92){ st.w=100; draw(); setTimeout(function(){ if(S.done.ply===st) finish(st); },500); return; }
+     if(st.w>=84){ st.w=86; draw(); setTimeout(function(){ if(S.done.ply===st) finish(st); },500); return; }
      draw();
    }});
 
@@ -4960,7 +4971,7 @@ add('prDraw','ارسمي بالقلم','ارسمي بالقلم على الور�
    return '<div class="px-scene"><div class="pxw-paper"><canvas data-ply-canvas="1"></canvas></div>'+
      '<div class="pxw-crayons">'+
        '<button class="pxw-crayon pxw-on" data-act="plyAct" data-id="col" aria-label="قلم" style="filter:'+DRAW_HUE[st.coli||0]+'">'+plyImg('ply-crayons.webp')+'</button>'+
-     '</div>'+dots(Math.round(st.n/DRAW_CELLS*12),12)+'</div>';
+     '</div></div>';
  },
  { hint:'[data-ply-canvas]', keepOnWin:true,
    act:function(st,id){
@@ -5082,11 +5093,16 @@ window.__PLY={games:games,order:order};
   100%{transform:translate3d(-8px,700px,0) rotate(340deg) scale(1);opacity:.9}}
 .osheart{display:inline-block;width:1.02em;height:1.02em;vertical-align:-.15em;margin:0 .04em}
 .osheart svg{display:block;width:100%;height:100%}
+.osstar2{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.18em;margin:0 .1em}
+.osstar2 svg{display:block;width:100%;height:100%}
 .osama .osfaceimg{object-fit:cover;object-position:50% 4%;border-radius:50%}
 .osbig{width:132px;height:132px;border-radius:26px;background:transparent;box-shadow:none;overflow:visible}
 .osbig .osfacebigimg{object-fit:contain;border-radius:0}
 .ply-art{display:block;object-fit:contain;pointer-events:none;-webkit-user-select:none;user-select:none}
 .pxt-art{background:none!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center}
+.pxt-mat{position:absolute;left:50%;bottom:19%;width:190px;height:130px;margin-left:-95px;z-index:1}
+.pxt-mat .ply-art{width:100%;height:100%;object-fit:contain;opacity:.9}
+.pxt-stack{z-index:2}
 .pxt-art .ply-art{width:100%;height:100%}
 .pss-img{width:100%;height:100%;object-fit:contain}
 .pss-ghost{opacity:.26;filter:grayscale(.55)}
@@ -5096,7 +5112,9 @@ window.__PLY={games:games,order:order};
 .pxp-phone .ply-art{width:100%;height:100%;object-fit:contain}
 .pxb-art .ply-art,.pxb-under .ply-art{width:100%;height:100%;object-fit:contain}
 .pxw-crayon .ply-art{width:100%;height:100%;object-fit:contain}
-.pxr-sheet{background:url(img/ply/ply-rug.webp) left center/100% 100% no-repeat;border-radius:6px 16px 16px 6px;overflow:hidden}
+.pxr-wrap{position:absolute;left:0;right:0;top:24%;height:300px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
+.pxd-dough{position:absolute;left:50%;top:32%;width:270px;height:270px;margin:-135px 0 0 -135px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important}
 </style>
 <link rel="stylesheet" href="garden/garden.css?v=1">
 <script src="garden/garden.js?v=1"></script>
