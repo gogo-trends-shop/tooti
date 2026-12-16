@@ -913,9 +913,9 @@ var RIDE_KINDS={
   leaf:{img:function(){ return ART.leaf||''; }, draw:function(){ return svLeafDrawn('#6FC46B'); }}
 };
 function rideKindFor(n){
-  if(n<=7) return (n%3===0?'star':'apple');
-  if(n<=14) return (n%3===0?'star':(n%3===1?'balloon':'flower'));
-  if(n<=21) return (n%2===0?'balloon':'apple');
+  /* twelve things only: the first four are apple and star, then balloons and flowers, then a mix */
+  if(n<=4) return (n%3===0?'star':'apple');
+  if(n<=8) return (n%3===0?'star':(n%3===1?'balloon':'flower'));
   return ['apple','star','balloon','flower','leaf'][n%5];
 }
 function rideDestDrawn(set){
@@ -996,11 +996,11 @@ function rideGroundFor(set,cb){
 }
 var RIDE_PEDAL=['img/art/ride-pedal-0.webp','img/art/ride-pedal-1.webp','img/art/ride-pedal-2.webp','img/art/ride-pedal-3.webp'];
 function ridePedalMs(){ return Math.round(150/(RIDE_SLOW||1)); }
-var RIDE_GOAL=28;
+var RIDE_GOAL=12;
 /* a phone set to "reduce motion" must not freeze the ride: it slows it down instead */
 var RIDE_SLOW=(function(){ try{ return (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0.45:1; }catch(e){ return 1; } })();
 var RIDE_SPEED=1.9*RIDE_SLOW;
-var RIDE_BEATS=[5,10,15,20,25];
+var RIDE_BEATS=[2,4,6,8,10];
 function ridePraise(k){
   var L=[['برافو يا توتي','bike-00'],['إيه الشطارة دي؟','bike-01'],['كمّلي كده يا حبيبتي','bike-02'],['جمعت حاجات حلوة','bike-03'],['يلا نجمع كمان','bike-04']];
   var p=L[(k-1)%L.length]; if(!p) return;
