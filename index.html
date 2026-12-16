@@ -1571,13 +1571,15 @@ ACTS.osamaTap=function(){
   unlock(); sPop();
   if(document.getElementById('osPanel')) return;
   const line1='أنا أوس أوس، عملت اللعبة الجميلة دي عشان توتي 💜';
+  const heart='<span class="osheart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21.2S3.6 16 3.6 10.4A4.9 4.9 0 0 1 12 7.1a4.9 4.9 0 0 1 8.4 3.3C20.4 16 12 21.2 12 21.2z" fill="#7B4DFF"/></svg></span>';
+  const line1html=line1.replace('💜',heart);
   const line2='شكراً يا أوس أوس';
   const d=document.createElement('div');
   d.className='ospanel'; d.id='osPanel'; d.setAttribute('data-act','osamaClose');
   d.innerHTML='<div class="osbox">'+
     '<div class="osbig"><span class="osfacebig">'+osamaFaceSVG()+
       '<img src="img/osama.webp" alt="" draggable="false" onerror="this.style.display=\'none\'"></span></div>'+
-    '<div class="osline" id="osLine1">'+line1+'</div>'+
+    '<div class="osline" id="osLine1">'+line1html+'</div>'+
     '<div class="osreply" id="osLine2" data-act="osamaThanks"><img class="osto" src="'+IMG.tooti+'" alt="" draggable="false"><span>'+line2+'</span></div>'+
     '</div>';
   document.querySelector('.map').appendChild(d);
@@ -1585,10 +1587,31 @@ ACTS.osamaTap=function(){
   const showReply=function(){ const r=document.getElementById('osLine2'); if(r) r.classList.add('on'); };
   speakOwner(line1,'audio/owner-line.mp3',showReply);
 };
+function osCelebrate(){
+  const p=document.getElementById('osPanel'); if(!p) return;
+  const old=p.querySelector('.oscelebrate'); if(old){ try{ old.remove(); }catch(e){} }
+  const cols=['p','b','y','g','v'];
+  const d=document.createElement('div');
+  d.className='oscelebrate';
+  var conf='';
+  for(var ci=1;ci<=10;ci++){
+    var left=(4+Math.random()*88).toFixed(1), w=(17+Math.random()*13).toFixed(0);
+    var dl=(Math.random()*0.9).toFixed(2), dur=(1.7+Math.random()*0.9).toFixed(2);
+    conf+='<img class="osconf" src="img/ply/confetti-'+ci+'.webp" alt="" draggable="false" '+
+      'style="left:'+left+'%;width:'+w+'px;height:'+w+'px;animation-delay:'+dl+'s;animation-duration:'+dur+'s">';
+  }
+  d.innerHTML=cols.map(function(c,i){ return '<img class="osbal b'+i+'" src="img/art2/balloon-'+c+'.webp" alt="" draggable="false">'; }).join('')+
+    conf+
+    '<img class="oshop" src="'+IMG.tooti+'" alt="" draggable="false">';
+  p.appendChild(d);
+  /* three seconds, then the card settles back with the tappable line still there */
+  setTimeout(function(){ try{ d.remove(); }catch(e){} },3000);
+}
 ACTS.osamaThanks=function(){
   const r=document.getElementById('osLine2'); if(!r) return;
   r.classList.add('tapped'); setTimeout(function(){ r.classList.remove('tapped'); },320);
   try{ speak('شكراً يا أوس أوس',{force:true,nocap:true}); }catch(e){}
+  osCelebrate();
 };
 ACTS.osamaClose=function(){ const d=document.getElementById('osPanel'); if(d){ d.classList.add('out'); setTimeout(function(){ try{ d.remove(); }catch(e){} },220); } };
 ACTS.toMap=function(){ go('map'); };
@@ -5026,13 +5049,48 @@ window.__PLY={games:games,order:order};
 @keyframes osTapMe{0%,100%{box-shadow:0 0 0 0 rgba(255,143,184,.0)}50%{box-shadow:0 0 0 7px rgba(255,143,184,.22)}}
 .osreply .osto{width:44px;height:44px;object-fit:contain}
 .osreply span{font-size:17px;font-weight:900;color:#C2417A}
+
+/* her thank you: a real hop with squash on landing, and the five balloon pictures flying up */
+.oscelebrate{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.oscelebrate .osconf{z-index:6}
+.ospanel .osbox{position:relative;z-index:2}
+.oscelebrate .osbal{position:absolute;bottom:-90px;width:40px;height:52px;object-fit:contain;z-index:6;
+  filter:drop-shadow(0 4px 6px rgba(60,40,20,.18));animation:osFly 2.6s cubic-bezier(.3,.1,.6,1) forwards}
+.oscelebrate .b0{left:8%;animation-delay:.05s}
+.oscelebrate .b1{left:26%;animation-delay:.28s}
+.oscelebrate .b2{left:46%;animation-delay:.12s}
+.oscelebrate .b3{left:64%;animation-delay:.34s}
+.oscelebrate .b4{left:82%;animation-delay:.18s}
+@keyframes osFly{
+  0%{transform:translateY(0) rotate(-6deg) scale(.85);opacity:0}
+  12%{opacity:1}
+  55%{transform:translateY(-190px) rotate(5deg) scale(1)}
+  100%{transform:translateY(-380px) rotate(-4deg) scale(1.02);opacity:0}}
+.oscelebrate .oshop{position:absolute;left:50%;bottom:13%;width:106px;height:106px;z-index:5;object-fit:contain;margin-left:-56px;
+  transform-origin:50% 100%;animation:osHop 1.05s ease-in-out 2;filter:drop-shadow(0 8px 10px rgba(60,40,20,.22))}
+@keyframes osHop{
+  0%,100%{transform:translateY(0) scale(1,1)}
+  14%{transform:translateY(2px) scale(1.08,.9)}
+  36%{transform:translateY(-36px) scale(.95,1.07)}
+  56%{transform:translateY(0) scale(1.12,.86)}
+  72%{transform:translateY(-22px) scale(.97,1.04)}
+  88%{transform:translateY(0) scale(1.06,.94)}}
+.oscelebrate .osconf{position:absolute;top:-46px;z-index:6;object-fit:contain;will-change:transform;
+  animation-name:osFall;animation-timing-function:cubic-bezier(.35,.05,.75,.95);animation-fill-mode:forwards}
+@keyframes osFall{
+  0%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:0}
+  8%{opacity:1}
+  50%{transform:translate3d(12px,330px,0) rotate(170deg) scale(1)}
+  100%{transform:translate3d(-8px,700px,0) rotate(340deg) scale(1);opacity:.9}}
+.osheart{display:inline-block;width:1.02em;height:1.02em;vertical-align:-.15em;margin:0 .04em}
+.osheart svg{display:block;width:100%;height:100%}
 </style>
 <link rel="stylesheet" href="garden/garden.css?v=1">
 <script src="garden/garden.js?v=1"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v99r';
+try{ (function(){ var BUILD='tooti-v99t';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
