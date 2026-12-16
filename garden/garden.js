@@ -8,6 +8,7 @@ if(window.__GD_READY) return; window.__GD_READY=1;
 
 /* ---------- shared helpers ---------- */
 var TOOTI=(function(){ try{ return IMG.tooti; }catch(e){ return ''; } })();
+var TOOTI3=(function(){ try{ return (window.ART3DFILE&&ART3DFILE.tooti)||TOOTI; }catch(e){ return TOOTI; } })();
 var games=[], byId={};
 var GD={raf:0,timers:[]};
 
@@ -408,10 +409,10 @@ addGd('gdApple','اقطفي التفاح','اسحبي الفرع عشان الت
    var off=st.pull? Math.min(30,st.pull):0;
    return '<div class="gd-stage">'+sky()+grass()+
      '<div style="position:absolute;right:-6%;top:4%;width:210px;height:230px;z-index:2">'+svTree()+'</div>'+
-     '<div class="gd-zone" id="gdBasket" style="left:6%;bottom:6%;width:120px;height:100px">'+svBasket(st.fall?3:0)+'</div>'+
-     '<div class="gd-item gd-hint" data-gd-drag="branch" style="left:34%;top:34%;width:130px;height:66px;transform:translateY('+off+'px)">'+
+     '<div class="gd-zone" id="gdBasket" style="left:4%;bottom:5%;width:136px;height:114px">'+svBasket(st.fall?3:0)+'</div>'+
+     '<div class="gd-item gd-hint" data-gd-drag="branch" style="left:30%;top:33%;width:150px;height:78px;transform:translateY('+off+'px)">'+
        '<svg viewBox="0 0 130 66"><path d="M6 18q34-16 62-4t56 6" stroke="#A8703F" stroke-width="9" fill="none" stroke-linecap="round"/>'+
-       (st.fall?'':'<g><circle cx="34" cy="34" r="15" fill="#E8453C"/><circle cx="66" cy="40" r="15" fill="#E8453C"/><circle cx="98" cy="34" r="15" fill="#E8453C"/></g>')+
+       (st.fall?'':(ART.apple? '<span class="gd-branchapples"><span style="left:8%"></span><span style="left:38%"></span><span style="left:68%"></span></span>' : '<g><circle cx="34" cy="34" r="15" fill="#E8453C"/><circle cx="66" cy="40" r="15" fill="#E8453C"/><circle cx="98" cy="34" r="15" fill="#E8453C"/></g>'))+
        '</svg></div>'+
      '</div>';
  },
@@ -454,8 +455,8 @@ addGd('gdGate','افتحي البوابة','اسحبي المفتاح عشان �
  function(st){
    return '<div class="gd-stage'+(st.open?' gd-open':'')+'">'+sky()+grass()+
      '<div class="gd-fence" style="position:absolute;left:0;right:0;bottom:8%;height:180px;z-index:3">'+svGate(false)+'</div>'+
-     (st.open? (TOOTI? '<img class="gd-tooti" src="'+TOOTI+'" alt="" draggable="false" style="left:30%;bottom:13%">':'') : '')+
-     (st.open? '' : item('key','left:38%;bottom:34%;width:82px;height:50px',svKey(),true))+
+     (st.open? (TOOTI3? '<img class="gd-tooti" src="'+TOOTI3+'" alt="" draggable="false" style="left:30%;bottom:13%">':'') : '')+
+     (st.open? '' : item('key','left:52%;bottom:48%;width:90px;height:56px',svKey(),true))+
      '</div>';
  },
  null,
@@ -471,8 +472,8 @@ addGd('gdGate','افتحي البوابة','اسحبي المفتاح عشان �
      try{ tone(240,.5,'sawtooth',.05,0,900); tone(180,.7,'sawtooth',.04,.12,700); noiseHit(.25,.14,900,.7,0); }catch(e){}
      var el=DR.el; el.style.transition='transform .5s ease, opacity .5s'; el.style.transform='translate('+(DR.dx<0?-90:90)+'px,'+(DR.dy+30)+'px) rotate(30deg)'; el.style.opacity='0';
      var r=roomEl(); if(r) r.classList.add('gd-open');
-     if(TOOTI&&r){
-       var im=document.createElement('img'); im.className='gd-tooti'; im.src=TOOTI; im.alt=''; im.draggable=false;
+     if(TOOTI3&&r){
+       var im=document.createElement('img'); im.className='gd-tooti'; im.src=TOOTI3; im.alt=''; im.draggable=false;
        im.setAttribute('style','left:-40%;bottom:14%'); r.appendChild(im);
        T(120,function(){ im.style.left='16%'; });
      }
@@ -658,8 +659,8 @@ addGd('gdBee','النحلة والزهور','دوسي على الزهور واح
    });
    return '<div class="gd-stage">'+sky()+grass()+
      out+
-     '<div class="gd-zone" id="gdJar" style="left:4%;bottom:4%;width:64px;height:78px;z-index:4"><div id="gdJarIn">'+svHoney(st.n)+'</div></div>'+
-     '<div class="gd-bee" id="gdBee" style="left:44%;top:6%">'+svBee()+'</div>'+
+     '<div class="gd-zone" id="gdJar" style="left:2%;top:3%;width:64px;height:76px;z-index:7"><div id="gdJarIn">'+svHoney(st.n)+'</div></div>'+
+     '<div class="gd-bee" id="gdBee" style="left:30%;top:4%">'+svBee()+'</div>'+
      '</div>';
  },
  function(st,id,t){
@@ -692,7 +693,7 @@ addGd('gdLeaves','لمّي الورق المتساقط','حركي السلة ت�
  function(){ return {won:false,got:0,bx:50,leaves:[],t0:0,lastSpawn:0}; },
  function(st){
    return '<div class="gd-stage">'+sky()+grass()+
-     '<div style="position:absolute;left:-2%;top:-2%;width:206px;height:186px;z-index:2">'+svTree()+'</div>'+
+     '<div style="position:absolute;left:-9%;top:-5%;width:178px;height:160px;z-index:2">'+svTree()+'</div>'+
      '<div class="gd-zone" data-gd-drag="finger" style="inset:0;z-index:3;cursor:pointer"></div>'+
      '<div id="gdBasket2" style="position:absolute;left:'+st.bx+'%;bottom:5%;width:124px;height:102px;margin-left:-62px;z-index:6;pointer-events:none">'+svBasket(0)+'</div>'+
      '<div class="gd-note">حرّكي السلة يمين وشمال</div>'+
@@ -760,12 +761,12 @@ addGd('gdFrog','نطّي الضفدع','دوسي على الورقة اللي ب
    var out='';
    FROGPADS.forEach(function(p,i){
      var next=(i===st.i+1&&!st.won);
-     out+='<div class="gd-zone'+(next?' gd-glow':'')+'" style="left:'+p[0]+'%;bottom:'+p[1]+'%;width:96px;height:52px;margin-left:-48px;z-index:4">'+svPad(['pad_a','pad_b','pad_c','pad_a'][i])+'</div>';
-     out+=btn('pad'+i,'left:'+p[0]+'%;bottom:'+p[1]+'%;width:88px;height:48px;margin-left:-44px;z-index:5;background:none','');
+     out+='<div class="gd-zone'+(next?' gd-glow':'')+'" style="left:'+p[0]+'%;bottom:'+p[1]+'%;width:108px;height:58px;margin-left:-54px;z-index:4">'+svPad(['pad_a','pad_b','pad_c','pad_a'][i])+'</div>';
+     out+=btn('pad'+i,'left:'+p[0]+'%;bottom:'+p[1]+'%;width:104px;height:54px;margin-left:-52px;z-index:5;background:none','');
    });
    var f=FROGPADS[st.i];
    return '<div class="gd-stage">'+sky()+grass()+
-     '<div class="gd-zone" id="gdPond2" style="right:-6%;bottom:-2%;width:150px;height:100px;z-index:1;opacity:.9">'+svPond()+'</div>'+
+     '<div class="gd-zone" id="gdPond2" style="right:-2%;bottom:1%;width:150px;height:112px;z-index:1;opacity:.95">'+svPond()+'</div>'+
      out+
      '<div class="gd-item" id="gdFrog" style="left:'+f[0]+'%;bottom:'+(f[1]+8)+'%;width:76px;height:62px;margin-left:-38px;z-index:7;pointer-events:none;transition:left .52s ease-in-out,bottom .52s ease-in-out">'+svFrog()+'</div>'+
      '</div>';
