@@ -1021,7 +1021,7 @@ addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم
      '<div class="gd-fringe"><i class="gd-strip" id="gdGA"></i><i class="gd-strip" id="gdGB"></i></div>'+
      '<div class="gd-verge"><i class="gd-strip" id="gdVA"></i><i class="gd-strip" id="gdVB"></i></div>'+
      '<div class="gd-count" id="gdCount">'+st.n+' من '+RIDE_GOAL+'</div>'+
-     '<div class="gd-desttag" id="gdDestTag">إلى '+set.name+'</div>'+
+     '<div class="gd-desttag" id="gdDestTag">'+set.name+'</div>'+
      '</div>';
  },
  function(st,id,t){

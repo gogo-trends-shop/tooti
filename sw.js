@@ -1,7 +1,7 @@
 /* the whole game has to work with no internet after the first visit: the shell, the sea module,
    the family art the map needs and every recorded line are precached at install. Everything else
    (the rest of the pictures and the music clips) is cached the first time it is fetched. */
-const C='tooti-v99v';
+const C='tooti-v99w';
 const A=[
   './',
   './index.html',
@@ -30,6 +30,7 @@ const A=[
   './img/ride/bg-pan.webp',
   './img/ride/road-detail.webp',
   './img/ride/road-fringe.webp',
+  './img/owner-portrait-sticker.webp',
   './img/bike/road-hadana.webp',
   './img/bike/road-kenisa.webp',
   './img/bike/road-ga3ga3.webp',
