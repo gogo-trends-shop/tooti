@@ -1591,14 +1591,17 @@ SCENES.map={html:function(){
            Here the card is tried BESIDE each bubble (one bubble per row, so the other half of the
            row is free), then above the first bubble, then in the old strip. Phones and tablets
            never take this branch. */
+        /* every branch needs the HUD bottom, but it used to be read inside the wide-screen branch
+           only, so the phone path referenced an undefined hudB2 and threw before placing the card. */
+        const hudEl=document.getElementById('hud');
+        const hudB2=hudEl?hudEl.getBoundingClientRect().bottom:0;
         if(window.innerWidth>=900 && window.innerHeight<=820 && bubbles.concat(names).length){
           /* wide and short (1024x768, 1366x768): only three places can hold the card, tried in
              order and each verified against the rects on screen at that moment:
              (1) the strip between the header and the first bubble,
              (2) the strip between the last bubble and the button row,
              (3) beside the last bubble, in the free half of its row. */
-          const hudEl=document.getElementById('hud');
-          const hudB=hudEl?hudEl.getBoundingClientRect().bottom:0;
+          const hudB=hudB2;
           const topFree=Math.min.apply(null, bubbles.map(function(b){ return b.top; }));
           const botFree=Math.max.apply(null, bubbles.map(function(b){ return b.bottom; }));
           const spots=[];
@@ -3160,8 +3163,12 @@ ACTS.shl=function(t){
 
 /* ---------- adventure 3: قلوب في البحر ---------- */
 const SEA_SPOTS=[[54,470],[120,520],[188,470],[252,528],[310,478],[86,590],[160,604],[232,592],[300,612],[130,430],[268,440],[42,540]];
-const SEA_BASE=['heart','heart','heart','shell','fish','shell','star','shell'];
+/* one kind for every one of the twelve spots: with eight kinds the last four spots had no type and
+   drew a star, and the counter said /6 while the game ended at three hearts. Both numbers are now
+   read from this list, so they can never disagree again. */
+const SEA_BASE=['heart','shell','fish','heart','star','shell','fish','heart','shell','fish','star','shell'];
 let SEA_KINDS=SEA_BASE.slice();
+const SEA_HEARTS=SEA_BASE.filter(function(k){ return k==='heart'; }).length;
 SCENES.hearts={html:function(S){
   const open=S.done.open||[];
   let sp='';
@@ -3188,7 +3195,7 @@ SCENES.hearts={html:function(S){
   '<circle cx="290" cy="560" r="7" fill="#fff" opacity=".45"/><circle cx="272" cy="600" r="5" fill="#fff" opacity=".35"/><circle cx="304" cy="632" r="4" fill="#fff" opacity=".3"/><circle cx="74" cy="596" r="6" fill="#fff" opacity=".35"/>'+
   '<text x="180" y="180" text-anchor="middle" font-size="27" font-weight="900" fill="#0E6A96">قلوب في البحر</text>'+
   sp+
-  '<g transform="translate(320,640)">'+itemArt('heart',-17,-17,34,'')+'<text x="0" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">'+found+'/6</text></g>'+
+  '<g transform="translate(320,640)">'+itemArt('heart',-17,-17,34,'')+'<text x="0" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">'+found+'/'+SEA_HEARTS+'</text></g>'+
   butterfly(50,250,'#FFD34E','fly1')+
   '</svg>';
 },after:function(S){ setTimeout(function(){ sayOnce('قلوب مخبية في البحر'); },150); }};
@@ -3199,7 +3206,7 @@ ACTS.dive=function(t){
   if(SEA_KINDS[i]==='heart'){ S.done.found=(S.done.found||0)+1; sDing(); }
   else { sPop(); }
   render();
-  if((S.done.found||0)>=3){ addStar('hearts'); sCheer(); setTimeout(function(){ winLine(); setNext(true); },700); }
+  if((S.done.found||0)>=SEA_HEARTS){ addStar('hearts'); sCheer(); setTimeout(function(){ winLine(); setNext(true); },700); }
 };
 
 /* ---------- adventure 4: ذاكرة العيلة ---------- */
@@ -4834,7 +4841,7 @@ try{ warmPics(); }catch(e){}
 
 <link rel="stylesheet" href="sea/sea.css?v=3">
 <script>try{window.__tootiNeed=Object.keys(IMG).length+Object.keys(window.ART3DFILE||{}).length+Object.keys(ART||{}).length+Object.keys(typeof CD_ART!=='undefined'?CD_ART:{}).length+Object.keys(typeof ART3D!=='undefined'?ART3D:{}).length;}catch(e){}</script>
-<script src="sea/sea.js?v=4"></script>
+<script src="sea/sea.js?v=5"></script>
 
 
 <style id="ply-css">

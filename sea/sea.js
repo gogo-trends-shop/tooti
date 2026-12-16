@@ -443,10 +443,14 @@ addSea({id:'seaCastle',title:'اعملي قلعة رمل',entry:'اعملي قل
 });
 
 /* ---------- 10 · لفّي الدوّامة ---------- */
+/* the vortex looked finished a fraction of a degree before the win was counted, because the drawn
+   value and the win test rounded differently; one function now decides both, so "looks full" and
+   "counts as full" are the same instant. */
+function spinP(a){ var p=a/540; if(p>0.995) p=1; return Math.max(0,Math.min(1,p)); }
 addSea({id:'seaSpin',title:'لفّي الدوّامة',entry:'لفّي إيدك حوالين الدوّامة',clip:'sea-spin',
   init:function(){ return {won:false,ang:0,fast:false}; },
   draw:function(st){
-    var p=Math.max(0,Math.min(1,st.ang/540));
+    var p=spinP(st.ang);
     return '<div class="sx-card sx-whirl">'+water(100,'sx-bigwater')+
       '<div class="sx-vortex" style="--spin:'+p.toFixed(2)+'"><i></i><i></i><i></i><i></i></div>'+
       (p>=1?'<div class="sx-jumpfish">'+img('fish','sx-jumpimg')+'</div>':'')+
@@ -468,7 +472,7 @@ addSea({id:'seaSpin',title:'لفّي الدوّامة',entry:'لفّي إيدك 
       var a=ang(e);
       if(last!=null){ var d=a-last; while(d>180)d-=360; while(d<-180)d+=360; st.ang+=Math.abs(d); }
       last=a;
-      var p=Math.max(0,Math.min(1,st.ang/540));
+      var p=spinP(st.ang);
       var v=c.querySelector('.sx-vortex'); if(v) v.style.setProperty('--spin',p.toFixed(2));
       if(p>=1&&!st.fast){
         st.fast=true; good();
