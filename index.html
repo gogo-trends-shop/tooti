@@ -1316,26 +1316,52 @@ SCENES.map={html:function(){
          from the label's bottom edge to the row's top edge and lift by exactly the shortfall,
          so 780, 675, 640 and 568 all pass without hard-coded percentages. */
       if(os&&osl&&row){
-        const GAP=10, EDGE=8;
-        const plabs=[].slice.call(document.querySelectorAll('.plabel'));
-        const bubs=[].slice.call(document.querySelectorAll('.place .bubble')).concat([].slice.call(document.querySelectorAll('.charimg')));
-        const hit=function(a,b,pad){ return !(a.right+pad<b.left||a.left-pad>b.right||a.bottom+pad<b.top||a.top-pad>b.bottom); };
-        const clash=function(r,pad){ return plabs.concat(bubs).some(function(o){ return hit(r,o.getBoundingClientRect(),pad); }); };
-        const cands=[];
-        for(const k of [1,0.92,0.84,0.76,0.68]) for(const dx of [0,18,36,54,72,90,108,-18,-36]) cands.push([k,dx]);
-        for(let ci=0;ci<cands.length;ci++){
-          const k=cands[ci][0], dx=cands[ci][1];
-          os.style.transform='translate(-50%,-50%) scale('+k+')';
-          osl.style.transform='translateX(-50%) scale('+(k*0.85)+')';
-          os.style.marginLeft=dx+'px'; osl.style.marginLeft=dx+'px';
-          os.style.marginTop='0px'; osl.style.marginTop='0px';
-          const rt0=row.getBoundingClientRect().top;
-          const need=Math.ceil((osl.getBoundingClientRect().bottom+GAP)-rt0);
-          if(need>0){ os.style.marginTop=(-need)+'px'; osl.style.marginTop=(-need)+'px'; }
-          const r=os.getBoundingClientRect(), lr=osl.getBoundingClientRect();
-          const gapOk=(row.getBoundingClientRect().top-lr.bottom)>=GAP-1;
-          const edgeOk=r.left>=EDGE&&r.right<=window.innerWidth-EDGE&&r.top>=EDGE&&lr.left>=0&&lr.right<=window.innerWidth;
-          if(gapOk&&edgeOk&&!clash(r,6)&&!clash(lr,0)) break;
+        /* the card is placed from the real viewport, never from a fixed percentage: its bottom
+           edge (and the name under it) must sit GAP px above the button row, whatever height the
+           row ends up being (it grows when the family button joins). */
+        const GAP=11;
+        const mapEl=document.querySelector('.map');
+        const mapR=mapEl?mapEl.getBoundingClientRect():{width:window.innerWidth,height:window.innerHeight};
+        const rr=row.getBoundingClientRect();
+        const chEl=document.querySelector('.map .charimg');
+        if(chEl){
+          /* the Tooti girl stands beside the row, never behind it: lift her wrapper to just
+             above the row and shrink her only if she would no longer fit */
+          const wrap=chEl.parentNode;
+          const rh=window.innerHeight-rr.top;
+          wrap.style.bottom=(rh+14)+'px';
+          const cr=chEl.getBoundingClientRect();
+          if(cr.top<8){
+            const nh=Math.max(64, Math.round(cr.height-(8-cr.top)));
+            chEl.style.height=nh+'px';
+          }
+        }
+        const cw=os.offsetWidth||66, chh=os.offsetHeight||66, lh=osl.offsetHeight||16;
+        const cy=Math.max(chh/2+8, rr.top-GAP-lh-6-chh/2);
+        const charR=chEl?chEl.getBoundingClientRect().right:8;
+        let cx=Math.max(charR+cw/2+12, 8+cw/2);
+        const lTop=cy+chh/2+4, lBot=lTop+lh;
+        [].slice.call(document.querySelectorAll('.plabel')).forEach(function(l){
+          const b=l.getBoundingClientRect();
+          const inCardBand=(b.bottom>cy-chh/2-8)&&(b.top<cy+chh/2+8);
+          const inLabelBand=(b.bottom>lTop-8)&&(b.top<lBot+8);
+          if((inCardBand||inLabelBand) && cx+cw/2>b.left-10 && cx-cw/2<b.right+10){
+            cx=Math.min(b.left-cw/2-12, b.right+cw/2+12);
+          }
+        });
+        cx=Math.max(cx, charR+cw/2+10, 8+cw/2);
+        if(cx+cw/2>mapR.width-8) cx=mapR.width-8-cw/2;
+        os.style.transform='translate(-50%,-50%)';
+        osl.style.transform='translateX(-50%)';
+        os.style.marginLeft='0px'; os.style.marginTop='0px';
+        osl.style.marginLeft='0px'; osl.style.marginTop='0px';
+        os.style.left=cx+'px'; os.style.top=cy+'px';
+        osl.style.left=cx+'px'; osl.style.top=(cy+chh/2+4)+'px';
+        /* last pass: if the name wrapped taller than measured, lift both by the shortfall */
+        const fix=(rr.top-11)-osl.getBoundingClientRect().bottom;
+        if(fix<0){
+          const ny=cy+fix, nt=(cy+chh/2+4)+fix;
+          os.style.top=ny+'px'; osl.style.top=nt+'px';
         }
       }
       labels.forEach(function(l,i){
