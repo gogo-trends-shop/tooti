@@ -1234,7 +1234,7 @@ SCENES.map={html:function(){
       const os=document.getElementById('osamaCard'), osl=document.querySelector('.oslabel');
       if(os&&osl){ const or=os.getBoundingClientRect(); let over=or.bottom-(rowTop-8);
         const lr=osl.getBoundingClientRect(); over=Math.max(over, lr.bottom-(rowTop-8));
-        if(over>0){ const d=Math.ceil(over); os.style.transform='translateY(-'+d+'px)'; osl.style.transform='translateY(-'+d+'px)'; } }
+        if(over>0){ const d=Math.ceil(over); os.style.marginTop=(-d)+'px'; osl.style.marginTop=(-d)+'px'; } }
       labels.forEach(function(l,i){
         const r=l.getBoundingClientRect();
         if(r.bottom>rowTop-4 && bubbles[i]){
