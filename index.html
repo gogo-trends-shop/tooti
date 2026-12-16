@@ -386,7 +386,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   </button>
   <div id="flash"></div>
   <div id="dbg"></div>
-  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w36</div>
+  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w37</div>
   <script>/* the build number is a debugging aid, not something a child should see: it shows only with ?debug=1 */
   (function(){ try{ if(location.search.indexOf('debug=1')>=0){ var v=document.getElementById('verTag'); if(v) v.style.display='block'; } }catch(e){} })();</script>
   <div id="audioDiag" style="position:fixed;left:6px;bottom:18px;z-index:9;font:700 10px system-ui,sans-serif;color:#7A3B00;background:rgba(255,255,255,.72);border-radius:6px;padding:2px 5px;max-width:calc(100% - 12px);pointer-events:none;line-height:1.35;display:none"></div>
@@ -496,7 +496,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
       });
       var ctxs=(window.__ACS||[]).map(function(x){ try{ return x.state; }catch(e){ return '?'; } });
       var ctx=ctxs.length?ctxs.join('/'):'none';
-      el.textContent='w36 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
+      el.textContent='w37 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
       el.style.display='block';
     }catch(e){}
   },400);
@@ -1975,34 +1975,60 @@ ACTS.cnt=function(t){
   else { sPop(); try{ tone(300,.09,'sine',.03,0,600); }catch(e){} }
 };
 
-/* ---------- adventure 9: طابقي اللون ---------- */
+/* ---------- adventure 9: طابقي اللون ----------
+   the game has to be about the colour: every round shows ONE shape in three different colours and
+   the target is the colour itself, so the only thing that can decide the answer is the colour.
+   The items are drawn here (not photos) because a photo cannot be shown in three colours. */
 const COL_ITEMS=['berry','lollipop','cake','donut','icecream'];
-let COL={target:'berry',opts:[]};
+const COL_COLORS=['#E8453C','#FFC02E','#FF5F9E','#A06BE8','#3FA9F5','#43B96B'];
+let COL={target:'berry',color:'#E8453C',opts:[]};
+function colItem(k,c,s){
+  const u=s/100, ink='rgba(0,0,0,.16)', hi='rgba(255,255,255,.8)';
+  if(k==='lollipop') return '<g transform="scale('+u+')"><path d="M0 8v32" stroke="#D9B98A" stroke-width="8" stroke-linecap="round"/>'+
+    '<circle cy="-20" r="28" fill="'+c+'" stroke="'+ink+'" stroke-width="3"/>'+
+    '<path d="M0-40a20 20 0 1 1-14 34" fill="none" stroke="'+hi+'" stroke-width="6" stroke-linecap="round"/></g>';
+  if(k==='donut') return '<g transform="scale('+u+')"><circle r="34" fill="'+c+'" stroke="'+ink+'" stroke-width="3"/>'+
+    '<circle r="12" fill="#FFF6E6" stroke="'+ink+'" stroke-width="2"/>'+
+    '<path d="M-18-14l6-8M16-16l7-7M22 10l8 4M-24 12l-8 6" stroke="'+hi+'" stroke-width="5" stroke-linecap="round"/></g>';
+  if(k==='cake') return '<g transform="scale('+u+')"><path d="M-32 34V2h64v32z" fill="'+c+'" stroke="'+ink+'" stroke-width="3"/>'+
+    '<path d="M-32 2c0-10 14-16 32-16s32 6 32 16c0 6-14 10-32 10S-32 8-32 2z" fill="'+hi+'" stroke="'+ink+'" stroke-width="2"/>'+
+    '<circle cy="-24" r="7" fill="'+c+'" stroke="'+ink+'" stroke-width="2"/></g>';
+  if(k==='icecream') return '<g transform="scale('+u+')"><path d="M-22 2h44L4 44q-4 6-8 0z" fill="#E8C89A" stroke="#CFA974" stroke-width="3"/>'+
+    '<circle cy="-18" r="26" fill="'+c+'" stroke="'+ink+'" stroke-width="3"/><circle cy="-18" r="14" fill="'+hi+'" opacity=".45"/></g>';
+  /* berry: a small cluster */
+  return '<g transform="scale('+u+')"><path d="M0-34l14-12 4 16z" fill="#5FBF6B"/>'+
+    '<circle cx="-14" cy="-6" r="18" fill="'+c+'" stroke="'+ink+'" stroke-width="3"/>'+
+    '<circle cx="14" cy="-6" r="18" fill="'+c+'" stroke="'+ink+'" stroke-width="3"/>'+
+    '<circle cy="18" r="19" fill="'+c+'" stroke="'+ink+'" stroke-width="3"/>'+
+    '<circle cx="-18" cy="-12" r="5" fill="'+hi+'"/><circle cx="10" cy="-12" r="5" fill="'+hi+'"/><circle cx="-4" cy="14" r="5" fill="'+hi+'"/></g>';
+}
 function colNew(){
-  const t=shuffleArr(COL_ITEMS)[0];
-  COL.target=t;
-  const others=COL_ITEMS.filter(function(k){ return k!==t; });
-  COL.opts=shuffleArr([t].concat(shuffleArr(others).slice(0,2)));
+  COL.target=shuffleArr(COL_ITEMS)[0];
+  const cs=shuffleArr(COL_COLORS).slice(0,3);
+  COL.color=cs[0];
+  COL.opts=shuffleArr(cs);
 }
 SCENES.color={html:function(S){
   if(!S.done.__laid){ colNew(); S.done.__laid=1; }
   let ans='';
-  COL.opts.forEach(function(k,i){
+  COL.opts.forEach(function(c,i){
     const x=76+i*104;
-    ans+='<g data-act="col" data-id="'+k+'" class="tap">'+itemArt(k,x-46,554,92,92,'')+
-      '<rect x="'+(x-48)+'" y="552" width="96" height="96" rx="20" fill="none" stroke="#FFD9A8" stroke-width="4"/></g>';
+    ans+='<g data-act="col" data-id="'+c+'" class="tap">'+
+      '<rect x="'+(x-46)+'" y="548" width="92" height="92" rx="20" fill="#fff" stroke="#FFD9A8" stroke-width="4"/>'+
+      '<g transform="translate('+x+',594)">'+colItem(COL.target,c,80)+'</g></g>';
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="#EAF6FF"/>'+
    '<text x="180" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">طابقي اللون</text>'+
-   '<rect x="66" y="200" width="228" height="228" rx="30" fill="#fff"/>'+
-   itemArt(COL.target,84,218,192,192,'')+
+   '<rect x="66" y="196" width="228" height="228" rx="30" fill="#fff"/>'+
+   '<rect x="106" y="236" width="148" height="148" rx="34" fill="'+COL.color+'" stroke="rgba(0,0,0,.14)" stroke-width="3"/>'+
+   '<text x="180" y="466" text-anchor="middle" font-size="17" font-weight="800" fill="#6B93A8">دوسي على اللي لونه زي ده</text>'+
    ans+
    '</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.col=function(t){
   const k=t.getAttribute('data-id');
-  if(k===COL.target){ addStar('color'); sCheer(); setTimeout(function(){ winLine(); setNext(true); },600); }
+  if(k===COL.color){ addStar('color'); sCheer(); setTimeout(function(){ winLine(); setNext(true); },600); }
   else { sPop(); try{ tone(300,.09,'sine',.03,0,600); }catch(e){} }
 };
 
