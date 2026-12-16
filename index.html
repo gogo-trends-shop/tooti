@@ -448,7 +448,7 @@ function laughAny(){ const i=stage.querySelector('img.charimg'); if(i) laughAt(i
 /* ---------- audio: voice sprite + music ---------- */
 /* one mp3 per line lives in audio/<file>.mp3 ; if the file is missing we fall back to the browser voice */
 const LINE_FILE={
-'أنا أوس أوس، عملت اللعبة دي لتوتي. قولي شكراً يا توتي!':'owner-line',
+'أنا أوس أوس، عملت اللعبة دي عشان توتي 💜':'owner-line',
 'شكراً يا أوس أوس':'tooti-thanks',
  'أهلاً بيكي في عالم توتي':'hello',
  'توتي تايهة، وصّليها لماما وبابا':'maze',
@@ -1570,7 +1570,7 @@ function speakOwner(text,url,onDone){
 ACTS.osamaTap=function(){
   unlock(); sPop();
   if(document.getElementById('osPanel')) return;
-  const line1='أنا أوس أوس، عملت اللعبة دي لتوتي. قولي شكراً يا توتي!';
+  const line1='أنا أوس أوس، عملت اللعبة دي عشان توتي 💜';
   const line2='شكراً يا أوس أوس';
   const d=document.createElement('div');
   d.className='ospanel'; d.id='osPanel'; d.setAttribute('data-act','osamaClose');
@@ -1578,12 +1578,17 @@ ACTS.osamaTap=function(){
     '<div class="osbig"><span class="osfacebig">'+osamaFaceSVG()+
       '<img src="img/osama.webp" alt="" draggable="false" onerror="this.style.display=\'none\'"></span></div>'+
     '<div class="osline" id="osLine1">'+line1+'</div>'+
-    '<div class="osreply" id="osLine2"><img class="osto" src="'+IMG.tooti+'" alt="" draggable="false"><span>'+line2+'</span></div>'+
+    '<div class="osreply" id="osLine2" data-act="osamaThanks"><img class="osto" src="'+IMG.tooti+'" alt="" draggable="false"><span>'+line2+'</span></div>'+
     '</div>';
   document.querySelector('.map').appendChild(d);
-  const showReply=function(){ const r=document.getElementById('osLine2'); if(r) r.classList.add('on');
-    setTimeout(function(){ try{ speak('\u0634\u0643\u0631\u0627\u064b \u064a\u0627 \u0623\u0648\u0633 \u0623\u0648\u0633',{force:true,nocap:true}); }catch(e){} },520); };
+  /* her answer is written and waits for a tap: it never plays by itself */
+  const showReply=function(){ const r=document.getElementById('osLine2'); if(r) r.classList.add('on'); };
   speakOwner(line1,'audio/owner-line.mp3',showReply);
+};
+ACTS.osamaThanks=function(){
+  const r=document.getElementById('osLine2'); if(!r) return;
+  r.classList.add('tapped'); setTimeout(function(){ r.classList.remove('tapped'); },320);
+  try{ speak('شكراً يا أوس أوس',{force:true,nocap:true}); }catch(e){}
 };
 ACTS.osamaClose=function(){ const d=document.getElementById('osPanel'); if(d){ d.classList.add('out'); setTimeout(function(){ try{ d.remove(); }catch(e){} },220); } };
 ACTS.toMap=function(){ go('map'); };
@@ -5014,9 +5019,11 @@ window.__PLY={games:games,order:order};
 .osbig .osfacebig{position:relative;display:block;width:100%;height:100%}
 .osbig svg,.osbig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .osline{font-size:18px;font-weight:900;color:#5A3A18;line-height:1.45}
-.osreply{margin-top:12px;display:flex;align-items:center;gap:8px;justify-content:center;
+.osreply{margin-top:12px;display:flex;align-items:center;gap:8px;justify-content:center;cursor:pointer;
   background:#FFF0F6;border-radius:16px;padding:8px 10px;opacity:0;transform:translateY(6px);transition:.28s ease}
-.osreply.on{opacity:1;transform:none}
+.osreply.on{opacity:1;transform:none;animation:osTapMe 1.9s ease-in-out infinite}
+.osreply.tapped{animation:none;transform:scale(.95)}
+@keyframes osTapMe{0%,100%{box-shadow:0 0 0 0 rgba(255,143,184,.0)}50%{box-shadow:0 0 0 7px rgba(255,143,184,.22)}}
 .osreply .osto{width:44px;height:44px;object-fit:contain}
 .osreply span{font-size:17px;font-weight:900;color:#C2417A}
 </style>
@@ -5025,7 +5032,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v99p';
+try{ (function(){ var BUILD='tooti-v99q';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
