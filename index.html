@@ -386,7 +386,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   </button>
   <div id="flash"></div>
   <div id="dbg"></div>
-  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w38</div>
+  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w39</div>
   <script>/* the build number is a debugging aid, not something a child should see: it shows only with ?debug=1 */
   (function(){ try{ if(location.search.indexOf('debug=1')>=0){ var v=document.getElementById('verTag'); if(v) v.style.display='block'; } }catch(e){} })();</script>
   <div id="audioDiag" style="position:fixed;left:6px;bottom:18px;z-index:9;font:700 10px system-ui,sans-serif;color:#7A3B00;background:rgba(255,255,255,.72);border-radius:6px;padding:2px 5px;max-width:calc(100% - 12px);pointer-events:none;line-height:1.35;display:none"></div>
@@ -496,7 +496,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
       });
       var ctxs=(window.__ACS||[]).map(function(x){ try{ return x.state; }catch(e){ return '?'; } });
       var ctx=ctxs.length?ctxs.join('/'):'none';
-      el.textContent='w38 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
+      el.textContent='w39 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
       el.style.display='block';
     }catch(e){}
   },400);
@@ -3701,10 +3701,10 @@ try{
    pictures rode up over the instruction line and the last row fell off the bottom. Give back the
    top padding and let the cards be a little shorter; still far above a comfortable touch size. */
 @media (max-height:620px){
-  .nn-wrap{padding-top:clamp(56px,9.4vh,76px);padding-bottom:max(8px,env(safe-area-inset-bottom));gap:8px}
-  .nn-body{gap:6px;padding-block:2px}
-  .nn-card{height:clamp(56px,12.6vh,110px)}
-  .nn-grid .nn-card{height:clamp(56px,12.6vh,110px)}
+  .nn-wrap{padding-top:clamp(50px,8.6vh,76px);padding-bottom:max(6px,env(safe-area-inset-bottom));gap:6px}
+  .nn-body{gap:5px;padding-block:1px}
+  .nn-card{height:clamp(50px,11.6vh,110px)}
+  .nn-grid .nn-card{height:clamp(50px,11.6vh,110px)}
   .hm-big .nn-art{max-height:clamp(64px,11.5vh,110px)}
   .mk-box{max-height:min(170px,27vh)}
   .hm-bedbox{max-height:min(150px,25vh)}
