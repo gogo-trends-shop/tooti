@@ -13,21 +13,60 @@ var IMG={
   dolphin:'img/sea/dolphin.webp', seagull:'img/sea/seagull.webp', crab:'img/sea/crab.webp', rock:'img/sea/rock.webp',
   wood:'img/sea/wood.webp', key:'img/sea/key.webp'
 };
+/* ---- 3D art map ----------------------------------------------------------
+   Every key the games draw from is registered here. A key with a path uses that
+   picture; a key with no path falls back to the drawing the game already ships,
+   so a partial set can never break a game. Object keys are the ones the games
+   already use (rod, hook, fish, ...). The environment keys are the flat CSS
+   layers: sea-sand, sea-water, sea-wave, sea-cloud, sea-splash, sea-bubble,
+   sea-sparkle, sea-weed, sea-whirl, sea-flag. */
+var ART={
+  /* objects */
+  rod:'', hook:'', fish:'', boat:'', shellOpen:'', shellClosed:'', pearl:'', sun:'',
+  ball:'', bucket:'', castle:'', dolphin:'', seagull:'', crab:'', rock:'', wood:'', key:'',
+  /* environment */
+  'sea-sand':'', 'sea-water':'', 'sea-wave':'', 'sea-cloud':'', 'sea-splash':'',
+  'sea-bubble':'', 'sea-sparkle':'', 'sea-weed':'', 'sea-whirl':'', 'sea-flag':''
+};
+function artSrc(k){ var v=ART[k]; return (v&&String(v).indexOf('img/')===0)?v:''; }
 var stage=document.getElementById('stage');
 var games=[], byId={};
 var ar=function(n){ return String(n).replace(/\d/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
 function el(t,c,h){ var d=document.createElement(t); if(c)d.className=c; if(h!=null)d.innerHTML=h; return d; }
-function img(k,c,st){ return '<img class="sx-img '+(c||'')+'" src="'+IMG[k]+'" alt="" draggable="false"'+(st?' style="'+st+'"':'')+'>'; }
+function img(k,c,st){ return '<img class="sx-img '+(c||'')+'" src="'+(artSrc(k)||IMG[k])+'" alt="" draggable="false"'+(st?' style="'+st+'"':'')+'>'; }
 function room(){ return stage.querySelector('.sx-room'); }
 function stNow(){ return S.done.sea; }
 function good(){ try{ sDing(); }catch(e){} }
 function miss(t){ if(t){ t.classList.remove('sx-miss'); void t.offsetWidth; t.classList.add('sx-miss'); } try{ tone(330,.15,'sine',.045); }catch(e){} }
 function tone2(f,d,v){ try{ tone(f,d,'sine',v||.10); }catch(e){} }
 function sfx(k,vol){ try{ var a=new Audio('audio/sea-sfx-'+k+'.mp3'); a.volume=vol||.9; a.play().catch(function(){}); }catch(e){} }
+/* environment art: each present key adds its layer and switches its CSS twin off */
+function decorate(){
+  var c=stage.querySelector('.sx-card'); if(!c) return;
+  var put=function(k,cls){
+    if(!artSrc(k)||c.classList.contains('sx-art-'+k)) return;
+    c.classList.add('sx-art-'+k);
+    var im=el('img','sx-env sx-env-'+k+(cls?' '+cls:'')); im.src=artSrc(k); im.alt=''; im.draggable=false;
+    c.insertBefore(im,c.firstChild);
+  };
+  var w=c.querySelector('.sx-water');
+  if(w&&artSrc('sea-water')&&!w.querySelector('.sx-env-water')){
+    c.classList.add('sx-art-sea-water');
+    var wi=el('img','sx-env sx-env-water'); wi.src=artSrc('sea-water'); wi.alt=''; wi.draggable=false;
+    w.appendChild(wi);
+  }
+  var has=function(sel){ return !!c.querySelector(sel); };
+  if(c.classList.contains('sx-sand')) put('sea-sand','sx-env-bottom');
+  if(has('.sx-waveband')) put('sea-wave','sx-env-wave');
+  if(has('.sx-cloud')) put('sea-cloud','sx-env-cloud');
+  if(has('.sx-weed')) put('sea-weed','sx-env-weed');
+  if(has('.sx-vortex')) put('sea-whirl','sx-env-whirl');
+}
 function refresh(){
   var r=room(), g=byId[S.scene], st=stNow(); if(!r||!g||!st) return;
   r.toggleAttribute('data-nn-won',!!st.won);
   var b=r.querySelector('.nn-body'); if(b) b.innerHTML=g.draw(st);
+  decorate();
 }
 function finish(st){
   if(st.won) return; st.won=true; try{ refresh(); }catch(e){}
@@ -92,10 +131,12 @@ function addSea(g){
       var st=S.done.sea; if(S.scene!==g.id||!st) return;
       try{ LINE_FILE[g.entry]=g.clip; }catch(e){}
       try{ say(g.entry,{nocap:true,force:true}); }catch(e){}
+      decorate();
       if(g.after) setTimeout(function(){ if(S.scene===g.id&&S.done.sea===st) g.after(st); },900);
     }};
 }
 /* shared bits of scenery */
+function splash(cls){ return artSrc('sea-splash')?('<img class="sx-env sx-env-splash sx-splash '+(cls||'')+'" src="'+artSrc('sea-splash')+'" alt="">'):'<div class="sx-splash '+(cls||'')+'"></div>'; }
 function water(h,cls){ return '<div class="sx-water '+(cls||'')+'" style="height:'+h+'%"></div>'; }
 function clouds(){ return '<span class="sx-cloud c1"></span><span class="sx-cloud c2"></span>'; }
 
@@ -105,7 +146,7 @@ addSea({id:'seaRod',title:'اسحبي الصنارة',entry:'اسحبي الصن
   draw:function(st){
     return '<div class="sx-card sx-skyday">'+clouds()+water(48)+
       '<div class="sx-fish2'+(st.caught?' sx-up':'')+'" data-sx-tap="fish">'+img('fish','sx-fishimg')+'</div>'+
-      (st.caught?'<div class="sx-splash"></div>':'')+
+      (st.caught?splash():'')+
       '<div class="sx-rod2">'+img('rod','sx-rodimg')+'</div>'+
       '<div class="sx-hook2'+(st.caught?' sx-hooked':'')+'" data-sx-drag="hook"><span class="sx-hookline"></span>'+img('hook','sx-hookimg')+'</div>'+
     '</div>';
@@ -134,7 +175,7 @@ function caught(st){
   var f=stage.querySelector('.sx-fish2'), h=stage.querySelector('.sx-hook2'), c=stage.querySelector('.sx-card');
   if(f) f.classList.add('sx-up');
   if(h) h.classList.add('sx-hooked');
-  if(c&&!c.querySelector('.sx-splash')){ var sp=el('div','sx-splash'); c.appendChild(sp); }
+  if(c&&!c.querySelector('.sx-splash')){ var tmp=el('div'); tmp.innerHTML=splash(); c.appendChild(tmp.firstChild); }
   setTimeout(function(){ finish(st); },780);
 }
 
@@ -341,7 +382,7 @@ addSea({id:'seaJump',title:'نطّطي الدلفين',entry:'اسحبي الد�
     return '<div class="sx-card sx-skyday">'+clouds()+water(44)+
       '<div class="sx-waveband"></div>'+
       '<div class="sx-dolphin2" data-sx-drag="dolphin" style="transform:translateY('+st.y+'px)">'+img('dolphin','sx-dolphinimg')+'</div>'+
-      (st.leap?'<div class="sx-splash sx-splash2"></div>':'')+
+      (st.leap?splash('sx-splash2'):'')+
     '</div>';
   },
   after:function(st){ if(!st.y) hint('.sx-dolphin2',0,-10); },
@@ -362,7 +403,7 @@ function leap(st){
   st.leaping=true; good();
   var d=stage.querySelector('.sx-dolphin2'), c=stage.querySelector('.sx-card');
   if(d) d.classList.add('sx-leap');
-  setTimeout(function(){ if(c&&!c.querySelector('.sx-splash')) c.appendChild(el('div','sx-splash sx-splash2')); try{ sfx('wave',.8); }catch(e){} try{ tone2(147,.3,.07); }catch(e){} },520);
+  setTimeout(function(){ if(c&&!c.querySelector('.sx-splash')){ var t2=el('div'); t2.innerHTML=splash('sx-splash2'); c.appendChild(t2.firstChild); } try{ sfx('wave',.8); }catch(e){} try{ tone2(147,.3,.07); }catch(e){} },520);
   setTimeout(function(){ st.leap=true; finish(st); },1150);
 }
 
@@ -485,7 +526,7 @@ addSea({id:'seaBubble',title:'كبّري الفقاعة',entry:'سيبي صبا�
   draw:function(st){
     return '<div class="sx-card sx-bubblegame">'+water(100,'sx-bigwater')+
       '<div class="sx-fishside">'+img('fish','sx-fishsideimg')+'</div>'+
-      '<div class="sx-bubble'+(st.holding?' sx-hold':'')+'" data-sx-hold="1" style="width:'+st.r+'px;height:'+st.r+'px"></div>'+
+      '<div class="sx-bubble'+(st.holding?' sx-hold':'')+'" data-sx-hold="1" style="width:'+st.r+'px;height:'+st.r+'px'+(artSrc('sea-bubble')?';background-image:url('+artSrc('sea-bubble')+');background-size:100% 100%':'')+'"></div>'+
       '<div class="sx-dots sx-dots-b"><b class="'+(st.r>=110?'on':'')+'"></b></div>'+
     '</div>';
   },
@@ -532,7 +573,7 @@ addSea({id:'seaKick',title:'شوطي الكورة',entry:'شوطي الكورة 
   draw:function(st){
     return '<div class="sx-card sx-sand">'+clouds()+water(40,'sx-shallow')+
       '<button type="button" class="sx-btn sx-ballbtn'+(st.shot?' sx-land':'')+'" data-sx-tap="ball" aria-label="الكورة">'+img('ball','sx-ballimg')+'</button>'+
-      (st.shot?'<div class="sx-splash sx-splash3"></div>':'')+
+      (st.shot?splash('sx-splash3'):'')+
     '</div>';
   },
   after:function(st){ if(!st.shot) hint('.sx-ballbtn',0,6); },
@@ -568,5 +609,5 @@ try{
   };
 }catch(e){}
 
-window.__SEA={games:games,ids:function(){ return games.map(function(g){ return g.id; }); }};
+window.__SEA={games:games,art:ART,ids:function(){ return games.map(function(g){ return g.id; }); }};
 })();

@@ -203,3 +203,21 @@
 .sx-ballbtn.sx-fly{transform:translate(132px,-150px) rotate(300deg)}
 .sx-ballbtn.sx-land{left:60%;bottom:58%;transform:rotate(18deg) scale(.94);transition:transform .45s ease-out}
 .sx-splash3{left:66%;top:48%}
+
+/* ---- 3D environment art: each layer only appears when its key has a picture,
+       and switches its flat CSS twin off so the two never fight ---- */
+.sx-env{position:absolute;pointer-events:none;z-index:1;object-fit:contain}
+.sx-env-water{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.sx-env-bottom{left:0;right:0;bottom:0;width:100%;height:56%;object-fit:cover;object-position:bottom}
+.sx-env-wave{left:0;right:0;bottom:34%;width:100%;height:22%;object-fit:cover;object-position:bottom}
+.sx-env-cloud{right:4%;top:5%;width:36%;height:auto}
+.sx-env-weed{left:0;right:0;bottom:0;width:100%;height:92px;object-fit:cover;object-position:bottom}
+.sx-env-whirl{left:50%;top:50%;width:212px;height:212px;margin:-106px 0 0 -106px}
+.sx-env-splash{position:absolute;left:50%;top:50%;width:132px;height:72px;margin:-36px 0 0 -66px;z-index:4;object-fit:contain}
+.sx-card.sx-art-sea-water .sx-water{background:none;box-shadow:none}
+.sx-card.sx-art-sea-water .sx-water::after{display:none}
+.sx-card.sx-art-sea-wave .sx-waveband{background:none}
+.sx-card.sx-art-sea-cloud .sx-cloud{display:none}
+.sx-card.sx-art-sea-weed .sx-weed{display:none}
+.sx-card.sx-art-sea-whirl .sx-vortex{display:none}
+.sx-card.sx-art-sea-whirl .sx-spinring{display:none}
