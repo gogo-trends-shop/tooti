@@ -448,7 +448,7 @@ function laughAny(){ const i=stage.querySelector('img.charimg'); if(i) laughAt(i
 /* ---------- audio: voice sprite + music ---------- */
 /* one mp3 per line lives in audio/<file>.mp3 ; if the file is missing we fall back to the browser voice */
 const LINE_FILE={
-'أنا أوس أوس، عملت اللعبة دي عشان توتي 💜':'owner-line',
+'أنا أوس أوس، عملت اللعبة الجميلة دي عشان توتي 💜':'owner-line',
 'شكراً يا أوس أوس':'tooti-thanks',
  'أهلاً بيكي في عالم توتي':'hello',
  'توتي تايهة، وصّليها لماما وبابا':'maze',
@@ -1570,7 +1570,7 @@ function speakOwner(text,url,onDone){
 ACTS.osamaTap=function(){
   unlock(); sPop();
   if(document.getElementById('osPanel')) return;
-  const line1='أنا أوس أوس، عملت اللعبة دي عشان توتي 💜';
+  const line1='أنا أوس أوس، عملت اللعبة الجميلة دي عشان توتي 💜';
   const line2='شكراً يا أوس أوس';
   const d=document.createElement('div');
   d.className='ospanel'; d.id='osPanel'; d.setAttribute('data-act','osamaClose');
