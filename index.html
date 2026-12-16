@@ -702,7 +702,9 @@ const SCENE_HINT={
   bf:'دوسي على الأكل، وبعدها اللبن',
   food:'دوسي على صاحبك، وبعدها على الأكل بتاعه',
   memory:'اقلبي كارتين زي بعض',
-  order:'رتّبي الحاجات بالترتيب من الصبح'
+  order:'رتّبي الحاجات بالترتيب من الصبح',
+  find:'دوسي على كل حاجة في الأوضة',
+  hearts:'دوسي على القلوب اللي طايرة'
 };
 const WIN_LINES=['برافو!','شاطرة!','جميل أوي!'];
 function placeJumper(j){
@@ -1132,7 +1134,7 @@ function render(){
       stage.appendChild(t);
       /* never sit on top of anything the scene already draws: try a few heights near the top and
          take the first one where the bar is clear of every title, label and tappable thing */
-      try{
+      const placeBar=function(){ try{
         const sr=stage.getBoundingClientRect();
         const others=[].slice.call(stage.querySelectorAll('svg.scene text,.nn-head h1,.nn-head p,[data-act],button,img'))
           .map(function(el){ return el.getBoundingClientRect(); })
@@ -1154,7 +1156,8 @@ function render(){
           const rect={left:sr.left+10,right:sr.right-inset,top:sr.top+69,bottom:sr.top+69+ch};
           if(!hits(rect)){ t.style.right=inset+'px'; return; }
         }
-      }catch(e){}
+      }catch(e){} };
+      placeBar(); setTimeout(placeBar,350); setTimeout(placeBar,900); setTimeout(placeBar,1600);
       /* never cut: if the words do not fit the bar, step the type down instead of clipping */
       try{
         let fs=parseFloat(getComputedStyle(t).fontSize)||16;
