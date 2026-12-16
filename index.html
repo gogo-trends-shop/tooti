@@ -386,7 +386,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   </button>
   <div id="flash"></div>
   <div id="dbg"></div>
-  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w41</div>
+  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w42</div>
   <script>/* the build number is a debugging aid, not something a child should see: it shows only with ?debug=1 */
   (function(){ try{ if(location.search.indexOf('debug=1')>=0){ var v=document.getElementById('verTag'); if(v) v.style.display='block'; } }catch(e){} })();</script>
   <div id="audioDiag" style="position:fixed;left:6px;bottom:18px;z-index:9;font:700 10px system-ui,sans-serif;color:#7A3B00;background:rgba(255,255,255,.72);border-radius:6px;padding:2px 5px;max-width:calc(100% - 12px);pointer-events:none;line-height:1.35;display:none"></div>
@@ -496,7 +496,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
       });
       var ctxs=(window.__ACS||[]).map(function(x){ try{ return x.state; }catch(e){ return '?'; } });
       var ctx=ctxs.length?ctxs.join('/'):'none';
-      el.textContent='w41 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
+      el.textContent='w42 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
       el.style.display='block';
     }catch(e){}
   },400);
@@ -1471,27 +1471,41 @@ SCENES.map={html:function(){
         const names=[].slice.call(document.querySelectorAll('.plabel')).map(function(b){ return b.getBoundingClientRect(); });
         let placed=false;
         /* a laptop in landscape (1366x768, 1024x768) is wide and short: the strip above the button
-           row sits behind the last bubbles, so the card goes above the FIRST bubble instead, where
-           there is nothing under it. Phones and tablets never take this branch. */
+           row sits behind the last bubbles and the strip above the first bubble sits under the HUD.
+           Here the card is tried BESIDE each bubble (one bubble per row, so the other half of the
+           row is free), then above the first bubble, then in the old strip. Phones and tablets
+           never take this branch. */
         if(window.innerWidth>=900 && window.innerHeight<=820 && bubbles.concat(names).length){
           const occ=bubbles.concat(names);
-          const topY=Math.min.apply(null,occ.map(function(r){ return r.top; }));
-          const topRow=occ.filter(function(r){ return Math.abs(r.top-topY)<2; });
-          const cx0=topRow.length?((topRow[0].left+topRow[0].right)/2):(mapR.width/2);
+          const hudEl=document.getElementById('hud');
+          const hudB=hudEl?hudEl.getBoundingClientRect().bottom:0;
+          const ys=[];
+          occ.forEach(function(r){ ys.push((r.top+r.bottom)/2); });
+          ys.push(Math.min.apply(null,occ.map(function(r){ return r.top; }))-12-lh-chh/2);
+          ys.push(rr.top-GAP-4-lh-chh/2);
+          const xsW=[mapR.width/2, 8+cw/2, mapR.width-8-cw/2];
+          occ.forEach(function(b){ xsW.push(b.right+cw/2+10); xsW.push(b.left-cw/2-10); });
           for(const k of [1,0.88,0.76,0.64]){
             os.style.transform='translate(-50%,-50%) scale('+k+')';
             osl.style.transform='translateX(-50%) scale('+k+')';
-            const cw=os.getBoundingClientRect().width||66, chh=os.getBoundingClientRect().height||66;
-            const lh=osl.getBoundingClientRect().height||16;
-            const cy=Math.max(chh/2+8, topY-12-lh-chh/2);
-            const cx=Math.min(Math.max(cx0,8+cw/2),mapR.width-8-cw/2);
-            const cardRect={left:cx-cw/2,right:cx+cw/2,top:cy-chh/2,bottom:cy+chh/2};
-            const nameRect={left:cx-cw/2,right:cx+cw/2,top:cardRect.bottom+4,bottom:cardRect.bottom+4+lh};
-            if(cardRect.top<8) continue;
-            if(hitAny(cardRect,bubbles)||hitAny(nameRect,bubbles)||hitAny(cardRect,names)||hitAny(nameRect,names)) continue;
-            os.style.left=cx+'px'; os.style.top=cy+'px';
-            osl.style.left=cx+'px'; osl.style.top=(cardRect.bottom+4)+'px';
-            placed=true; break;
+            const cw2=os.getBoundingClientRect().width||66, chh2=os.getBoundingClientRect().height||66;
+            const lh2=osl.getBoundingClientRect().height||16;
+            for(const cy0 of ys){
+              const cy=Math.max(hudB+8+chh2/2, cy0);
+              for(const cx0 of xsW){
+                const cx=Math.min(Math.max(cx0,8+cw2/2),mapR.width-8-cw2/2);
+                const cardRect={left:cx-cw2/2,right:cx+cw2/2,top:cy-chh2/2,bottom:cy+chh2/2};
+                const nameRect={left:cx-cw2/2,right:cx+cw2/2,top:cardRect.bottom+4,bottom:cardRect.bottom+4+lh2};
+                if(cardRect.top<hudB+6) continue;
+                if(nameRect.bottom>mapR.height-4) continue;
+                if(hitAny(cardRect,bubbles)||hitAny(nameRect,bubbles)||hitAny(cardRect,names)||hitAny(nameRect,names)) continue;
+                os.style.left=cx+'px'; os.style.top=cy+'px';
+                osl.style.left=cx+'px'; osl.style.top=(cardRect.bottom+4)+'px';
+                placed=true; break;
+              }
+              if(placed) break;
+            }
+            if(placed) break;
           }
         }
         for(const k of (placed?[]:[1,0.88,0.76,0.64])){
