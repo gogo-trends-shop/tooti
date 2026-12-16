@@ -4572,7 +4572,10 @@ add('mkEggs','البيضة في الكرتونة','حطّي البيضة في ا
 add('mkScale','التفاح والميزان','حطّي التفاح على الميزان',
  ()=>({deck:['apple','pear','orange'],in:[]}),st=>{
  const n=st.in.length;
- return `<div class="mk-box">${art.scale.replace('rotate(-40 55 52)','rotate('+(-40+n*40)+' 55 52)')}`+
+ /* the scale has to show the needle moving, and the photo of it can't, so this one prop keeps the
+    drawn dial; the fruit cards stay photos. ITEMSVG keeps the drawn art from before the photo swap. */
+ const scaleArt=((window.__itemsvg||{}).scale)||art.scale;
+ return `<div class="mk-box">${scaleArt.replace('rotate(-40 55 52)','rotate('+(-40+n*40)+' 55 52)')}`+
    st.in.map((k,i)=>`<span class="mk-placed" style="right:${34-i*10}%;bottom:34%">${art[k]}</span>`).join('')+`</div>`+
  grid(st.deck.map(k=>button(k,art[k],k,'nn-card mk-item'+(st.in.includes(k)?' mk-gone':''))));
  },(st,id,el)=>{
@@ -4580,10 +4583,12 @@ add('mkScale','التفاح والميزان','حطّي التفاح على ال
    else miss(el);
  });
 
-/* 6 · هاتي اللي في الورقة */
+/* 6 · هاتي اللي في الورقة
+   the paper has to show what to fetch. The drawn list carries the two wanted items; the photo of a
+   list is blank, so this scene keeps the drawn one (ITEMSVG) instead of the photo. */
 add('mkList','ورقة السوق','هاتي اللي مكتوب في الورقة',
  ()=>({want:['orange','eggplant'],deck:mix(['orange','eggplant','pear','chili','cup','lemon']),got:[]}),st=>
- `<div class="mk-list">${art.list}</div>`+
+ `<div class="mk-list">${((window.__itemsvg||{}).list)||art.list}</div>`+
  grid(st.deck.map(k=>button(k,art[k],k,'nn-card mk-item'+(st.got.includes(k)?' mk-gone':'')))),
  (st,id,el)=>{
    if(st.want.includes(id)&&!st.got.includes(id)){good();st.got.push(id);if(st.got.length===2)finish(st);else refresh();}
