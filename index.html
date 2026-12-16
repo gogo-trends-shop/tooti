@@ -2269,7 +2269,7 @@ SCENES.color={html:function(S){
       '<rect x="'+(x-48)+'" y="552" width="96" height="96" rx="20" fill="none" stroke="#FFD9A8" stroke-width="4"/></g>';
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
-   '<rect width="360" height="740" fill="#EAF6FF"/>'+
+   '<rect width="360" height="740" fill="none"/>'+
    '<text x="180" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">طابقي الشكل</text>'+
    '<rect x="66" y="200" width="228" height="228" rx="30" fill="#fff"/>'+
    itemArt(COL.target,84,218,192,192,'')+
@@ -2763,7 +2763,7 @@ SCENES.maze={html:function(S){
   };
   return '<div class="map" id="mzbox" style="touch-action:none">'+
    '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
-   '<rect width="360" height="740" fill="#EAF7E4"/>'+
+   '<rect width="360" height="740" fill="none"/>'+
    '<rect x="'+(ox-16)+'" y="'+(oy-16)+'" width="'+(MZ_C*cw+32)+'" height="'+(MZ_R*ch+32)+'" rx="26" fill="#DFF3D0"/>'+
    ''+
    ''+
@@ -2871,7 +2871,7 @@ SCENES.hw={html:function(S){
   const subFill=(!HW.won&&HW.bad)?'#E07A5F':'#D3A46E';
   const hint='';
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
-   '<rect width="360" height="740" fill="#FDF3E3"/>'+
+   '<rect width="360" height="740" fill="none"/>'+
    '<rect x="0" y="600" width="360" height="140" fill="#F6E3C6"/>'+
    '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#C97B3C">حلّي الواجب</text>'+
    '<text x="180" y="172" text-anchor="middle" font-size="18" font-weight="800" fill="'+subFill+'">'+sub+'</text>'+
@@ -2950,7 +2950,7 @@ SCENES.bf={html:function(S){
   const cheer=BF.won?'<text x="180" y="236" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">برافو عليكي يا توتي!</text><text x="180" y="268" text-anchor="middle" font-size="18" font-weight="800" fill="#B98AA0">فطارك خلص، وخدتي نجمة</text>':'';
   const hint=BF.won?'':(BF.milk?'<text x="180" y="700" text-anchor="middle" font-size="19" font-weight="900" fill="#8A5B3B">اشربي اللبن</text>':'');
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
-   '<rect width="360" height="740" fill="#FFF6EA"/>'+
+   '<rect width="360" height="740" fill="none"/>'+
    '<rect x="0" y="556" width="360" height="184" fill="#F3DCC0"/>'+
    '<rect x="0" y="548" width="360" height="14" rx="7" fill="#E8C9A6"/>'+
    '<path d="M40 300h140" stroke="#E8C9A6" stroke-width="6" stroke-linecap="round"/>'+
@@ -3048,7 +3048,7 @@ SCENES.find={html:function(S){
   let tray='';
   FIND_NOW.forEach(function(it,i){ if(got.indexOf(i)>=0){ tray+='<g transform="translate('+(60+i*58)+',672)">'+findArt(it,34)+'</g>'; } });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
-  '<rect width="360" height="740" fill="#FFE7C7"/><rect x="0" y="600" width="360" height="140" fill="#E8C9A6"/>'+
+  '<rect width="360" height="740" fill="none"/><rect x="0" y="600" width="360" height="140" fill="#E8C9A6"/>'+
   '<rect x="0" y="592" width="360" height="14" fill="#D9B48C"/>'+
   artImg('window',14,172,104,98,'<rect x="18" y="178" width="96" height="86" rx="10" fill="#BFE6FF" stroke="#fff" stroke-width="7"/>')+artImg('sun',44,199,44,44,sunFace(66,221,20))+
   '<rect x="210" y="170" width="120" height="60" rx="10" fill="#FFF1C9" stroke="#E8C9A6" stroke-width="4"/>'+
@@ -3173,7 +3173,7 @@ SCENES.hearts={html:function(S){
   const found=(S.done.found||0);
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
   '<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6E0FF"/><stop offset=".42" stop-color="#7FD8F2"/><stop offset="1" stop-color="#2E9BD6"/></linearGradient></defs>'+
-  '<rect width="360" height="740" fill="url(#sea)"/>'+
+  '<rect width="360" height="740" fill="none"/>'+
   sunFace(302,118,25)+cloudS(66,110,.85,'drift')+cloudS(178,94,.55,'drift')+
   '<path d="M0 300q40 -18 80 0t80 0 80 0 80 0 40 0v440H0z" fill="#3FB0E0" opacity=".35"/>'+
   '<path d="M0 380q40 -16 80 0t80 0 80 0 80 0 40 0v360H0z" fill="#2E9BD6" opacity=".25"/>'+
@@ -3285,7 +3285,7 @@ SCENES.order={html:function(S){
      '<g transform="translate('+x+','+(y-14)+')">'+itemArt(s.k,-27,-27,54,s.art)+'</g>'+lbl+'</g>';
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
-  '<rect width="360" height="740" fill="#EAF6FF"/><rect x="0" y="640" width="360" height="100" fill="#CFE9F7"/>'+
+  '<rect width="360" height="740" fill="none"/><rect x="0" y="640" width="360" height="100" fill="#CFE9F7"/>'+
   '<ellipse cx="180" cy="690" rx="140" ry="40" fill="#BDE3F5" opacity=".85"/><ellipse cx="180" cy="690" rx="104" ry="28" fill="#A5D8F0" opacity=".7"/>'+
   '<circle cx="180" cy="700" r="0" fill="none"/>'+
   '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">رتّبي يومك</text>'+
@@ -3820,6 +3820,7 @@ SCENES.n10={html:function(S){
   }
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="none"/>'+
     '<text class="gtitle" x="180" y="96" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">فرقعي البالون</text>'+
+
     '<g><rect x="126" y="56" width="108" height="108" rx="18" fill="#FFFFFF" stroke="#FFD1E8" stroke-width="4"/>'+cardImg(N10.item,132,62,96)+'</g>'+
     b+'</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
