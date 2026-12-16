@@ -419,7 +419,7 @@ function cdImg(k,x,y,w,h){ if(ITEMFILE_ON&&ITEMFILE[k]) return '<image href="'+I
 /* ---- 3D art for every item (replaces the flat SVG icons) ---- */
 window.ART3DFILE={'icecream':'img/art/icecream.webp','home':'img/art/home.webp','balloon':'img/art/balloon.webp','cup':'img/art/cup.webp','toy':'img/art/toy.webp','flower':'img/art/flower.webp','bottle':'img/art/bottle.webp','shorts':'img/art/shorts.webp','blanket':'img/art/blanket.webp','circle':'img/art/circle.webp','car':'img/art/car.webp','bed':'img/art/bed.webp','book':'img/art/book.webp','nursery':'img/art/nursery.webp','dress':'img/art/dress.webp','dust':'img/art/dust.webp','curtain':'img/art/curtain.webp','box':'img/art/box.webp','drop':'img/art/drop.webp','shirt':'img/art/shirt.webp','plate':'img/art/plate.webp','lolli':'img/art/lolli.webp','can':'img/art/can.webp','towel':'img/art/towel.webp','apple':'img/art/apple.webp','playroom':'img/art/playroom.webp','bag':'img/art/bag.webp','table':'img/art/table.webp','heart':'img/art/heart.webp','plant':'img/art/plant.webp','soap':'img/art/soap.webp','star':'img/art/star.webp','tooth':'img/art/tooth.webp','market':'img/art/market.webp','pillow':'img/art/pillow.webp','garden':'img/art/garden.webp','ball':'img/art/ball.webp','cake':'img/art/cake.webp','sock':'img/art/sock.webp','cap':'img/art/cap.webp','brush':'img/art/brush.webp','teddy':'img/art/teddy.webp','window':'img/art/window.webp','basket':'img/art/basket.webp','broom':'img/art/broom.webp','shoes':'img/art/shoes.webp','pot':'img/art/pot.webp','candy':'img/art/candy.webp','clock':'img/art/clock.webp','water':'img/art/water.webp','seed':'img/art/seed.webp','donut':'img/art/donut.webp','paste':'img/art/paste.webp','beach':'img/art/beach.webp','sun':'img/art/sun.webp','chair':'img/art/chair.webp','chairs':'img/art/chair.webp','tooti':'img/fam/fam-tooti.webp','mama':'img/fam/fam-mama.webp','baba':'img/fam/fam-baba.webp','lolly':'img/fam/fam-lolly.webp'};
 function a3d(k,size,cls){ var f=window.ART3DFILE[k]; if(!f) return '';
-  return '<img class="'+(cls||'hm-art')+'" src="'+f+'" alt="" draggable="false" style="width:'+size+'px;height:'+size+'px;object-fit:contain;display:block">'; }
+  return '<img class="'+(cls||'hm-art')+'" src="'+f+'" alt="" draggable="false" onerror="this.style.display=\'none\'" style="width:'+size+'px;height:'+size+'px;object-fit:contain;display:block">'; }
 function artImg(k,x,y,w,h,fb){ const a3=window.ART3DFILE[k];
   if(a3) return '<image href="'+a3+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"/>';
   const a=ART[k]; if(a) return '<image href="'+a+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"/>'; return fb||''; }
@@ -1093,7 +1093,15 @@ const PLACES=[
  {id:'playroom',name:'أوضة اللعب',adv:'memory',label:'اقلبي الكروت',more:[{a:'missing',label:'دوري على الناقص',ic:'clock'}],x:27,y:70,icon:'playroom'},
  {id:'garden',name:'الحديقة',adv:'maze',label:'وصّلي توتي',more:[{a:'balloon',label:'فرقعي البلالين',ic:'beach'}],x:70,y:81,icon:'garden'}
 ];
-function placeIcon(k){ if(window.ART3DFILE[k]) return a3d(k,64,'place-3d');
+function placeIcon(k){
+  var svg=placeIconSVG(k);
+  /* the drawn icon stays underneath: if the picture is missing, uncached or offline the
+     circle still shows something instead of going blank */
+  if(window.ART3DFILE[k]) return '<span style="position:relative;display:block;width:64px;height:64px;margin:0 auto">'+svg+
+    '<span style="position:absolute;inset:0;z-index:1">'+a3d(k,64,'place-3d')+'</span></span>';
+  return svg;
+}
+function placeIconSVG(k){
   if(k==='home') return '<svg viewBox="0 0 64 64" width="64" height="64"><path d="M10 30L32 12l22 18v22a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FFE0B2"/><path d="M6 32L32 10l26 22" fill="none" stroke="#F07A6A" stroke-width="7" stroke-linecap="round"/><rect x="26" y="38" width="12" height="18" rx="3" fill="#B4703F"/><circle cx="35" cy="47" r="1.8" fill="#FFD34E"/></svg>';
   if(k==='nursery') return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="12" y="24" width="40" height="30" rx="4" fill="#FFF1C9"/><path d="M8 26l24-14 24 14z" fill="#7FC8F8"/><rect x="26" y="38" width="12" height="16" rx="2" fill="#B4703F"/><circle cx="32" cy="18" r="4" fill="#FFD34E"/><rect x="44" y="6" width="3" height="10" fill="#8A5B3B"/><path d="M47 6l8 3-8 3z" fill="#F07A6A"/></svg>';
   if(k==='market') return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="10" y="28" width="44" height="26" rx="3" fill="#FFE9C9"/><path d="M8 28h48l-6-12H14z" fill="#F07A6A"/><path d="M8 28h48v6H8z" fill="#FF9B8A"/><rect x="18" y="38" width="12" height="16" rx="2" fill="#BFE6FF"/><rect x="36" y="38" width="10" height="10" rx="2" fill="#FFD34E"/></svg>';
