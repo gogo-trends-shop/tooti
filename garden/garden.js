@@ -913,7 +913,6 @@ addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم
    var its=''; st.items.forEach(function(o){ its+=rideItemHTML(o); });
    return '<div class="gd-stage">'+
      '<img class="gd-ridebg" src="'+RIDE.scene+'" alt="" draggable="false">'+
-     sky()+
      '<div class="gd-road" id="gdRoad"></div>'+
      '<div class="gd-rider" id="gdRider" data-act="gdAct" data-id="grab" aria-label="توتي">'+
        '<img src="'+RIDE.tooti+'" alt="" draggable="false" onerror="this.onerror=null;this.src=window.__GD_TOOTI||\'\'"></div>'+
