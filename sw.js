@@ -1,7 +1,69 @@
-const C='tooti-v99a';
-const A=['./','./index.html'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A).catch(()=>{})).then(()=>self.skipWaiting()));});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
+/* the whole game has to work with no internet after the first visit: the shell, the sea module,
+   the family art the map needs and every recorded line are precached at install. Everything else
+   (the rest of the pictures and the music clips) is cached the first time it is fetched. */
+const C='tooti-v99c';
+const A=[
+  './',
+  './index.html',
+  './sea/sea.js',
+  './sea/sea.css',
+  './img/tooti-sleep.webp',
+  './img/fam/fam-tooti.webp',
+  './img/fam/fam-mama.webp',
+  './img/fam/fam-baba.webp',
+  './img/fam/fam-lolly.webp',
+  './img/art/home.webp',
+  './img/art/nursery.webp',
+  './img/art/market.webp',
+  './img/art/beach.webp',
+  './img/art/playroom.webp',
+  './img/art/garden.webp',
+  './voice/gd-ant.wav',
+  './voice/gd-apple.wav',
+  './voice/gd-bee.wav',
+  './voice/gd-clouds.wav',
+  './voice/gd-dandelion.wav',
+  './voice/gd-dig.wav',
+  './voice/gd-duck.wav',
+  './voice/gd-frog.wav',
+  './voice/gd-gate.wav',
+  './voice/gd-grow.wav',
+  './voice/gd-leaves.wav',
+  './voice/gd-nest.wav',
+  './voice/gd-seed.wav',
+  './voice/pr-book.wav',
+  './voice/pr-box.wav',
+  './voice/pr-dough.wav',
+  './voice/pr-draw.wav',
+  './voice/pr-fix.wav',
+  './voice/pr-marble.wav',
+  './voice/pr-phone.wav',
+  './voice/pr-rock.wav',
+  './voice/pr-rug.wav',
+  './voice/pr-shape.wav',
+  './voice/pr-tidy.wav',
+  './voice/pr-tower.wav',
+  './voice/pr-train.wav',
+  './voice/sea-bubble.wav',
+  './voice/sea-castle.wav',
+  './voice/sea-copy.wav',
+  './voice/sea-float.wav',
+  './voice/sea-jump.wav',
+  './voice/sea-kick.wav',
+  './voice/sea-rod.wav',
+  './voice/sea-sail.wav',
+  './voice/sea-shell.wav',
+  './voice/sea-sound.wav',
+  './voice/sea-spin.wav',
+  './voice/sea-sun.wav',
+  './voice/sea-swim.wav'
+  ];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));
+});
 self.addEventListener('fetch',e=>{
   const req=e.request;
   if(req.method!=='GET') return;
@@ -12,10 +74,10 @@ self.addEventListener('fetch',e=>{
     e.respondWith(fetch(req,{cache:'no-store'}).then(res=>{
       try{const copy=res.clone();caches.open(C).then(c=>c.put(req,copy)).catch(()=>{});}catch(x){}
       return res;
-    }).catch(()=>caches.match(req).then(r=>r||caches.match('./index.html'))));
+    }).catch(()=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('./index.html'))));
   } else {
-    e.respondWith(caches.match(req).then(r=>r||fetch(req).then(res=>{
-      try{const copy=res.clone();caches.open(C).then(c=>c.put(req,copy)).catch(()=>{});}catch(x){}
+    e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>r||fetch(req).then(res=>{
+      try{const copy=res.clone();caches.open(C).then(c=>c.put(new Request(url.origin+url.pathname),copy)).catch(()=>{});}catch(x){}
       return res;
     })));
   }
