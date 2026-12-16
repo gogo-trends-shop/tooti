@@ -282,8 +282,13 @@ html,body{overflow:hidden}
 #wakeScr .wbed{position:absolute;bottom:14%;left:8%;right:8%;height:34%;border-radius:18px;background:linear-gradient(#f4e2c8,#e6cba6)}
 #wakeScr .wpillow{position:absolute;bottom:34%;left:14%;width:34%;height:16%;border-radius:14px;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.18)}
 #wakeScr .wtooti{position:relative;width:62%;height:auto;margin-bottom:16%}
-#wakeScr .wblanket{position:absolute;bottom:14%;left:8%;right:8%;height:22%;border-radius:0 0 18px 18px;
-  background:linear-gradient(#ff9ec2,#ff7fae);box-shadow:inset 0 6px 0 rgba(255,255,255,.35)}
+#wakeScr .wblanket{position:absolute;bottom:12%;left:6%;right:6%;height:26%;border-radius:26px 26px 18px 18px;
+  background:linear-gradient(#ffb3d0,#ff8fba 55%,#f9779f);box-shadow:inset 0 8px 0 rgba(255,255,255,.55),inset 0 -10px 0 rgba(214,74,124,.25),0 12px 24px rgba(0,0,0,.28);
+  overflow:hidden}
+#wakeScr .wblanket:before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(100deg,rgba(255,255,255,.16) 0 10px,transparent 10px 30px)}
+#wakeScr .wblanket:after{content:"";position:absolute;left:0;right:0;top:0;height:22%;border-radius:26px 26px 0 0;
+  background:linear-gradient(#ffffff,#ffe6f0);opacity:.9}
 #wakeScr .wzzz{position:absolute;top:16%;left:58%;font:700 30px/1 system-ui,sans-serif;color:#fff;opacity:.9;
   animation:wZ 2.2s ease-in-out infinite;text-shadow:0 2px 8px rgba(0,0,0,.4)}
 @keyframes wZ{0%{transform:translateY(0) scale(.9);opacity:.2}50%{opacity:.95}100%{transform:translateY(-26px) scale(1.15);opacity:0}}
@@ -2686,7 +2691,7 @@ html,body{width:100%;height:100vh;height:100dvh;overflow:hidden}
 #homeBtn,#songBtn,#muteBtn{box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.07),0 4px 9px rgba(60,40,70,.18)}
 #stars{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 3px 8px rgba(60,40,70,.14)}
 .place .bubble{box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 8px 16px rgba(50,80,110,.22),0 2px 0 rgba(255,255,255,.7)}
-</style><style>.winb{position:fixed;left:50%;top:52%;transform:translate(-50%,-50%) scale(.85);background:#fff;color:#E0508A;font-weight:900;font-size:25px;max-width:84vw;text-align:center;border:3px solid #FFD7E8;line-height:1.5;padding:12px 26px;border-radius:22px;box-shadow:0 10px 30px rgba(224,80,138,.28);z-index:40;pointer-events:none;opacity:0;animation:winbIn .3s ease-out forwards}@keyframes winbIn{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}.winb.out{animation:none;opacity:0;transition:opacity .5s,transform .5s;transform:translate(-50%,-50%) scale(.92)}#buildTag{position:fixed;left:6px;bottom:4px;z-index:9000;font:600 9px/1 system-ui,sans-serif;color:#8A8A8A;opacity:.55;pointer-events:none}
+</style><style>.winb{position:fixed;left:50%;top:52%;transform:translate(-50%,-50%) scale(.85);background:#fff;color:#E0508A;font-weight:900;font-size:clamp(20px,5.4vw,25px);width:auto;max-width:min(88vw,560px);text-align:center;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:normal;hyphens:none;border:3px solid #FFD7E8;line-height:1.5;padding:12px 26px;border-radius:22px;box-shadow:0 10px 30px rgba(224,80,138,.28);z-index:40;pointer-events:none;opacity:0;animation:winbIn .3s ease-out forwards}@keyframes winbIn{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}.winb.out{animation:none;opacity:0;transition:opacity .5s,transform .5s;transform:translate(-50%,-50%) scale(.92)}#buildTag{position:fixed;left:6px;bottom:4px;z-index:9000;font:600 9px/1 system-ui,sans-serif;color:#8A8A8A;opacity:.55;pointer-events:none}
 svg.scene,#stage{touch-action:none;-webkit-user-select:none;user-select:none}
 [data-drag]{touch-action:none}
 </style>
@@ -2769,8 +2774,8 @@ function winBanner(t){
   var old=document.getElementById('winb'); if(old) old.remove();
   var d=document.createElement('div'); d.id='winb'; d.className='winb'; d.textContent=t;
   document.body.appendChild(d);
-  setTimeout(function(){ if(d) d.classList.add('out'); },1800);
-  setTimeout(function(){ try{ d.remove(); }catch(e){} },2400);
+  setTimeout(function(){ if(d) d.classList.add('out'); },3000);
+  setTimeout(function(){ try{ d.remove(); }catch(e){} },3800);
 }
 /* ---- ten praise lines, one bag: no line twice in a row, no line back before the other nine,
    and the bag survives a page reload so the rotation continues instead of starting over ---- */
@@ -2838,9 +2843,19 @@ function winGemila(file){
   try{ if(WIN_Q && WIN_Q.length) winFlush(); }catch(e){}
   WIN_Q=[];
   clearTimeout(WIN_T); WIN_T=setTimeout(winFlush,9000);   /* hard cap: a missing or stuck clip never traps the game */
-  /* the win moment starts at once: the star, the jumper and the move to the next game run while the
-     praise line is still speaking, so the child never waits through the clip */
-  setTimeout(winFlush,120);
+  /* the praise line owns the moment: the next screen waits until the clip has finished speaking,
+     and never less than 2.6s, so the sentence is never cut and the banner stays readable */
+  var minT=setTimeout(winFlush,2600);
+  try{
+    if(vA && !muted){
+      var fin=function(){ clearTimeout(WIN_T); clearTimeout(minT); setTimeout(winFlush,350); };
+      vA.addEventListener('ended',fin,{once:true});
+      vA.addEventListener('error',fin,{once:true});
+      return;
+    }
+  }catch(e){}
+  clearTimeout(minT);
+  WIN_T=setTimeout(winFlush,3200);   /* no clip to wait for: hold the banner, then move on */
 }
 
 /* ---- album: speak the caption when a photo opens ---- */
@@ -3193,9 +3208,12 @@ try{
   var w=document.getElementById('wakeScr'); if(!w||w.__woke) return; w.__woke=true;
   var stars=''; for(var i=0;i<16;i++){ stars+='<span class="wstar" style="left:'+(Math.random()*96).toFixed(1)+'%;top:'+(Math.random()*62).toFixed(1)+'%;animation-delay:'+(Math.random()*2.6).toFixed(2)+'s"></span>'; }
   w.insertAdjacentHTML('afterbegin',stars);
-  try{ var ti=document.getElementById('wTooti'); if(ti&&typeof IMG!=='undefined'&&IMG.tooti) ti.src=IMG.tooti; }catch(e){}
+  /* the wake screen shows Tooti asleep only: the awake cutout is never used here */
+  try{ var ti=document.getElementById('wTooti'); if(ti) ti.style.display='none'; }catch(e){}
   var st=document.getElementById('wSticker');
-  if(st){ st.addEventListener('load',function(){ st.style.display='block'; var f=document.getElementById('wFallback'); if(f) f.style.display='none'; }); st.src='img/tooti-sleep.webp'; }
+  if(st){ st.addEventListener('load',function(){ st.style.display='block'; var f=document.getElementById('wFallback'); if(f) f.style.display='none'; });
+    st.addEventListener('error',function(){ st.style.display='none'; });
+    st.style.display='none'; st.src='img/tooti-sleep.webp'; }
   var done=false;
   var wake=function(){
     if(done) return; done=true;
@@ -3246,7 +3264,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<div id="buildTag">v98e</div><style>
+<!-- build: v98f (hotfix over v98e) --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-head{text-align:center;line-height:1.35}.nn-mark{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.02em;border-radius:999px;padding:4px 12px;background:#E8DBFF;color:#573993}.nn-head h1{font-size:clamp(23px,6.5vw,31px);margin:7px 0 2px;color:#362252}.nn-head p{font-size:15px;font-weight:800;color:#574467;margin:0;min-height:21px}.nn-body{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);padding-block:6px}.nn-row{display:flex;justify-content:center;align-items:center;gap:8px;width:100%}.nn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:390px}.nn-btn,.nn-tile{position:relative;display:grid;place-items:center;overflow:hidden;min-width:60px;min-height:60px;width:100%;margin:0;border:2px solid #E3D5F4;border-radius:19px;background:#fff;color:#362252;font:inherit;font-weight:900;box-sizing:border-box;padding:4px;flex:1 1 0;box-shadow:0 3px 0 #DDCDED}.nn-btn{cursor:pointer;touch-action:none}.nn-btn:focus-visible{outline:3px solid #563A92;outline-offset:2px}.nn-btn[aria-pressed=true],.nn-btn.nn-selected{border-color:#9258E5;background:#F0E6FF}.nn-good{border-color:#61BA9A!important;background:#E4FBED!important;box-shadow:0 3px 0 #AFE8CB!important}.nn-miss{animation:nn-shake .21s ease-in-out;border-color:#D26392!important}@keyframes nn-shake{30%{transform:translateX(-4px)}65%{transform:translateX(4px)}}.nn-pic{width:100%;height:100%;object-fit:contain;pointer-events:none;min-height:0;border-radius:12px}.nn-card{height:clamp(66px,15vh,135px)}.nn-grid .nn-card{height:clamp(65px,16vh,130px)}.nn-back{background:#AA81E8;color:#fff;font-size:30px;border-color:#976CD4}.nn-art{width:100%;height:min(100%,80px);pointer-events:none;display:grid;place-items:center}.nn-art svg{width:100%;height:100%;max-height:80px;max-width:80px}.nn-emoji{font-size:clamp(32px,9vw,50px);line-height:1;pointer-events:none}.nn-num{font-size:42px;line-height:1}.nn-count{display:flex;align-items:center;gap:12px;padding:7px 16px;border-radius:24px;background:#fff;color:#514373}.nn-dot{display:inline-block;border-radius:50%;width:11px;height:11px;background:#B4A4CD;margin-inline:3px}.nn-dot.on{background:#3EA980}.nn-prompt{font-size:15px;font-weight:800;color:#624989;text-align:center}.nn-smallpic{max-width:145px;height:clamp(63px,12vh,96px)}.nn-preview{flex:0 1 180px;min-height:70px;width:min(100%,190px)}.nn-tiny-tile{height:67px}.nn-gap{color:#775DA0;font-size:32px;border-style:dashed;background:#F8F2FF}.nn-drop{min-height:76px}.nn-ghost{position:fixed!important;z-index:50;pointer-events:none;opacity:.88;transform:translate(-50%,-50%);width:74px;height:74px;box-shadow:0 7px 16px #34214c40}.nn-winlabel{font-weight:900;color:#237657}.nn-face{max-width:180px;max-height:145px;min-height:65px;object-fit:contain;border-radius:20px}.nn-big{font-size:54px}.nn-path{width:min(100%,320px);height:min(100%,330px);min-height:175px;background:white;border-radius:22px;touch-action:none}.nn-svg-target{cursor:pointer}.nn-sort-row .nn-card{height:clamp(61px,13vh,100px)}.nn-cap{font-size:15px;font-weight:900}.nn-target-label{font-size:13px}.nn-gamepic{height:clamp(75px,16vh,140px);width:min(100%,180px)}
@@ -3255,7 +3273,7 @@ try{
 .nn-puzzle-board{height:clamp(116px,27vh,213px);aspect-ratio:1;max-width:100%;border-radius:16px;overflow:hidden;display:grid;grid-template:repeat(2,1fr)/repeat(2,1fr);gap:2px;background:#DCCEF1;border:3px solid #DCCEF1}.nn-puzzle-board .nn-pic{border-radius:0;display:block}.nn-hole{display:grid;place-items:center;color:#6D4F90;background:#F3E9FF;font-size:34px;font-weight:900}.nn-pattern{gap:4px}.nn-pattern-cell{min-width:0;min-height:49px;height:58px;border-radius:13px}.nn-pattern-cell .nn-art svg{max-height:48px}.nn-card .nn-pic{max-height:100%;display:block}.nn-pic{color:#493966}.nn-cap{white-space:nowrap}
 
 body:has(.nn-room) #homeBtn{min-width:60px;min-height:60px}
-body:has(.nn-room) .winb{width:max-content;max-width:75vw;text-align:center;padding:10px 16px;font-size:22px}
+body:has(.nn-room) .winb{width:auto;max-width:min(88vw,560px);text-align:center;white-space:normal;overflow-wrap:break-word;padding:10px 18px;font-size:clamp(19px,5.2vw,22px)}
 
 .nn-pack-guide{display:flex;align-items:center;gap:9px;background:#fff;border:2px solid #E3D5F4;border-radius:20px;min-height:64px;padding:4px 10px;box-sizing:border-box}.nn-pack-guide>.nn-art{width:55px;height:54px}.nn-pack-check{display:flex;gap:4px}.nn-pack-check>div{width:44px;height:44px;border-radius:10px;background:#F5ECFF;display:grid;place-items:center}.nn-pack-check .nn-art{height:39px;width:39px}
 
