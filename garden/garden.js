@@ -1002,7 +1002,7 @@ var RIDE_SLOW=(function(){ try{ return (window.matchMedia&&matchMedia('(prefers-
 var RIDE_SPEED=1.9*RIDE_SLOW;
 var RIDE_BEATS=[2,4,6,8,10];
 function ridePraise(k){
-  var L=[['برافو يا توتي','bike-00'],['إيه الشطارة دي؟','bike-01'],['كمّلي كده يا حبيبتي','bike-02'],['جمعت حاجات حلوة','bike-03'],['يلا نجمع كمان','bike-04']];
+  var L=[['شاطرة يا توتي','bike-00'],['إيه الشطارة دي','bike-01'],['كملي كده يا حبيبتي','bike-02'],['جمعتي حاجات حلوة','bike-03'],['يلا نجمع كمان','bike-04']];
   var p=L[(k-1)%L.length]; if(!p) return;
   try{ LINE_FILE[p[0]]=p[1]; say(p[0],{force:true}); }catch(e){}
 }
@@ -1010,8 +1010,8 @@ function rideCount(st){
   var c=document.getElementById('gdCount');
   if(c) c.textContent=st.n+' من '+RIDE_GOAL;
 }
-/* the opening line has no clip of its own yet: bike00 says «برافو يا توتي», which would
-   contradict «اجمعي التفاح والنجوم» on the same screen, so the line is written, not spoken */
+/* the opening line has no clip of its own yet: the first praise clip is saved for the first
+   pickup, so the line is written, not spoken */
 addGd('gdRide','توتي بالعجلة','اجمعي التفاح والنجوم على الطريق','',
  function(){ return {won:false,n:0,items:[],seq:0,road:0,tw:0,next:0,started:0,praise:0,w:320,set:ridePickSet().id}; },
  function(st){
