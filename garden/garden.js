@@ -129,6 +129,8 @@ var ART={
   flower_b:'img/garden/flower_b.webp', flower_c:'img/garden/flower_c.webp', honey_pot:'img/garden/honey_pot.webp',
   pad_a:'img/garden/pad_a.webp', pad_b:'img/garden/pad_b.webp', pad_c:'img/garden/pad_c.webp', frog:'img/garden/frog.webp',
   crumb:'img/garden/crumb.webp', anthill:'img/garden/anthill.webp', ant:'img/garden/ant.webp',
+  dest_hadana:'img/ride/dest-hadana.webp', dest_kenisa:'img/ride/dest-kenisa.webp', dest_ga3ga3:'img/ride/dest-ga3ga3.webp',
+  ride_butterfly:'img/ride/ride-butterfly-1.webp', ride_car:'img/ride/ride-car-1.webp',
   path:'img/garden/path.webp', dandelion:'img/garden/dandelion.webp'
 };
 
@@ -882,6 +884,7 @@ addGd('gdDandelion','زغب الهندباء','دوسي على الزهرة ال
 var RIDE={tooti:'img/ride/ride-tooti.webp',road:'img/ride/road-strip.webp',strips:['img/ride/road-strip1.webp','img/ride/road-strip2.webp','img/ride/road-strip3.webp'],scene:'img/ride/ride-road.webp',
           apple:'img/ride/ride-apple.webp',star:'img/ride/ride-star.webp'};
 try{ window.__GD_TOOTI=TOOTI; }catch(e){}
+try{ window.__GD_SCENE=RIDE.scene; }catch(e){}
 function svAppleShape(){ return '<svg viewBox="0 0 56 58"><path d="M28 18q14-8 22 6t-8 28q-8 6-14 0t-14 0Q2 48 6 32t22-14z" fill="#E8453C"/>'+
   '<path d="M28 16q1-8 6-12" stroke="#7A4A2E" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
   '<path d="M30 14q9-6 14 0-9 5-14 0z" fill="#6FC46B"/>'+
@@ -902,6 +905,11 @@ function rideKindFor(n){
   if(n<=21) return (n%2===0?'leaf':'apple');
   return ['apple','star','flower','leaf'][n%4];
 }
+function rideDestDrawn(set){
+  if(set&&set.dest==='dest_kenisa') return svDestKenisa();
+  if(set&&set.dest==='dest_ga3ga3') return svDestGa3ga3();
+  return svDestHadana();
+}
 function rideItemHTML(o){
   var K=RIDE_KINDS[o.k]||RIDE_KINDS.apple, pic=K.img();
   return '<div class="gd-item gd-rideitem'+(o.hint?' gd-hint':'')+'" id="gdi'+o.id+'" data-act="gdAct" data-id="'+o.id+'" style="left:'+Math.round(o.x)+'px">'+
@@ -921,6 +929,58 @@ function rideSpawn(st,w,first){
     if(el) r.appendChild(el);
   }
 }
+/* one trip = one set: its own ground, its own background, its own scenery, its own arrival.
+   adding a fourth destination later is adding an object to this array, nothing else. */
+function svDestHadana(){ return '<svg viewBox="0 0 100 100"><rect x="18" y="46" width="64" height="40" rx="5" fill="#FFE9B8" stroke="#D9A94F" stroke-width="3"/>'+
+  '<path d="M12 48 L50 20 L88 48 Z" fill="#E9635B" stroke="#C24A44" stroke-width="3" stroke-linejoin="round"/>'+
+  '<rect x="43" y="62" width="15" height="24" rx="4" fill="#8FC96F"/>'+
+  '<circle cx="33" cy="58" r="5" fill="#9AD7F0" stroke="#5FA9C9" stroke-width="2"/><circle cx="67" cy="58" r="5" fill="#9AD7F0" stroke="#5FA9C9" stroke-width="2"/>'+
+  '<circle cx="50" cy="36" r="6" fill="#FFD34D" stroke="#E0A81F" stroke-width="2"/></svg>'; }
+function svDestKenisa(){ return '<svg viewBox="0 0 100 100"><rect x="24" y="44" width="52" height="42" rx="4" fill="#FFF4E0" stroke="#CBB79A" stroke-width="3"/>'+
+  '<path d="M50 18 q19 13 19 26 h-38 q0 -13 19 -26z" fill="#F2D7A8" stroke="#CBB79A" stroke-width="3"/>'+
+  '<rect x="47" y="6" width="6" height="14" rx="2" fill="#E0B84F"/><rect x="42" y="10" width="16" height="5" rx="2" fill="#E0B84F"/>'+
+  '<rect x="42" y="62" width="16" height="24" rx="8" fill="#9AD7F0" stroke="#5FA9C9" stroke-width="2"/></svg>'; }
+function svDestGa3ga3(){ return '<svg viewBox="0 0 100 100"><rect x="16" y="44" width="68" height="42" rx="5" fill="#FFEFD6" stroke="#D9A94F" stroke-width="3"/>'+
+  '<path d="M12 44 h76 l-6 -15 h-64 z" fill="#E9635B"/>'+
+  '<path d="M24 29 h11 v15 h-11z" fill="#FFF8EC"/><path d="M45 29 h11 v15 h-11z" fill="#FFF8EC"/><path d="M66 29 h11 v15 h-11z" fill="#FFF8EC"/>'+
+  '<rect x="34" y="58" width="32" height="28" rx="4" fill="#9AD7F0" stroke="#5FA9C9" stroke-width="2"/></svg>'; }
+function svRideButterfly(){ return '<svg viewBox="0 0 40 40"><ellipse cx="13" cy="15" rx="9" ry="8" fill="#FFB3D9"/><ellipse cx="27" cy="15" rx="9" ry="8" fill="#FFB3D9"/>'+
+  '<ellipse cx="15" cy="26" rx="6" ry="5" fill="#FFD1E8"/><ellipse cx="25" cy="26" rx="6" ry="5" fill="#FFD1E8"/>'+
+  '<rect x="18.6" y="10" width="2.8" height="22" rx="1.4" fill="#7A5A10"/></svg>'; }
+function svRideCar(){ return '<svg viewBox="0 0 60 40"><rect x="4" y="15" width="52" height="15" rx="6" fill="#7FB8E8"/>'+
+  '<path d="M14 15 q6 -9 16 -9 q10 0 14 9z" fill="#BFE0F5"/>'+
+  '<circle cx="16" cy="31" r="5" fill="#5A4632"/><circle cx="44" cy="31" r="5" fill="#5A4632"/></svg>'; }
+var RIDE_SETS=[
+  {id:'hadana', name:'الحضانة', arrive:'وصلنا الحضانة!',
+   bg:'img/ride/bg-hadana.webp', ground:'img/ride/road-hadana.webp', dest:'dest_hadana',
+   props:['flower_a','flower_b','dandelion','tree'], moving:'butterfly'},
+  {id:'kenisa', name:'الكنيسة', arrive:'وصلنا الكنيسة!',
+   bg:'img/ride/bg-kenisa.webp', ground:'img/ride/road-kenisa.webp', dest:'dest_kenisa',
+   props:['tree','twig','flower_c'], moving:'butterfly'},
+  {id:'ga3ga3', name:'محل چوچو', arrive:'وصلنا محل چوچو!',
+   bg:'img/ride/bg-ga3ga3.webp', ground:'img/ride/road-ga3ga3.webp', dest:'dest_ga3ga3',
+   props:['flower_a','twig','tree'], moving:'car'}
+];
+function rideSet(st){ var id=st&&st.set;
+  return RIDE_SETS.filter(function(x){ return x.id===id; })[0]||RIDE_SETS[0]; }
+/* the next trip never repeats the road before it */
+function ridePickSet(){
+  var last=''; try{ last=localStorage.getItem('tooti_ride_last')||''; }catch(e){}
+  var pool=RIDE_SETS.filter(function(x){ return x.id!==last; });
+  if(!pool.length) pool=RIDE_SETS.slice();
+  var s=pool[Math.floor(Math.random()*pool.length)];
+  try{ localStorage.setItem('tooti_ride_last',s.id); }catch(e){}
+  return s;
+}
+/* the ground picture is the destination's own; until its art exists, a distinct strip per destination */
+function rideGroundFor(set,cb){
+  var i=RIDE_SETS.indexOf(set), fb=RIDE.strips[(i<0?0:i)%RIDE.strips.length];
+  if(!set.ground) return cb(fb);
+  var im=new Image();
+  im.onload=function(){ cb(set.ground); };
+  im.onerror=function(){ cb(fb); };
+  im.src=set.ground;
+}
 var RIDE_GOAL=28;
 /* a phone set to "reduce motion" must not freeze the ride: it slows it down instead */
 var RIDE_SLOW=(function(){ try{ return (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0.45:1; }catch(e){ return 1; } })();
@@ -936,17 +996,22 @@ function rideCount(st){
   if(c) c.textContent=st.n+' من '+RIDE_GOAL;
 }
 addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم على الطريق','bike00',
- function(){ return {won:false,n:0,items:[],seq:0,road:0,tw:0,next:0,started:0,praise:0,w:320}; },
+ function(){ return {won:false,n:0,items:[],seq:0,road:0,tw:0,next:0,started:0,praise:0,w:320,set:ridePickSet().id}; },
  function(st){
    var its=''; st.items.forEach(function(o){ its+=rideItemHTML(o); });
+   var set=rideSet(st);
    return '<div class="gd-stage">'+
-     '<img class="gd-ridebg" src="'+RIDE.scene+'" alt="" draggable="false">'+
+     '<img class="gd-ridebg" src="'+(set.bg||RIDE.scene)+'" alt="" draggable="false" onerror="this.onerror=null;this.src=window.__GD_SCENE||\'\'">'+
+     '<div class="gd-far"><i class="gd-strip" id="gdFA"></i><i class="gd-strip" id="gdFB"></i></div>'+
+     '<div class="gd-dest" id="gdDest">'+artOver(set.dest, rideDestDrawn(set))+'</div>'+
      '<div class="gd-road" id="gdRoad"><i class="gd-strip" id="gdSA"></i><i class="gd-strip" id="gdSB"></i></div>'+
      '<div class="gd-rider" id="gdRider" data-act="gdAct" data-id="grab" aria-label="توتي">'+
        '<img class="gd-riderimg" src="'+RIDE.tooti+'" alt="" draggable="false" onerror="this.onerror=null;this.src=window.__GD_TOOTI||\'\'">'+
        '<i class="gd-dust" id="gdDust"></i></div>'+
      its+
+     '<div class="gd-verge"><i class="gd-strip" id="gdVA"></i><i class="gd-strip" id="gdVB"></i></div>'+
      '<div class="gd-count" id="gdCount">'+st.n+' من '+RIDE_GOAL+'</div>'+
+     '<div class="gd-desttag" id="gdDestTag">إلى '+set.name+'</div>'+
      '</div>';
  },
  function(st,id,t){
@@ -972,20 +1037,16 @@ addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم
    st.n++; try{ chirp(); }catch(e){}
    rideCount(st);
    if(RIDE_BEATS.indexOf(st.n)>=0){ st.praise++; ridePraise(st.praise); rideScenery(st); }
-   if(st.n>=RIDE_GOAL){ st.items=[];
+   if(st.n>=RIDE_GOAL){ st.items=[]; rideArrive(st);
      T(320,function(){ good(); finish(st); }); }
  },
  null
 );
 function rideScenery(st){
-  /* the road under her changes every stretch, so the ride reads as distance, not a loop */
-  st.strip=(st.strip+1)%RIDE.strips.length;
-  var sa=document.getElementById('gdSA'), sb=document.getElementById('gdSB');
-  var url='url('+RIDE.strips[st.strip]+')';
-  [sa,sb].forEach(function(el){ if(!el) return;
-    el.style.backgroundImage=url; el.style.transition='opacity .4s'; el.style.opacity='.3';
-    T(70,function(){ el.style.opacity='1'; }); });
-  st.spawnProp=1;
+  /* a small beat at every quarter: a puff of roadside things and the destination nearer */
+  for(var i=0;i<3;i++) rideAddProp(st);
+  var d=document.getElementById('gdDest');
+  if(d){ d.style.width=(16+34*(st.n/RIDE_GOAL)).toFixed(0)+'%'; d.style.opacity=(0.5+0.5*(st.n/RIDE_GOAL)).toFixed(2); }
 }
 var RIDE_PROPS=['flower_a','flower_b','flower_c','tree','dandelion','twig'];
 function ridePropHTML(k,size,bottom){
@@ -993,7 +1054,8 @@ function ridePropHTML(k,size,bottom){
 }
 function rideAddProp(st){
   var r=roomEl(); if(!r) return;
-  var k=RIDE_PROPS[Math.floor(Math.random()*RIDE_PROPS.length)];
+  var list=(rideSet(st).props&&rideSet(st).props.length)?rideSet(st).props:RIDE_PROPS;
+  var k=list[Math.floor(Math.random()*list.length)];
   var far=Math.random()<0.5;
   var size=far? (26+Math.round(Math.random()*16)) : (40+Math.round(Math.random()*26));
   var bottom=far? (47+Math.round(Math.random()*6)) : (4+Math.round(Math.random()*10));
@@ -1005,10 +1067,27 @@ function rideAddProp(st){
   r.appendChild(d);
   st.props=st.props||[]; st.props.push({el:d,x:w+30,far:far});
 }
+function rideAddMoving(st){
+  var r=roomEl(); if(!r) return;
+  var set=rideSet(st), car=set.moving==='car';
+  var w=r.getBoundingClientRect().width;
+  var d=document.createElement('div');
+  d.className='gd-move'+(car?' gd-movecar':'');
+  d.setAttribute('style','left:0;top:'+(car?(52+Math.round(Math.random()*8)):(30+Math.round(Math.random()*22)))+'%;width:'+(car?66:38)+'px');
+  d.innerHTML=car? artOver('ride_car',svRideCar()) : artOver('ride_butterfly',svRideButterfly());
+  r.appendChild(d);
+  st.moves=st.moves||[];
+  st.moves.push({el:d,x:w+20,v:car?(2.6*RIDE_SLOW):(1.7*RIDE_SLOW),t:Math.random()*6});
+}
 function rideTick(st){
   var road=document.getElementById('gdRoad'), r=roomEl();
-  if(road&&!st.stripSet){ st.stripSet=1; var u='url('+RIDE.strips[0]+')';
-    ['gdSA','gdSB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage=u; }); }
+  if(!st.layersSet){ st.layersSet=1;
+    ['gdFA','gdFB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/bg-pan.webp)'; });
+    ['gdVA','gdVB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/road-detail.webp)'; }); }
+  if(road&&!st.stripSet){ st.stripSet=1;
+    rideGroundFor(rideSet(st),function(url){
+      var u='url('+url+')';
+      ['gdSA','gdSB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage=u; }); }); }
   if(!st.started){
     st.started=1;
     st.w=r?r.getBoundingClientRect().width:320;
@@ -1023,13 +1102,28 @@ function rideTick(st){
       /* two identical tiles sliding on the compositor: no background repaint, works on every phone */
       sa.style.transform='translate3d('+(-st.road).toFixed(1)+'px,0,0)';
       sb.style.transform='translate3d('+(w-st.road).toFixed(1)+'px,0,0)';
+      var PER=720;
+      var fx=(st.road*0.22)%PER, vx=(st.road*1.18)%PER;
+      var fa=document.getElementById('gdFA'), fb=document.getElementById('gdFB');
+      if(fa&&fb){ fa.style.transform='translate3d('+(-fx).toFixed(1)+'px,0,0)'; fb.style.transform='translate3d('+(PER-fx).toFixed(1)+'px,0,0)'; }
+      var va=document.getElementById('gdVA'), vb=document.getElementById('gdVB');
+      if(va&&vb){ va.style.transform='translate3d('+(-vx).toFixed(1)+'px,0,0)'; vb.style.transform='translate3d('+(PER-vx).toFixed(1)+'px,0,0)'; }
     }
   }
   var now=(window.performance?performance.now():Date.now());
   if(!st.won&&st.items.length<2&&now>st.next){ rideSpawn(st,st.w||320,false); st.next=now+1500; }
   /* roadside things drifting past, so the eye sees distance covered */
   if(!st.won){ if(!st.nextProp) st.nextProp=now+900;
-    if(now>st.nextProp){ rideAddProp(st); st.nextProp=now+1600+Math.random()*900; } }
+    if(now>st.nextProp){ rideAddProp(st); rideAddProp(st); st.nextProp=now+520+Math.random()*340; } }
+  if(!st.won){ if(!st.nextMove) st.nextMove=now+1500;
+    if(now>st.nextMove){ rideAddMoving(st); st.nextMove=now+2600+Math.random()*1400; } }
+  if(st.moves&&st.moves.length){
+    for(var mi=st.moves.length-1;mi>=0;mi--){
+      var mv=st.moves[mi]; mv.x-=mv.v; mv.t+=0.06;
+      mv.el.style.transform='translate3d('+Math.round(mv.x)+'px,'+Math.round(Math.sin(mv.t)*9)+'px,0)';
+      if(mv.x<-70){ try{ mv.el.remove(); }catch(e){} st.moves.splice(mi,1); }
+    }
+  }
   if(st.props&&st.props.length){
     for(var pi=st.props.length-1;pi>=0;pi--){
       var pr=st.props[pi]; pr.x-=(pr.far?RIDE_SPEED*0.55:RIDE_SPEED*1.25);
@@ -1044,6 +1138,16 @@ function rideTick(st){
     if(el){ el.style.left=Math.round(o.x)+'px'; if(o.hint&&o.x<(st.w||320)*0.45) el.classList.remove('gd-hint'); }
     if(o.x<-90){ if(el) try{ el.remove(); }catch(e){} st.items.splice(i,1); }
   }
+}
+function rideArrive(st){
+  var set=rideSet(st), r=roomEl(); if(!r) return;
+  var d=document.getElementById('gdDest'); if(d){ d.style.width='52%'; d.style.opacity='1'; }
+  var box=document.createElement('div');
+  box.className='gd-arrive'; box.id='gdArrive';
+  box.innerHTML='<div class="gd-arrbox">'+artOver(set.dest, rideDestDrawn(set))+'</div>'+
+    '<div class="gd-arrtxt">'+set.arrive+'</div>';
+  r.appendChild(box);
+  T(40,function(){ box.classList.add('on'); });
 }
 byId.gdRide.tick=rideTick;
 

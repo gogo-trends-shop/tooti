@@ -128,3 +128,34 @@
 .gd-rideprop{position:absolute;left:0;transform:translateX(-50%);object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(60,40,20,.18))}
 .gd-count{position:absolute;right:10px;top:8px;z-index:8;padding:4px 14px;border-radius:15px;direction:rtl;
   background:rgba(255,255,255,.86);color:#3E6B4A;font-weight:800;font-size:15px;box-shadow:0 2px 6px rgba(60,90,70,.16)}
+
+/* destination on the horizon: grows as she rides toward it */
+.gd-dest{position:absolute;right:5%;bottom:47%;width:16%;aspect-ratio:1/1;pointer-events:none;z-index:2;
+  opacity:.5;transition:width .6s ease,opacity .6s ease;filter:drop-shadow(0 4px 6px rgba(60,40,20,.18))}
+.gd-dest .gd-stack{position:absolute;inset:0;display:block}
+.gd-dest svg{position:absolute;inset:0;width:100%;height:100%}
+.gd-desttag{position:absolute;left:10px;top:8px;z-index:12;
+  background:rgba(255,255,255,.92);color:#7A4A18;font-weight:900;font-size:14px;padding:3px 12px;border-radius:999px;
+  box-shadow:0 2px 6px rgba(90,60,20,.16)}
+/* things that pass by */
+.gd-move{position:absolute;pointer-events:none;z-index:6;aspect-ratio:1.1/1;will-change:transform}
+.gd-movecar{aspect-ratio:1.5/1}
+.gd-move .gd-stack{position:absolute;inset:0;display:block}
+.gd-move svg{position:absolute;inset:0;width:100%;height:100%}
+/* arrival */
+.gd-arrive{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.94),rgba(255,255,255,.72) 58%,rgba(255,255,255,0) 80%);
+  opacity:0;transition:opacity .45s ease;pointer-events:none}
+.gd-arrive.on{opacity:1}
+.gd-arrive .gd-arrbox{position:relative;width:62%;max-width:230px;aspect-ratio:1/1;filter:drop-shadow(0 8px 14px rgba(60,40,20,.22))}
+.gd-arrive .gd-arrbox .gd-stack{position:absolute;inset:0;display:block}
+.gd-arrive .gd-arrbox svg{position:absolute;inset:0;width:100%;height:100%}
+.gd-arrive .gd-arrtxt{margin-top:4px;font-weight:900;font-size:21px;color:#5A3A18;text-align:center;letter-spacing:.2px}
+
+/* three layers, three speeds: far scene 0.22x, road 1x, near verge 1.18x */
+.gd-far{position:absolute;inset:0;overflow:hidden;z-index:1;pointer-events:none}
+.gd-far .gd-strip{width:720px;height:100%;background-image:url(../img/ride/bg-pan.webp);
+  background-repeat:repeat-x;background-size:720px 100%}
+.gd-verge{position:absolute;left:0;right:0;top:73%;height:23%;overflow:hidden;z-index:4;pointer-events:none}
+.gd-verge .gd-strip{width:720px;height:100%;background-image:url(../img/ride/road-detail.webp);
+  background-repeat:repeat-x;background-size:720px 100%}
