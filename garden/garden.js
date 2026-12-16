@@ -129,7 +129,7 @@ var ART={
   flower_b:'img/garden/flower_b.webp', flower_c:'img/garden/flower_c.webp', honey_pot:'img/garden/honey_pot.webp',
   pad_a:'img/garden/pad_a.webp', pad_b:'img/garden/pad_b.webp', pad_c:'img/garden/pad_c.webp', frog:'img/garden/frog.webp',
   crumb:'img/garden/crumb.webp', anthill:'img/garden/anthill.webp', ant:'img/garden/ant.webp',
-  dest_hadana:'img/bike/dest-hadana.webp', dest_kenisa:'img/bike/dest-kenisa.webp', dest_ga3ga3:'',
+  dest_hadana:'img/bike/dest-hadana.webp', dest_kenisa:'img/bike/dest-kenisa.webp', dest_ga3ga3:'img/art/market.webp',
   ride_butterfly:'img/bike/ride-butterfly-1.webp', ride_butterfly2:'img/bike/ride-butterfly-2.webp',
   ride_car:'img/bike/ride-car-1.webp', ride_car2:'img/bike/ride-car-2.webp',
   ride_house1:'img/bike/ride-house-1.webp', ride_house2:'img/bike/ride-house-2.webp', ride_house3:'img/bike/ride-house-3.webp',
@@ -886,28 +886,33 @@ addGd('gdDandelion','زغب الهندباء','دوسي على الزهرة ال
    The road strip is a mirrored crop of ride-road.webp, so it tiles with no seam.
    Pictures sit on top of drawn shapes: a missing picture leaves the drawn one. */
 var RIDE={tooti:'img/ride/ride-tooti.webp',road:'img/ride/road-strip.webp',strips:['img/ride/road-strip1.webp','img/ride/road-strip2.webp','img/ride/road-strip3.webp'],scene:'img/ride/ride-road.webp',
-          apple:'img/ride/ride-apple.webp',star:'img/ride/ride-star.webp'};
+          apple:'img/ride/ride-apple.webp',star:'img/ride/ride-star.webp',
+          balloon:'img/art/balloon.webp'};
 try{ window.__GD_TOOTI=TOOTI; }catch(e){}
 try{ window.__GD_SCENE=RIDE.scene; }catch(e){}
 function svAppleShape(){ return '<svg viewBox="0 0 56 58"><path d="M28 18q14-8 22 6t-8 28q-8 6-14 0t-14 0Q2 48 6 32t22-14z" fill="#E8453C"/>'+
   '<path d="M28 16q1-8 6-12" stroke="#7A4A2E" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
   '<path d="M30 14q9-6 14 0-9 5-14 0z" fill="#6FC46B"/>'+
   '<ellipse cx="18" cy="30" rx="5" ry="7" fill="#fff" opacity=".3"/></svg>'; }
+function svBalloonShape(){ return '<svg viewBox="0 0 56 58"><path d="M28 6c10 0 17 8 17 18 0 11-9 19-17 22-8-3-17-11-17-22C11 14 18 6 28 6z" fill="#FF7EB6"/>'+
+  '<path d="M28 46l-3 5h6z" fill="#E0508A"/><path d="M28 51q-6 5 0 7" stroke="#B85C86" stroke-width="2" fill="none"/>'+
+  '<ellipse cx="21" cy="18" rx="4" ry="6" fill="#fff" opacity=".45"/></svg>'; }
 function svStarShape(){ return '<svg viewBox="0 0 56 58"><path d="M28 5l7 14 16 2-12 11 3 16-14-8-14 8 3-16L5 21l16-2z" fill="#FFC93C" stroke="#E0A81F" stroke-width="2.5" stroke-linejoin="round"/>'+
   '<circle cx="23" cy="26" r="2.3" fill="#7A5A10"/><circle cx="33" cy="26" r="2.3" fill="#7A5A10"/>'+
   '<path d="M23 33q5 4 10 0" stroke="#7A5A10" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'; }
 /* the things she picks up change as the ride goes on: apple and star first, then flowers, then leaves */
 var RIDE_KINDS={
   apple:{img:function(){ return RIDE.apple; }, draw:svAppleShape},
+  balloon:{img:function(){ return RIDE.balloon; }, draw:svBalloonShape},
   star:{img:function(){ return RIDE.star; }, draw:svStarShape},
   flower:{img:function(){ return ART.flower_a||''; }, draw:function(){ return svFlower('#FF7EB6','flower_a'); }},
   leaf:{img:function(){ return ART.leaf||''; }, draw:function(){ return svLeafDrawn('#6FC46B'); }}
 };
 function rideKindFor(n){
   if(n<=7) return (n%3===0?'star':'apple');
-  if(n<=14) return (n%3===0?'star':'flower');
-  if(n<=21) return (n%2===0?'leaf':'apple');
-  return ['apple','star','flower','leaf'][n%4];
+  if(n<=14) return (n%3===0?'star':(n%3===1?'balloon':'flower'));
+  if(n<=21) return (n%2===0?'balloon':'apple');
+  return ['apple','star','balloon','flower','leaf'][n%5];
 }
 function rideDestDrawn(set){
   if(set&&set.dest==='dest_kenisa') return svDestKenisa();
@@ -1009,6 +1014,7 @@ addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم
    return '<div class="gd-stage">'+
      '<img class="gd-ridebg" src="'+(set.bg||RIDE.scene)+'" alt="" draggable="false" onerror="this.onerror=null;this.src=window.__GD_SCENE||\'\'">'+
      '<div class="gd-far"><i class="gd-strip" id="gdFA"></i><i class="gd-strip" id="gdFB"></i></div>'+
+     ((ART.sun)?'<img class="gd-sunimg gd-ridesun" src="'+ART.sun+'" alt="" draggable="false" onerror="this.style.display=\'none\'">':'')+
      '<div class="gd-dest" id="gdDest">'+artOver(set.dest, rideDestDrawn(set))+'</div>'+
      '<div class="gd-road" id="gdRoad"><i class="gd-strip" id="gdSA"></i><i class="gd-strip" id="gdSB"></i></div>'+
      '<div class="gd-rider" id="gdRider" data-act="gdAct" data-id="grab" aria-label="توتي">'+

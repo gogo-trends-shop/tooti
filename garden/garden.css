@@ -188,3 +188,5 @@
 /* a short phone (320x568): the 400px minimum forced the stage past the bottom edge and the note
    inside it was cut. On any screen this short let the stage take exactly the space it has. */
 @media (max-height:700px){ .gd-stage{min-height:0} }
+/* the ride gets the same painted sun as the garden scenes, in the sky, behind the road */
+.gd-ridesun{left:auto;right:18px;top:12px;width:82px;height:82px;margin-left:0;z-index:2;opacity:.98}
