@@ -907,7 +907,7 @@ function rideCount(st){
   var c=document.getElementById('gdCount');
   if(c) c.textContent=st.n+' من 12';
 }
-addGd('gdRide','توتي بالعجلة','يلا نجمع كمان','bike-04',
+addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم على الطريق','bike00',
  function(){ return {won:false,n:0,items:[],seq:0,road:0,tw:0,next:0,started:0,praise:0,w:320}; },
  function(st){
    var its=''; st.items.forEach(function(o){ its+=rideItemHTML(o); });

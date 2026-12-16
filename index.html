@@ -2793,7 +2793,7 @@ try{ hwMake=hwMake2; }catch(e){}
 /* ---- 2) seven win lines, spoken + written ---- */
 try{
   WIN_LINES.length=0;
-  ['برافو!','شاطرة!','جميل أوي!','إيه الشطارة دي!','توتي الشاطرة!','كده يا توتي!','حلو أوي يا توتي!'].forEach(function(t){WIN_LINES.push(t);});
+  ['برافو!','شاطرة!','جميل أوي!','نجمة يا توتي!','جميلة!'].forEach(function(t){WIN_LINES.push(t);});
   LINE_FILE['برافو!']='win1';
   LINE_FILE['شاطرة!']='win2';
   LINE_FILE['جميل أوي!']='win3';
@@ -2812,7 +2812,7 @@ function winBanner(t){
 }
 /* ---- ten praise lines, one bag: no line twice in a row, no line back before the other nine,
    and the bag survives a page reload so the rotation continues instead of starting over ---- */
-var PRAISE=[{t:'برافو!',f:'win1'},{t:'شاطرة!',f:'win2'},{t:'جميل أوي!',f:'win3'},{t:'إيه الشطارة دي!',f:'win4'},{t:'توتي الشاطرة!',f:'win5'},{t:'كده يا توتي!',f:'win6'},{t:'حلو أوي يا توتي!',f:'win7'},{t:'جميلة!',f:'gemila'},{t:'نجمة يا توتي!',f:'win8'},{t:'كمّلي كده يا شاطرة',f:'win9'}];
+var PRAISE=[{t:'برافو!',f:'win1'},{t:'شاطرة!',f:'win2'},{t:'جميل أوي!',f:'win3'},{t:'نجمة يا توتي!',f:'win8'},{t:'جميلة!',f:'gemila'}];
 var PRAISE_KEY='tooti_praise_v1';
 function praiseLoad(){
   var st=null;
