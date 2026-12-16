@@ -704,7 +704,8 @@ const SCENE_HINT={
   memory:'اقلبي كارتين زي بعض',
   order:'رتّبي الحاجات بالترتيب من الصبح',
   find:'دوسي على كل حاجة في الأوضة',
-  hearts:'دوسي على القلوب اللي طايرة'
+  hearts:'دوسي على القلوب اللي طايرة',
+  n10:'دوسي على اللي عليه نفس الصورة'
 };
 const WIN_LINES=['برافو!','شاطرة!','جميل أوي!'];
 function placeJumper(j){
@@ -3809,7 +3810,7 @@ SCENES.n10={html:function(S){
   var b='';
   for(var i=0;i<9;i++){
     if(N10.popped.indexOf(i)>=0) continue;
-    var x=66+(i%3)*114, y=330+Math.floor(i/3)*128, col=cols[i%cols.length];
+    var x=66+(i%3)*114, y=262+Math.floor(i/3)*150, col=cols[i%cols.length];
     b+='<g class="tap" data-act="n10" data-id="'+i+'">'+
        '<ellipse cx="'+x+'" cy="'+y+'" rx="42" ry="50" fill="'+col+'"/>'+
        '<path d="M'+x+' '+(y+50)+' q7 24 -7 42" stroke="'+col+'" stroke-width="4" fill="none"/>'+
@@ -3817,10 +3818,9 @@ SCENES.n10={html:function(S){
        (N10.balls[i].has?'<image href="'+PHOTO[N10.item]+'" x="'+(x-28)+'" y="'+(y-28)+'" width="56" height="56" preserveAspectRatio="xMidYMid meet"/>':'')+
        '</g>';
   }
-  return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#EAF6FF"/>'+
+  return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="none"/>'+
     '<text class="gtitle" x="180" y="96" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">فرقعي البالون</text>'+
-    '<text x="180" y="132" text-anchor="middle" font-size="18" font-weight="800" fill="#7FA9C4">فرقعي البالون اللي عليه نفس الصورة</text>'+
-    '<g><rect x="126" y="156" width="108" height="108" rx="18" fill="#FFFFFF" stroke="#FFD1E8" stroke-width="4"/>'+cardImg(N10.item,132,162,96)+'</g>'+
+    '<g><rect x="126" y="56" width="108" height="108" rx="18" fill="#FFFFFF" stroke="#FFD1E8" stroke-width="4"/>'+cardImg(N10.item,132,62,96)+'</g>'+
     b+'</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.n10=function(t){
