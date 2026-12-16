@@ -1316,10 +1316,27 @@ SCENES.map={html:function(){
          from the label's bottom edge to the row's top edge and lift by exactly the shortfall,
          so 780, 675, 640 and 568 all pass without hard-coded percentages. */
       if(os&&osl&&row){
-        const GAP=10;
-        const lr=osl.getBoundingClientRect(), rr=row.getBoundingClientRect();
-        const need=Math.ceil((lr.bottom+GAP)-rr.top);
-        if(need>0){ os.style.marginTop=(-need)+'px'; osl.style.marginTop=(-need)+'px'; }
+        const GAP=10, EDGE=8;
+        const plabs=[].slice.call(document.querySelectorAll('.plabel'));
+        const bubs=[].slice.call(document.querySelectorAll('.place .bubble')).concat([].slice.call(document.querySelectorAll('.charimg')));
+        const hit=function(a,b,pad){ return !(a.right+pad<b.left||a.left-pad>b.right||a.bottom+pad<b.top||a.top-pad>b.bottom); };
+        const clash=function(r,pad){ return plabs.concat(bubs).some(function(o){ return hit(r,o.getBoundingClientRect(),pad); }); };
+        const cands=[];
+        for(const k of [1,0.92,0.84,0.76]) for(const dx of [0,18,36,54,72,-18,-36]) cands.push([k,dx]);
+        for(let ci=0;ci<cands.length;ci++){
+          const k=cands[ci][0], dx=cands[ci][1];
+          os.style.transform='translate(-50%,-50%) scale('+k+')';
+          osl.style.transform='translateX(-50%) scale('+k+')';
+          os.style.marginLeft=dx+'px'; osl.style.marginLeft=dx+'px';
+          os.style.marginTop='0px'; osl.style.marginTop='0px';
+          const rt0=row.getBoundingClientRect().top;
+          const need=Math.ceil((osl.getBoundingClientRect().bottom+GAP)-rt0);
+          if(need>0){ os.style.marginTop=(-need)+'px'; osl.style.marginTop=(-need)+'px'; }
+          const r=os.getBoundingClientRect(), lr=osl.getBoundingClientRect();
+          const gapOk=(row.getBoundingClientRect().top-lr.bottom)>=GAP-1;
+          const edgeOk=r.left>=EDGE&&r.right<=window.innerWidth-EDGE&&r.top>=EDGE&&lr.left>=0&&lr.right<=window.innerWidth;
+          if(gapOk&&edgeOk&&!clash(r,6)&&!clash(lr,2)) break;
+        }
       }
       labels.forEach(function(l,i){
         const r=l.getBoundingClientRect();
