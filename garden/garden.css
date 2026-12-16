@@ -108,16 +108,23 @@
 
 /* ---------- توتي بالعجلة على طريق مبهج ---------- */
 .gd-ridebg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;z-index:0}
-.gd-road{position:absolute;left:0;right:0;top:55.3%;height:19.8%;z-index:3;
-  background-color:#C79A63;background-image:url(../img/ride/road-strip.webp);background-repeat:repeat-x;background-size:auto 100%;
-  box-shadow:inset 0 7px 10px rgba(120,80,40,.14)}
+.gd-road{position:absolute;left:0;right:0;top:55.3%;height:19.8%;z-index:3;overflow:hidden;
+  background-color:#C79A63;box-shadow:inset 0 7px 10px rgba(120,80,40,.14)}
+.gd-strip{position:absolute;left:0;top:0;width:100%;height:100%;background-image:url(../img/ride/road-strip1.webp);
+  background-repeat:repeat-x;background-size:auto 100%;will-change:transform;backface-visibility:hidden}
+.gd-dust{position:absolute;left:6%;bottom:6%;width:34%;height:16%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at 30% 60%,rgba(214,180,130,.85),rgba(214,180,130,0) 70%);
+  animation:gdDust 1.1s ease-out infinite}
+@keyframes gdDust{0%{opacity:0;transform:translate(0,0) scale(.5)}35%{opacity:.85}100%{opacity:0;transform:translate(-26px,-6px) scale(1.5)}}
 .gd-rider{position:absolute;left:3%;bottom:25.5%;width:134px;height:134px;z-index:6;cursor:pointer;touch-action:none}
-.gd-rider img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 9px rgba(60,40,20,.28));
-  animation:gdRideBob .92s ease-in-out infinite}
+.gd-riderimg{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 9px rgba(60,40,20,.28));
+  animation:gdRideBob .62s ease-in-out infinite}
 @keyframes gdRideBob{50%{transform:translateY(-4px) rotate(-1.2deg)}}
 .gd-rideitem{width:66px;height:66px;bottom:35%;z-index:5;cursor:pointer}
 .gd-rideitem::after{content:"";position:absolute;inset:-18px}
 .gd-rideitem>svg{display:block;width:100%;height:100%;filter:drop-shadow(0 5px 7px rgba(60,40,20,.22))}
 .gd-pic{position:absolute;inset:0;background-position:50% 50%;background-repeat:no-repeat;background-size:contain;pointer-events:none}
+.gd-ridepropwrap{position:absolute;bottom:0;top:0;width:0;pointer-events:none}
+.gd-rideprop{position:absolute;left:0;transform:translateX(-50%);object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(60,40,20,.18))}
 .gd-count{position:absolute;right:10px;top:8px;z-index:8;padding:4px 14px;border-radius:15px;direction:rtl;
   background:rgba(255,255,255,.86);color:#3E6B4A;font-weight:800;font-size:15px;box-shadow:0 2px 6px rgba(60,90,70,.16)}

@@ -879,7 +879,7 @@ addGd('gdDandelion','زغب الهندباء','دوسي على الزهرة ال
 /* ---------- 14: توتي بالعجلة على طريق مبهج ----------
    The road strip is a mirrored crop of ride-road.webp, so it tiles with no seam.
    Pictures sit on top of drawn shapes: a missing picture leaves the drawn one. */
-var RIDE={tooti:'img/ride/ride-tooti.webp',road:'img/ride/road-strip.webp',scene:'img/ride/ride-road.webp',
+var RIDE={tooti:'img/ride/ride-tooti.webp',road:'img/ride/road-strip.webp',strips:['img/ride/road-strip1.webp','img/ride/road-strip2.webp','img/ride/road-strip3.webp'],scene:'img/ride/ride-road.webp',
           apple:'img/ride/ride-apple.webp',star:'img/ride/ride-star.webp'};
 try{ window.__GD_TOOTI=TOOTI; }catch(e){}
 function svAppleShape(){ return '<svg viewBox="0 0 56 58"><path d="M28 18q14-8 22 6t-8 28q-8 6-14 0t-14 0Q2 48 6 32t22-14z" fill="#E8453C"/>'+
@@ -889,14 +889,28 @@ function svAppleShape(){ return '<svg viewBox="0 0 56 58"><path d="M28 18q14-8 2
 function svStarShape(){ return '<svg viewBox="0 0 56 58"><path d="M28 5l7 14 16 2-12 11 3 16-14-8-14 8 3-16L5 21l16-2z" fill="#FFC93C" stroke="#E0A81F" stroke-width="2.5" stroke-linejoin="round"/>'+
   '<circle cx="23" cy="26" r="2.3" fill="#7A5A10"/><circle cx="33" cy="26" r="2.3" fill="#7A5A10"/>'+
   '<path d="M23 33q5 4 10 0" stroke="#7A5A10" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'; }
+/* the things she picks up change as the ride goes on: apple and star first, then flowers, then leaves */
+var RIDE_KINDS={
+  apple:{img:function(){ return RIDE.apple; }, draw:svAppleShape},
+  star:{img:function(){ return RIDE.star; }, draw:svStarShape},
+  flower:{img:function(){ return ART.flower_a||''; }, draw:function(){ return svFlower('#FF7EB6','flower_a'); }},
+  leaf:{img:function(){ return ART.leaf||''; }, draw:function(){ return svLeafDrawn('#6FC46B'); }}
+};
+function rideKindFor(n){
+  if(n<=7) return (n%3===0?'star':'apple');
+  if(n<=14) return (n%3===0?'star':'flower');
+  if(n<=21) return (n%2===0?'leaf':'apple');
+  return ['apple','star','flower','leaf'][n%4];
+}
 function rideItemHTML(o){
+  var K=RIDE_KINDS[o.k]||RIDE_KINDS.apple, pic=K.img();
   return '<div class="gd-item gd-rideitem'+(o.hint?' gd-hint':'')+'" id="gdi'+o.id+'" data-act="gdAct" data-id="'+o.id+'" style="left:'+Math.round(o.x)+'px">'+
-    (o.k==='star'?svStarShape():svAppleShape())+
-    '<i class="gd-pic" style="background-image:url('+(o.k==='star'?RIDE.star:RIDE.apple)+')"></i></div>';
+    K.draw()+
+    (pic?'<i class="gd-pic" style="background-image:url('+pic+')"></i>':'')+'</div>';
 }
 function rideSpawn(st,w,first){
   st.seq++;
-  var o={id:'r'+st.seq,k:(st.seq%3===0?'star':'apple'),x:w+20,hint:!!first};
+  var o={id:'r'+st.seq,k:rideKindFor(st.n+st.items.length+1),x:w+20,hint:!!first};
   if(first) o.x=Math.round(w*0.72);
   st.items.push(o);
   var r=roomEl();
@@ -907,6 +921,11 @@ function rideSpawn(st,w,first){
     if(el) r.appendChild(el);
   }
 }
+var RIDE_GOAL=28;
+/* a phone set to "reduce motion" must not freeze the ride: it slows it down instead */
+var RIDE_SLOW=(function(){ try{ return (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0.45:1; }catch(e){ return 1; } })();
+var RIDE_SPEED=1.9*RIDE_SLOW;
+var RIDE_BEATS=[7,14,21];
 function ridePraise(k){
   var L=[['إيه الشطارة دي؟','bike-01'],['كملي كده يا حبيبتي','bike-02'],['جمعت حاجات حلوة','bike-03']];
   var p=L[(k-1)%L.length]; if(!p) return;
@@ -914,7 +933,7 @@ function ridePraise(k){
 }
 function rideCount(st){
   var c=document.getElementById('gdCount');
-  if(c) c.textContent=st.n+' من 12';
+  if(c) c.textContent=st.n+' من '+RIDE_GOAL;
 }
 addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم على الطريق','bike00',
  function(){ return {won:false,n:0,items:[],seq:0,road:0,tw:0,next:0,started:0,praise:0,w:320}; },
@@ -922,11 +941,12 @@ addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم
    var its=''; st.items.forEach(function(o){ its+=rideItemHTML(o); });
    return '<div class="gd-stage">'+
      '<img class="gd-ridebg" src="'+RIDE.scene+'" alt="" draggable="false">'+
-     '<div class="gd-road" id="gdRoad"></div>'+
+     '<div class="gd-road" id="gdRoad"><i class="gd-strip" id="gdSA"></i><i class="gd-strip" id="gdSB"></i></div>'+
      '<div class="gd-rider" id="gdRider" data-act="gdAct" data-id="grab" aria-label="توتي">'+
-       '<img src="'+RIDE.tooti+'" alt="" draggable="false" onerror="this.onerror=null;this.src=window.__GD_TOOTI||\'\'"></div>'+
+       '<img class="gd-riderimg" src="'+RIDE.tooti+'" alt="" draggable="false" onerror="this.onerror=null;this.src=window.__GD_TOOTI||\'\'">'+
+       '<i class="gd-dust" id="gdDust"></i></div>'+
      its+
-     '<div class="gd-count" id="gdCount">'+st.n+' من 12</div>'+
+     '<div class="gd-count" id="gdCount">'+st.n+' من '+RIDE_GOAL+'</div>'+
      '</div>';
  },
  function(st,id,t){
@@ -951,29 +971,75 @@ addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم
      (function(e){ setTimeout(function(){ try{ e.remove(); }catch(x){} },420); })(el); }
    st.n++; try{ chirp(); }catch(e){}
    rideCount(st);
-   if(st.n===3||st.n===6||st.n===9){ st.praise++; ridePraise(st.praise); }
-   if(st.n>=12){ st.items=[];
+   if(RIDE_BEATS.indexOf(st.n)>=0){ st.praise++; ridePraise(st.praise); rideScenery(st); }
+   if(st.n>=RIDE_GOAL){ st.items=[];
      T(320,function(){ good(); finish(st); }); }
  },
  null
 );
+function rideScenery(st){
+  /* the road under her changes every stretch, so the ride reads as distance, not a loop */
+  st.strip=(st.strip+1)%RIDE.strips.length;
+  var sa=document.getElementById('gdSA'), sb=document.getElementById('gdSB');
+  var url='url('+RIDE.strips[st.strip]+')';
+  [sa,sb].forEach(function(el){ if(!el) return;
+    el.style.backgroundImage=url; el.style.transition='opacity .4s'; el.style.opacity='.3';
+    T(70,function(){ el.style.opacity='1'; }); });
+  st.spawnProp=1;
+}
+var RIDE_PROPS=['flower_a','flower_b','flower_c','tree','dandelion','twig'];
+function ridePropHTML(k,size,bottom){
+  return '<img class="gd-rideprop" src="img/garden/'+k+'.webp" alt="" draggable="false" style="width:'+size+'px;height:'+size+'px;bottom:'+bottom+'%">';
+}
+function rideAddProp(st){
+  var r=roomEl(); if(!r) return;
+  var k=RIDE_PROPS[Math.floor(Math.random()*RIDE_PROPS.length)];
+  var far=Math.random()<0.5;
+  var size=far? (26+Math.round(Math.random()*16)) : (40+Math.round(Math.random()*26));
+  var bottom=far? (47+Math.round(Math.random()*6)) : (4+Math.round(Math.random()*10));
+  var w=r.getBoundingClientRect().width;
+  var d=document.createElement('div');
+  d.className='gd-ridepropwrap';
+  d.setAttribute('style','left:'+(w+30)+'px;z-index:4');
+  d.innerHTML=ridePropHTML(k,size,bottom);
+  r.appendChild(d);
+  st.props=st.props||[]; st.props.push({el:d,x:w+30,far:far});
+}
 function rideTick(st){
   var road=document.getElementById('gdRoad'), r=roomEl();
+  if(road&&!st.stripSet){ st.stripSet=1; var u='url('+RIDE.strips[0]+')';
+    ['gdSA','gdSB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage=u; }); }
   if(!st.started){
     st.started=1;
     st.w=r?r.getBoundingClientRect().width:320;
     rideSpawn(st,st.w,true); st.next=(window.performance?performance.now():Date.now())+2400;
   }
   if(road){
-    if(!st.tw) st.tw=road.offsetHeight*17.975;
-    st.road=(st.road+1.7)%st.tw;
-    road.style.backgroundPositionX=(-st.road).toFixed(1)+'px';
+    var sa=document.getElementById('gdSA'), sb=document.getElementById('gdSB');
+    if(sa&&sb){
+      if(!st.tw) st.tw=road.getBoundingClientRect().width;
+      var w=st.tw;
+      st.road=(st.road+RIDE_SPEED)%w;
+      /* two identical tiles sliding on the compositor: no background repaint, works on every phone */
+      sa.style.transform='translate3d('+(-st.road).toFixed(1)+'px,0,0)';
+      sb.style.transform='translate3d('+(w-st.road).toFixed(1)+'px,0,0)';
+    }
   }
   var now=(window.performance?performance.now():Date.now());
   if(!st.won&&st.items.length<2&&now>st.next){ rideSpawn(st,st.w||320,false); st.next=now+1500; }
+  /* roadside things drifting past, so the eye sees distance covered */
+  if(!st.won){ if(!st.nextProp) st.nextProp=now+900;
+    if(now>st.nextProp){ rideAddProp(st); st.nextProp=now+1600+Math.random()*900; } }
+  if(st.props&&st.props.length){
+    for(var pi=st.props.length-1;pi>=0;pi--){
+      var pr=st.props[pi]; pr.x-=(pr.far?RIDE_SPEED*0.55:RIDE_SPEED*1.25);
+      pr.el.style.left=Math.round(pr.x)+'px';
+      if(pr.x<-90){ try{ pr.el.remove(); }catch(e){} st.props.splice(pi,1); }
+    }
+  }
   for(var i=st.items.length-1;i>=0;i--){
     var o=st.items[i];
-    o.x-=1.3;
+    o.x-=1.3*RIDE_SLOW;
     var el=document.getElementById('gdi'+o.id);
     if(el){ el.style.left=Math.round(o.x)+'px'; if(o.hint&&o.x<(st.w||320)*0.45) el.classList.remove('gd-hint'); }
     if(o.x<-90){ if(el) try{ el.remove(); }catch(e){} st.items.splice(i,1); }
