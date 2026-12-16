@@ -420,19 +420,22 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
     var eb=document.getElementById('bootErr'); if(eb) eb.textContent=msg||realErr||'error';
     var bb=document.getElementById('bootRetry'); if(bb) bb.onclick=function(){ location.reload(); };
   }
+  /* ONLY this game's own caches. The same origin hosts the shop cashier, whose service worker and
+     cache (gogo-*) keep the till working offline: touching them is not ours to do. */
   function heal(){
     if(healed){ card(); return; }
     healed=true;
     var go=function(){ location.replace(location.pathname+'?fresh='+Date.now()); };
     try{
-      var jobs=[];
-      if(window.caches&&caches.keys) jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }));
-      if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }));
-      if(!jobs.length){ go(); return; }
-      Promise.all(jobs).then(go).catch(go);
+      if(window.caches&&caches.keys){
+        caches.keys().then(function(ks){
+          return Promise.all(ks.filter(function(k){ return k.indexOf('tooti-')===0; }).map(function(k){ return caches.delete(k); }));
+        }).then(go).catch(go);
+      } else { go(); }
       setTimeout(go,1800);
     }catch(e){ go(); }
   }
+  window.__tootiHeal=heal;
   var again=document.getElementById('bootAgain');
   if(again) again.onclick=function(){ location.reload(); };
   var iv=setInterval(function(){
@@ -1323,10 +1326,23 @@ SCENES.map={html:function(){
           if(!el) return true;
           return el===os || os.contains(el);
         };
-        let d=0;
-        for(d=0;d<=180;d+=6){
+        let d=0, found=false;
+        for(d=0;d<=120;d+=6){
           os.style.marginTop=(-d)+'px'; if(osl) osl.style.marginTop=(-d)+'px';
-          if(clear()) break;
+          if(clear()){ found=true; break; }
+        }
+        if(!found){
+          /* lifting alone did not clear it: slide sideways as well, keeping the card on screen */
+          const startLeft=os.getBoundingClientRect().left;
+          for(let dx=8;dx<=56&&!found;dx+=8){
+            for(const sgn of [-1,1]){
+              os.style.marginLeft=(sgn*dx)+'px'; if(osl) osl.style.marginLeft=(sgn*dx)+'px';
+              const r=os.getBoundingClientRect();
+              if(r.left<8||r.right>window.innerWidth-8){ continue; }
+              if(clear()){ found=true; break; }
+            }
+          }
+          if(!found){ os.style.marginLeft='0px'; if(osl) osl.style.marginLeft='0px'; }
         }
         if(osl){ const or=os.getBoundingClientRect(); let over=or.bottom-(rowTop-8);
           const lr=osl.getBoundingClientRect(); over=Math.max(over, lr.bottom-(rowTop-8));
