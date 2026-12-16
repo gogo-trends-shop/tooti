@@ -41,9 +41,10 @@ svg.scene{width:100%;height:100%;display:block}
 
 @media (prefers-reduced-motion:reduce){.hudlogo svg{animation:none}}
 /* short screens: the scene design is cropped from the top, so its own title would slide under the logo */
-/* short screens crop the top of the scene, so the title is nudged down — but only far enough to clear
-   the crop: at 48px and even 26px it landed on the scene's own subtitle line. */
-@media (max-height:720px){.scene text.gtitle{transform:translateY(10px)}}
+/* short screens crop the top of the scene, so the title is nudged down to clear the app logo. A scene
+   that also prints a subtitle right under its title cannot take the full nudge, so those titles carry
+   gsub and only move far enough to clear the crop (48px put them on their own subtitle). */
+@media (max-height:720px){.scene text.gtitle{transform:translateY(48px)}.scene text.gtitle.gsub{transform:translateY(10px)}}
 #stars{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.86);padding:6px 12px;border-radius:99px;
   box-shadow:0 2px 8px rgba(0,0,0,.10);font-size:18px;font-weight:900;color:#C77E00;flex:0 0 auto}
 #stars .s{font-size:20px}
@@ -3815,7 +3816,7 @@ SCENES.n12={html:function(S){
   });
   var last=N12.pts[N12.pts.length-1];
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#EAF6FF"/>'+
-    '<text class="gtitle" x="180" y="104" text-anchor="middle" font-size="25" font-weight="900" fill="#2B7BB0">ودّي توتي للحضانة</text><text x="180" y="146" text-anchor="middle" font-size="18" font-weight="800" fill="#7FA9C4">اسحبي توتي على الطريق</text>'+
+    '<text class="gtitle gsub" x="180" y="148" text-anchor="middle" font-size="25" font-weight="900" fill="#2B7BB0">ودّي توتي للحضانة</text><text x="180" y="184" text-anchor="middle" font-size="18" font-weight="800" fill="#7FA9C4">اسحبي توتي على الطريق</text>'+
     '<path d="'+d+'" stroke="#F7E3B8" stroke-width="22" fill="none" stroke-linecap="round" opacity=".9"/>'+
     '<path d="'+d+'" stroke="#FFFDF6" stroke-width="6" fill="none" stroke-dasharray="12 14" stroke-linecap="round"/>'+dots+
     '<g transform="translate('+last[0]+','+(last[1]-30)+')"><rect x="-34" y="-30" width="68" height="58" rx="10" fill="#FFD9A8" stroke="#C97B3C" stroke-width="3"/><path d="M-34 -6h68" stroke="#C97B3C" stroke-width="3"/><path d="M-20 0h40v24h-40z" fill="#FFB3D2"/></g>'+
@@ -3876,7 +3877,7 @@ SCENES.n11={html:function(S){
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#FFF3F8"/>'+
     /* this scene's title sat high enough to land under the app logo on a short screen; it now starts
        where the other scenes start theirs */
-    '<text class="gtitle" x="180" y="140" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">ساعدي توتي تلبس</text>'+
+    '<text class="gtitle gsub" x="180" y="148" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">ساعدي توتي تلبس</text>'+
     '<text x="180" y="184" text-anchor="middle" font-size="18" font-weight="800" fill="#C79BAF">اسحبي الهدوم على توتي</text>'+
     '<g data-drop="tooti"><rect x="96" y="180" width="168" height="380" rx="26" fill="#FFFFFF" opacity=".55"/>'+
     '<image href="'+IMG.tooti+'" x="110" y="196" width="140" height="300" preserveAspectRatio="xMidYMid meet"/></g>'+
@@ -5787,7 +5788,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w63';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w64';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
