@@ -1359,6 +1359,15 @@ SCENES.map={html:function(){
             const nh=Math.max(64, Math.round(cr.height-(8-cr.top)));
             chEl.style.height=nh+'px';
           }
+          /* and she must not stand on a place name: shrink, then step left until clear */
+          const labelRects=function(){ return [].slice.call(document.querySelectorAll('.plabel')).map(function(l){ return l.getBoundingClientRect(); }); };
+          for(let it=0; it<14; it++){
+            const r2=chEl.getBoundingClientRect();
+            const bad=labelRects().some(function(b){ return !(r2.right<b.left||r2.left>b.right||r2.bottom<b.top||r2.top>b.bottom); });
+            if(!bad) break;
+            if(r2.height>62){ chEl.style.height=Math.round(r2.height-8)+'px'; }
+            else { const cl=parseFloat(wrap.style.left||'8')-6; wrap.style.left=cl+'px'; }
+          }
         }
         const charR=chEl?chEl.getBoundingClientRect().right:8;
         const hitAny=function(a,list){ return list.some(function(o){ return !(a.right<o.left||a.left>o.right||a.bottom<o.top||a.top>o.bottom); }); };
