@@ -882,6 +882,8 @@ function addStar(id){ if(ST.done.indexOf(id)<0){ ST.done.push(id); ST.stars++; s
 /* ---------- state / nav ---------- */
 const S={played:{},place:null,scene:'map',done:{},taps:0};
 function go(name,arg){ melodyStop(); musicStop();
+  /* the praise banner belongs to the game that was just won: it must never cover the next card */
+  try{ var wb=document.getElementById('winb'); if(wb) wb.remove(); }catch(e){}
   try{ danceStop(); }catch(e){}
   try{ if(S.scene==='song'&&name!=='song'&&typeof sngStop==='function') sngStop(); }catch(e){}
   try{ if(typeof singStop==='function') singStop(); }catch(e){}
@@ -2787,8 +2789,8 @@ function winBanner(t){
   var old=document.getElementById('winb'); if(old) old.remove();
   var d=document.createElement('div'); d.id='winb'; d.className='winb'; d.textContent=t;
   document.body.appendChild(d);
-  setTimeout(function(){ if(d) d.classList.add('out'); },3000);
-  setTimeout(function(){ try{ d.remove(); }catch(e){} },3800);
+  setTimeout(function(){ if(d) d.classList.add('out'); },1200);
+  setTimeout(function(){ try{ d.remove(); }catch(e){} },1600);
 }
 /* ---- ten praise lines, one bag: no line twice in a row, no line back before the other nine,
    and the bag survives a page reload so the rotation continues instead of starting over ---- */
