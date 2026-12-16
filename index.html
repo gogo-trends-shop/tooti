@@ -386,7 +386,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   </button>
   <div id="flash"></div>
   <div id="dbg"></div>
-  <div id="verTag" style="position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w30</div>
+  <div id="verTag" style="position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w32</div>
   <div id="audioDiag" style="position:fixed;left:6px;bottom:18px;z-index:9;font:700 10px system-ui,sans-serif;color:#7A3B00;background:rgba(255,255,255,.72);border-radius:6px;padding:2px 5px;max-width:calc(100% - 12px);pointer-events:none;line-height:1.35;display:none"></div>
 <script>/* a slow phone must never be punished for being slow: while the page loads we show a calm
    "getting the game ready" screen with a real progress count. The error card is reserved for real
@@ -493,7 +493,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
       });
       var ctxs=(window.__ACS||[]).map(function(x){ try{ return x.state; }catch(e){ return '?'; } });
       var ctx=ctxs.length?ctxs.join('/'):'none';
-      el.textContent='w30 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
+      el.textContent='w32 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
       el.style.display='block';
     }catch(e){}
   },400);
@@ -602,7 +602,7 @@ function __warm(){
   for(let i=1;i<=9;i++) L.push('win'+i);
   L.forEach(function(f){ try{ __prepAudio(AUDIO_DIR+f+'.mp3',0); }catch(e){} });
   try{ __prepAudio('music/1-map.mp3',0); }catch(e){}
-  try{ __prepAudio('audio/owner-line.mp3',0); __prepAudio('audio/tooti-thanks.mp3',0); }catch(e){}
+  try{ __prepAudio('audio/owner-card-both.mp3',0); }catch(e){}
 }
 try{
   if(document.readyState==='complete') setTimeout(__warm,0);
@@ -619,8 +619,39 @@ function voiceBegin(){ voiceOn=true; try{clearTimeout(voiceT);}catch(e){} voiceT
 function voiceEnd(){ voiceOn=false; try{clearTimeout(voiceT);}catch(e){} musicDuck(); }
 /* the owner card owns the sound while it is open: everything else stops and nothing new starts */
 let AUDIO_LOCK=false, __wasMusic=false, __wasVoice=false, __acWasRunning=false, __audioWatch=null;
+let __mutedList=[];
+function __allAudioEls(){
+  const out=[];
+  try{ (window.__AUDIOS||[]).forEach(function(a){ if(a&&out.indexOf(a)<0) out.push(a); }); }catch(e){}
+  try{ Object.keys(__POOL||{}).forEach(function(k){ const a=__POOL[k]; if(a&&out.indexOf(a)<0) out.push(a); }); }catch(e){}
+  try{ if(mEl&&out.indexOf(mEl)<0) out.push(mEl); }catch(e){}
+  try{ if(vA&&out.indexOf(vA)<0) out.push(vA); }catch(e){}
+  try{ if(clapEl&&out.indexOf(clapEl)<0) out.push(clapEl); }catch(e){}
+  try{ document.querySelectorAll('audio,video').forEach(function(a){ if(out.indexOf(a)<0) out.push(a); }); }catch(e){}
+  return out;
+}
+function __cardEl(){ try{ return __POOL['audio/owner-card-both.mp3']||null; }catch(e){ return null; } }
+function __muteAll(){
+  const card=__cardEl();
+  __allAudioEls().forEach(function(a){
+    try{
+      if(a===card) return;
+      if(!a.__origV){ a.__origV={v:a.volume,m:a.muted}; }
+      a.muted=true; a.volume=0; try{ a.pause(); }catch(e){}
+      if(__mutedList.indexOf(a)<0) __mutedList.push(a);
+    }catch(e){}
+  });
+  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+}
+function __unmuteAll(){
+  __mutedList.forEach(function(a){
+    try{ if(a.__origV){ a.muted=a.__origV.m; a.volume=a.__origV.v; a.__origV=null; } else { a.muted=false; a.volume=1; } }catch(e){}
+  });
+  __mutedList=[];
+}
 function stopAllGameAudio(){
   AUDIO_LOCK=true;
+  __muteAll();
   try{ __wasMusic=!!(mEl&&!mEl.paused); }catch(e){ __wasMusic=false; }
   try{ __wasVoice=!!(vA&&!vA.paused); }catch(e){ __wasVoice=false; }
   try{ Object.keys(__POOL||{}).forEach(function(k){ var a=__POOL[k]; if(a){ try{ a.pause(); a.currentTime=0; }catch(e){} } }); }catch(e){}
@@ -629,22 +660,30 @@ function stopAllGameAudio(){
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
   try{ clearTimeout(voiceT); clearTimeout(vTimer); }catch(e){}
   try{ sayUntil=0; duck=false; musicDuck(); }catch(e){}
-  try{ if(AC){ const old=AC; AC=null; if(old.close) old.close().catch(function(){}); } }catch(e){}
+  try{ if(AC){ const old=AC; try{ if(old.suspend) old.suspend(); }catch(e2){} AC=null; try{ if(old.close) old.close().catch(function(){}); }catch(e2){} } }catch(e){}
   try{
     if(__audioWatch) clearInterval(__audioWatch);
     __audioWatch=setInterval(function(){
       if(!AUDIO_LOCK){ clearInterval(__audioWatch); __audioWatch=null; return; }
-      try{ if(mEl&&!mEl.paused) mEl.pause(); }catch(e){}
-      try{ if(vA&&!vA.paused) vA.pause(); }catch(e){}
-      try{ if(clapEl&&!clapEl.paused) clapEl.pause(); }catch(e){}
-      try{ Object.keys(__POOL||{}).forEach(function(k){ const a=__POOL[k];
-        if(a&&!a.paused&&k.indexOf('owner-line')<0&&k.indexOf('tooti-thanks')<0){ try{ a.pause(); a.currentTime=0; }catch(e){} } }); }catch(e){}
-    },250);
+      /* mute, do not just pause: anything that starts again stays silent */
+      __allAudioEls().forEach(function(a){
+        try{
+          const card=a===__cardEl();
+          if(card){ if(a.muted){ a.muted=false; } if(a.volume<1){ a.volume=1; } return; }
+          if(!a.__origV){ a.__origV={v:a.volume,m:a.muted}; }
+          if(!a.paused) { try{ a.pause(); }catch(e){} }
+          a.muted=true; a.volume=0;
+        }catch(e){}
+      });
+      try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+      try{ (window.__ACS||[]).forEach(function(x){ if(x&&x.state==='running'){ x.suspend(); } }); }catch(e){}
+    },100);
   }catch(e){}
 }
 function releaseGameAudio(){
   AUDIO_LOCK=false;
   try{ if(__audioWatch){ clearInterval(__audioWatch); __audioWatch=null; } }catch(e){}
+  try{ __unmuteAll(); }catch(e){}
   /* never restart a sentence that was cut; only the map music comes back if it was playing */
   try{ if(__wasMusic&&mEl){ mEl.play().catch(function(){}); } }catch(e){}
 }
@@ -1836,17 +1875,10 @@ ACTS.osamaTap=function(){
     '<div class="osreply" id="osLine2" data-act="osamaThanks"><img class="osto" src="'+IMG.tooti+'" alt="" draggable="false"><span>'+line2+stars2+'</span></div>'+
     '</div>';
   document.querySelector('.map').appendChild(d);
-  /* the two lines play back to back: the answer is spoken the moment the first one ends */
-  const playThanks=function(){
-    try{
-      const a=__POOL['audio/tooti-thanks.mp3']||__prepAudio('audio/tooti-thanks.mp3',0);
-      try{ a.pause(); a.currentTime=0; }catch(e){}
-      const p=a.play(); if(p&&p.catch) p.catch(function(){});
-    }catch(e){}
-  };
-  const showReply=function(){ const r=document.getElementById('osLine2'); if(r) r.classList.add('on'); playThanks(); };
-  try{ __prepAudio('audio/owner-line.mp3',0); __prepAudio('audio/tooti-thanks.mp3',0); }catch(e){}
-  speakOwner(line1,'audio/owner-line.mp3',showReply);
+  /* one recording holds both sentences: there can be no gap and nothing to wait for */
+  const showReply=function(){ const r=document.getElementById('osLine2'); if(r) r.classList.add('on'); };
+  try{ __prepAudio('audio/owner-card-both.mp3',0); }catch(e){}
+  speakOwner(line1,'audio/owner-card-both.mp3',showReply);
 };
 function osCelebrate(){
   const p=document.getElementById('osPanel'); if(!p) return;
