@@ -956,13 +956,13 @@ function svRideCar(){ return '<svg viewBox="0 0 60 40"><rect x="4" y="15" width=
   '<circle cx="16" cy="31" r="5" fill="#5A4632"/><circle cx="44" cy="31" r="5" fill="#5A4632"/></svg>'; }
 var RIDE_SETS=[
   {id:'hadana', name:'الحضانة', arrive:'وصلنا الحضانة!',
-   bg:'img/ride/bg-hadana.webp', ground:'img/ride/road-hadana.webp', dest:'dest_hadana',
+   bg:'img/bike/bg-hadana.webp', ground:'img/bike/road-hadana.webp', dest:'dest_hadana',
    props:['flower_a','flower_b','dandelion','tree'], moving:'butterfly'},
   {id:'kenisa', name:'الكنيسة', arrive:'وصلنا الكنيسة!',
-   bg:'img/ride/bg-kenisa.webp', ground:'img/ride/road-kenisa.webp', dest:'dest_kenisa',
+   bg:'img/bike/bg-kenisa.webp', ground:'img/bike/road-kenisa.webp', dest:'dest_kenisa',
    props:['tree','twig','flower_c'], moving:'butterfly'},
   {id:'ga3ga3', name:'محل چوچو', arrive:'وصلنا محل چوچو!',
-   bg:'img/ride/bg-ga3ga3.webp', ground:'img/ride/road-ga3ga3.webp', dest:'dest_ga3ga3',
+   bg:'img/bike/bg-ga3ga3.webp', ground:'img/bike/road-ga3ga3.webp', dest:'dest_ga3ga3',
    props:['flower_a','twig','tree'], moving:'car'}
 ];
 function rideSet(st){ var id=st&&st.set;
@@ -1150,13 +1150,26 @@ function rideAddHouse(st){
 function rideTick(st){
   var road=document.getElementById('gdRoad'), r=roomEl();
   if(!st.layersSet){ st.layersSet=1;
+    var farEl=document.querySelector('.gd-far'); if(farEl) farEl.style.display=(rideSet(st).bg?'none':'block');
     ['gdFA','gdFB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/bg-pan.webp)'; });
     ['gdVA','gdVB','gdEA','gdEB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/road-detail.webp)'; });
     ['gdGA','gdGB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/road-fringe.webp)'; }); }
   if(road&&!st.stripSet){ st.stripSet=1;
     rideGroundFor(rideSet(st),function(url){
       var u='url('+url+')';
-      ['gdSA','gdSB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage=u; }); }); }
+      var bandH=road.getBoundingClientRect().height||120;
+      var im=new Image();
+      im.onload=function(){
+        /* one period = the picture drawn at the band's height, so nothing is squashed */
+        st.roadPeriod=Math.max(80, im.naturalWidth*(bandH/im.naturalHeight));
+        ['gdSA','gdSB'].forEach(function(id){
+          var e=document.getElementById(id); if(!e) return;
+          e.style.backgroundImage=u; e.style.backgroundSize='auto 100%';
+          e.style.width=Math.round(st.roadPeriod)+'px';
+        });
+      };
+      im.onerror=function(){ st.roadPeriod=720; ['gdSA','gdSB'].forEach(function(id){ var e=document.getElementById(id); if(e){ e.style.backgroundImage=u; } }); };
+      im.src=url; }); }
   if(!st.started){
     st.started=1;
     st.w=r?r.getBoundingClientRect().width:320;
@@ -1166,12 +1179,11 @@ function rideTick(st){
     var sa=document.getElementById('gdSA'), sb=document.getElementById('gdSB');
     if(sa&&sb){
       if(!st.tw) st.tw=road.getBoundingClientRect().width;
-      var PER0=720;
+      var PER0=st.roadPeriod||720;
       st.road=(st.road+RIDE_SPEED)%PER0;
       /* two identical tiles sliding on the compositor: no background repaint, works on every phone */
-      var PER1=720;
       sa.style.transform='translate3d('+(-st.road).toFixed(1)+'px,0,0)';
-      sb.style.transform='translate3d('+(PER1-st.road).toFixed(1)+'px,0,0)';
+      sb.style.transform='translate3d('+((st.roadPeriod||720)-st.road).toFixed(1)+'px,0,0)';
       var PER=720;
       var fx=(st.road*0.22)%PER, vx=(st.road*1.18)%PER;
       var fa=document.getElementById('gdFA'), fb=document.getElementById('gdFB');
