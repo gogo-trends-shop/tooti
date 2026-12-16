@@ -567,13 +567,17 @@ addGd('gdNest','بيّتي العصفور','حطّي القش في العش','gd
      if(n>=3){
        var r=roomEl();
        if(r){
+         var rr=r.getBoundingClientRect(), nz=document.getElementById('gdNest');
+         var zr=nz?nz.getBoundingClientRect():null;
+         var landL=zr?Math.round(zr.left-rr.left+zr.width/2-39):Math.round(rr.width*0.44-39);
+         var landT=zr?Math.round(zr.top-rr.top+zr.height*0.30):Math.round(rr.height*0.50);
          var bd=document.createElement('div'); bd.className='gd-item';
-         bd.setAttribute('style','left:66%;top:4%;width:78px;height:70px;transition:left 1.1s ease,top 1.1s ease');
+         bd.setAttribute('style','left:'+landL+'px;top:'+Math.round(rr.height*0.03)+'px;width:78px;height:70px;transition:left 1.1s ease,top 1.1s ease');
          bd.innerHTML=svBird(); r.appendChild(bd);
-         T(80,function(){ bd.style.left='44%'; bd.style.top='50%'; });
+         T(80,function(){ bd.style.left=landL+'px'; bd.style.top=landT+'px'; });
        }
        T(900,function(){ chirp(); });
-       T(1400,function(){ good(); finish(st); });
+       T(2400,function(){ good(); finish(st); });
      }
    } }
 );
