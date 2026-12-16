@@ -1123,41 +1123,51 @@ function render(){
     const paintLine=function(txt){
       const flat=(stage.innerText||'').replace(/\s+/g,' ');
       const head=String(txt).split(/\s+/).slice(0,2).join(' ');
-      /* the screen already says the same thing in its own words (shells prints رتّبي الأصداف and the
-         line adds على الرمل): do not print a second title over the first */
+      /* the screen already says the same thing in its own words: do not print a second title */
       if(flat.indexOf(txt)>=0 || (head.length>3 && flat.indexOf(head)>=0)) return;
-      const t=document.createElement('div');
-      t.className='sceneLine';
-      t.textContent=txt;
-      /* candy fills the whole screen with cards: its bar is compact and pinned to the top strip */
-      if(S.scene==='candy'){ t.style.fontSize='13px'; t.style.padding='2px 8px'; t.style.top='69px'; }
-      stage.appendChild(t);
-      /* never sit on top of anything the scene already draws: try a few heights near the top and
-         take the first one where the bar is clear of every title, label and tappable thing */
-      const placeBar=function(){ try{
-        const sr=stage.getBoundingClientRect();
-        const others=[].slice.call(stage.querySelectorAll('svg.scene text,.nn-head h1,.nn-head p,[data-act],button,img'))
-          .map(function(el){ return el.getBoundingClientRect(); })
-          /* a full-screen background layer is not something the bar can cover */
-          .filter(function(r){ return r.width>2&&r.height>2 && !(r.width>sr.width*0.9 && r.height>sr.height*0.5); });
-        const hits=function(rect){ return others.some(function(o){ return !(rect.right<=o.left||rect.left>=o.right||rect.bottom<=o.top||rect.top>=o.bottom); }); };
-        const h=t.offsetHeight||33;
-        const H=Math.round(sr.height);
-        for(const cand of [72,104,136,168,200,232,H-170,H-140,H-110]){
-          for(const inset of [10,70,110]){
-            const rect={left:sr.left+10,right:sr.right-inset,top:sr.top+cand,bottom:sr.top+cand+h};
-            if(!hits(rect)){ t.style.top=cand+'px'; t.style.right=inset+'px'; return; }
-          }
+      const app=document.getElementById('app')||stage.parentNode;
+      const band=document.createElement('div');
+      band.className='sceneBand';
+      /* the scene's own title moves up into the band, so the order is the same on every screen:
+         title, then the bar, then the scene itself */
+      let titleEl=null;
+      try{
+        const h1=stage.querySelector('.nn-head h1');
+        if(h1) titleEl=h1;
+        else{
+          let best=null,bt=1e9;
+          [].slice.call(stage.querySelectorAll('svg.scene text')).forEach(function(el){
+            const r=el.getBoundingClientRect(); if(r.width<2||r.height<2) return;
+            const fs=parseFloat(getComputedStyle(el).fontSize)||0;
+            if(r.top>window.innerHeight*0.34 || fs<18 || r.width>window.innerWidth*0.92) return;
+            if(/^[\d\s\/:.\-+]+$/.test((el.textContent||'').trim())) return;
+            if(r.top<bt){ bt=r.top; best=el; }
+          });
+          titleEl=best;
         }
-        /* a screen packed edge to edge (candy): keep the words, use a compact bar in the top strip */
-        t.style.fontSize='13px'; t.style.padding='2px 8px'; t.style.top='69px';
-        const ch=t.offsetHeight||22;
-        for(const inset of [10,70,110]){
-          const rect={left:sr.left+10,right:sr.right-inset,top:sr.top+69,bottom:sr.top+69+ch};
-          if(!hits(rect)){ t.style.right=inset+'px'; return; }
-        }
-      }catch(e){} };
-      placeBar(); setTimeout(placeBar,350); setTimeout(placeBar,900); setTimeout(placeBar,1600);
+      }catch(e){}
+      if(titleEl){
+        const tt=document.createElement('div'); tt.className='sceneBandTitle';
+        tt.textContent=(titleEl.textContent||'').trim();
+        if(tt.textContent){ band.appendChild(tt); titleEl.style.visibility='hidden'; }
+      }
+      const t=document.createElement('div'); t.className='sceneBandLine'; t.textContent=txt;
+      band.appendChild(t);
+      /* the band sits under the header and its height is taken out of the scene box, so the bar can
+         never sit on top of anything: the scene is drawn in whatever space is left */
+      let top=58;
+      try{ const hud=document.getElementById('hud'); if(hud){ const hb=hud.getBoundingClientRect().bottom; if(hb>10) top=Math.round(hb+2); } }catch(e){}
+      band.style.top=top+'px';
+      app.appendChild(band);
+      try{
+        const top2=Math.round(top+band.getBoundingClientRect().height+4);
+        /* the whole scene is scaled down as one piece and moved below the band: the bar can never sit
+           on top of anything, and nothing is cropped, because the scene keeps its own proportions */
+        const H=window.innerHeight;
+        const k=Math.max(0.5,(H-top2)/H);
+        stage.style.transformOrigin='50% 0';
+        stage.style.transform='translateY('+top2+'px) scale('+k.toFixed(4)+')';
+      }catch(e){}
       /* never cut: if the words do not fit the bar, step the type down instead of clipping */
       try{
         let fs=parseFloat(getComputedStyle(t).fontSize)||16;
@@ -1166,13 +1176,20 @@ function render(){
         }
       }catch(e){}
     };
+    try{ [].slice.call(document.querySelectorAll('.sceneBand')).forEach(function(b){ if(b.parentNode) b.parentNode.removeChild(b); }); stage.style.transform=''; stage.style.transformOrigin=''; }catch(e){}
     const line=SCENE_LINE[S.scene];
     const hint=(!line)?SCENE_HINT[S.scene]:'';
     const wanted=line||hint;
     if(wanted){
       paintLine(wanted);
       /* a scene that redraws itself after a moment would wipe the bar: put it back if it goes */
-      const keep=function(){ try{ if(!stage.querySelector('.sceneLine') && S.scene===sc0) paintLine(wanted); }catch(e){} };
+      const keep=function(){ try{
+        if(S.scene!==sc0) return;
+        const band=document.querySelector('.sceneBand');
+        if(!band){ paintLine(wanted); return; }
+        const tt=band.querySelector('.sceneBandTitle');
+        if(tt){ [].slice.call(stage.querySelectorAll('svg.scene text')).forEach(function(el){ if((el.textContent||'').trim()===tt.textContent) el.style.visibility='hidden'; }); }
+      }catch(e){} };
       const sc0=S.scene;
       setTimeout(keep,320); setTimeout(keep,760); setTimeout(keep,1300);
     }
@@ -5503,12 +5520,16 @@ window.__PLY={games:games,order:order};
 }
 
 .osama{position:absolute;transform:translate(-50%,-50%);z-index:8;cursor:pointer}
-/* a scene whose recorded line is not printed anywhere gets it printed here, so the words the child
-   hears are always the words on the screen */
-.sceneLine{position:absolute;top:calc(72px + env(safe-area-inset-top));left:10px;right:10px;text-align:center;
-  font-size:clamp(15px,4.4vw,19px);font-weight:900;color:#6B4A7A;background:rgba(255,255,255,.72);
-  border-radius:16px;padding:6px 12px;z-index:6;pointer-events:none;line-height:1.3;
-  box-sizing:border-box;max-width:calc(100% - 20px);white-space:normal;overflow-wrap:anywhere;hyphens:none}
+/* a scene whose recorded line is not printed anywhere gets it printed in a band under the header:
+   title, then the written line, then the scene. The band's height is taken out of the scene box, so
+   the bar can never sit on top of the scene's own art, and its two side margins are always equal. */
+.sceneBand{position:absolute;left:0;right:0;z-index:7;pointer-events:none;display:flex;flex-direction:column;
+  align-items:center;gap:4px;padding:0 12px;box-sizing:border-box}
+.sceneBandTitle{font-weight:900;color:#6B4A7A;font-size:clamp(17px,5vw,24px);line-height:1.25;text-align:center;
+  text-shadow:0 2px 0 rgba(255,255,255,.7)}
+.sceneBandLine{width:100%;box-sizing:border-box;text-align:center;font-size:clamp(15px,4.4vw,19px);font-weight:900;
+  color:#6B4A7A;background:rgba(255,255,255,.86);border-radius:16px;padding:6px 12px;line-height:1.3;
+  white-space:normal;overflow-wrap:anywhere;hyphens:none}
 .osama .osbub{width:66px;height:66px;border-radius:50%;background:#fff;border:3px solid #fff;
   box-shadow:0 5px 14px rgba(0,0,0,.18);display:grid;place-items:center;overflow:hidden}
 .osama .osface{position:relative;display:block;width:60px;height:60px}
