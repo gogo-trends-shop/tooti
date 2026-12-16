@@ -1300,6 +1300,25 @@ SCENES.map={html:function(){
       if(!row||!labels.length) return;
       const rowTop=row.getBoundingClientRect().top;
       const os=document.getElementById('osamaCard'), osl=document.querySelector('.oslabel');
+      /* the row must always fit: shrink type/padding until nothing is clipped */
+      if(row&&row.scrollWidth>row.clientWidth+1){
+        let fs=15,pad=7;
+        for(let k=0;k<10&&row.scrollWidth>row.clientWidth+1;k++){
+          fs-=1; pad=Math.max(3,pad-1);
+          row.querySelectorAll('button').forEach(function(b){ b.style.fontSize=fs+'px'; b.style.padding='0 '+pad+'px'; b.style.minWidth='0'; });
+        }
+      }
+      /* and no place bubble or name may sit under the Osama card: measure, then lift it clear */
+      if(os){
+        const others=[].slice.call(document.querySelectorAll('.place .bubble')).concat([].slice.call(document.querySelectorAll('.plabel')));
+        const hits=function(a,b,pad){ return !(a.right+pad<b.left||a.left-pad>b.right||a.bottom+pad<b.top||a.top-pad>b.bottom); };
+        for(let d=0;d<=96;d+=6){
+          os.style.marginTop=(-d)+'px'; if(osl) osl.style.marginTop=(-d)+'px';
+          const r=os.getBoundingClientRect(); const lr=osl?osl.getBoundingClientRect():null;
+          let bad=others.some(function(o){ const b=o.getBoundingClientRect(); return hits(r,b,10)||(lr&&hits(lr,b,10)); });
+          if(!bad) break;
+        }
+      }
       if(os&&osl){ const or=os.getBoundingClientRect(); let over=or.bottom-(rowTop-8);
         const lr=osl.getBoundingClientRect(); over=Math.max(over, lr.bottom-(rowTop-8));
         if(over>0){ const d=Math.ceil(over); os.style.marginTop=(-d)+'px'; osl.style.marginTop=(-d)+'px'; } }
