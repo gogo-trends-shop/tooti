@@ -563,6 +563,7 @@ function __warm(){
   for(let i=1;i<=9;i++) L.push('win'+i);
   L.forEach(function(f){ try{ __prepAudio(AUDIO_DIR+f+'.mp3',0); }catch(e){} });
   try{ __prepAudio('music/1-map.mp3',0); }catch(e){}
+  try{ __prepAudio('audio/owner-line.mp3',0); __prepAudio('audio/tooti-thanks.mp3',0); }catch(e){}
 }
 try{
   if(document.readyState==='complete') setTimeout(__warm,0);
@@ -577,6 +578,24 @@ let vA=null,vTimer=null,sayUntil=0,mEl=null,mKey=null,mFade=null,clapEl=null;
 let voiceOn=false,voiceT=null;
 function voiceBegin(){ voiceOn=true; try{clearTimeout(voiceT);}catch(e){} voiceT=setTimeout(function(){ voiceOn=false; musicDuck(); },9000); musicDuck(); }
 function voiceEnd(){ voiceOn=false; try{clearTimeout(voiceT);}catch(e){} musicDuck(); }
+/* the owner card owns the sound while it is open: everything else stops and nothing new starts */
+let AUDIO_LOCK=false, __wasMusic=false, __wasVoice=false;
+function stopAllGameAudio(){
+  AUDIO_LOCK=true;
+  try{ __wasMusic=!!(mEl&&!mEl.paused); }catch(e){ __wasMusic=false; }
+  try{ __wasVoice=!!(vA&&!vA.paused); }catch(e){ __wasVoice=false; }
+  try{ Object.keys(__POOL||{}).forEach(function(k){ var a=__POOL[k]; if(a){ try{ a.pause(); a.currentTime=0; }catch(e){} } }); }catch(e){}
+  try{ if(vA){ vA.pause(); vA.currentTime=0; } }catch(e){}
+  try{ if(clapEl){ clapEl.pause(); } }catch(e){}
+  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+  try{ clearTimeout(voiceT); clearTimeout(vTimer); }catch(e){}
+  try{ sayUntil=0; duck=false; musicDuck(); }catch(e){}
+}
+function releaseGameAudio(){
+  AUDIO_LOCK=false;
+  /* never restart a sentence that was cut; only the map music comes back if it was playing */
+  try{ if(__wasMusic&&mEl){ mEl.play().catch(function(){}); } }catch(e){}
+}
 const SAY_LAST={};const SAID_ONCE={};
 function sayOnce(t){ if(SAID_ONCE[t]) return; SAID_ONCE[t]=1; say(t,{nocap:true}); }
 const SCENE_LINE={help:'جهّزي الأكل مع ماما',candy:'كاندي! يلا نلعب',family:'دي عيلتنا الحلوة',album:'شوفي صور توتي',song:'يلا نغني مع بعض',count:'عدّي الحاجات معايا',color:'طابقي اللون',missing:'دوري على الناقص',balloon:'فرقعي البلالين',shells:'رتّبي الأصداف على الرمل'};
@@ -668,6 +687,8 @@ function stopVoice(){
 }
 function flushLine(){ if(!QLINE.length) return; var it=QLINE[0]; QLINE.length=0; if(it.at && Date.now()-it.at>30000) return; playLine(it.file,it.text,it.o,it.ms); }
 function playLine(file,text,o,ms){
+  /* the owner card owns the audio channel while it is open: nothing else may start */
+  if(AUDIO_LOCK) return;
   /* the opening greeting owns the audio channel while it plays: nothing steps on it */
   try{ if(file!=='hello' && vA && !vA.paused && String(vA.src).indexOf('/hello.mp3')>=0) return; }catch(e){}
   /* before the first user gesture no play() can succeed: queue it instead of provoking a console error */
@@ -701,6 +722,7 @@ function playLine(file,text,o,ms){
 function preloadVoice(){ try{ const f=LINE_FILE['\u0623\u0647\u0644\u0627\u064b \u0628\u064a\u0643\u064a \u0641\u064a \u0639\u0627\u0644\u0645 \u062a\u0648\u062a\u064a']; if(f&&!BADF[AUDIO_DIR+f+'.mp3']){ const a=new Audio(AUDIO_DIR+f+'.mp3'); a.preload='auto'; } }catch(e){} }
 function say(text,o){
   o=o||{};
+  if(AUDIO_LOCK && !o.owner) return;
   if(!o.nocap) cap(text);
   if(muted) return;
   const now=Date.now();
@@ -1723,18 +1745,22 @@ function speakOwner(text,url,onDone){
   try{ unlock(); }catch(e){}
   if(muted){ setTimeout(onDone,Math.max(1600,(text||'').length*90)); return; }
   let a=null, done=false;
-  const fin=function(){ if(done) return; done=true; setTimeout(onDone,380); };
+  const fin=function(){ if(done) return; done=true; setTimeout(onDone,40); };
   try{
-    a=new Audio(url); a.preload='auto';
-    a.addEventListener('ended',fin);
-    a.addEventListener('error',function(){ fin(); });
+    a=__POOL[url];
+    if(!a){ a=__POOL[url]=new Audio(url); a.preload='auto'; a.src=url; try{ a.load(); }catch(e){} }
+    else { try{ a.pause(); }catch(e){} }
+    try{ a.currentTime=0; }catch(e){}
+    a.onended=fin; a.onerror=fin;
     const p=a.play();
     if(p&&p.catch) p.catch(function(){ fin(); });
   }catch(e){ fin(); }
 }
 ACTS.osamaTap=function(){
-  unlock(); sPop();
+  unlock();
   if(document.getElementById('osPanel')) return;
+  stopAllGameAudio();
+  sPop();
   const line1='أنا أوس أوس، عملت اللعبة الجميلة دي عشان توتي 💜';
   const heart='<span class="osheart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21.2S3.6 16 3.6 10.4A4.9 4.9 0 0 1 12 7.1a4.9 4.9 0 0 1 8.4 3.3C20.4 16 12 21.2 12 21.2z" fill="#7B4DFF"/></svg></span>';
   const line1html=line1.replace('💜',heart);
@@ -1749,8 +1775,16 @@ ACTS.osamaTap=function(){
     '<div class="osreply" id="osLine2" data-act="osamaThanks"><img class="osto" src="'+IMG.tooti+'" alt="" draggable="false"><span>'+line2+stars2+'</span></div>'+
     '</div>';
   document.querySelector('.map').appendChild(d);
-  /* her answer is written and waits for a tap: it never plays by itself */
-  const showReply=function(){ const r=document.getElementById('osLine2'); if(r) r.classList.add('on'); };
+  /* the two lines play back to back: the answer is spoken the moment the first one ends */
+  const playThanks=function(){
+    try{
+      const a=__POOL['audio/tooti-thanks.mp3']||__prepAudio('audio/tooti-thanks.mp3',0);
+      try{ a.pause(); a.currentTime=0; }catch(e){}
+      const p=a.play(); if(p&&p.catch) p.catch(function(){});
+    }catch(e){}
+  };
+  const showReply=function(){ const r=document.getElementById('osLine2'); if(r) r.classList.add('on'); playThanks(); };
+  try{ __prepAudio('audio/owner-line.mp3',0); __prepAudio('audio/tooti-thanks.mp3',0); }catch(e){}
   speakOwner(line1,'audio/owner-line.mp3',showReply);
 };
 function osCelebrate(){
@@ -1776,10 +1810,9 @@ function osCelebrate(){
 ACTS.osamaThanks=function(){
   const r=document.getElementById('osLine2'); if(!r) return;
   r.classList.add('tapped'); setTimeout(function(){ r.classList.remove('tapped'); },320);
-  try{ speak('شكراً يا أوس أوس',{force:true,nocap:true}); }catch(e){}
   osCelebrate();
 };
-ACTS.osamaClose=function(){ const d=document.getElementById('osPanel'); if(d){ d.classList.add('out'); setTimeout(function(){ try{ d.remove(); }catch(e){} },220); } };
+ACTS.osamaClose=function(){ const d=document.getElementById('osPanel'); if(d){ d.classList.add('out'); setTimeout(function(){ try{ d.remove(); }catch(e){}; releaseGameAudio(); },220); } else { releaseGameAudio(); } };
 ACTS.toMap=function(){ go('map'); };
 function pickIcon(k){ if(window.ART3DFILE[k]) return a3d(k,64,'pick-3d');
   if(k==='bag') return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="12" y="20" width="40" height="34" rx="10" fill="#7FC8F8"/><path d="M24 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#3E8FB8" stroke-width="5" stroke-linecap="round"/><rect x="12" y="34" width="40" height="8" fill="#5FB0E8"/><rect x="28" y="30" width="8" height="14" rx="3" fill="#FFD34E"/></svg>';
