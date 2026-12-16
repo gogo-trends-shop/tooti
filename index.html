@@ -386,7 +386,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   </button>
   <div id="flash"></div>
   <div id="dbg"></div>
-  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w46</div>
+  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w47</div>
   <script>/* the build number is a debugging aid, not something a child should see: it shows only with ?debug=1 */
   (function(){ try{ if(location.search.indexOf('debug=1')>=0){ var v=document.getElementById('verTag'); if(v) v.style.display='block'; } }catch(e){} })();</script>
   <div id="audioDiag" style="position:fixed;left:6px;bottom:18px;z-index:9;font:700 10px system-ui,sans-serif;color:#7A3B00;background:rgba(255,255,255,.72);border-radius:6px;padding:2px 5px;max-width:calc(100% - 12px);pointer-events:none;line-height:1.35;display:none"></div>
@@ -496,7 +496,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
       });
       var ctxs=(window.__ACS||[]).map(function(x){ try{ return x.state; }catch(e){ return '?'; } });
       var ctx=ctxs.length?ctxs.join('/'):'none';
-      el.textContent='w46 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
+      el.textContent='w47 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
       el.style.display='block';
     }catch(e){}
   },400);
@@ -693,6 +693,17 @@ function releaseGameAudio(){
 const SAY_LAST={};const SAID_ONCE={};
 function sayOnce(t){ if(SAID_ONCE[t]) return; SAID_ONCE[t]=1; say(t,{nocap:true}); }
 const SCENE_LINE={help:'جهّزي الأكل مع ماما',candy:'كاندي! يلا نلعب',family:'دي عيلتنا الحلوة',album:'شوفي صور توتي',song:'يلا نغني مع بعض',count:'عدّي الحاجات معايا',missing:'دوري على الناقص',balloon:'فرقعي البلالين',shells:'رتّبي الأصداف على الرمل'}; /* the colour game has no spoken line until the new recording (طابقي الشكل) arrives: the old clip says طابقي اللون and would contradict the screen */
+/* screens with no recorded line at all still have to SAY what to do: this is the written hint only,
+   it is never spoken. One short sentence each, in the same words a parent would use. */
+const SCENE_HINT={
+  color:'دوسي على اللي شبه اللي فوق',
+  maze:'ودّي توتي لماما وبابا في آخر المتاهة',
+  hw:'دوسي على الإجابة الصح',
+  bf:'دوسي على الأكل، وبعدها اللبن',
+  food:'دوسي على صاحبك، وبعدها على الأكل بتاعه',
+  memory:'اقلبي كارتين زي بعض',
+  order:'رتّبي الحاجات بالترتيب من الصبح'
+};
 const WIN_LINES=['برافو!','شاطرة!','جميل أوي!'];
 function placeJumper(j){
   /* put the celebration tooti in the first free gap on the right edge: never over scene text */
@@ -1107,26 +1118,33 @@ function render(){
   /* whatever the screen says out loud must also be readable: if this scene does not print the
      spoken line itself, print it at the top of the scene (family, song, candy, balloon, help) */
   try{
-    const line=SCENE_LINE[S.scene];
-    if(line){
+    const paintLine=function(txt){
       const flat=(stage.innerText||'').replace(/\s+/g,' ');
-      const head=line.split(/\s+/).slice(0,2).join(' ');
+      const head=String(txt).split(/\s+/).slice(0,2).join(' ');
       /* the screen already says the same thing in its own words (shells prints رتّبي الأصداف and the
          line adds على الرمل): do not print a second title over the first */
-      const seen=flat.indexOf(line)>=0 || (head.length>3 && flat.indexOf(head)>=0);
-      if(!seen){
-        const t=document.createElement('div');
-        t.className='sceneLine';
-        t.textContent=line;
-        stage.appendChild(t);
-        /* never cut: if the words do not fit the bar, step the type down instead of clipping */
-        try{
-          let fs=parseFloat(getComputedStyle(t).fontSize)||16;
-          for(let i=0;i<8 && (t.scrollWidth>t.clientWidth+1||t.scrollHeight>t.clientHeight+1) && fs>11; i++){
-            fs-=1; t.style.fontSize=fs+'px';
-          }
-        }catch(e){}
-      }
+      if(flat.indexOf(txt)>=0 || (head.length>3 && flat.indexOf(head)>=0)) return;
+      const t=document.createElement('div');
+      t.className='sceneLine';
+      t.textContent=txt;
+      stage.appendChild(t);
+      /* never cut: if the words do not fit the bar, step the type down instead of clipping */
+      try{
+        let fs=parseFloat(getComputedStyle(t).fontSize)||16;
+        for(let i=0;i<8 && (t.scrollWidth>t.clientWidth+1||t.scrollHeight>t.clientHeight+1) && fs>11; i++){
+          fs-=1; t.style.fontSize=fs+'px';
+        }
+      }catch(e){}
+    };
+    const line=SCENE_LINE[S.scene];
+    const hint=(!line)?SCENE_HINT[S.scene]:'';
+    const wanted=line||hint;
+    if(wanted){
+      paintLine(wanted);
+      /* a scene that redraws itself after a moment would wipe the bar: put it back if it goes */
+      const keep=function(){ try{ if(!stage.querySelector('.sceneLine') && S.scene===sc0) paintLine(wanted); }catch(e){} };
+      const sc0=S.scene;
+      setTimeout(keep,320); setTimeout(keep,760); setTimeout(keep,1300);
     }
   }catch(e){}
   try{ animScan(); }catch(e){}
