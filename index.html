@@ -1308,20 +1308,30 @@ SCENES.map={html:function(){
           row.querySelectorAll('button').forEach(function(b){ b.style.fontSize=fs+'px'; b.style.padding='0 '+pad+'px'; b.style.minWidth='0'; });
         }
       }
-      /* and no place bubble or name may sit under the Osama card: measure, then lift it clear */
+      /* the Osama card must be the top thing at its own centre, clear of every bubble, name and
+         the Tooti character. Measured with elementFromPoint, then lifted until it really is on top. */
       if(os){
-        const others=[].slice.call(document.querySelectorAll('.place .bubble')).concat([].slice.call(document.querySelectorAll('.plabel')));
-        const hits=function(a,b,pad){ return !(a.right+pad<b.left||a.left-pad>b.right||a.bottom+pad<b.top||a.top-pad>b.bottom); };
-        for(let d=0;d<=96;d+=6){
-          os.style.marginTop=(-d)+'px'; if(osl) osl.style.marginTop=(-d)+'px';
+        os.style.zIndex='8'; if(osl) osl.style.zIndex='8';
+        const others=[].slice.call(document.querySelectorAll('.place .bubble'))
+          .concat([].slice.call(document.querySelectorAll('.plabel')))
+          .concat([].slice.call(document.querySelectorAll('.charimg')));
+        const hits=function(a,b,pad){ return !(a.right+pad<b.left||a.left-pad>b.right||a.bottom+pad<b.top||a.top-pad<b.bottom); };
+        const clear=function(){
           const r=os.getBoundingClientRect(); const lr=osl?osl.getBoundingClientRect():null;
-          let bad=others.some(function(o){ const b=o.getBoundingClientRect(); return hits(r,b,10)||(lr&&hits(lr,b,10)); });
-          if(!bad) break;
+          if(others.some(function(o){ const b=o.getBoundingClientRect(); return hits(r,b,12)||(lr&&hits(lr,b,12)); })) return false;
+          const el=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2);
+          if(!el) return true;
+          return el===os || os.contains(el);
+        };
+        let d=0;
+        for(d=0;d<=180;d+=6){
+          os.style.marginTop=(-d)+'px'; if(osl) osl.style.marginTop=(-d)+'px';
+          if(clear()) break;
         }
+        if(osl){ const or=os.getBoundingClientRect(); let over=or.bottom-(rowTop-8);
+          const lr=osl.getBoundingClientRect(); over=Math.max(over, lr.bottom-(rowTop-8));
+          if(over>0){ d+=Math.ceil(over); os.style.marginTop=(-d)+'px'; osl.style.marginTop=(-d)+'px'; } }
       }
-      if(os&&osl){ const or=os.getBoundingClientRect(); let over=or.bottom-(rowTop-8);
-        const lr=osl.getBoundingClientRect(); over=Math.max(over, lr.bottom-(rowTop-8));
-        if(over>0){ const d=Math.ceil(over); os.style.marginTop=(-d)+'px'; osl.style.marginTop=(-d)+'px'; } }
       labels.forEach(function(l,i){
         const r=l.getBoundingClientRect();
         if(r.bottom>rowTop-4 && bubbles[i]){
@@ -5119,13 +5129,13 @@ window.__PLY={games:games,order:order};
     box-shadow:0 22px 70px rgba(40,60,110,.22)}
 }
 
-.osama{position:absolute;transform:translate(-50%,-50%);z-index:4;cursor:pointer}
+.osama{position:absolute;transform:translate(-50%,-50%);z-index:8;cursor:pointer}
 .osama .osbub{width:66px;height:66px;border-radius:50%;background:#fff;border:3px solid #fff;
   box-shadow:0 5px 14px rgba(0,0,0,.18);display:grid;place-items:center;overflow:hidden}
 .osama .osface{position:relative;display:block;width:60px;height:60px}
 .osama .osface svg,.osama .osface img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .osama:active .osbub{transform:scale(.94)}
-.oslabel{position:absolute;transform:translateX(-50%);z-index:5;pointer-events:none;font-size:14px;font-weight:900;
+.oslabel{position:absolute;transform:translateX(-50%);z-index:8;pointer-events:none;font-size:14px;font-weight:900;
   color:#fff;background:rgba(60,40,60,.34);border-radius:14px;padding:2px 10px;white-space:nowrap}
 .ospanel{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
   background:rgba(60,40,60,.42);opacity:0;animation:osIn .22s ease forwards}
