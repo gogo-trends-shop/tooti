@@ -1,7 +1,7 @@
 /* the whole game has to work with no internet after the first visit: the shell, the sea module,
    the family art the map needs and every recorded line are precached at install. Everything else
    (the rest of the pictures and the music clips) is cached the first time it is fetched. */
-const C='tooti-v99j';
+const C='tooti-v99k';
 const A=[
   './',
   './index.html',
@@ -157,11 +157,12 @@ self.addEventListener('fetch',e=>{
   const isDoc = req.mode==='navigate' || /\.html?$/.test(url.pathname) || url.pathname.endsWith('/');
   if(isDoc){
     e.respondWith(fetch(req,{cache:'no-store'}).then(res=>{
-      try{const copy=res.clone();caches.open(C).then(c=>c.put(req,copy)).catch(()=>{});}catch(x){}
+      /* only a complete successful page goes into the cache: a truncated copy would leave the app as a bare shell */
+      try{ if(res && res.ok && res.status===200){ const copy=res.clone(); caches.open(C).then(c=>c.put(req,copy)).catch(()=>{}); } }catch(x){}
       return res;
-    }).catch(()=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('./index.html'))));
+    }).catch(()=>caches.match(req).then(r=>r||caches.match(req,{ignoreSearch:true})).then(r=>r||caches.match('./index.html'))));
   } else {
-    e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>r||fetch(req).then(res=>{
+    e.respondWith(caches.match(req).then(r=>r||caches.match(req,{ignoreSearch:true})).then(r=>r||fetch(req).then(res=>{
       try{const copy=res.clone();caches.open(C).then(c=>c.put(new Request(url.origin+url.pathname),copy)).catch(()=>{});}catch(x){}
       return res;
     })));
