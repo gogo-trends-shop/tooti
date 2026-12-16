@@ -660,7 +660,7 @@ addGd('gdBee','النحلة والزهور','دوسي على الزهور واح
    return '<div class="gd-stage">'+sky()+grass()+
      out+
      '<div class="gd-zone" id="gdJar" style="left:2%;top:3%;width:64px;height:76px;z-index:7"><div id="gdJarIn">'+svHoney(st.n)+'</div></div>'+
-     '<div class="gd-bee" id="gdBee" style="left:30%;top:4%">'+svBee()+'</div>'+
+     '<div class="gd-bee" id="gdBee" style="left:22%;top:14%">'+svBee()+'</div>'+
      '</div>';
  },
  function(st,id,t){
