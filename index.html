@@ -386,7 +386,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   </button>
   <div id="flash"></div>
   <div id="dbg"></div>
-  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w42</div>
+  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w43</div>
   <script>/* the build number is a debugging aid, not something a child should see: it shows only with ?debug=1 */
   (function(){ try{ if(location.search.indexOf('debug=1')>=0){ var v=document.getElementById('verTag'); if(v) v.style.display='block'; } }catch(e){} })();</script>
   <div id="audioDiag" style="position:fixed;left:6px;bottom:18px;z-index:9;font:700 10px system-ui,sans-serif;color:#7A3B00;background:rgba(255,255,255,.72);border-radius:6px;padding:2px 5px;max-width:calc(100% - 12px);pointer-events:none;line-height:1.35;display:none"></div>
@@ -496,7 +496,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
       });
       var ctxs=(window.__ACS||[]).map(function(x){ try{ return x.state; }catch(e){ return '?'; } });
       var ctx=ctxs.length?ctxs.join('/'):'none';
-      el.textContent='w42 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
+      el.textContent='w43 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
       el.style.display='block';
     }catch(e){}
   },400);
@@ -1369,6 +1369,15 @@ SCENES.map={html:function(){
    '<path d="'+path+'" stroke="#F7E3B8" stroke-width="15" fill="none" stroke-linecap="round" opacity=".9"/>'+
    butterfly(56,152,'#FF8FB8','fly1')+butterfly(332,338,'#FFD34E','fly2')+butterfly(176,600,'#A6E0FF','fly1')+
    flower(26,606,'#FF9BC2')+flower(330,596,'#FFD34E')+flower(196,690,'#FF8FB8')+flower(300,700,'#C7A6F5')+
+   /* the four measured empty spots on a phone (top sky, the gap between the two columns, the
+      corner beside Tooti, and the right edge) get one small piece of the SAME art each: no new
+      drawings, nothing moves, and each one is measured against every bubble, name, the card,
+      Tooti and the button row at 360x664, 320x568 and 1366x768. */
+   '<g data-deco="sky">'+starS(250,120,5,'#FFF3A8','twk')+'</g>'+
+   '<g data-deco="mid">'+butterfly(176,288,'#FFD34E','fly2')+'</g>'+
+   '<g data-deco="corner">'+flower(64,606,'#C7A6F5')+'</g>'+
+   '<g data-deco="edge">'+flower(336,270,'#FF9BC2')+'</g>'+
+
    starS(60,64,6,'#FFF3A8','twk')+starS(196,48,5,'#FFF3A8','twk')+starS(150,146,5,'#FFF3A8','twk');
   const lastP=PLACES[PLACES.length-1];
   const osX=34, osY=86;
