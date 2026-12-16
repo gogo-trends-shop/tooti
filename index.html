@@ -375,22 +375,64 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   </button>
   <div id="flash"></div>
   <div id="dbg"></div>
-<script>/* if the first screen never renders (a half-downloaded file on a phone), reload once instead of
-   leaving a blank screen: this runs before the app script, so a broken app script cannot stop it */
-try{
-  var _bt0=Date.now();
-  var _bti=setInterval(function(){
+<script>/* the first screen must never be a blank page. This runs before the app script, so a broken
+   app script cannot stop it. One failure = clean every cache + service worker and reload fresh;
+   a second failure = a big card with a «دوس هنا» button and the last error under it. */
+(function(){
+  var lastErr='', healed=false, shown=false;
+  window.addEventListener('error',function(ev){
+    try{
+      if(ev&&ev.message){ lastErr=ev.message+(ev.lineno?(' — سطر '+ev.lineno):''); }
+      else if(ev&&ev.target&&ev.target.tagName==='SCRIPT'){ lastErr='السكريبت ما وصلش: '+(ev.target.src||''); }
+      else if(ev&&ev.target&&ev.target.tagName==='LINK'){ lastErr='الستايل ما وصلش: '+(ev.target.href||''); }
+    }catch(e){}
+  },true);
+  window.addEventListener('unhandledrejection',function(ev){
+    try{ var r=ev&&ev.reason; lastErr=(r&&r.message)?r.message:String(r||''); }catch(e){}
+  });
+  function card(){
+    if(shown) return; shown=true;
+    var d=document.createElement('div');
+    d.id='bootFail';
+    d.style.cssText='position:fixed;inset:0;z-index:99999;background:#EAF6FF;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif';
+    d.innerHTML='<div style="background:#fff;border:4px solid #BFE0F5;border-radius:24px;padding:24px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 14px 34px rgba(40,90,140,.20)">'+
+      '<div style="font-size:21px;font-weight:900;color:#2B7BB0;line-height:1.6;margin-bottom:16px">اللعبة ما فتحتش خالص.<br>دوس الزرار اللي تحت وهتشتغل.</div>'+
+      '<button id="bootRetry" style="border:0;border-radius:20px;background:#43B96B;color:#fff;font-size:21px;font-weight:900;padding:16px 28px;min-width:190px;min-height:60px;box-shadow:0 6px 0 #2E9152">دوس هنا</button>'+
+      '<div id="bootErr" style="margin-top:14px;font-size:11px;color:#8A98A6;line-height:1.45;word-break:break-word;direction:ltr;text-align:center"></div></div>';
+    (document.body||document.documentElement).appendChild(d);
+    var eb=document.getElementById('bootErr'); if(eb) eb.textContent=lastErr||'boot timeout';
+    var bb=document.getElementById('bootRetry'); if(bb) bb.onclick=function(){ location.reload(); };
+  }
+  window.__tootiBootCard=card;
+  function heal(){
+    if(healed){ card(); return; }
+    healed=true;
+    var go=function(){ location.replace(location.pathname+'?fresh='+Date.now()); };
+    try{
+      var jobs=[];
+      if(window.caches&&caches.keys) jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }));
+      if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }));
+      if(!jobs.length){ go(); return; }
+      Promise.all(jobs).then(go).catch(go);
+      setTimeout(go,1800);
+    }catch(e){ go(); }
+  }
+  var t0=Date.now();
+  var iv=setInterval(function(){
     try{
       var st=document.getElementById('stage');
-      if(st&&st.innerHTML.length>200){ sessionStorage.removeItem('tooti_boot_retry'); clearInterval(_bti); return; }
-      if(Date.now()-_bt0>7000){ clearInterval(_bti);
-        if(!sessionStorage.getItem('tooti_boot_retry')){ sessionStorage.setItem('tooti_boot_retry','1'); location.reload(); } }
-    }catch(e){ clearInterval(_bti); }
-  },400);
-}catch(e){}</script>
+      var live=st&&st.children.length>0;
+      if(live){ clearInterval(iv); return; }
+      if(Date.now()-t0<3000) return;
+      clearInterval(iv);
+      if(location.search.indexOf('fresh=')>=0){ card(); return; }
+      heal();
+    }catch(e){ clearInterval(iv); }
+  },300);
+})();</script>
 </div>
 <script>
-const APP_VER='2026-12-16a';
+const APP_VER='2026-12-16b';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -4223,7 +4265,7 @@ try{ warmPics(); }catch(e){}
 
 
 <link rel="stylesheet" href="sea/sea.css?v=3">
-<script src="sea/sea.js?v=3"></script>
+<script src="sea/sea.js?v=4"></script>
 
 
 <style id="ply-css">
@@ -5119,7 +5161,7 @@ window.__PLY={games:games,order:order};
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
 <link rel="stylesheet" href="garden/garden.css?v=1">
-<script src="garden/garden.js?v=1"></script>
+<script src="garden/garden.js?v=2"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */

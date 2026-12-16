@@ -1,7 +1,7 @@
 /* the whole game has to work with no internet after the first visit: the shell, the sea module,
    the family art the map needs and every recorded line are precached at install. Everything else
    (the rest of the pictures and the music clips) is cached the first time it is fetched. */
-const C='tooti-v99z3';
+const C='tooti-w1';
 const A=[
   './',
   './index.html',
@@ -179,17 +179,23 @@ self.addEventListener('fetch',e=>{
   if(req.method!=='GET') return;
   const url=new URL(req.url);
   if(url.origin!==location.origin) return;
-  const isDoc = req.mode==='navigate' || /\.html?$/.test(url.pathname) || url.pathname.endsWith('/');
-  if(isDoc){
-    e.respondWith(fetch(req,{cache:'no-store'}).then(res=>{
-      /* only a complete successful page goes into the cache: a truncated copy would leave the app as a bare shell */
-      try{ if(res && res.ok && res.status===200){ const copy=res.clone(); caches.open(C).then(c=>c.put(req,copy)).catch(()=>{}); } }catch(x){}
-      return res;
-    }).catch(()=>caches.match(req).then(r=>r||caches.match(req,{ignoreSearch:true})).then(r=>r||caches.match('./index.html'))));
+  /* the shell (page, scripts, styles) is network-first: a fresh page must never run against a stale module.
+     pictures and audio stay cache-first so the game still works with no internet after the first visit. */
+  const isShell = req.mode==='navigate' || /\.html?$/.test(url.pathname) || url.pathname.endsWith('/') || /\.(js|css)$/.test(url.pathname);
+  const key=new Request(url.href);
+  if(isShell){
+    e.respondWith(
+      fetch(new Request(req.url,{cache:'no-store'})).then(res=>{
+        try{ if(res && res.ok && res.status===200){ const copy=res.clone(); caches.open(C).then(c=>c.put(key,copy)).catch(()=>{}); } }catch(x){}
+        return res;
+      }).catch(()=>caches.match(key).then(r=>r||caches.match(new Request(url.origin+url.pathname))).then(r=>r||caches.match('./index.html')))
+    );
   } else {
-    e.respondWith(caches.match(req).then(r=>r||caches.match(req,{ignoreSearch:true})).then(r=>r||fetch(req).then(res=>{
-      try{const copy=res.clone();caches.open(C).then(c=>c.put(new Request(url.origin+url.pathname),copy)).catch(()=>{});}catch(x){}
-      return res;
-    })));
+    e.respondWith(
+      caches.match(key).then(r=>r||fetch(req).then(res=>{
+        try{ const copy=res.clone(); caches.open(C).then(c=>c.put(key,copy)).catch(()=>{}); }catch(x){}
+        return res;
+      }))
+    );
   }
 });
