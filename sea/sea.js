@@ -306,11 +306,12 @@ addSea({id:'seaSwim',title:'حرّكي السمكة',entry:'حركي السمك�
     '</div>';
   },
   after:function(st){ if(!st.x) hint('.sx-swim2',0,0); },
+  start:function(st,id,dr){ if(id==='fish') dr.x0=st.x; },
   move:function(st,id,dx,dy,dr){
     if(id!=='fish') return;
     var c=stage.querySelector('.sx-card'); if(!c) return;
     var cw=c.getBoundingClientRect().width;
-    var x=Math.max(0,Math.min(cw-92,st.x+dx));
+    var x=Math.max(0,Math.min(cw-92,(dr.x0||0)+dx));
     if(st.gap<96 && x>44){
       st.bumps++; st.gap=Math.min(200,st.gap+20);
       var t=stage.querySelector('.sx-rockT'), b=stage.querySelector('.sx-rockB'), off=149+st.gap/2;
@@ -320,6 +321,7 @@ addSea({id:'seaSwim',title:'حرّكي السمكة',entry:'حركي السمك�
       if(d) d.innerHTML=[0,1,2].map(function(i){ return '<b class="'+(st.bumps>i?'on':'')+'"></b>'; }).join('');
       try{ tone2(280,.14,.06); }catch(e){}
       x=Math.min(x,44);
+      dr.x0=x-dx;
     }
     st.x=x;
     dr.el.style.transform='translateX('+x+'px)';
