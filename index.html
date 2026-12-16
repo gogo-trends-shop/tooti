@@ -41,7 +41,9 @@ svg.scene{width:100%;height:100%;display:block}
 
 @media (prefers-reduced-motion:reduce){.hudlogo svg{animation:none}}
 /* short screens: the scene design is cropped from the top, so its own title would slide under the logo */
-@media (max-height:720px){.scene text.gtitle{transform:translateY(48px)}}
+/* short screens crop the top of the scene, so the title is nudged down — but only far enough to clear
+   the crop: at 48px and even 26px it landed on the scene's own subtitle line. */
+@media (max-height:720px){.scene text.gtitle{transform:translateY(10px)}}
 #stars{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.86);padding:6px 12px;border-radius:99px;
   box-shadow:0 2px 8px rgba(0,0,0,.10);font-size:18px;font-weight:900;color:#C77E00;flex:0 0 auto}
 #stars .s{font-size:20px}
@@ -2368,6 +2370,14 @@ function hFit(k,size,s){ if(window.ART3DFILE[k]) return a3d(k,size,'hm-art');
   const cx=b[0]+b[2]/2, cy=b[1]+b[3]/2, side=Math.max(b[2],b[3])*1.04;
   return '<svg viewBox="'+(cx-side/2).toFixed(1)+' '+(cy-side/2).toFixed(1)+' '+side.toFixed(1)+' '+side.toFixed(1)+'" width="'+size+'" height="'+size+'" style="display:block">'+hShape(k,0,0,s||80)+'</svg>';
 }
+/* scenes that draw inside an <svg> cannot use the <img> form: the browser hoists the img out of the
+   svg, which tore n11 apart (three cards, two of them below the screen). This variant always returns
+   svg markup. */
+function hItemSvgIn(k,size){
+  var f=window.ART3DFILE[k];
+  if(f) return '<image href="'+f+'" x="0" y="0" width="'+size+'" height="'+size+'" preserveAspectRatio="xMidYMid meet"/>';
+  return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'">'+itemArt(k,4,4,92,92,'')+'</svg>';
+}
 function hItemSvg(k,size){
   if(DRAWN[k]) return hFit(k,size,80);
   return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'">'+itemArt(k,4,4,92,92,'')+'</svg>';
@@ -2937,6 +2947,9 @@ function bfCake(x,y){
    '</g>';
 }
 SCENES.bf={html:function(S){
+  /* BF is a module object: after a win it kept won:true, so coming back in the same session opened on
+     «برافو عليكي» with nothing to tap. go() clears S.done, so this marker gives one reset per entry. */
+  if(!S.done.__bf){ BF.eaten=[]; BF.milk=false; BF.won=false; S.done.__bf=1; }
   let plate='<ellipse cx="180" cy="632" rx="104" ry="64" fill="#EAF1F6"/><ellipse cx="180" cy="632" rx="90" ry="54" fill="#fff"/>';
   let food='';
   if(!BF.milk && !BF.won){
@@ -3854,15 +3867,17 @@ SCENES.n11={html:function(S){
     if(N11.placed.indexOf(k)>=0) return;
     var x=72+i*108;
     items+='<g class="tap" data-drag="'+k+'"><rect x="'+(x-44)+'" y="596" width="88" height="88" rx="16" fill="#FFFFFF" stroke="#FFD1E8" stroke-width="3"/>'+
-      '<g transform="translate('+(x-38)+',602)">'+hItemSvg(k,76)+'</g></g>';
+      '<g transform="translate('+(x-38)+',602)">'+hItemSvgIn(k,76)+'</g></g>';
   });
   var on='';
   N11.items.forEach(function(k,i){
     if(N11.placed.indexOf(k)>=0) on+='<g transform="translate('+(120+i*60)+',560)"><circle r="16" fill="#8FD694"/><path d="M-7 0l5 6 9-11" stroke="#FFFFFF" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>';
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#FFF3F8"/>'+
-    '<text class="gtitle" x="180" y="100" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">ساعدي توتي تلبس</text>'+
-    '<text x="180" y="140" text-anchor="middle" font-size="18" font-weight="800" fill="#C79BAF">اسحبي الهدوم على توتي</text>'+
+    /* this scene's title sat high enough to land under the app logo on a short screen; it now starts
+       where the other scenes start theirs */
+    '<text class="gtitle" x="180" y="140" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">ساعدي توتي تلبس</text>'+
+    '<text x="180" y="184" text-anchor="middle" font-size="18" font-weight="800" fill="#C79BAF">اسحبي الهدوم على توتي</text>'+
     '<g data-drop="tooti"><rect x="96" y="180" width="168" height="380" rx="26" fill="#FFFFFF" opacity=".55"/>'+
     '<image href="'+IMG.tooti+'" x="110" y="196" width="140" height="300" preserveAspectRatio="xMidYMid meet"/></g>'+
     on+items+'</svg>';
@@ -4289,7 +4304,8 @@ add('hmHands','اغسلي إيديكي','دوسي على الصابون، وبع
 /* 3 · حطي الهدوم في السلة */
 add('hmLaundry','حطّي الهدوم في السلة','هاتي الهدوم وحطّيها في السلة',()=>({deck:mix(['shirt','sock','dress','ball','car','book']),picked:[]}),st=>
  `<div class="hm-basket">${art.basket}<div class="hm-inbasket">${st.picked.map((k,i)=>`<span class="hm-placed" style="right:${10+i*28}%;bottom:18%">${art[k]}</span>`).join('')}</div></div>`+
- grid(st.deck.map(k=>button(k,art[k],k,'nn-card hm-item'+(st.picked.includes(k)?' hm-gone':'')))),
+ grid(st.deck.map(k=>button(k,art[k],k,'nn-card hm-item'+(st.picked.includes(k)?' hm-gone':''))))+
+ `<div class="nn-count">${[0,1,2].map(i=>`<span class="nn-dot ${st.picked.length>i?'on':''}"></span>`).join('')}</div>`,
  (st,id,el)=>{
    const clothes=['shirt','sock','dress'];
    if(clothes.includes(id)&&!st.picked.includes(id)){ good(); st.picked.push(id); if(st.picked.length===3) finish(st); else refresh(); }
@@ -4306,8 +4322,8 @@ add('hmShoes','ركّبي الجزمة','دوسي على الجزمة اللي �
 });
 
 /* 5 · عدّي الكراسي */
-add('hmChairs','عدّي الكراسي','احسبي الكراسي وقوليلي كام',()=>({n:3}),st=>
- `<div class="hm-table">${art.chairs}</div>`+
+add('hmChairs','عدّي الكراسي','احسبي الكراسي وقوليلي كام',()=>({n:2+Math.floor(Math.random()*3)}),st=>
+ `<div class="hm-table">${Array.from({length:st.n},function(){ return art.chair||art.chairs; }).join('')}</div>`+
  row(['1','2','3','4'].map(k=>button(k,`<span class="hm-num">${ar(k)}</span>`,'عدد '+ar(k),'nn-card hm-numcard')),'hm-row'),
  (st,id,el)=>{
    if(+id===st.n){ good(); finish(st); } else miss(el);
@@ -4349,7 +4365,7 @@ add('hmWater','اسقي الزرعة','دوسي على المرش، وبعدها
      'nn-card hm-item hm-big'+(st.done.includes(i)?' nn-good hm-wet':'')))),'hm-row'),
  (st,id,el)=>{
    if(id==='can'){ st.sel=true; good(); refresh(); return; }
-   if(id==='p0'||id==='p1'){ const i=+id.slice(1); if(!st.sel){ miss(el); return; } if(st.done.includes(i)){ miss(el); return; } good(); st.done.push(i); st.sel=false; if(st.done.length>=2) finish(st); else refresh(); }
+   if(id==='p0'||id==='p1'){ const i=+id.slice(1); if(!st.sel){ miss(el); return; } if(st.done.includes(i)){ miss(el); return; } good(); st.done.push(i); if(st.done.length>=2) finish(st); else refresh(); }
  });
 
 /* 10 · افتحي الشباك */
@@ -4775,7 +4791,7 @@ function finish(st){if(st.won)return;st.won=true;const scene=S.scene;try{refresh
 ACTS.fmAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.fm;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
 
 /* 1 · مين في البيت؟ — the name is written in the top band and spoken by the game clip */
-add('famWho','مين في البيت؟','دوسي على اللي أقول اسمه',
+add('famWho','مين في الصورة؟','دوسي على اللي أقول اسمه',
  ()=>{const deck=mix(['lolly','tooti','mama','baba']);return {deck,target:deck[Math.random()*deck.length|0],done:[]};},
  st=>`<div class="fm-house"><div class="fm-roof"></div><div class="fm-door">${st.done.length?st.done.map(k=>`<span class="fm-in">${pic(k)}</span>`).join(''):'<span class="fm-q">؟</span>'}</div></div>`+
    `<div class="fm-ask">${P[st.target].n}</div>`+
@@ -4802,7 +4818,7 @@ add('famOrder','من الصغير للكبير','رتّبيهم من الصغي�
  },(st,id,el)=>{ if(id===st.order[st.at]){good();st.at++;if(st.at>=st.order.length)finish(st);else refresh();} else miss(el); });
 
 /* 4 · مين اللي يخص الحاجة دي؟ — one real object, four portraits in a 2x2 grid */
-add('famWhom','مين اللي يخص الحاجة دي؟','مين اللي يخص الحاجة دي؟',
+add('famWhom','مين اللي يخص الحاجة دي؟','بصّي على الحاجة ودوسي على صاحبها',
  ()=>{const objs=[{k:'rose',who:'rose',img:'img/fam/obj-rose.webp',n:'وردة'},
                  {k:'bag',who:'mama',img:'img/fam/obj-bag.webp',n:'شنطة'},
                  {k:'watch',who:'baba',img:'img/fam/obj-watch.webp',n:'ساعة'}];
@@ -5771,7 +5787,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w62';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w63';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
