@@ -375,6 +375,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   </button>
   <div id="flash"></div>
   <div id="dbg"></div>
+  <div id="verTag" style="position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w29</div>
 <script>/* a slow phone must never be punished for being slow: while the page loads we show a calm
    "getting the game ready" screen with a real progress count. The error card is reserved for real
    errors (a script that fails to load, a JS exception). Self-heal only fires on a real error. */
@@ -391,6 +392,16 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   window.addEventListener('unhandledrejection',function(ev){
     try{ var r=ev&&ev.reason; note((r&&r.message)?r.message:String(r||'')); }catch(x){}
   });
+  /* a new build taking over reloads the page once, so one update is enough */
+  try{
+    if(navigator.serviceWorker){
+      var hadController=!!navigator.serviceWorker.controller, reloaded=false;
+      navigator.serviceWorker.addEventListener('controllerchange',function(){
+        if(reloaded||!hadController) return;
+        reloaded=true; location.reload();
+      });
+    }
+  }catch(x){}
   var wrap=document.createElement('div');
   wrap.id='bootLoad';
   wrap.style.cssText='position:fixed;inset:0;z-index:99990;background:#EAF6FF;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif';
@@ -579,7 +590,7 @@ let voiceOn=false,voiceT=null;
 function voiceBegin(){ voiceOn=true; try{clearTimeout(voiceT);}catch(e){} voiceT=setTimeout(function(){ voiceOn=false; musicDuck(); },9000); musicDuck(); }
 function voiceEnd(){ voiceOn=false; try{clearTimeout(voiceT);}catch(e){} musicDuck(); }
 /* the owner card owns the sound while it is open: everything else stops and nothing new starts */
-let AUDIO_LOCK=false, __wasMusic=false, __wasVoice=false;
+let AUDIO_LOCK=false, __wasMusic=false, __wasVoice=false, __acWasRunning=false, __audioWatch=null;
 function stopAllGameAudio(){
   AUDIO_LOCK=true;
   try{ __wasMusic=!!(mEl&&!mEl.paused); }catch(e){ __wasMusic=false; }
@@ -590,9 +601,22 @@ function stopAllGameAudio(){
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
   try{ clearTimeout(voiceT); clearTimeout(vTimer); }catch(e){}
   try{ sayUntil=0; duck=false; musicDuck(); }catch(e){}
+  try{ if(AC){ const old=AC; AC=null; if(old.close) old.close().catch(function(){}); } }catch(e){}
+  try{
+    if(__audioWatch) clearInterval(__audioWatch);
+    __audioWatch=setInterval(function(){
+      if(!AUDIO_LOCK){ clearInterval(__audioWatch); __audioWatch=null; return; }
+      try{ if(mEl&&!mEl.paused) mEl.pause(); }catch(e){}
+      try{ if(vA&&!vA.paused) vA.pause(); }catch(e){}
+      try{ if(clapEl&&!clapEl.paused) clapEl.pause(); }catch(e){}
+      try{ Object.keys(__POOL||{}).forEach(function(k){ const a=__POOL[k];
+        if(a&&!a.paused&&k.indexOf('owner-line')<0&&k.indexOf('tooti-thanks')<0){ try{ a.pause(); a.currentTime=0; }catch(e){} } }); }catch(e){}
+    },250);
+  }catch(e){}
 }
 function releaseGameAudio(){
   AUDIO_LOCK=false;
+  try{ if(__audioWatch){ clearInterval(__audioWatch); __audioWatch=null; } }catch(e){}
   /* never restart a sentence that was cut; only the map music comes back if it was playing */
   try{ if(__wasMusic&&mEl){ mEl.play().catch(function(){}); } }catch(e){}
 }
@@ -764,7 +788,7 @@ function musicSet(key){
 }
 function musicStop(){ if(mFade){ clearInterval(mFade); mFade=null; } if(mEl){ try{ mEl.pause(); }catch(e){} mEl=null; } mKey=null; }
 function musicDuck(){ if(!mEl) return; try{ mEl.volume=0.5; }catch(e){} }
-function sfxBus(){ const a=ac(); if(!a) return null;
+function sfxBus(){ if(AUDIO_LOCK) return null; const a=ac(); if(!a) return null;
   if(!a._bus){ const c=a.createDynamicsCompressor(); c.threshold.value=-6; c.knee.value=0; c.ratio.value=12; c.attack.value=.003; c.release.value=.25; c.connect(a.destination); a._bus=c; }
   return a._bus; }
 function duckMusic(ms){ duck=true; clearTimeout(duckMusic._t); duckMusic._t=setTimeout(function(){ duck=false; },ms||1500); }
@@ -801,7 +825,7 @@ let AC=null;
 function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;} }
   if(AC&&AC.state==='suspended'){ try{AC.resume();}catch(e){} } return AC; }
 let muted=false, duck=false, lastTouch=Date.now();
-function tone(f,d,t,v,at,lp){ if(muted)return; const a=ac(); if(!a)return; try{
+function tone(f,d,t,v,at,lp){ if(muted||AUDIO_LOCK)return; const a=ac(); if(!a)return; try{
   const o=a.createOscillator(),g=a.createGain(); o.type=t||'sine'; o.frequency.value=f;
   const t0=a.currentTime+(at||0); g.gain.setValueAtTime(.0001,t0);
   g.gain.linearRampToValueAtTime(Math.min(.9,(v||.15)*2.6),t0+.02);
