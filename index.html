@@ -5607,6 +5607,22 @@ try{
   };
 }catch(e){}
 
+/* ten finished games were dropped when the place modules replaced each place's game list:
+   put them back where they belong so the child can actually reach them from the map */
+try{
+  var EXTRA={home:[['n2','علّقي الحاجات في الخزنة'],['n11','ساعدي توتي تلبس']],
+             nursery:[['hw','حلّي الواجب'],['order','رتّبي يومك'],['n8','طابقي اللون'],['n12','ودّي توتي للحضانة']],
+             beach:[['hearts','قلوب في البحر']],
+             playroom:[['n9','كمّلي الصورة']],
+             garden:[['n6','البالونات'],['n10','فرقعي البالون']]};
+  Object.keys(EXTRA).forEach(function(pid){
+    var p=PLACES.filter(function(x){return x.id===pid;})[0]; if(!p) return;
+    var have={}; (p.more||[]).forEach(function(x){ have[x.a]=1; }); if(p.adv) have[p.adv]=1;
+    EXTRA[pid].forEach(function(pair){
+      if(!have[pair[0]]){ p.more=(p.more||[]).concat([{a:pair[0],label:pair[1],ic:'clock'}]); }
+    });
+  });
+}catch(e){}
 window.__PLY={games:games,order:order};
 })();
 
