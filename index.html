@@ -1322,11 +1322,11 @@ SCENES.map={html:function(){
         const hit=function(a,b,pad){ return !(a.right+pad<b.left||a.left-pad>b.right||a.bottom+pad<b.top||a.top-pad>b.bottom); };
         const clash=function(r,pad){ return plabs.concat(bubs).some(function(o){ return hit(r,o.getBoundingClientRect(),pad); }); };
         const cands=[];
-        for(const k of [1,0.92,0.84,0.76]) for(const dx of [0,18,36,54,72,-18,-36]) cands.push([k,dx]);
+        for(const k of [1,0.92,0.84,0.76,0.68]) for(const dx of [0,18,36,54,72,90,108,-18,-36]) cands.push([k,dx]);
         for(let ci=0;ci<cands.length;ci++){
           const k=cands[ci][0], dx=cands[ci][1];
           os.style.transform='translate(-50%,-50%) scale('+k+')';
-          osl.style.transform='translateX(-50%) scale('+k+')';
+          osl.style.transform='translateX(-50%) scale('+(k*0.85)+')';
           os.style.marginLeft=dx+'px'; osl.style.marginLeft=dx+'px';
           os.style.marginTop='0px'; osl.style.marginTop='0px';
           const rt0=row.getBoundingClientRect().top;
@@ -1335,7 +1335,7 @@ SCENES.map={html:function(){
           const r=os.getBoundingClientRect(), lr=osl.getBoundingClientRect();
           const gapOk=(row.getBoundingClientRect().top-lr.bottom)>=GAP-1;
           const edgeOk=r.left>=EDGE&&r.right<=window.innerWidth-EDGE&&r.top>=EDGE&&lr.left>=0&&lr.right<=window.innerWidth;
-          if(gapOk&&edgeOk&&!clash(r,6)&&!clash(lr,2)) break;
+          if(gapOk&&edgeOk&&!clash(r,6)&&!clash(lr,0)) break;
         }
       }
       labels.forEach(function(l,i){
