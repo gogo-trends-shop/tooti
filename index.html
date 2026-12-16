@@ -1585,7 +1585,7 @@ SCENES.map={html:function(){
           return {left:cx-w/2,right:cx+w/2,top:cy-h/2,bottom:cy+h/2}; };
         const bubbles=[].slice.call(document.querySelectorAll('.place .bubble')).map(boxOf);
         const names=[].slice.call(document.querySelectorAll('.plabel')).map(boxOf);
-        let placed=false, cleanPlaced=false;
+        let placed=false, cleanPlaced=false, best=null;
         /* a laptop in landscape (1366x768, 1024x768) is wide and short: the strip above the button
            row sits behind the last bubbles and the strip above the first bubble sits under the HUD.
            Here the card is tried BESIDE each bubble (one bubble per row, so the other half of the
