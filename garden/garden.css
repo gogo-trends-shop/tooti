@@ -110,8 +110,8 @@
 .gd-ridebg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;z-index:0}
 .gd-road{position:absolute;left:0;right:0;top:55.3%;height:19.8%;z-index:3;overflow:hidden;
   background-color:#C79A63;box-shadow:inset 0 7px 10px rgba(120,80,40,.14)}
-.gd-strip{position:absolute;left:0;top:0;width:100%;height:100%;background-image:url(../img/ride/road-strip1.webp);
-  background-repeat:repeat-x;background-size:auto 100%;will-change:transform;backface-visibility:hidden}
+.gd-strip{position:absolute;left:0;top:0;width:720px;height:100%;background-image:url(../img/ride/road-strip1.webp);
+  background-repeat:repeat-x;background-size:720px 100%;will-change:transform;backface-visibility:hidden}
 .gd-dust{position:absolute;left:6%;bottom:6%;width:34%;height:16%;border-radius:50%;pointer-events:none;
   background:radial-gradient(ellipse at 30% 60%,rgba(214,180,130,.85),rgba(214,180,130,0) 70%);
   animation:gdDust 1.1s ease-out infinite}
@@ -156,6 +156,8 @@
 .gd-far{position:absolute;inset:0;overflow:hidden;z-index:1;pointer-events:none}
 .gd-far .gd-strip{width:720px;height:100%;background-image:url(../img/ride/bg-pan.webp);
   background-repeat:repeat-x;background-size:720px 100%}
-.gd-verge{position:absolute;left:0;right:0;top:73%;height:23%;overflow:hidden;z-index:4;pointer-events:none}
+.gd-verge{position:absolute;left:0;right:0;top:71.5%;height:26%;overflow:hidden;z-index:4;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.55) 18%,#000 40%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.55) 18%,#000 40%)}
 .gd-verge .gd-strip{width:720px;height:100%;background-image:url(../img/ride/road-detail.webp);
   background-repeat:repeat-x;background-size:720px 100%}

@@ -1097,11 +1097,12 @@ function rideTick(st){
     var sa=document.getElementById('gdSA'), sb=document.getElementById('gdSB');
     if(sa&&sb){
       if(!st.tw) st.tw=road.getBoundingClientRect().width;
-      var w=st.tw;
-      st.road=(st.road+RIDE_SPEED)%w;
+      var PER0=720;
+      st.road=(st.road+RIDE_SPEED)%PER0;
       /* two identical tiles sliding on the compositor: no background repaint, works on every phone */
+      var PER1=720;
       sa.style.transform='translate3d('+(-st.road).toFixed(1)+'px,0,0)';
-      sb.style.transform='translate3d('+(w-st.road).toFixed(1)+'px,0,0)';
+      sb.style.transform='translate3d('+(PER1-st.road).toFixed(1)+'px,0,0)';
       var PER=720;
       var fx=(st.road*0.22)%PER, vx=(st.road*1.18)%PER;
       var fa=document.getElementById('gdFA'), fb=document.getElementById('gdFB');
