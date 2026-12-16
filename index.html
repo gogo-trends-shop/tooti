@@ -877,7 +877,7 @@ function lsGet(k,def){ try{ const v=localStorage.getItem(k); return v==null?def:
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 const ST={ stars:lsGet(K_STARS,0), done:lsGet(K_DONE,[]), album:lsGet(K_ALBUM,[]) };
 function saveState(){ lsSet(K_STARS,ST.stars); lsSet(K_DONE,ST.done); lsSet(K_ALBUM,ST.album); }
-function addStar(id){ if(ST.done.indexOf(id)<0){ ST.done.push(id); ST.stars++; saveState(); try{confetti();}catch(e){} try{laughAny();}catch(e){} try{clap();}catch(e){} } starn.textContent=ST.stars; }
+function addStar(id){ WIN_AT=Date.now(); if(ST.done.indexOf(id)<0){ ST.done.push(id); ST.stars++; saveState(); try{confetti();}catch(e){} try{laughAny();}catch(e){} try{clap();}catch(e){} } starn.textContent=ST.stars; }
 
 /* ---------- state / nav ---------- */
 const S={played:{},place:null,scene:'map',done:{},taps:0};
@@ -905,6 +905,8 @@ function render(){
   log('scene',S.scene);
 }
 let nextTimer=null;
+/* when the current game was won: the move-on wait is capped from here, not from the last timer */
+let WIN_AT=0;
 function placeGames(pid){ if(typeof PLACES==='undefined') return []; var p=PLACES.filter(function(x){return x.id===pid;})[0]; if(!p) return []; return [p.adv].concat((p.more||[]).map(function(x){return x.a;})); }
 function placeOfGame(sc){ if(typeof PLACES==='undefined') return null; for(var i=0;i<PLACES.length;i++){ var g=placeGames(PLACES[i].id); if(g.indexOf(sc)>=0) return PLACES[i].id; } return null; }
 function nextInPlace(sc){
@@ -938,18 +940,26 @@ function setNext(v){
   }catch(e){}
   try{ danceStart(); }catch(e){}
   if(memWin){ try{ nextBtn.classList.add('show'); }catch(e){} }
+  var moved=false;
+  var advance=function(){
+    if(moved) return; moved=true;
+    if(S.scene!==sc) return;
+    try{ danceStop(); }catch(e){}
+    try{ sWhoosh(); }catch(e){}
+    var nxt=nextInPlace(sc);
+    if(nxt){ go(nxt); return; }
+    if(SCENES[S.scene]&&SCENES[S.scene].next) SCENES[S.scene].next(); else go('map');
+  };
+  /* the wait is measured from the win itself: the celebration inside setNext plus the praise line
+     must not add up to a parked card. No voice, a silent voice or a slow download all end here. */
+  var left=Math.max(0, 2000-(Date.now()-(WIN_AT||Date.now())));
   nextTimer=setTimeout(function(){
     nextTimer=null;
     if(S.scene!==sc) return;
-    afterVoice(function(){
-      if(S.scene!==sc) return;
-      try{ danceStop(); }catch(e){}
-      try{ sWhoosh(); }catch(e){}
-      var nxt=nextInPlace(sc);
-      if(nxt){ go(nxt); return; }
-      if(SCENES[S.scene]&&SCENES[S.scene].next) SCENES[S.scene].next(); else go('map');
-    }, memWin?2600:1500);
-  },memWin?900:250);
+    if(left<=0){ advance(); return; }
+    afterVoice(advance, memWin?2600:Math.max(200,left-200));
+  },memWin?900:Math.min(250,left));
+  if(!memWin) setTimeout(function(){ if(S.scene===sc) advance(); }, left);
 }
 function unlock(){ if(S.unlocked)return; S.unlocked=true; ac();
   preloadVoice(); }
@@ -2857,20 +2867,18 @@ go=function(n,a){ try{ winCancel(); }catch(e){} return _goWin(n,a); };
 function winGemila(file){
   try{ if(WIN_Q && WIN_Q.length) winFlush(); }catch(e){}
   WIN_Q=[];
-  clearTimeout(WIN_T); WIN_T=setTimeout(winFlush,9000);   /* hard cap: a missing or stuck clip never traps the game */
-  /* the praise line owns the moment: the next screen waits until the clip has finished speaking,
-     and never less than 2.6s, so the sentence is never cut and the banner stays readable */
-  var minT=setTimeout(winFlush,2600);
+  clearTimeout(WIN_T); WIN_T=setTimeout(winFlush,4200);   /* backstop: a clip that stalls still lets go */
+  /* the praise line owns the moment: the next screen leaves the instant the clip has finished speaking.
+     With no clip (muted, missing, failed) the whole wait is capped at 2s from the win. */
   try{
     if(vA && !muted){
-      var fin=function(){ clearTimeout(WIN_T); clearTimeout(minT); setTimeout(winFlush,350); };
+      var fin=function(){ clearTimeout(WIN_T); setTimeout(winFlush,300); };
       vA.addEventListener('ended',fin,{once:true});
       vA.addEventListener('error',fin,{once:true});
       return;
     }
   }catch(e){}
-  clearTimeout(minT);
-  WIN_T=setTimeout(winFlush,3200);   /* no clip to wait for: hold the banner, then move on */
+  WIN_T=setTimeout(winFlush,Math.max(300, 2000-(Date.now()-(WIN_AT||Date.now()))));
 }
 
 /* ---- album: speak the caption when a photo opens ---- */
