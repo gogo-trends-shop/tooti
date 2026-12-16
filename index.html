@@ -386,7 +386,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   </button>
   <div id="flash"></div>
   <div id="dbg"></div>
-  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w47</div>
+  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w48</div>
   <script>/* the build number is a debugging aid, not something a child should see: it shows only with ?debug=1 */
   (function(){ try{ if(location.search.indexOf('debug=1')>=0){ var v=document.getElementById('verTag'); if(v) v.style.display='block'; } }catch(e){} })();</script>
   <div id="audioDiag" style="position:fixed;left:6px;bottom:18px;z-index:9;font:700 10px system-ui,sans-serif;color:#7A3B00;background:rgba(255,255,255,.72);border-radius:6px;padding:2px 5px;max-width:calc(100% - 12px);pointer-events:none;line-height:1.35;display:none"></div>
@@ -496,7 +496,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
       });
       var ctxs=(window.__ACS||[]).map(function(x){ try{ return x.state; }catch(e){ return '?'; } });
       var ctx=ctxs.length?ctxs.join('/'):'none';
-      el.textContent='w47 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
+      el.textContent='w48 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
       el.style.display='block';
     }catch(e){}
   },400);
@@ -1127,7 +1127,34 @@ function render(){
       const t=document.createElement('div');
       t.className='sceneLine';
       t.textContent=txt;
+      /* candy fills the whole screen with cards: its bar is compact and pinned to the top strip */
+      if(S.scene==='candy'){ t.style.fontSize='13px'; t.style.padding='2px 8px'; t.style.top='69px'; }
       stage.appendChild(t);
+      /* never sit on top of anything the scene already draws: try a few heights near the top and
+         take the first one where the bar is clear of every title, label and tappable thing */
+      try{
+        const sr=stage.getBoundingClientRect();
+        const others=[].slice.call(stage.querySelectorAll('svg.scene text,.nn-head h1,.nn-head p,[data-act],button,img'))
+          .map(function(el){ return el.getBoundingClientRect(); })
+          /* a full-screen background layer is not something the bar can cover */
+          .filter(function(r){ return r.width>2&&r.height>2 && !(r.width>sr.width*0.9 && r.height>sr.height*0.5); });
+        const hits=function(rect){ return others.some(function(o){ return !(rect.right<=o.left||rect.left>=o.right||rect.bottom<=o.top||rect.top>=o.bottom); }); };
+        const h=t.offsetHeight||33;
+        const H=Math.round(sr.height);
+        for(const cand of [72,104,136,168,200,232,H-170,H-140,H-110]){
+          for(const inset of [10,70,110]){
+            const rect={left:sr.left+10,right:sr.right-inset,top:sr.top+cand,bottom:sr.top+cand+h};
+            if(!hits(rect)){ t.style.top=cand+'px'; t.style.right=inset+'px'; return; }
+          }
+        }
+        /* a screen packed edge to edge (candy): keep the words, use a compact bar in the top strip */
+        t.style.fontSize='13px'; t.style.padding='2px 8px'; t.style.top='69px';
+        const ch=t.offsetHeight||22;
+        for(const inset of [10,70,110]){
+          const rect={left:sr.left+10,right:sr.right-inset,top:sr.top+69,bottom:sr.top+69+ch};
+          if(!hits(rect)){ t.style.right=inset+'px'; return; }
+        }
+      }catch(e){}
       /* never cut: if the words do not fit the bar, step the type down instead of clipping */
       try{
         let fs=parseFloat(getComputedStyle(t).fontSize)||16;
