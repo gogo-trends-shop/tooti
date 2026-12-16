@@ -82,8 +82,11 @@
 .gd-basketwrap>.gd-art{position:absolute;inset:0}
 .gd-basketapples{position:absolute;left:8%;right:8%;top:2%;height:34%}
 .gd-basketapples>span{position:absolute;top:0;width:26%;height:100%;display:block}
-.gd-nestwrap{position:relative;width:100%;height:100%}
+.gd-nestwrap{position:absolute;inset:0}
 .gd-nestwrap>.gd-art{position:absolute;inset:0}
+.gd-stack{position:relative;display:block;width:100%;height:100%}
+.gd-stack>svg{position:absolute;inset:0;width:100%;height:100%}
+.gd-stack>.gd-art{position:absolute;inset:0}
 .gd-nestbit{position:absolute;width:24%;height:26%;display:block}
 .gd-gateset{position:relative;width:100%;height:100%}
 .gd-gateset>.gd-art{position:absolute;inset:0;object-fit:contain}

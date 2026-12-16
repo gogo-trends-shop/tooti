@@ -131,6 +131,10 @@ var ART={
   crumb:'img/garden/crumb.webp', anthill:'img/garden/anthill.webp', ant:'img/garden/ant.webp',
   path:'img/garden/path.webp', dandelion:'img/garden/dandelion.webp'
 };
+
+/* picture over drawing: the drawn shape stays underneath, so a missing or broken file can never leave an empty box */
+function artOver(k,drawn){ if(!ART[k]) return drawn;
+  return '<span class="gd-stack">'+drawn+'<img class="gd-art" src="'+ART[k]+'" alt="" draggable="false" onerror="this.style.display=\'none\'"></span>'; }
 function artImg(k,cls,style){ if(!ART[k]) return ''; return '<img class="gd-art'+(cls?' '+cls:'')+'" src="'+ART[k]+'" alt="" draggable="false"'+(style?' style="'+style+'"':'')+'>'; }
 
 /* ---------- props ---------- */
@@ -224,14 +228,7 @@ function svGate(open){
       '<circle cx="106" cy="92" r="6" fill="#8B6A4A"/>'+
     '</g></svg>';
 }
-function svNest(fill){ fill=fill||0;
-  if(ART.nest){
-    var in_='';
-    if(fill>=1) in_+=ART.straw? '<span class="gd-nestbit" style="left:22%;top:40%">'+artImg('straw')+'</span>':'';
-    if(fill>=2) in_+=ART.twig? '<span class="gd-nestbit" style="left:44%;top:34%">'+artImg('twig')+'</span>':'';
-    if(fill>=3) in_+=ART.leaf? '<span class="gd-nestbit" style="left:32%;top:52%">'+artImg('leaf')+'</span>':'';
-    return '<div class="gd-nestwrap">'+artImg('nest')+in_+'</div>';
-  }
+function svNestDrawn(fill){ fill=fill||0;
   var inside='';
   if(fill>=1) inside+='<path d="M22 44q18-8 36 0" stroke="#E8C46A" stroke-width="5" fill="none" stroke-linecap="round"/>';
   if(fill>=2) inside+='<path d="M26 40q16-10 30-2" stroke="#A8703F" stroke-width="5" fill="none" stroke-linecap="round"/>';
@@ -240,13 +237,25 @@ function svNest(fill){ fill=fill||0;
     '<path d="M6 30q34-14 68 0-4 26-34 26T6 30z" fill="#C98A5B"/>'+
     '<path d="M6 30q34-14 68 0" fill="none" stroke="#A8703F" stroke-width="5"/>'+
     '<path d="M12 36q28-8 56 0M16 46q24-6 48 0" stroke="#A8703F" stroke-width="3" fill="none" opacity=".8"/></svg>'; }
-function svStraw(){ if(ART.straw) return artImg('straw'); return '<svg viewBox="0 0 64 64"><path d="M12 50q6-28 16-40M24 52q6-26 14-38M38 52q8-24 16-34" stroke="#E8C46A" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+function svNest(fill){ fill=fill||0;
+  var in_='';
+  if(fill>=1) in_+='<span class="gd-nestbit" style="left:22%;top:40%">'+artOver('straw', svStrawDrawn())+'</span>';
+  if(fill>=2) in_+='<span class="gd-nestbit" style="left:44%;top:34%">'+artOver('twig', svTwigDrawn())+'</span>';
+  if(fill>=3) in_+='<span class="gd-nestbit" style="left:32%;top:52%">'+artOver('leaf', svLeafDrawn('#7FD07A'))+'</span>';
+  return '<div class="gd-nestwrap">'+artOver('nest', svNestDrawn(fill))+in_+'</div>'; }
+
+function svStrawDrawn(){ return '<svg viewBox="0 0 64 64"><path d="M12 50q6-28 16-40M24 52q6-26 14-38M38 52q8-24 16-34" stroke="#E8C46A" stroke-width="5" fill="none" stroke-linecap="round"/>'+
   '<path d="M10 54h44" stroke="#C9A03A" stroke-width="5" stroke-linecap="round"/></svg>'; }
-function svTwig(){ if(ART.twig) return artImg('twig'); return '<svg viewBox="0 0 64 64"><path d="M10 54q14-18 30-34" stroke="#A8703F" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+function svStraw(){ return artOver('straw', svStrawDrawn()); }
+
+function svTwigDrawn(){ return '<svg viewBox="0 0 64 64"><path d="M10 54q14-18 30-34" stroke="#A8703F" stroke-width="6" fill="none" stroke-linecap="round"/>'+
   '<path d="M26 38q10-2 14-10M34 30q-8-4-10-12" stroke="#A8703F" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'; }
-function svLeaf(c){ if(ART.leaf) return artImg('leaf'); c=c||'#6FC46B';
+function svTwig(){ return artOver('twig', svTwigDrawn()); }
+
+function svLeafDrawn(c){ c=c||'#6FC46B';
   return '<svg viewBox="0 0 64 64"><path d="M52 10q-42 2-42 30 0 12 12 12 28 0 30-42z" fill="'+c+'"/>'+
   '<path d="M50 12Q26 30 16 50" stroke="#4E9B4E" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>'; }
+function svLeaf(c){ return artOver('leaf', svLeafDrawn(c)); }
 function svBird(){ if(ART.bird) return artImg('bird'); return '<svg viewBox="0 0 80 72"><ellipse cx="40" cy="42" rx="24" ry="20" fill="#7FB6E8"/>'+
   '<circle cx="58" cy="30" r="14" fill="#9CCAF0"/><circle cx="62" cy="27" r="3.4" fill="#2E3A45"/>'+
   '<path d="M71 31l11 5-11 5z" fill="#FF9F43"/>'+
