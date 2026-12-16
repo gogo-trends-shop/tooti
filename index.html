@@ -1311,43 +1311,8 @@ SCENES.map={html:function(){
           row.querySelectorAll('button').forEach(function(b){ b.style.fontSize=fs+'px'; b.style.padding='0 '+pad+'px'; b.style.minWidth='0'; });
         }
       }
-      /* the Osama card must be the top thing at its own centre, clear of every bubble, name and
-         the Tooti character. Measured with elementFromPoint, then lifted until it really is on top. */
-      if(os){
-        os.style.zIndex='8'; if(osl) osl.style.zIndex='8';
-        const others=[].slice.call(document.querySelectorAll('.place .bubble'))
-          .concat([].slice.call(document.querySelectorAll('.plabel')))
-          .concat([].slice.call(document.querySelectorAll('.charimg')));
-        const hits=function(a,b,pad){ return !(a.right+pad<b.left||a.left-pad>b.right||a.bottom+pad<b.top||a.top-pad<b.bottom); };
-        const clear=function(){
-          const r=os.getBoundingClientRect(); const lr=osl?osl.getBoundingClientRect():null;
-          if(others.some(function(o){ const b=o.getBoundingClientRect(); return hits(r,b,12)||(lr&&hits(lr,b,12)); })) return false;
-          const el=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2);
-          if(!el) return true;
-          return el===os || os.contains(el);
-        };
-        let d=0, found=false;
-        for(d=0;d<=120;d+=6){
-          os.style.marginTop=(-d)+'px'; if(osl) osl.style.marginTop=(-d)+'px';
-          if(clear()){ found=true; break; }
-        }
-        if(!found){
-          /* lifting alone did not clear it: slide sideways as well, keeping the card on screen */
-          const startLeft=os.getBoundingClientRect().left;
-          for(let dx=8;dx<=56&&!found;dx+=8){
-            for(const sgn of [-1,1]){
-              os.style.marginLeft=(sgn*dx)+'px'; if(osl) osl.style.marginLeft=(sgn*dx)+'px';
-              const r=os.getBoundingClientRect();
-              if(r.left<8||r.right>window.innerWidth-8){ continue; }
-              if(clear()){ found=true; break; }
-            }
-          }
-          if(!found){ os.style.marginLeft='0px'; if(osl) osl.style.marginLeft='0px'; }
-        }
-        if(osl){ const or=os.getBoundingClientRect(); let over=or.bottom-(rowTop-8);
-          const lr=osl.getBoundingClientRect(); over=Math.max(over, lr.bottom-(rowTop-8));
-          if(over>0){ d+=Math.ceil(over); os.style.marginTop=(-d)+'px'; osl.style.marginTop=(-d)+'px'; } }
-      }
+      /* the Osama card keeps its own place at the end of the dotted path: it is above every
+         map layer with z-index 8, so it never needs to dodge anything. */
       labels.forEach(function(l,i){
         const r=l.getBoundingClientRect();
         if(r.bottom>rowTop-4 && bubbles[i]){
