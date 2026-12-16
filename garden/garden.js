@@ -354,7 +354,7 @@ function addGd(id,title,entry,clip,init,drawFn,actFn,dragFn){
 ACTS.gdAct=function(t){ var g=byId[S.scene], st=S.done.gd; if(g&&st&&!st.won&&g.act) g.act(st,t.getAttribute('data-id'),t); };
 
 /* ---------- 1 · ازرعي الوردة ---------- */
-addGd('gdSeed','ازرعي الوردة','حطي البذرة في التراب','gd-seed',
+addGd('gdSeed','ازرعي الوردة','حطّي البذرة في التراب','gd-seed',
  function(){ return {won:false,p:0}; },
  function(st){
    return '<div class="gd-stage">'+sky()+grass()+
@@ -539,7 +539,7 @@ addGd('gdClouds','فرّقي السحاب','اسحبي السحاب على جن�
 );
 
 /* ---------- 6 · بيّتي العصفور ---------- */
-addGd('gdNest','بيّتي العصفور','حطي القش في العش','gd-nest',
+addGd('gdNest','بيّتي العصفور','حطّي القش في العش','gd-nest',
  function(){ return {won:false,in:{}}; },
  function(st){
    var n=(st.in.straw?1:0)+(st.in.twig?1:0)+(st.in.leaf?1:0);
@@ -642,7 +642,7 @@ function duckTick(st){
   }
   if(!st.won && st.x>60 && st.y<42){ finish(st); }
 }
-addGd('gdDuck','مشّي البطة','مشي صباعك والبطة وراك','gd-duck',
+addGd('gdDuck','مشّي البطة','مشّي صباعك والبطة وراك','gd-duck',
  function(){ return {won:false,x:12,y:34,tx:12,ty:34,flip:1}; },
  function(st){
    return '<div class="gd-stage">'+sky()+grass()+
@@ -704,7 +704,7 @@ addGd('gdBee','النحلة والزهور','دوسي على الزهور واح
 );
 
 /* ---------- 10 · لمّي الورق المتساقط ---------- */
-addGd('gdLeaves','لمّي الورق المتساقط','حركي السلة تحت الورق','gd-leaves',
+addGd('gdLeaves','لمّي الورق المتساقط','حرّكي السلة تحت الورق','gd-leaves',
  function(){ return {won:false,got:0,bx:50,leaves:[],t0:0,lastSpawn:0}; },
  function(st){
    return '<div class="gd-stage">'+sky()+grass()+
@@ -814,7 +814,7 @@ addGd('gdFrog','نطّي الضفدع','دوسي على الورقة اللي ب
 );
 
 /* ---------- 12 · بيت النملة ---------- */
-addGd('gdAnt','بيت النملة','ودي اللقمة لبيت النمل','gd-ant',
+addGd('gdAnt','بيت النملة','ودّي اللقمة لبيت النمل','gd-ant',
  function(){ return {won:false,busy:0}; },
  function(st){
    return '<div class="gd-stage">'+sky()+grass()+soil('dotted')+
@@ -993,7 +993,7 @@ var RIDE_SLOW=(function(){ try{ return (window.matchMedia&&matchMedia('(prefers-
 var RIDE_SPEED=1.9*RIDE_SLOW;
 var RIDE_BEATS=[7,14,21];
 function ridePraise(k){
-  var L=[['إيه الشطارة دي؟','bike-01'],['كملي كده يا حبيبتي','bike-02'],['جمعت حاجات حلوة','bike-03']];
+  var L=[['إيه الشطارة دي؟','bike-01'],['كمّلي كده يا حبيبتي','bike-02'],['جمعت حاجات حلوة','bike-03']];
   var p=L[(k-1)%L.length]; if(!p) return;
   try{ LINE_FILE[p[0]]=p[1]; say(p[0],{force:true}); }catch(e){}
 }

@@ -266,7 +266,7 @@ addSea({id:'seaSun',title:'نزّلي الشمس',entry:'اسحبي الشمس �
 });
 
 /* ---------- 5 · هيطفو ولا هيغرق؟ ---------- */
-addSea({id:'seaFloat',title:'هيطفو ولا هيغرق؟',entry:'حطي كل حاجة في البحر',clip:'sea-float',
+addSea({id:'seaFloat',title:'هيطفو ولا هيغرق؟',entry:'حطّي كل حاجة في البحر',clip:'sea-float',
   init:function(){ return {won:false,n:0,items:[
     {k:'ball',float:true,in:false,x:17},{k:'wood',float:true,in:false,x:39},
     {k:'shellClosed',float:false,in:false,x:61},{k:'key',float:false,in:false,x:82}]}; },
@@ -334,7 +334,7 @@ addSea({id:'seaSound',title:'مين بيقول ووو؟',entry:'دوسي على 
 });
 
 /* ---------- 7 · حرّكي السمكة ---------- */
-addSea({id:'seaSwim',title:'حرّكي السمكة',entry:'حركي السمكة بين الصخرتين',clip:'sea-swim',
+addSea({id:'seaSwim',title:'حرّكي السمكة',entry:'حرّكي السمكة بين الصخرتين',clip:'sea-swim',
   init:function(){ return {won:false,x:0,gap:58,bumps:0}; },
   draw:function(st){
     var x=149+st.gap/2;
@@ -443,7 +443,7 @@ addSea({id:'seaCastle',title:'اعملي قلعة رمل',entry:'اعملي قل
 });
 
 /* ---------- 10 · لفّي الدوّامة ---------- */
-addSea({id:'seaSpin',title:'لفّي الدوّامة',entry:'لفي إيدك حوالين الدوّامة',clip:'sea-spin',
+addSea({id:'seaSpin',title:'لفّي الدوّامة',entry:'لفّي إيدك حوالين الدوّامة',clip:'sea-spin',
   init:function(){ return {won:false,ang:0,fast:false}; },
   draw:function(st){
     var p=Math.max(0,Math.min(1,st.ang/540));
