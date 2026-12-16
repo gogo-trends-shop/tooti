@@ -1315,7 +1315,9 @@ SCENES.map={html:function(){
          with z-index 8). The only thing it must respect is the button row: measure the real gap
          from the label's bottom edge to the row's top edge and lift by exactly the shortfall,
          so 780, 675, 640 and 568 all pass without hard-coded percentages. */
-      if(os&&osl&&row){
+      const placeOsCard=function(){
+        if(!(os&&osl&&row)) return;
+
         /* the card is placed from the real viewport, never from a fixed percentage: its bottom
            edge (and the name under it) must sit GAP px above the button row, whatever height the
            row ends up being (it grows when the family button joins). */
@@ -1336,34 +1338,62 @@ SCENES.map={html:function(){
             chEl.style.height=nh+'px';
           }
         }
-        const cw=os.offsetWidth||66, chh=os.offsetHeight||66, lh=osl.offsetHeight||16;
-        const cy=Math.max(chh/2+8, rr.top-GAP-lh-6-chh/2);
         const charR=chEl?chEl.getBoundingClientRect().right:8;
-        let cx=Math.max(charR+cw/2+12, 8+cw/2);
-        const lTop=cy+chh/2+4, lBot=lTop+lh;
-        [].slice.call(document.querySelectorAll('.plabel')).forEach(function(l){
-          const b=l.getBoundingClientRect();
-          const inCardBand=(b.bottom>cy-chh/2-8)&&(b.top<cy+chh/2+8);
-          const inLabelBand=(b.bottom>lTop-8)&&(b.top<lBot+8);
-          if((inCardBand||inLabelBand) && cx+cw/2>b.left-10 && cx-cw/2<b.right+10){
-            cx=Math.min(b.left-cw/2-12, b.right+cw/2+12);
+        const hitAny=function(a,list){ return list.some(function(o){ return !(a.right<o.left||a.left>o.right||a.bottom<o.top||a.top>o.bottom); }); };
+        const bubbles=[].slice.call(document.querySelectorAll('.place .bubble')).map(function(b){ return b.getBoundingClientRect(); });
+        const names=[].slice.call(document.querySelectorAll('.plabel')).map(function(b){ return b.getBoundingClientRect(); });
+        let placed=false;
+        for(const k of [1,0.88,0.76,0.64]){
+          os.style.transform='translate(-50%,-50%) scale('+k+')';
+          osl.style.transform='translateX(-50%) scale('+k+')';
+          os.style.marginLeft='0px'; os.style.marginTop='0px';
+          osl.style.marginLeft='0px'; osl.style.marginTop='0px';
+          const cw=os.getBoundingClientRect().width||66, chh=os.getBoundingClientRect().height||66;
+          const lh=osl.getBoundingClientRect().height||16;
+          const cy=Math.max(chh/2+8, rr.top-GAP-4-lh-chh/2);
+          const xs=[Math.max(charR+cw/2+12, 8+cw/2), mapR.width/2, mapR.width-8-cw/2];
+          for(const b of names.concat(bubbles)){
+            xs.push(b.right+cw/2+10);
+            xs.push(b.left-cw/2-10);
           }
-        });
-        cx=Math.max(cx, charR+cw/2+10, 8+cw/2);
-        if(cx+cw/2>mapR.width-8) cx=mapR.width-8-cw/2;
-        os.style.transform='translate(-50%,-50%)';
-        osl.style.transform='translateX(-50%)';
-        os.style.marginLeft='0px'; os.style.marginTop='0px';
-        osl.style.marginLeft='0px'; osl.style.marginTop='0px';
-        os.style.left=cx+'px'; os.style.top=cy+'px';
-        osl.style.left=cx+'px'; osl.style.top=(cy+chh/2+4)+'px';
-        /* last pass: if the name wrapped taller than measured, lift both by the shortfall */
-        const fix=(rr.top-11)-osl.getBoundingClientRect().bottom;
-        if(fix<0){
-          const ny=cy+fix, nt=(cy+chh/2+4)+fix;
-          os.style.top=ny+'px'; osl.style.top=nt+'px';
+          for(const cx0 of xs){
+            const cx=Math.min(Math.max(cx0, 8+cw/2), mapR.width-8-cw/2);
+            const cardRect={left:cx-cw/2,right:cx+cw/2,top:cy-chh/2,bottom:cy+chh/2};
+            const nameRect={left:cx-cw/2,right:cx+cw/2,top:cardRect.bottom+4,bottom:cardRect.bottom+4+lh};
+            if(cardRect.top<8) continue;
+            if(hitAny(cardRect,bubbles)||hitAny(nameRect,bubbles)||hitAny(cardRect,names)||hitAny(nameRect,names)) continue;
+            os.style.left=cx+'px'; os.style.top=cy+'px';
+            osl.style.left=cx+'px'; osl.style.top=(cardRect.bottom+4)+'px';
+            placed=true; break;
+          }
+          if(placed) break;
         }
-      }
+        if(!placed){
+          const cw=os.offsetWidth||66, chh=os.offsetHeight||66, lh=osl.offsetHeight||16;
+          const cy=Math.max(chh/2+8, rr.top-GAP-lh-6-chh/2);
+          os.style.transform='translate(-50%,-50%)'; osl.style.transform='translateX(-50%)';
+          os.style.left=(mapR.width/2)+'px'; os.style.top=cy+'px';
+          osl.style.left=(mapR.width/2)+'px'; osl.style.top=(cy+chh/2+4)+'px';
+        }
+        /* final guarantee: at least GAP px between the name and the row */
+        const short=(rr.top-GAP)-osl.getBoundingClientRect().bottom;
+        if(short<-0.5){
+          const curTop=parseFloat(os.style.top)||0, curLTop=parseFloat(osl.style.top)||0;
+          os.style.top=(curTop+short)+'px';
+          osl.style.top=(curLTop+short)+'px';
+        }
+      
+      };
+      placeOsCard(); setTimeout(placeOsCard,160); setTimeout(placeOsCard,520); setTimeout(placeOsCard,1100);
+      /* the row grows when the fourth button joins or the font lands: re-place on every change */
+      try{
+        if(window.ResizeObserver&&row){
+          if(window.__tootiRowRO) window.__tootiRowRO.disconnect();
+          window.__tootiRowRO=new ResizeObserver(function(){ placeOsCard(); });
+          window.__tootiRowRO.observe(row);
+        }
+        window.addEventListener('resize',placeOsCard);
+      }catch(e){}
       labels.forEach(function(l,i){
         const r=l.getBoundingClientRect();
         if(r.bottom>rowTop-4 && bubbles[i]){
