@@ -80,7 +80,7 @@ svg.scene{width:100%;height:100%;display:block}
   border:4px solid #fff}
 .place .nm{position:relative;z-index:2;margin-top:8px;font-size:15px;font-weight:900;color:#fff;background:rgba(60,40,60,.34);border-radius:14px;padding:2px 11px;display:inline-block;white-space:normal;max-width:100%;line-height:1.22;text-align:center;overflow-wrap:break-word}
 .plabels{position:absolute;inset:0;z-index:5;pointer-events:none}
-.plabel{position:absolute;transform:translateX(-50%);max-width:44vw;white-space:normal;overflow-wrap:break-word;font-size:15px;font-weight:900;line-height:1.22;text-align:center;color:#fff;background:rgba(60,40,60,.34);border-radius:14px;padding:2px 11px}
+.plabel{position:absolute;transform:translateX(-50%);max-width:min(44vw,112px);white-space:normal;overflow-wrap:break-word;font-size:15px;font-weight:900;line-height:1.22;text-align:center;color:#fff;background:rgba(60,40,60,.34);border-radius:14px;padding:2px 11px}
 .place .st{position:absolute;top:-6px;left:-6px;font-size:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
 .place:active .bubble{transform:scale(.94)}
 .place.locked .bubble{filter:grayscale(.6) brightness(.95);opacity:.85}
@@ -386,7 +386,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   </button>
   <div id="flash"></div>
   <div id="dbg"></div>
-  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w43</div>
+  <div id="verTag" style="display:none;position:fixed;left:6px;bottom:4px;z-index:9;font:900 11px system-ui,sans-serif;color:#2B7BB0;opacity:.6;pointer-events:none;letter-spacing:.5px">w44</div>
   <script>/* the build number is a debugging aid, not something a child should see: it shows only with ?debug=1 */
   (function(){ try{ if(location.search.indexOf('debug=1')>=0){ var v=document.getElementById('verTag'); if(v) v.style.display='block'; } }catch(e){} })();</script>
   <div id="audioDiag" style="position:fixed;left:6px;bottom:18px;z-index:9;font:700 10px system-ui,sans-serif;color:#7A3B00;background:rgba(255,255,255,.72);border-radius:6px;padding:2px 5px;max-width:calc(100% - 12px);pointer-events:none;line-height:1.35;display:none"></div>
@@ -496,7 +496,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
       });
       var ctxs=(window.__ACS||[]).map(function(x){ try{ return x.state; }catch(e){ return '?'; } });
       var ctx=ctxs.length?ctxs.join('/'):'none';
-      el.textContent='w43 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
+      el.textContent='w44 · صوت شغال: '+(names.length?names.join(', '):'none')+' · ctx: '+ctx;
       el.style.display='block';
     }catch(e){}
   },400);
@@ -1394,7 +1394,7 @@ SCENES.map={html:function(){
      cover a name, and the name must never be pushed off the edge of a small screen */
   let labels='';
   PLACES.forEach(function(p){
-    labels+='<div class="plabel" style="left:'+p.x+'%;top:calc('+p.y+'% + 41px)">'+p.name+'</div>';
+    labels+='<div class="plabel" data-for="'+p.id+'" style="left:'+p.x+'%;top:calc('+p.y+'% + 41px)">'+p.name+'</div>';
   });
   const noteSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M9 17V5l11-2v12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="7" cy="17" r="3" fill="#fff"/><circle cx="18" cy="15" r="3" fill="#fff"/></svg>';
   const heartSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M12 20s-7-4.4-7-9.1A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.9C19 15.6 12 20 12 20z" fill="#fff"/></svg>';
@@ -1558,7 +1558,36 @@ SCENES.map={html:function(){
         }
       
       };
+      /* every place name sits directly under its own bubble, never inside the next one. On a short
+         phone the last bubble is already at the button row, so that name goes inside its bubble
+         instead of crossing the row. Measured from the real bubble, not from a fixed offset. */
+      const placeLabels=function(){
+        const rowEl=document.querySelector('.maprow');
+        const rowTop=rowEl?rowEl.getBoundingClientRect().top:window.innerHeight;
+        const layer=document.querySelector('.plabels');
+        if(!layer) return;
+        const lr=layer.getBoundingClientRect();
+        [].slice.call(document.querySelectorAll('.place')).forEach(function(pl){
+          const id=pl.getAttribute('data-id');
+          const bub=pl.querySelector('.bubble');
+          const lab=layer.querySelector('.plabel[data-for="'+id+'"]');
+          if(!bub||!lab) return;
+          const b=bub.getBoundingClientRect();
+          const lb=lab.getBoundingClientRect();
+          const lh=lb.height||17, lw=lb.width||60;
+          const cx=b.left+b.width/2;
+          const below={left:cx-lw/2,right:cx+lw/2,top:b.bottom+12,bottom:b.bottom+12+lh};
+          const others=[].slice.call(document.querySelectorAll('.place')).filter(function(q){ return q.getAttribute('data-id')!==id; })
+            .map(function(q){ return q.querySelector('.bubble').getBoundingClientRect(); });
+          const clash=others.some(function(o){ return !(below.right<=o.left||below.left>=o.right||below.bottom<=o.top||below.top>=o.bottom); });
+          let top=b.bottom-lr.top+3;
+          if(clash||below.bottom>rowTop-2){ top=b.bottom-lr.top-lh-8; }
+          lab.style.top=Math.max(0,Math.round(top))+'px';
+        });
+      };
+      placeLabels();
       placeOsCard(); setTimeout(placeOsCard,160); setTimeout(placeOsCard,520); setTimeout(placeOsCard,1100);
+      setTimeout(placeLabels,160); setTimeout(placeLabels,520); setTimeout(placeLabels,1100); setTimeout(placeLabels,2000);
       /* the row grows when the fourth button joins or the font lands: re-place on every change */
       try{
         if(window.ResizeObserver&&row){
