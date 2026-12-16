@@ -56,8 +56,23 @@ const A=[
   './voice/sea-sound.wav',
   './voice/sea-spin.wav',
   './voice/sea-sun.wav',
-  './voice/sea-swim.wav'
-  ];
+  './voice/sea-swim.wav',
+  './garden/garden.js',
+  './garden/garden.css',
+  './audio/gd-ant.mp3',
+  './audio/gd-apple.mp3',
+  './audio/gd-bee.mp3',
+  './audio/gd-clouds.mp3',
+  './audio/gd-dandelion.mp3',
+  './audio/gd-dig.mp3',
+  './audio/gd-duck.mp3',
+  './audio/gd-frog.mp3',
+  './audio/gd-gate.mp3',
+  './audio/gd-grow.mp3',
+  './audio/gd-leaves.mp3',
+  './audio/gd-nest.mp3',
+  './audio/gd-seed.mp3',
+];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
 });
