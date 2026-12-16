@@ -3093,10 +3093,15 @@ SCENES.food={html:function(S){
       (given.indexOf(i)>=0?'<text x="'+x+'" y="404" text-anchor="middle" font-size="24">✓</text>':'<g transform="translate('+x+',404)">'+itemArt(FOODS[S.done.__map[i]].k,-30,-30,60,'')+'</g>')+
       '<circle cx="'+x+'" cy="330" r="56" fill="transparent"/></g>';
   });
+  /* the tray used to drop foods by the friend index that had been served, so once two friends were
+     fed the tray could keep the wrong sweet and the last friend could never be served: the game was
+     unwinnable. The foods actually eaten are the ones the map points at for the friends already fed. */
   let fd='';
+  const eaten=given.map(function(f){ return S.done.__map[f]; });
+  const left=FOODS.map(function(f,i){ return i; }).filter(function(i){ return eaten.indexOf(i)<0; });
   FOODS.forEach(function(f,i){
-    if(given.indexOf(i)>=0) return;
-    const x=72+i*108, y=566;
+    if(eaten.indexOf(i)>=0) return;
+    const x=180+(left.indexOf(i)-(left.length-1)/2)*108, y=566;
     fd+='<g data-act="pick" data-id="'+i+'" class="tap"><circle cx="'+x+'" cy="'+y+'" r="44" fill="#fff" opacity=".95" stroke="'+(sel===i?'#FFD34E':'#EADFD2')+'" stroke-width="'+(sel===i?6:3)+'"/>'+
       itemArt(f.k,x-38,y-38,76,'')+'<circle cx="'+x+'" cy="'+y+'" r="52" fill="transparent"/></g>';
   });
@@ -4572,11 +4577,12 @@ add('mkEggs','البيضة في الكرتونة','حطّي البيضة في ا
 add('mkScale','التفاح والميزان','حطّي التفاح على الميزان',
  ()=>({deck:['apple','pear','orange'],in:[]}),st=>{
  const n=st.in.length;
- /* the scale has to show the needle moving, and the photo of it can't, so this one prop keeps the
-    drawn dial; the fruit cards stay photos. ITEMSVG keeps the drawn art from before the photo swap. */
- const scaleArt=((window.__itemsvg||{}).scale)||art.scale;
- return `<div class="mk-box">${scaleArt.replace('rotate(-40 55 52)','rotate('+(-40+n*40)+' 55 52)')}`+
-   st.in.map((k,i)=>`<span class="mk-placed" style="right:${34-i*10}%;bottom:34%">${art[k]}</span>`).join('')+`</div>`+
+ /* the scale stays a photo like the rest of the art; the photo cannot show a needle, so the
+    feedback is what a child can actually see: an apple lands on the plate for each pick, and a big
+    number beside the scale counts 1, 2, 3. */
+ return `<div class="mk-box">${art.scale}`+
+   st.in.map((k,i)=>`<span class="mk-placed" style="width:22%;left:${18+i*17}%;bottom:57%">${art[k]}</span>`).join('')+
+   `<span style="position:absolute;right:2%;top:0;font-size:44px;font-weight:900;color:#E8556D;line-height:1">${n}</span></div>`+
  grid(st.deck.map(k=>button(k,art[k],k,'nn-card mk-item'+(st.in.includes(k)?' mk-gone':''))));
  },(st,id,el)=>{
    if(st.deck.includes(id)&&!st.in.includes(id)){good();st.in.push(id);if(st.in.length===3)finish(st);else refresh();}
