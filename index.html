@@ -4742,6 +4742,13 @@ ACTS.place=function(t){
 @keyframes fmGlow{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,209,77,0)}50%{transform:scale(1.04);box-shadow:0 0 0 8px rgba(255,209,77,.45)}}
 
 .fm-grid2{grid-template-columns:repeat(2,1fr)!important}
+/* the family grids must fit a short screen. Fixed 128px cards put the second row 11px below a 568
+   viewport once the phone's browser chrome is taken off the visible height, so the cards and the
+   object picture are capped against the viewport height instead of a fixed number. */
+.fm-grid2 .nn-card{height:min(128px,15vh)}
+.fm-grid2 .nn-card .fm-pic{max-height:100%}
+.fm-object .fm-objimg{width:min(132px,15vh);height:min(132px,15vh)}
+@media (max-height:620px){ .fm-ask{font-size:19px} .fm-object{margin:0 0 4px} .fm-house{height:min(132px,20vh)} }
 .fm-slots.fm-s4{gap:8px}
 .fm-slots.fm-s4 .fm-slot{width:70px;height:94px}
 .fm-door .fm-in{flex:0 1 auto;min-width:0}
@@ -5788,7 +5795,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w64';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w65';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
