@@ -981,6 +981,8 @@ function rideGroundFor(set,cb){
   im.onerror=function(){ cb(fb); };
   im.src=set.ground;
 }
+var RIDE_PEDAL=['img/art/ride-pedal-0.webp','img/art/ride-pedal-1.webp','img/art/ride-pedal-2.webp','img/art/ride-pedal-3.webp'];
+function ridePedalMs(){ return Math.round(150/(RIDE_SLOW||1)); }
 var RIDE_GOAL=28;
 /* a phone set to "reduce motion" must not freeze the ride: it slows it down instead */
 var RIDE_SLOW=(function(){ try{ return (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0.45:1; }catch(e){ return 1; } })();
@@ -1006,9 +1008,12 @@ addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم
      '<div class="gd-dest" id="gdDest">'+artOver(set.dest, rideDestDrawn(set))+'</div>'+
      '<div class="gd-road" id="gdRoad"><i class="gd-strip" id="gdSA"></i><i class="gd-strip" id="gdSB"></i></div>'+
      '<div class="gd-rider" id="gdRider" data-act="gdAct" data-id="grab" aria-label="توتي">'+
-       '<img class="gd-riderimg" src="'+RIDE.tooti+'" alt="" draggable="false" onerror="this.onerror=null;this.src=window.__GD_TOOTI||\'\'">'+
+       '<i class="gd-pedal" id="gdPedal0"></i><i class="gd-pedal" id="gdPedal1"></i>'+
+       '<i class="gd-pedal" id="gdPedal2"></i><i class="gd-pedal" id="gdPedal3"></i>'+
+       '<img class="gd-riderimg gd-fallback" src="'+RIDE.tooti+'" alt="" draggable="false">'+
        '<i class="gd-dust" id="gdDust"></i></div>'+
      its+
+     '<div class="gd-edge"><i class="gd-strip" id="gdEA"></i><i class="gd-strip" id="gdEB"></i></div>'+
      '<div class="gd-verge"><i class="gd-strip" id="gdVA"></i><i class="gd-strip" id="gdVB"></i></div>'+
      '<div class="gd-count" id="gdCount">'+st.n+' من '+RIDE_GOAL+'</div>'+
      '<div class="gd-desttag" id="gdDestTag">إلى '+set.name+'</div>'+
@@ -1056,10 +1061,19 @@ function rideAddProp(st){
   var r=roomEl(); if(!r) return;
   var list=(rideSet(st).props&&rideSet(st).props.length)?rideSet(st).props:RIDE_PROPS;
   var k=list[Math.floor(Math.random()*list.length)];
+  /* one of each kind at a time: two posts side by side read as a broken fence */
+  var tries=0;
+  while(st.lastProp&&k===st.lastProp&&tries<8){ k=list[Math.floor(Math.random()*list.length)]; tries++; }
+  st.lastProp=k;
   var far=Math.random()<0.5;
   var size=far? (26+Math.round(Math.random()*16)) : (40+Math.round(Math.random()*26));
   var bottom=far? (47+Math.round(Math.random()*6)) : (4+Math.round(Math.random()*10));
   var w=r.getBoundingClientRect().width;
+  if(st.props&&st.props.length){
+    var near=0;
+    for(var pi=0;pi<st.props.length;pi++){ if(st.props[pi].x>w-60) near++; }
+    if(near>=1) return;                       /* never stack two at the same spot */
+  }
   var d=document.createElement('div');
   d.className='gd-ridepropwrap';
   d.setAttribute('style','left:'+(w+30)+'px;z-index:4');
@@ -1079,11 +1093,27 @@ function rideAddMoving(st){
   st.moves=st.moves||[];
   st.moves.push({el:d,x:w+20,v:car?(2.6*RIDE_SLOW):(1.7*RIDE_SLOW),t:Math.random()*6});
 }
+function ridePedal(st,now){
+  if(!st.pedalOn){
+    var ok=0;
+    RIDE_PEDAL.forEach(function(u,i){ var e=document.getElementById('gdPedal'+i); if(e){ e.style.backgroundImage='url('+u+')'; } });
+    /* the single-picture rider only stays if the new frames are missing */
+    var probe=new Image();
+    probe.onload=function(){ var f=document.querySelector('.gd-fallback'); if(f) f.style.display='none'; };
+    probe.src=RIDE_PEDAL[0];
+    ok=1; st.pedalOn=1; st.pedalF=0; st.pedalT=now; st.pedalGood=0;
+    for(var j=0;j<4;j++){ var ej=document.getElementById('gdPedal'+j); if(ej) ej.style.opacity=(j===0)?'1':'0'; }
+  }
+  if(now-(st.pedalT||0)>=ridePedalMs()){
+    st.pedalT=now; st.pedalF=((st.pedalF||0)+1)%4;
+    for(var i=0;i<4;i++){ var e=document.getElementById('gdPedal'+i); if(e){ e.style.opacity=(i===st.pedalF)?'1':'0'; } }
+  }
+}
 function rideTick(st){
   var road=document.getElementById('gdRoad'), r=roomEl();
   if(!st.layersSet){ st.layersSet=1;
     ['gdFA','gdFB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/bg-pan.webp)'; });
-    ['gdVA','gdVB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/road-detail.webp)'; }); }
+    ['gdVA','gdVB','gdEA','gdEB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/road-detail.webp)'; }); }
   if(road&&!st.stripSet){ st.stripSet=1;
     rideGroundFor(rideSet(st),function(url){
       var u='url('+url+')';
@@ -1109,13 +1139,17 @@ function rideTick(st){
       if(fa&&fb){ fa.style.transform='translate3d('+(-fx).toFixed(1)+'px,0,0)'; fb.style.transform='translate3d('+(PER-fx).toFixed(1)+'px,0,0)'; }
       var va=document.getElementById('gdVA'), vb=document.getElementById('gdVB');
       if(va&&vb){ va.style.transform='translate3d('+(-vx).toFixed(1)+'px,0,0)'; vb.style.transform='translate3d('+(PER-vx).toFixed(1)+'px,0,0)'; }
+      var ex=(st.road*0.62)%PER;
+      var ea=document.getElementById('gdEA'), eb=document.getElementById('gdEB');
+      if(ea&&eb){ ea.style.transform='translate3d('+(-ex).toFixed(1)+'px,0,0)'; eb.style.transform='translate3d('+(PER-ex).toFixed(1)+'px,0,0)'; }
     }
   }
   var now=(window.performance?performance.now():Date.now());
+  if(!st.won) ridePedal(st,now);
   if(!st.won&&st.items.length<2&&now>st.next){ rideSpawn(st,st.w||320,false); st.next=now+1500; }
   /* roadside things drifting past, so the eye sees distance covered */
   if(!st.won){ if(!st.nextProp) st.nextProp=now+900;
-    if(now>st.nextProp){ rideAddProp(st); rideAddProp(st); st.nextProp=now+520+Math.random()*340; } }
+    if(now>st.nextProp){ rideAddProp(st); st.nextProp=now+430+Math.random()*260; } }
   if(!st.won){ if(!st.nextMove) st.nextMove=now+1500;
     if(now>st.nextMove){ rideAddMoving(st); st.nextMove=now+2600+Math.random()*1400; } }
   if(st.moves&&st.moves.length){
