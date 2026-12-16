@@ -66,3 +66,37 @@
 .gd-ant>svg{display:block;width:100%;height:100%}
 .gd-fluff{position:absolute;width:16px;height:16px;z-index:7;pointer-events:none;animation:gdFluff 1.9s ease-out forwards}
 @keyframes gdFluff{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--fx,60px),var(--fy,-70px)) scale(.5);opacity:0}}
+/* ---------- rendered 3D art (drop-in: one path per element key in the ART map) ---------- */
+.gd-art{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.gd-item>.gd-art,.gd-btn>.gd-art,.gd-zone>.gd-art{filter:drop-shadow(0 5px 7px rgba(60,40,20,.2))}
+.gd-sunimg{position:absolute;left:50%;top:-4px;width:96px;height:96px;margin-left:-48px;object-fit:contain;z-index:1;animation:gdSunGlow 5s ease-in-out infinite}
+@keyframes gdSunGlow{0%,100%{filter:drop-shadow(0 0 10px rgba(255,211,78,.45))}50%{filter:drop-shadow(0 0 22px rgba(255,211,78,.85))}}
+.gd-sunimg.brt{animation:none;filter:drop-shadow(0 0 28px rgba(255,211,78,.95)) brightness(1.06)}
+.gd-dirtart{position:absolute;left:-5%;right:-5%;bottom:-8%;height:60%;z-index:1;overflow:hidden;border-radius:50% 50% 0 0/40px 40px 0 0}
+.gd-dirtart>.gd-art{object-fit:cover;object-position:center bottom;filter:none}
+.gd-potwrap{position:relative;width:100%;height:100%}
+.gd-potwrap>.gd-art{position:absolute;inset:0}
+.gd-holeart{position:absolute;left:50%;top:17%;width:36%;height:10%;margin-left:-18%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#4A2C1A,#2A1710);box-shadow:0 3px 6px rgba(0,0,0,.45) inset}
+.gd-plantart{position:absolute;left:50%;bottom:74%;width:58%;height:58%;margin-left:-29%;transform-origin:50% 100%}
+.gd-basketwrap{position:relative;width:100%;height:100%}
+.gd-basketwrap>.gd-art{position:absolute;inset:0}
+.gd-basketapples{position:absolute;left:8%;right:8%;top:2%;height:34%}
+.gd-basketapples>span{position:absolute;top:0;width:26%;height:100%;display:block}
+.gd-nestwrap{position:relative;width:100%;height:100%}
+.gd-nestwrap>.gd-art{position:absolute;inset:0}
+.gd-nestbit{position:absolute;width:24%;height:26%;display:block}
+.gd-gateset{position:relative;width:100%;height:100%}
+.gd-gateset>.gd-art{position:absolute;inset:0;object-fit:contain}
+.gd-gate-leaf{position:absolute;left:4%;bottom:1%;width:46%;height:90%;transform-origin:left bottom;transition:transform .9s cubic-bezier(.4,1.1,.5,1)}
+.gd-gate-leaf>.gd-art{width:100%;height:100%;object-fit:contain}
+.gd-latchart{position:absolute;right:4%;top:38%;width:28%;height:24%}
+.gd-plantwrap{position:relative;width:100%;height:100%}
+.gd-plantstem{position:absolute;left:36%;bottom:0;width:30%;height:84%;display:block}
+.gd-plantstem>.gd-art{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.gd-plantleaf{display:block}
+.gd-planthead{position:absolute;left:24%;top:2%;width:54%;height:32%;display:block}
+.gd-honeywrap{position:relative;width:100%;height:100%}
+.gd-honeywrap>.gd-art{position:absolute;inset:0}
+.gd-pathart{position:absolute;left:6%;right:16%;bottom:6%;height:30%;z-index:2;opacity:.9;pointer-events:none}
+.gd-pathart>.gd-art{object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 5px rgba(60,40,20,.18))}
+.gd-honeydrop{position:absolute;left:50%;width:26%;height:10%;margin-left:-13%;border-radius:50%;background:linear-gradient(180deg,#FFD34E,#F0A000);box-shadow:0 1px 2px rgba(140,90,0,.45)}

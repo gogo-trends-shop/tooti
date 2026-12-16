@@ -94,8 +94,12 @@ document.addEventListener('pointerup',onUp);
 document.addEventListener('pointercancel',onUp);
 
 /* ---------- drawing kit ---------- */
+function sunEl(bright){
+  if(ART.sun) return '<img class="gd-sunimg'+(bright?' brt':'')+'" src="'+ART.sun+'" alt="" draggable="false">';
+  return '<div class="gd-sun'+(bright?' brt':'')+'"></div>';
+}
 function sky(o){ o=o||{};
-  return '<div class="gd-sun'+(o.bright?' brt':'')+'"></div><div class="gd-cloud c1"></div><div class="gd-cloud c2"></div>';
+  return sunEl(o.bright)+'<div class="gd-cloud c1"></div><div class="gd-cloud c2"></div>';
 }
 function grass(cls){ return '<div class="gd-grass'+(cls?' '+cls:'')+'"></div>'; }
 function soil(cls){ return '<div class="gd-soil'+(cls?' '+cls:'')+'"></div>'; }
@@ -107,12 +111,39 @@ function btn(id,style,inner,glow){
   return '<button class="gd-btn'+(glow?' gd-glow':'')+'" data-act="gdAct" data-id="'+id+'" style="'+style+'" aria-label="'+id+'">'+inner+'</button>';
 }
 
+
+/* ---------- art ----------
+   Every element can swap to a rendered 3D picture by adding its path here. A missing key keeps
+   the drawn fallback, so a partial batch never breaks a game and no game logic depends on art. */
+var ART={
+  seed:'img/garden/seed.webp', pot:'img/garden/pot.webp', sprout:'img/garden/sprout.webp', flower:'img/garden/flower.webp',
+  gate:'img/garden/gate.webp', latch:'img/garden/latch.webp', duckling:'img/garden/duckling.webp', pond:'img/garden/pond.webp',
+  soil_hole:'img/garden/soil_hole.webp', shovel:'img/garden/shovel.webp',
+  dirt:'img/garden/dirt.webp', worm:'img/garden/worm.webp', treasure:'img/garden/treasure.webp', tree:'img/garden/tree.webp',
+  branch:'img/garden/branch.webp', apple:'img/garden/apple.webp', basket:'img/garden/basket.webp', fence:'img/garden/fence.webp',
+  cloud_left:'img/garden/cloud_left.webp', cloud_right:'img/garden/cloud_right.webp',
+  sun:'img/garden/sun.webp', rainbow:'img/garden/rainbow.webp', nest:'img/garden/nest.webp', straw:'img/garden/straw.webp',
+  twig:'img/garden/twig.webp', leaf:'img/garden/leaf.webp', bird:'img/garden/bird.webp', stem:'img/garden/stem.webp',
+  bee:'img/garden/bee.webp', flower_a:'img/garden/flower_a.webp',
+  flower_b:'img/garden/flower_b.webp', flower_c:'img/garden/flower_c.webp', honey_pot:'img/garden/honey_pot.webp',
+  pad_a:'img/garden/pad_a.webp', pad_b:'img/garden/pad_b.webp', pad_c:'img/garden/pad_c.webp', frog:'img/garden/frog.webp',
+  crumb:'img/garden/crumb.webp', anthill:'img/garden/anthill.webp', ant:'img/garden/ant.webp',
+  path:'img/garden/path.webp', dandelion:'img/garden/dandelion.webp'
+};
+function artImg(k,cls,style){ if(!ART[k]) return ''; return '<img class="gd-art'+(cls?' '+cls:'')+'" src="'+ART[k]+'" alt="" draggable="false"'+(style?' style="'+style+'"':'')+'>'; }
+
 /* ---------- props ---------- */
-function svSeed(){ return '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="17" ry="21" fill="#A9714B"/>'+
+function svSeed(){ if(ART.seed) return artImg('seed'); return '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="17" ry="21" fill="#A9714B"/>'+
   '<ellipse cx="26" cy="29" rx="6" ry="8" fill="#C99A6B" opacity=".85"/>'+
   '<path d="M32 15q4-8 9-10" stroke="#7CB86B" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
   '<path d="M33 16q7-1 10 4-7 2-10-4z" fill="#7CB86B"/></svg>'; }
 function svPot(grow){ grow=grow||0;
+  if(ART.pot){
+    var pl='';
+    if(grow===1) pl='<div class="gd-plantart gd-pop">'+artImg('sprout')+'</div>';
+    if(grow>=2) pl='<div class="gd-plantart gd-pop">'+artImg('flower')+'</div>';
+    return '<div class="gd-potwrap">'+artImg('pot')+'<div class="gd-holeart"></div>'+pl+'</div>';
+  }
   var plant='';
   if(grow===1){ plant='<g class="gd-pop" style="transform-origin:60px 44px">'+
       '<path d="M60 44v-26" stroke="#4E9B4E" stroke-width="6" stroke-linecap="round"/>'+
@@ -130,28 +161,35 @@ function svPot(grow){ grow=grow||0;
     '<ellipse cx="60" cy="40" rx="46" ry="12" fill="#8A5B3B"/>'+
     '<ellipse cx="60" cy="40" rx="46" ry="12" fill="none" stroke="#C97A4E" stroke-width="5"/>'+
     '<ellipse cx="60" cy="39" rx="13" ry="5.5" fill="#3E2415"/>'+plant+'</svg>'; }
-function svTrowel(){ return '<svg viewBox="0 0 64 88"><rect x="27" y="6" width="10" height="34" rx="5" fill="#C98A5B" stroke="#A8703F" stroke-width="2.5"/>'+
+function svTrowel(){ if(ART.shovel) return artImg('shovel'); return '<svg viewBox="0 0 64 88"><rect x="27" y="6" width="10" height="34" rx="5" fill="#C98A5B" stroke="#A8703F" stroke-width="2.5"/>'+
   '<path d="M20 40h24l-4 12H24z" fill="#9AA7B0"/>'+
   '<path d="M22 48h20l-6 32a6 6 0 0 1-8 0z" fill="#C6D2DA" stroke="#8B99A3" stroke-width="2.5"/>'+
   '<path d="M32 52v24" stroke="#AEBBC4" stroke-width="2.5"/></svg>'; }
-function svWorm(){ return '<svg viewBox="0 0 80 60"><path d="M8 44q12-26 24-4t22-6" stroke="#F29BA6" stroke-width="12" fill="none" stroke-linecap="round"/>'+
+function svWorm(){ if(ART.worm) return artImg('worm'); return '<svg viewBox="0 0 80 60"><path d="M8 44q12-26 24-4t22-6" stroke="#F29BA6" stroke-width="12" fill="none" stroke-linecap="round"/>'+
   '<path d="M8 44q12-26 24-4t22-6" stroke="#FBC0C8" stroke-width="5" fill="none" stroke-linecap="round"/>'+
   '<circle cx="55" cy="33" r="9" fill="#F29BA6"/><circle cx="52" cy="31" r="2.2" fill="#4A2A2A"/><circle cx="59" cy="31" r="2.2" fill="#4A2A2A"/></svg>'; }
-function svBox(){ return '<svg viewBox="0 0 72 64"><rect x="8" y="26" width="56" height="32" rx="5" fill="#C98A5B" stroke="#A8703F" stroke-width="3"/>'+
+function svBox(){ if(ART.treasure) return artImg('treasure'); return '<svg viewBox="0 0 72 64"><rect x="8" y="26" width="56" height="32" rx="5" fill="#C98A5B" stroke="#A8703F" stroke-width="3"/>'+
   '<rect x="6" y="18" width="60" height="14" rx="4" fill="#E0A874" stroke="#A8703F" stroke-width="3"/>'+
   '<rect x="30" y="18" width="12" height="40" fill="#FFD34E" stroke="#C9A03A" stroke-width="2"/>'+
   '<circle cx="36" cy="36" r="4" fill="#C9A03A"/></svg>'; }
-function svTree(){ return '<svg viewBox="0 0 200 220"><path d="M92 220V120h18v100z" fill="#A8703F"/>'+
+function svTree(){ if(ART.tree) return artImg('tree'); return '<svg viewBox="0 0 200 220"><path d="M92 220V120h18v100z" fill="#A8703F"/>'+
   '<path d="M92 150q-26-10-30-34 24 2 30 34z" fill="#8A5B3B"/>'+
   '<circle cx="100" cy="86" r="60" fill="#6FC46B"/><circle cx="52" cy="104" r="38" fill="#7FD07A"/>'+
   '<circle cx="148" cy="104" r="38" fill="#7FD07A"/><circle cx="100" cy="44" r="36" fill="#8FD694"/>'+
   '<circle cx="70" cy="66" r="10" fill="#A4E491" opacity=".6"/><circle cx="132" cy="58" r="8" fill="#A4E491" opacity=".6"/></svg>'; }
-function svApple(){ return '<svg viewBox="0 0 56 58"><path d="M28 18q14-8 22 6t-8 28q-8 6-14 0t-14 0Q2 48 6 32t22-14z" fill="#E8453C"/>'+
+function svApple(){ if(ART.apple) return artImg('apple'); return '<svg viewBox="0 0 56 58"><path d="M28 18q14-8 22 6t-8 28q-8 6-14 0t-14 0Q2 48 6 32t22-14z" fill="#E8453C"/>'+
   '<path d="M28 18q14-8 22 6t-8 28" fill="#F4685F" opacity=".55"/>'+
   '<path d="M28 16q1-8 6-12" stroke="#7A4A2E" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
   '<path d="M30 14q9-6 14 0-9 5-14 0z" fill="#6FC46B"/>'+
   '<ellipse cx="18" cy="30" rx="5" ry="7" fill="#fff" opacity=".35"/></svg>'; }
 function svBasket(full){ full=full||0;
+  if(ART.basket){
+    var ap='';
+    if(full){ ap='<div class="gd-basketapples">';
+      for(var bi=0;bi<full;bi++) ap+='<span style="left:'+(14+bi*24)+'%">'+artImg('apple')+'</span>';
+      ap+='</div>'; }
+    return '<div class="gd-basketwrap">'+artImg('basket')+ap+'</div>';
+  }
   var apples='';
   for(var i=0;i<full;i++){ apples+='<circle cx="'+(20+i*16)+'" cy="22" r="9" fill="#E8453C"/>'; }
   return '<svg viewBox="0 0 96 80">'+apples+
@@ -165,6 +203,12 @@ function svKey(){ return '<svg viewBox="0 0 80 48"><circle cx="18" cy="24" r="13
   '<path d="M58 24v11M68 24v9" stroke="#E8C25A" stroke-width="6" stroke-linecap="round"/>'+
   '<path d="M31 24h40" stroke="#FFF0B8" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>'; }
 function svGate(open){
+  if(ART.gate||ART.fence){
+    return '<div class="gd-gateset">'+(ART.fence? artImg('fence'):'')+
+      '<div class="gd-gate-leaf">'+(ART.gate? artImg('gate'):'')+
+        (ART.latch? '<div class="gd-latchart">'+artImg('latch')+'</div>':'')+
+      '</div></div>';
+  }
   return '<svg viewBox="0 0 240 170">'+
     '<rect x="0" y="18" width="240" height="12" rx="5" fill="#C98A5B"/>'+
     '<rect x="4" y="30" width="14" height="140" rx="4" fill="#B0793F"/>'+
@@ -180,6 +224,13 @@ function svGate(open){
     '</g></svg>';
 }
 function svNest(fill){ fill=fill||0;
+  if(ART.nest){
+    var in_='';
+    if(fill>=1) in_+=ART.straw? '<span class="gd-nestbit" style="left:22%;top:40%">'+artImg('straw')+'</span>':'';
+    if(fill>=2) in_+=ART.twig? '<span class="gd-nestbit" style="left:44%;top:34%">'+artImg('twig')+'</span>':'';
+    if(fill>=3) in_+=ART.leaf? '<span class="gd-nestbit" style="left:32%;top:52%">'+artImg('leaf')+'</span>':'';
+    return '<div class="gd-nestwrap">'+artImg('nest')+in_+'</div>';
+  }
   var inside='';
   if(fill>=1) inside+='<path d="M22 44q18-8 36 0" stroke="#E8C46A" stroke-width="5" fill="none" stroke-linecap="round"/>';
   if(fill>=2) inside+='<path d="M26 40q16-10 30-2" stroke="#A8703F" stroke-width="5" fill="none" stroke-linecap="round"/>';
@@ -188,75 +239,80 @@ function svNest(fill){ fill=fill||0;
     '<path d="M6 30q34-14 68 0-4 26-34 26T6 30z" fill="#C98A5B"/>'+
     '<path d="M6 30q34-14 68 0" fill="none" stroke="#A8703F" stroke-width="5"/>'+
     '<path d="M12 36q28-8 56 0M16 46q24-6 48 0" stroke="#A8703F" stroke-width="3" fill="none" opacity=".8"/></svg>'; }
-function svStraw(){ return '<svg viewBox="0 0 64 64"><path d="M12 50q6-28 16-40M24 52q6-26 14-38M38 52q8-24 16-34" stroke="#E8C46A" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+function svStraw(){ if(ART.straw) return artImg('straw'); return '<svg viewBox="0 0 64 64"><path d="M12 50q6-28 16-40M24 52q6-26 14-38M38 52q8-24 16-34" stroke="#E8C46A" stroke-width="5" fill="none" stroke-linecap="round"/>'+
   '<path d="M10 54h44" stroke="#C9A03A" stroke-width="5" stroke-linecap="round"/></svg>'; }
-function svTwig(){ return '<svg viewBox="0 0 64 64"><path d="M10 54q14-18 30-34" stroke="#A8703F" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+function svTwig(){ if(ART.twig) return artImg('twig'); return '<svg viewBox="0 0 64 64"><path d="M10 54q14-18 30-34" stroke="#A8703F" stroke-width="6" fill="none" stroke-linecap="round"/>'+
   '<path d="M26 38q10-2 14-10M34 30q-8-4-10-12" stroke="#A8703F" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'; }
-function svLeaf(c){ c=c||'#6FC46B';
+function svLeaf(c){ if(ART.leaf) return artImg('leaf'); c=c||'#6FC46B';
   return '<svg viewBox="0 0 64 64"><path d="M52 10q-42 2-42 30 0 12 12 12 28 0 30-42z" fill="'+c+'"/>'+
   '<path d="M50 12Q26 30 16 50" stroke="#4E9B4E" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>'; }
-function svBird(){ return '<svg viewBox="0 0 80 72"><ellipse cx="40" cy="42" rx="24" ry="20" fill="#7FB6E8"/>'+
+function svBird(){ if(ART.bird) return artImg('bird'); return '<svg viewBox="0 0 80 72"><ellipse cx="40" cy="42" rx="24" ry="20" fill="#7FB6E8"/>'+
   '<circle cx="58" cy="30" r="14" fill="#9CCAF0"/><circle cx="62" cy="27" r="3.4" fill="#2E3A45"/>'+
   '<path d="M71 31l11 5-11 5z" fill="#FF9F43"/>'+
   '<path d="M40 42q-14 4-20 14 14 2 22-8z" fill="#5E9BD6"/>'+
   '<path d="M30 22q10-8 18-2-8 6-18 2z" fill="#5E9BD6"/></svg>'; }
-function svDuck(){ return '<svg viewBox="0 0 84 72"><ellipse cx="40" cy="46" rx="28" ry="20" fill="#FFE066"/>'+
+function svDuck(){ if(ART.duckling) return artImg('duckling'); return '<svg viewBox="0 0 84 72"><ellipse cx="40" cy="46" rx="28" ry="20" fill="#FFE066"/>'+
   '<circle cx="60" cy="30" r="16" fill="#FFF0A8"/><circle cx="65" cy="26" r="3.4" fill="#3A2A1A"/>'+
   '<path d="M74 30l10 4-10 4z" fill="#FF9F43"/>'+
   '<path d="M26 46q12-8 22 0-10 8-22 0z" fill="#FFD34E"/>'+
   '<path d="M34 66l-2 6M52 66l2 6" stroke="#FF9F43" stroke-width="4" stroke-linecap="round"/></svg>'; }
-function svPond(){ return '<svg viewBox="0 0 140 90"><ellipse cx="70" cy="50" rx="66" ry="36" fill="#5FC4E8"/>'+
+function svPond(){ if(ART.pond) return artImg('pond'); return '<svg viewBox="0 0 140 90"><ellipse cx="70" cy="50" rx="66" ry="36" fill="#5FC4E8"/>'+
   '<ellipse cx="70" cy="46" rx="58" ry="28" fill="#8FDCF4"/>'+
   '<ellipse cx="52" cy="40" rx="16" ry="6" fill="#fff" opacity=".5"/>'+
   '<ellipse cx="92" cy="56" rx="12" ry="5" fill="#fff" opacity=".4"/>'+
   '<path d="M18 62q10-8 20 0" stroke="#4FB0D8" stroke-width="3" fill="none"/></svg>'; }
-function svFlower(c){ c=c||'#FF7EB6';
+function svFlower(c,k){ if(k&&ART[k]) return artImg(k); if(ART.flower_a) return artImg('flower_a'); c=c||'#FF7EB6';
   return '<svg viewBox="0 0 72 96"><path d="M36 96V52" stroke="#4E9B4E" stroke-width="6" stroke-linecap="round"/>'+
   '<path d="M36 74q-14-4-16-14 14 2 16 14z" fill="#6FC46B"/>'+
   '<g class="gd-sway">'+
   '<circle cx="36" cy="22" r="13" fill="'+c+'"/><circle cx="20" cy="32" r="12" fill="'+c+'"/>'+
   '<circle cx="52" cy="32" r="12" fill="'+c+'"/><circle cx="27" cy="12" r="11" fill="'+c+'"/>'+
   '<circle cx="45" cy="12" r="11" fill="'+c+'"/><circle cx="36" cy="24" r="9" fill="#FFD34E"/></g></svg>'; }
-function svBee(){ return '<svg viewBox="0 0 56 48"><ellipse cx="16" cy="14" rx="12" ry="8" fill="#fff" opacity=".85" transform="rotate(-24 16 14)"/>'+
+function svBee(){ if(ART.bee) return artImg('bee'); return '<svg viewBox="0 0 56 48"><ellipse cx="16" cy="14" rx="12" ry="8" fill="#fff" opacity=".85" transform="rotate(-24 16 14)"/>'+
   '<ellipse cx="40" cy="14" rx="12" ry="8" fill="#fff" opacity=".85" transform="rotate(24 40 14)"/>'+
   '<ellipse cx="28" cy="30" rx="18" ry="13" fill="#FFC93C"/>'+
   '<path d="M20 19v22M28 17v26M36 19v22" stroke="#5A3A2A" stroke-width="4"/>'+
   '<circle cx="14" cy="28" r="2.6" fill="#3A2A1A"/><circle cx="14" cy="34" r="2.6" fill="#3A2A1A"/></svg>'; }
 function svHoney(fill){ fill=fill||0;
+  if(ART.honey_pot){
+    var drops='';
+    for(var hi=0;hi<fill;hi++) drops+='<i class="gd-honeydrop" style="bottom:'+(10+hi*15)+'%"></i>';
+    return '<div class="gd-honeywrap">'+artImg('honey_pot')+drops+'</div>';
+  }
   var lv='';
   for(var i=0;i<fill;i++) lv+='<rect x="10" y="'+(46-i*12)+'" width="32" height="10" rx="4" fill="#FFB300"/>';
   return '<svg viewBox="0 0 52 64">'+lv+
     '<path d="M8 24h36v26a10 10 0 0 1-10 10H18a10 10 0 0 1-10-10z" fill="#EADFD0" stroke="#C9B49A" stroke-width="3"/>'+
     '<rect x="6" y="14" width="40" height="10" rx="5" fill="#D9C7B2" stroke="#C9B49A" stroke-width="3"/></svg>'; }
-function svDandelion(){ return '<svg viewBox="0 0 90 110"><path d="M45 110V56" stroke="#4E9B4E" stroke-width="6" stroke-linecap="round"/>'+
+function svDandelion(){ if(ART.dandelion) return artImg('dandelion'); return '<svg viewBox="0 0 90 110"><path d="M45 110V56" stroke="#4E9B4E" stroke-width="6" stroke-linecap="round"/>'+
   '<path d="M45 84q-14-4-16-14 14 2 16 14z" fill="#6FC46B"/>'+
   '<g class="gd-sway">'+
   '<circle cx="45" cy="32" r="22" fill="#fff"/>'+
   '<g stroke="#E4EEF2" stroke-width="2">'+
   '<path d="M45 10v-8M45 54v8M23 32h-8M67 32h8M30 17l-6-6M60 47l6 6M60 17l6-6M30 47l-6 6"/></g>'+
   '<circle cx="45" cy="32" r="7" fill="#FFD34E"/></g></svg>'; }
-function svFrog(){ return '<svg viewBox="0 0 80 64"><ellipse cx="40" cy="42" rx="30" ry="20" fill="#6FC46B"/>'+
+function svFrog(){ if(ART.frog) return artImg('frog'); return '<svg viewBox="0 0 80 64"><ellipse cx="40" cy="42" rx="30" ry="20" fill="#6FC46B"/>'+
   '<ellipse cx="40" cy="50" rx="20" ry="12" fill="#B6E8A0"/>'+
   '<circle cx="24" cy="22" r="12" fill="#6FC46B"/><circle cx="56" cy="22" r="12" fill="#6FC46B"/>'+
   '<circle cx="24" cy="21" r="7" fill="#fff"/><circle cx="56" cy="21" r="7" fill="#fff"/>'+
   '<circle cx="24" cy="21" r="3.6" fill="#2E3A2E"/><circle cx="56" cy="21" r="3.6" fill="#2E3A2E"/>'+
   '<path d="M28 44q12 10 24 0" stroke="#3E7A3E" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
   '<path d="M14 58l-4 6M66 58l4 6" stroke="#3E7A3E" stroke-width="5" stroke-linecap="round"/></svg>'; }
-function svPad(){ return '<svg viewBox="0 0 80 40"><ellipse cx="40" cy="20" rx="38" ry="17" fill="#5FB35F"/>'+
+function svPad(k){ if(k&&ART[k]) return artImg(k); return '<svg viewBox="0 0 80 40"><ellipse cx="40" cy="20" rx="38" ry="17" fill="#5FB35F"/>'+
   '<ellipse cx="40" cy="17" rx="32" ry="12" fill="#8FD694"/>'+
   '<path d="M20 18h40" stroke="#6FC46B" stroke-width="3" opacity=".7"/></svg>'; }
-function svCrumb(){ return '<svg viewBox="0 0 56 56"><path d="M10 34q0-14 14-16t22 6q4 12-8 18-16 6-24-2z" fill="#E0B071"/>'+
+function svCrumb(){ if(ART.crumb) return artImg('crumb'); return '<svg viewBox="0 0 56 56"><path d="M10 34q0-14 14-16t22 6q4 12-8 18-16 6-24-2z" fill="#E0B071"/>'+
   '<circle cx="24" cy="26" r="3.5" fill="#C08A50"/><circle cx="34" cy="34" r="3" fill="#C08A50"/>'+
   '<circle cx="30" cy="22" r="2.5" fill="#C08A50"/></svg>'; }
-function svHill(){ return '<svg viewBox="0 0 140 100"><path d="M4 96q6-52 66-52t66 52z" fill="#A9714B"/>'+
+function svHill(){ if(ART.anthill) return artImg('anthill'); return '<svg viewBox="0 0 140 100"><path d="M4 96q6-52 66-52t66 52z" fill="#A9714B"/>'+
   '<path d="M4 96q6-52 66-52t66 52z" fill="none" stroke="#8A5B3B" stroke-width="4"/>'+
   '<ellipse cx="70" cy="86" rx="18" ry="12" fill="#4A2E1C"/>'+
   '<circle cx="44" cy="70" r="3" fill="#7A4A2E"/><circle cx="96" cy="66" r="3" fill="#7A4A2E"/>'+
   '<circle cx="70" cy="56" r="3" fill="#7A4A2E"/></svg>'; }
-function svAnt(){ return '<svg viewBox="0 0 40 28"><ellipse cx="8" cy="14" rx="6" ry="5" fill="#5A3A2A"/>'+
+function svAnt(){ if(ART.ant) return artImg('ant'); return '<svg viewBox="0 0 40 28"><ellipse cx="8" cy="14" rx="6" ry="5" fill="#5A3A2A"/>'+
   '<ellipse cx="19" cy="14" rx="5" ry="4.5" fill="#6B4A32"/><ellipse cx="29" cy="14" rx="6" ry="5" fill="#5A3A2A"/>'+
   '<path d="M33 10l6-5M33 18l6 5" stroke="#5A3A2A" stroke-width="2" stroke-linecap="round"/></svg>'; }
-function svRainbow(){ return '<svg viewBox="0 0 250 150">'+
+function svRainbow(){ if(ART.rainbow) return artImg('rainbow'); return '<svg viewBox="0 0 250 150">'+
   '<path d="M14 142a111 111 0 0 1 222 0" fill="none" stroke="#FF7B8A" stroke-width="14"/>'+
   '<path d="M30 142a95 95 0 0 1 190 0" fill="none" stroke="#FFC93C" stroke-width="14"/>'+
   '<path d="M46 142a79 79 0 0 1 158 0" fill="none" stroke="#8FD694" stroke-width="14"/>'+
@@ -312,7 +368,7 @@ function addEl(style,html,cls){
 addGd('gdDig','احفري في التراب','احفري بالكوريك في التراب','gd-dig',
  function(){ return {won:false,d:0,w:0,b:0}; },
  function(st){
-   return '<div class="gd-stage">'+sky()+grass('low')+soil('dotted')+
+   return '<div class="gd-stage">'+sky()+grass('low')+(ART.dirt? '<div class="gd-dirtart">'+artImg('dirt')+'</div>' : soil('dotted'))+
      (st.w? '<div class="gd-pop" style="position:absolute;left:24%;bottom:32%;width:98px;height:74px;z-index:6">'+svWorm()+'</div>':'')+
      (st.b? '<div class="gd-pop" style="position:absolute;left:60%;bottom:26%;width:90px;height:80px;z-index:6">'+svBox()+'</div>':'')+
      item('trowel','left:12%;bottom:20%;width:66px;height:92px',svTrowel(),true)+
@@ -425,7 +481,7 @@ addGd('gdGate','افتحي البوابة','اسحبي المفتاح عشان �
 );
 
 /* ---------- 5 · فرّقي السحاب ---------- */
-function svCloudBig(w){ return '<svg viewBox="0 0 160 84"><g>'+
+function svCloudBig(w,side){ if(side&&ART[side]) return artImg(side); return '<svg viewBox="0 0 160 84"><g>'+
   '<ellipse cx="52" cy="52" rx="44" ry="28" fill="#fff"/><ellipse cx="94" cy="46" rx="34" ry="24" fill="#fff"/>'+
   '<ellipse cx="120" cy="58" rx="28" ry="18" fill="#fff"/><ellipse cx="30" cy="60" rx="26" ry="18" fill="#fff"/>'+
   '<ellipse cx="76" cy="34" rx="30" ry="22" fill="#fff"/></g></svg>'; }
@@ -433,11 +489,11 @@ addGd('gdClouds','فرّقي السحاب','اسحبي السحاب على جن�
  function(){ return {won:false,l:0,r:0}; },
  function(st){
    return '<div class="gd-stage">'+
-     '<div class="gd-sun'+(st.l&&st.r?' brt':'')+'"></div>'+
+     sunEl(st.l&&st.r)+
      (st.l&&st.r? '<div class="gd-rainbow">'+svRainbow()+'</div>':'')+
      '<div class="gd-cloud c1"></div><div class="gd-cloud c2"></div>'+
-     '<div class="gd-item gd-hint" data-gd-drag="cl" style="left:2%;top:2%;width:150px;height:80px;z-index:5'+(st.l?';transform:translateX(-96px);opacity:.75':'')+'">'+svCloudBig()+'</div>'+
-     '<div class="gd-item gd-hint" data-gd-drag="cr" style="right:2%;top:11%;width:150px;height:80px;z-index:5'+(st.r?';transform:translateX(96px);opacity:.75':'')+'">'+svCloudBig()+'</div>'+
+     '<div class="gd-item gd-hint" data-gd-drag="cl" style="left:2%;top:2%;width:156px;height:96px;z-index:5'+(st.l?';transform:translateX(-96px);opacity:.75':'')+'">'+svCloudBig(0,'cloud_left')+'</div>'+
+     '<div class="gd-item gd-hint" data-gd-drag="cr" style="right:2%;top:11%;width:156px;height:96px;z-index:5'+(st.r?';transform:translateX(96px);opacity:.75':'')+'">'+svCloudBig(0,'cloud_right')+'</div>'+
      grass()+
      '</div>';
  },
@@ -459,7 +515,7 @@ addGd('gdClouds','فرّقي السحاب','اسحبي السحاب على جن�
      if(st.l&&st.r){
        var r=roomEl(); if(!r) return;
        var rb=document.createElement('div'); rb.className='gd-rainbow'; rb.innerHTML=svRainbow(); r.appendChild(rb);
-       var sn=r.querySelector('.gd-sun'); if(sn) sn.classList.add('brt');
+       var sn=r.querySelector('.gd-sunimg')||r.querySelector('.gd-sun'); if(sn) sn.classList.add('brt');
        T(500,function(){ good(); });
        T(1000,function(){ finish(st); });
      }
@@ -508,6 +564,13 @@ addGd('gdNest','بيّتي العصفور','حطي القش في العش','gd-n
 
 /* ---------- 7 · اسحبي العشبة لفوق ---------- */
 function svPlant(n){
+  if(ART.stem){
+    var top='';
+    if(n>=2) top+=ART.leaf? '<span class="gd-plantleaf" style="left:8%;bottom:38%;width:44%">'+artImg('leaf')+'</span>':'';
+    if(n>=3) top+=ART.flower_a? '<span class="gd-planthead">'+artImg('flower_a')+'</span>':'';
+    return '<div class="gd-plantwrap">'+(n>0? '<span class="gd-plantstem">'+artImg('stem')+'</span>' : '')+
+      (n===0&&ART.sprout? '<span class="gd-plantstem">'+artImg('sprout')+'</span>':'')+top+'</div>';
+  }
   var h=[0,30,56,84][n]||0, stem='', leaves='';
   if(n>0){
     stem='<path d="M60 '+(104-h)+'V104" stroke="#4E9B4E" stroke-width="7" stroke-linecap="round"/>';
@@ -567,6 +630,7 @@ addGd('gdDuck','مشّي البطة','مشي صباعك والبطة وراك','
  function(){ return {won:false,x:12,y:34,tx:12,ty:34,flip:1}; },
  function(st){
    return '<div class="gd-stage">'+sky()+grass()+
+     (ART.path? '<div class="gd-pathart">'+artImg('path')+'</div>':'')+
      '<div class="gd-zone" id="gdPond" style="right:-2%;bottom:0;width:158px;height:118px;z-index:2">'+svPond()+'</div>'+
      '<div class="gd-zone" data-gd-drag="finger" style="inset:0;z-index:3;cursor:pointer"></div>'+
      '<div class="gd-item" id="gdDuck" style="left:'+st.x+'%;bottom:'+st.y+'%;width:76px;height:66px;margin-left:-38px;z-index:6;pointer-events:none">'+svDuck()+'</div>'+
@@ -587,10 +651,10 @@ function duckAim(st,DR){
 addGd('gdBee','النحلة والزهور','دوسي على الزهور واحدة واحدة','gd-bee',
  function(){ return {won:false,got:{},n:0}; },
  function(st){
-   var F=[['a',6,10,'#FF7EB6'],['b',38,18,'#FFC93C'],['c',70,8,'#C7A6F5']];
+   var F=[['a',6,10,'#FF7EB6','flower_a'],['b',38,18,'#FFC93C','flower_b'],['c',70,8,'#C7A6F5','flower_c']];
    var out='';
    F.forEach(function(f){
-     out+=btn(f[0],'left:'+f[1]+'%;bottom:'+f[2]+'%;width:86px;height:118px'+(st.got[f[0]]?';opacity:.55':''),svFlower(f[3]),!st.got[f[0]]);
+     out+=btn(f[0],'left:'+f[1]+'%;bottom:'+f[2]+'%;width:96px;height:126px'+(st.got[f[0]]?';opacity:.5':''),svFlower(f[3],f[4]),!st.got[f[0]]);
    });
    return '<div class="gd-stage">'+sky()+grass()+
      out+
@@ -696,7 +760,7 @@ addGd('gdFrog','نطّي الضفدع','دوسي على الورقة اللي ب
    var out='';
    FROGPADS.forEach(function(p,i){
      var next=(i===st.i+1&&!st.won);
-     out+='<div class="gd-zone'+(next?' gd-glow':'')+'" style="left:'+p[0]+'%;bottom:'+p[1]+'%;width:88px;height:46px;margin-left:-44px;z-index:4">'+svPad()+'</div>';
+     out+='<div class="gd-zone'+(next?' gd-glow':'')+'" style="left:'+p[0]+'%;bottom:'+p[1]+'%;width:96px;height:52px;margin-left:-48px;z-index:4">'+svPad(['pad_a','pad_b','pad_c','pad_a'][i])+'</div>';
      out+=btn('pad'+i,'left:'+p[0]+'%;bottom:'+p[1]+'%;width:88px;height:48px;margin-left:-44px;z-index:5;background:none','');
    });
    var f=FROGPADS[st.i];
