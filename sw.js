@@ -1,7 +1,7 @@
 /* the whole game has to work with no internet after the first visit: the shell, the sea module,
    the family art the map needs and every recorded line are precached at install. Everything else
    (the rest of the pictures and the music clips) is cached the first time it is fetched. */
-const C='tooti-v99f';
+const C='tooti-v99g';
 const A=[
   './',
   './index.html',
@@ -12,6 +12,15 @@ const A=[
   './img/fam/fam-mama.webp',
   './img/fam/fam-baba.webp',
   './img/fam/fam-lolly.webp',
+  './img/album/alb1.webp',
+  './img/album/alb2.webp',
+  './img/album/alb3.webp',
+  './img/album/alb4.webp',
+  './img/album/alb5.webp',
+  './img/album/alb6.webp',
+  './img/album/alb8.webp',
+  './img/album/alb9.webp',
+  './img/album/alb10.webp',
   './img/art/home.webp',
   './img/art/nursery.webp',
   './img/art/market.webp',
@@ -60,6 +69,15 @@ const A=[
   './garden/garden.js',
   './garden/garden.css',
   './audio/gd-ant.mp3',
+  './audio/fam1.mp3',
+  './audio/fam2.mp3',
+  './audio/fam3.mp3',
+  './audio/fam4.mp3',
+  './audio/fam5.mp3',
+  './audio/fam6.mp3',
+  './audio/fam8.mp3',
+  './audio/fam9.mp3',
+  './audio/fam10.mp3',
   './audio/gd-apple.mp3',
   './audio/gd-bee.mp3',
   './audio/gd-clouds.mp3',
