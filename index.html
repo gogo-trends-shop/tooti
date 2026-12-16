@@ -373,6 +373,19 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   </button>
   <div id="flash"></div>
   <div id="dbg"></div>
+<script>/* if the first screen never renders (a half-downloaded file on a phone), reload once instead of
+   leaving a blank screen: this runs before the app script, so a broken app script cannot stop it */
+try{
+  var _bt0=Date.now();
+  var _bti=setInterval(function(){
+    try{
+      var st=document.getElementById('stage');
+      if(st&&st.innerHTML.length>200){ sessionStorage.removeItem('tooti_boot_retry'); clearInterval(_bti); return; }
+      if(Date.now()-_bt0>7000){ clearInterval(_bti);
+        if(!sessionStorage.getItem('tooti_boot_retry')){ sessionStorage.setItem('tooti_boot_retry','1'); location.reload(); } }
+    }catch(e){ clearInterval(_bti); }
+  },400);
+}catch(e){}</script>
 </div>
 <script>
 const APP_VER='2026-12-16a';
@@ -4132,6 +4145,10 @@ try{ warmPics(); }catch(e){}
 .pxt-stack.pxt-wob{animation:pxtWob .6s ease-in-out 2}
 @keyframes pxtWob{0%,100%{transform:translateX(-50%) rotate(0)}30%{transform:translateX(-50%) rotate(-4deg)}70%{transform:translateX(-50%) rotate(4deg)}}
 .pxt-cube{width:66px;height:66px}
+.pxt-blk2{width:66px;height:66px;position:relative;display:block;border-radius:13px;margin-top:-2px;box-shadow:0 5px 9px rgba(0,0,0,.16)}
+.pxt-cube2{width:66px;height:66px;border-radius:13px;position:relative;box-shadow:0 5px 9px rgba(0,0,0,.16)}
+.pxt-face{position:absolute;inset:0;border-radius:13px;box-shadow:inset 0 -7px 0 rgba(0,0,0,.2),inset 0 6px 0 rgba(255,255,255,.32)}
+.pxt-face:after{content:'';position:absolute;inset:15px;border-radius:9px;background:rgba(255,255,255,.18)}
 .pxt-slot{position:absolute;left:50%;bottom:0;width:74px;height:74px;margin-left:-37px;border-radius:12px;border:4px dashed rgba(160,110,60,.5);background:rgba(255,255,255,.4);z-index:1}
 
 /* 2 · افتحي الكتاب */
@@ -4287,7 +4304,8 @@ function draw(){
 function good(){ try{ sDing(); }catch(e){} }
 function nope(t){ if(t){ t.classList.remove('px-miss'); void t.offsetWidth; t.classList.add('px-miss'); } try{ sNo(); }catch(e){} }
 function finish(st){
-  if(st.won) return; st.won=true; var sc=S.scene; try{ draw(); }catch(e){}
+  if(st.won) return; st.won=true; var sc=S.scene; var gg=games[sc];
+  try{ if(!(gg&&gg.keepOnWin)) draw(); }catch(e){}
   try{ addStar(sc); }catch(e){} try{ sCheer(); }catch(e){}
   setTimeout(function(){ if(S.scene===sc && S.done.ply===st){ try{ winLine(); }catch(e){} try{ setNext(true); }catch(e){} } },520);
 }
@@ -4367,12 +4385,13 @@ document.addEventListener('pointercancel',function(){
 });
 
 /* ---------- 1 · برج المكعبات ---------- */
+var CUBE_COLS=['#E0503F','#F2B333','#4CAF6E','#3A8FD0'];
 add('prTower','برج المكعبات','حطي المكعب فوق المكعب','voice/pr-tower.wav',
  function(){ return {won:false,n:0,wob:false}; },
  function(st){
    var s='',i,tray='';
-   for(i=0;i<st.n;i++) s+='<img class="pxt-blk" src="'+IMG.block+'" style="filter:hue-rotate('+(i*64)+'deg)" alt="" draggable="false">';
-   for(i=st.n;i<4;i++) tray+='<span class="px-drag pxt-cube" data-ply-drag="'+i+'"><img src="'+IMG.block+'" style="filter:hue-rotate('+(i*64)+'deg)" alt="" draggable="false"></span>';
+   for(i=0;i<st.n;i++) s+='<span class="pxt-blk2" style="background:'+CUBE_COLS[i]+'"><i class="pxt-face"></i></span>';
+   for(i=st.n;i<4;i++) tray+='<span class="px-drag pxt-cube2" data-ply-drag="'+i+'" style="background:'+CUBE_COLS[i]+'"><i class="pxt-face"></i></span>';
    return '<div class="px-scene"><div class="px-floor"></div>'+
      '<div class="pxt-stack'+(st.wob?' pxt-wob':'')+'" data-ply-tgt="stack"><span class="pxt-base"></span><span class="pxt-slot"></span>'+s+'</div>'+
      '<div class="px-tray">'+tray+'</div>'+dots(st.n,4)+'</div>';
@@ -4791,6 +4810,8 @@ function initCanvas(st){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.lineCap='round'; ctx.lineJoin='round'; ctx.lineWidth=10;
   var W=Math.max(1,box.width), H=Math.max(1,box.height), down=false, last=null;
+  try{ (st.strokes||[]).forEach(function(g){ ctx.strokeStyle=g.c; ctx.beginPath(); ctx.moveTo(g.a[0],g.a[1]); ctx.lineTo(g.b[0],g.b[1]); ctx.stroke(); }); }catch(e){}
+  function seg(a,b,c){ st.strokes=st.strokes||[]; st.strokes.push({a:[a.x,a.y],b:[b.x,b.y],c:c}); if(st.strokes.length>900) st.strokes.shift(); }
   function pos(e){ var r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
   function mark(x,y){
     var gx=Math.floor(x/W*12), gy=Math.floor(y/H*10);
@@ -4798,34 +4819,37 @@ function initCanvas(st){
     var k=gx+'|'+gy; if(st.cells[k]) return;
     st.cells[k]=1; st.n++;
     var d=document.querySelectorAll('.px-dots span');
-    for(var i=0;i<d.length;i++){ if(i<st.n) d[i].classList.add('on'); }
+    var on=Math.round(st.n/DRAW_CELLS*d.length);
+    for(var i=0;i<d.length;i++){ d[i].classList.toggle('on', i<on); }
     if(st.n>=DRAW_CELLS && !st.won){ setTimeout(function(){ if(S.done.ply===st) finish(st); },300); }
   }
   cv.addEventListener('pointerdown',function(e){
     if(st.won) return; e.preventDefault(); down=true; last=pos(e);
     try{ cv.setPointerCapture(e.pointerId); }catch(x){}
     ctx.strokeStyle=st.col; ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(last.x+.1,last.y+.1); ctx.stroke();
+    seg(last,{x:last.x+.1,y:last.y},st.col);
     mark(last.x,last.y); sfxCrayon();
   });
   cv.addEventListener('pointermove',function(e){
     if(!down||st.won) return; e.preventDefault();
     var p=pos(e);
     ctx.strokeStyle=st.col; ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke();
+    seg(last,p,st.col);
     mark(p.x,p.y); last=p;
   });
   cv.addEventListener('pointerup',function(){ down=false; });
   cv.addEventListener('pointercancel',function(){ down=false; });
 }
 add('prDraw','ارسمي بالقلم','ارسمي بالقلم على الورقة','voice/pr-draw.wav',
- function(){ return {won:false,cells:{},n:0,col:'#E0503F'}; },
+ function(){ return {won:false,cells:{},n:0,col:'#E0503F',strokes:[]}; },
  function(st){
    return '<div class="px-scene"><div class="pxw-paper"><canvas data-ply-canvas="1"></canvas></div>'+
      '<div class="pxw-crayons">'+
        '<button class="pxw-crayon'+(st.col==='#E0503F'?' pxw-on':'')+'" data-act="plyAct" data-id="red" aria-label="قلم أحمر">'+crayonSvg('#E0503F')+'</button>'+
        '<button class="pxw-crayon'+(st.col==='#2F7FD0'?' pxw-on':'')+'" data-act="plyAct" data-id="blue" aria-label="قلم أزرق">'+crayonSvg('#2F7FD0')+'</button>'+
-     '</div>'+dots(st.n,12)+'</div>';
+     '</div>'+dots(Math.round(st.n/DRAW_CELLS*12),12)+'</div>';
  },
- { hint:'[data-ply-canvas]',
+ { hint:'[data-ply-canvas]', keepOnWin:true,
    act:function(st,id){
      st.col=(id==='blue')?'#2F7FD0':'#E0503F'; sfxClick();
      var bs=document.querySelectorAll('.pxw-crayon');
