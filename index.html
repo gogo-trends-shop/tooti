@@ -1484,7 +1484,7 @@ SCENES.map={html:function(){
      cover a name, and the name must never be pushed off the edge of a small screen */
   let labels='';
   PLACES.forEach(function(p){
-    labels+='<div class="plabel" data-for="'+p.id+'" style="left:'+p.x+'%;top:calc('+p.y+'% + 41px)">'+p.name+'</div>';
+    labels+='<div class="plabel" data-for="'+p.id+'" style="left:'+p.x+'%;top:calc('+p.y+'% + var(--lboff,41px))">'+p.name+'</div>';
   });
   const noteSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M9 17V5l11-2v12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="7" cy="17" r="3" fill="#fff"/><circle cx="18" cy="15" r="3" fill="#fff"/></svg>';
   const heartSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M12 20s-7-4.4-7-9.1A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.9C19 15.6 12 20 12 20z" fill="#fff"/></svg>';
@@ -1534,6 +1534,14 @@ SCENES.map={html:function(){
          so 780, 675, 640 and 568 all pass without hard-coded percentages. */
       const placeOsCard=function(){
         if(!(os&&osl&&row)) return;
+        /* a short screen has no room for the card's own name as well: the map already prints
+           «أوس أوس» beside the girl, so on short screens the card is the face alone */
+        try{ osl.style.display = (window.innerHeight<=820) ? 'none' : ''; }catch(e){}
+        /* the name sits a fixed distance under its own bubble, whatever size the bubble is now */
+        try{
+          const b0=document.querySelector('.place .bubble');
+          if(b0){ const bh=b0.getBoundingClientRect().height; if(bh>10) document.documentElement.style.setProperty('--lboff',Math.round(bh/2+9)+'px'); }
+        }catch(e){}
 
         /* the card is placed from the real viewport, never from a fixed percentage: its bottom
            edge (and the name under it) must sit GAP px above the button row, whatever height the
@@ -1565,72 +1573,117 @@ SCENES.map={html:function(){
           }
         }
         const charR=chEl?chEl.getBoundingClientRect().right:8;
-        const hitAny=function(a,list){ return list.some(function(o){ return !(a.right<o.left||a.left>o.right||a.bottom<o.top||a.top>o.bottom); }); };
-        const bubbles=[].slice.call(document.querySelectorAll('.place .bubble')).map(function(b){ return b.getBoundingClientRect(); });
-        const names=[].slice.call(document.querySelectorAll('.plabel')).map(function(b){ return b.getBoundingClientRect(); });
-        let placed=false;
+        /* the bubbles breathe (a few px up and down), so a spot that measures clean can become a
+           2px overlap a moment later: every obstacle is treated as 7px bigger than it is */
+        const PAD=13;
+        const hitAny=function(a,list){ return list.some(function(o){ return !(a.right<=o.left-PAD||a.left>=o.right+PAD||a.bottom<=o.top-PAD||a.top>=o.bottom+PAD); }); };
+        /* the bubbles bob up and down forever, so a live rect is a moving target: take the layout
+           size (offsetWidth/Height, which the animation does not change) and the current centre */
+        const boxOf=function(el){ const r=el.getBoundingClientRect(); const w=el.offsetWidth||r.width, h=el.offsetHeight||r.height;
+          const cx=r.left+r.width/2, cy=r.top+r.height/2;
+          return {left:cx-w/2,right:cx+w/2,top:cy-h/2,bottom:cy+h/2}; };
+        const bubbles=[].slice.call(document.querySelectorAll('.place .bubble')).map(boxOf);
+        const names=[].slice.call(document.querySelectorAll('.plabel')).map(boxOf);
+        let placed=false, cleanPlaced=false;
         /* a laptop in landscape (1366x768, 1024x768) is wide and short: the strip above the button
            row sits behind the last bubbles and the strip above the first bubble sits under the HUD.
            Here the card is tried BESIDE each bubble (one bubble per row, so the other half of the
            row is free), then above the first bubble, then in the old strip. Phones and tablets
            never take this branch. */
         if(window.innerWidth>=900 && window.innerHeight<=820 && bubbles.concat(names).length){
-          const occ=bubbles.concat(names);
+          /* wide and short (1024x768, 1366x768): only three places can hold the card, tried in
+             order and each verified against the rects on screen at that moment:
+             (1) the strip between the header and the first bubble,
+             (2) the strip between the last bubble and the button row,
+             (3) beside the last bubble, in the free half of its row. */
           const hudEl=document.getElementById('hud');
           const hudB=hudEl?hudEl.getBoundingClientRect().bottom:0;
-          const ys=[];
-          occ.forEach(function(r){ ys.push((r.top+r.bottom)/2); });
-          ys.push(Math.min.apply(null,occ.map(function(r){ return r.top; }))-12-lh-chh/2);
-          ys.push(rr.top-GAP-4-lh-chh/2);
-          const xsW=[mapR.width/2, 8+cw/2, mapR.width-8-cw/2];
-          occ.forEach(function(b){ xsW.push(b.right+cw/2+10); xsW.push(b.left-cw/2-10); });
+          const topFree=Math.min.apply(null, bubbles.map(function(b){ return b.top; }));
+          const botFree=Math.max.apply(null, bubbles.map(function(b){ return b.bottom; }));
+          const spots=[];
+          const midX=mapR.width/2;
           for(const k of [1,0.88,0.76,0.64]){
-            os.style.transform='translate(-50%,-50%) scale('+k+')';
-            osl.style.transform='translateX(-50%) scale('+k+')';
-            const cw2=os.getBoundingClientRect().width||66, chh2=os.getBoundingClientRect().height||66;
-            const lh2=osl.getBoundingClientRect().height||16;
-            for(const cy0 of ys){
-              const cy=Math.max(hudB+8+chh2/2, cy0);
-              for(const cx0 of xsW){
-                const cx=Math.min(Math.max(cx0,8+cw2/2),mapR.width-8-cw2/2);
-                const cardRect={left:cx-cw2/2,right:cx+cw2/2,top:cy-chh2/2,bottom:cy+chh2/2};
-                const nameRect={left:cx-cw2/2,right:cx+cw2/2,top:cardRect.bottom+4,bottom:cardRect.bottom+4+lh2};
-                if(cardRect.top<hudB+6) continue;
-                if(nameRect.bottom>mapR.height-4) continue;
-                if(hitAny(cardRect,bubbles)||hitAny(nameRect,bubbles)||hitAny(cardRect,names)||hitAny(nameRect,names)) continue;
-                os.style.left=cx+'px'; os.style.top=cy+'px';
-                osl.style.left=cx+'px'; osl.style.top=(cardRect.bottom+4)+'px';
-                placed=true; break;
-              }
-              if(placed) break;
+            const w=Math.round(66*k), h=Math.round(66*k), lh=(osl.style.display!=='none')?Math.round(16*k):0;
+            const need=h+4+lh;
+            if(topFree-hudB-8>=need+8) spots.push({k:k,w:w,h:h,lh:lh,cx:midX,cy:hudB+8+h/2});
+            if(rr.top-8-botFree>=need+8) spots.push({k:k,w:w,h:h,lh:lh,cx:midX,cy:rr.top-8-lh-h/2});
+            const lb=bubbles[bubbles.length-1];
+            if(lb){
+              const cy=(lb.top+lb.bottom)/2;
+              spots.push({k:k,w:w,h:h,lh:lh,cx:lb.right+w/2+14,cy:cy});
+              spots.push({k:k,w:w,h:h,lh:lh,cx:lb.left-w/2-14,cy:cy});
             }
-            if(placed) break;
+          }
+          for(const sp of spots){
+            os.style.transform='translate(-50%,-50%) scale('+sp.k+')';
+            osl.style.transform='translateX(-50%) scale('+sp.k+')';
+            if(sp.cx-sp.w/2<8||sp.cx+sp.w/2>mapR.width-8) continue;
+            const cardRect={left:sp.cx-sp.w/2,right:sp.cx+sp.w/2,top:sp.cy-sp.h/2,bottom:sp.cy+sp.h/2};
+            const nameRect={left:sp.cx-sp.w/2,right:sp.cx+sp.w/2,top:cardRect.bottom+4,bottom:cardRect.bottom+4+sp.lh};
+            if(cardRect.top<hudB+4) continue;
+            if(cardRect.bottom>rr.top-4) continue;
+            const fresh=[].slice.call(document.querySelectorAll('.place .bubble')).map(boxOf)
+              .concat([].slice.call(document.querySelectorAll('.plabel')).map(boxOf));
+            if(hitAny(cardRect,fresh)) continue;
+            if(sp.lh&&hitAny(nameRect,fresh)) continue;
+            os.style.left=sp.cx+'px'; os.style.top=sp.cy+'px';
+            osl.style.left=sp.cx+'px'; osl.style.top=(cardRect.bottom+4)+'px';
+            placed=true; cleanPlaced=true; break;
           }
         }
-        for(const k of (placed?[]:[1,0.88,0.76,0.64])){
+        /* order of preference is the POSITION first and the size second: the card belongs at the
+           end of the dotted path, so a slightly smaller card there beats a full-size card in the
+           middle of the map. Each strip is tried at every size before moving to the next strip. */
+        const KS=(placed?[]:[1,0.88,0.76,0.64,0.56]);
+        const geom=[];
+        KS.forEach(function(k){
           os.style.transform='translate(-50%,-50%) scale('+k+')';
           osl.style.transform='translateX(-50%) scale('+k+')';
           os.style.marginLeft='0px'; os.style.marginTop='0px';
           osl.style.marginLeft='0px'; osl.style.marginTop='0px';
           const cw=os.getBoundingClientRect().width||66, chh=os.getBoundingClientRect().height||66;
-          const lh=osl.getBoundingClientRect().height||16;
-          const cy=Math.max(chh/2+8, rr.top-GAP-4-lh-chh/2);
+          const lh=osl.getBoundingClientRect().height||0;
+          const ys=[Math.max(chh/2+8, rr.top-GAP-4-lh-chh/2)];
+          for(let bi=bubbles.length-1; bi>=0; bi--){ ys.push((bubbles[bi].top+bubbles[bi].bottom)/2); }
+          /* just above every bubble as well: on a wide short screen the only free strip is the one
+             between the header and the first bubble */
+          for(let bi=0; bi<bubbles.length; bi++){ ys.push(bubbles[bi].top-PAD-2-chh/2); }
+          ys.push(hudB2+8+chh/2);
           const xs=[Math.max(charR+cw/2+12, 8+cw/2), mapR.width/2, mapR.width-8-cw/2];
           for(const b of names.concat(bubbles)){
             xs.push(b.right+cw/2+10);
             xs.push(b.left-cw/2-10);
           }
-          for(const cx0 of xs){
-            const cx=Math.min(Math.max(cx0, 8+cw/2), mapR.width-8-cw/2);
-            const cardRect={left:cx-cw/2,right:cx+cw/2,top:cy-chh/2,bottom:cy+chh/2};
-            const nameRect={left:cx-cw/2,right:cx+cw/2,top:cardRect.bottom+4,bottom:cardRect.bottom+4+lh};
-            if(cardRect.top<8) continue;
-            if(hitAny(cardRect,bubbles)||hitAny(nameRect,bubbles)||hitAny(cardRect,names)||hitAny(nameRect,names)) continue;
-            os.style.left=cx+'px'; os.style.top=cy+'px';
-            osl.style.left=cx+'px'; osl.style.top=(cardRect.bottom+4)+'px';
-            placed=true; break;
+          for(let x=8+cw/2; x<=mapR.width-8-cw/2; x+=4) xs.push(x);
+          xs.push(mapR.width*0.34);
+          geom.push({k:k,cw:cw,chh:chh,lh:lh,ys:ys,xs:xs});
+        });
+        for(let yi=0; yi<(geom.length?geom[0].ys.length:0) && !placed; yi++){
+          for(const g of geom){
+            if(placed) break;
+            os.style.transform='translate(-50%,-50%) scale('+g.k+')';
+            osl.style.transform='translateX(-50%) scale('+g.k+')';
+            const cy=Math.max(hudB2+6+g.chh/2, g.ys[yi]);
+            for(const cx0 of g.xs){
+              const cx=Math.min(Math.max(cx0, 8+g.cw/2), mapR.width-8-g.cw/2);
+              const cardRect={left:cx-g.cw/2,right:cx+g.cw/2,top:cy-g.chh/2,bottom:cy+g.chh/2};
+              const nameRect={left:cx-g.cw/2,right:cx+g.cw/2,top:cardRect.bottom+4,bottom:cardRect.bottom+4+g.lh};
+              if(cardRect.top<hudB2+4) continue;
+              if(nameRect.bottom>mapR.height-4) continue;
+              const bad=hitAny(cardRect,bubbles)+hitAny(nameRect,bubbles)+hitAny(cardRect,names)+hitAny(nameRect,names);
+              if(bad===0){
+                os.style.left=cx+'px'; os.style.top=cy+'px';
+                osl.style.left=cx+'px'; osl.style.top=(cardRect.bottom+4)+'px';
+                placed=true; cleanPlaced=true; break;
+              }
+              if(!best||bad<best.bad||(bad===best.bad&&yi<best.yi)){ best={bad:bad,cx:cx,cy:cy,lb:cardRect.bottom+4,yi:yi}; }
+            }
           }
-          if(placed) break;
+        }
+        if(!placed&&best){
+          os.style.left=best.cx+'px'; os.style.top=best.cy+'px';
+          osl.style.left=best.cx+'px'; osl.style.top=best.lb+'px';
+          placed=true;
         }
         if(!placed){
           const cw=os.offsetWidth||66, chh=os.offsetHeight||66, lh=osl.offsetHeight||16;
@@ -1639,6 +1692,59 @@ SCENES.map={html:function(){
           os.style.left=(mapR.width/2)+'px'; os.style.top=cy+'px';
           osl.style.left=(mapR.width/2)+'px'; osl.style.top=(cy+chh/2+4)+'px';
         }
+        /* a wide short screen: the strip beside a bubble may hold a name whose rect moved after we
+           measured it. Nudge the card left/right in small steps and take the first spot that is
+           clean against the rects on screen right now. */
+        if(placed){
+          try{
+            window.__ND=(window.__ND||0)+1;
+            const fresh=function(){ return [].slice.call(document.querySelectorAll('.place .bubble')).map(boxOf)
+              .concat([].slice.call(document.querySelectorAll('.plabel')).map(boxOf)); };
+            const clash=function(r,occ){ return occ.some(function(o){ return !(r.right<=o.left||r.left>=o.right||r.bottom<=o.top||r.top>=o.bottom); }); };
+            let occ=fresh();
+            const cr=os.getBoundingClientRect();
+            const lr2=(osl.style.display!=='none')?osl.getBoundingClientRect():null;
+            if(clash(cr,occ)||(lr2&&clash(lr2,occ))){
+              const cx0=parseFloat(os.style.left)||0, cy0=parseFloat(os.style.top)||0;
+              const w=cr.width, h=cr.height, lh2=lr2?lr2.height:0;
+              let fixed=false;
+              for(const dy of [0,10,-10,20,-20,30,-30,40,-40]){
+                if(fixed) break;
+                for(const dx of [0,18,-18,36,-36,54,-54,72,-72,90,-90,110,-110,130,-130]){
+                  const cx=cx0+dx, cyy=cy0+dy;
+                  if(cx-w/2<8||cx+w/2>mapR.width-8) continue;
+                  if(cyy-h/2<8||cyy+h/2>mapR.height-4) continue;
+                  const rr2={left:cx-w/2,right:cx+w/2,top:cyy-h/2,bottom:cyy+h/2};
+                  const nr2={left:cx-w/2,right:cx+w/2,top:rr2.bottom+4,bottom:rr2.bottom+4+lh2};
+                  if(lr2&&nr2.bottom>mapR.height-4) continue;
+                  occ=fresh();
+                  if(window.__DBG){(window.__NDX=window.__NDX||[]).push({dx:dx,dy:dy,cx:Math.round(cx),cyy:Math.round(cyy),c:clash(rr2,occ),n:(lr2?clash(nr2,occ):false)});}
+                  if(!clash(rr2,occ)&&!(lr2&&clash(nr2,occ))){
+                    os.style.left=cx+'px'; os.style.top=cyy+'px';
+                    osl.style.left=cx+'px'; osl.style.top=(rr2.bottom+4)+'px';
+                    fixed=true; break;
+                  }
+                }
+              }
+            }
+          }catch(e){}
+        }
+        /* if the card's own name is the only thing that will not fit, drop the name and place the
+           card again: the map already shows «أوس أوس» beside the girl, and the face is the card */
+        /* verify with FRESH rects: the label pass can move a name after we measured it, so the
+           decision to keep or drop the card's own name is taken from what is on screen now */
+        try{
+          const occ=[].slice.call(document.querySelectorAll('.place .bubble')).map(boxOf)
+            .concat([].slice.call(document.querySelectorAll('.plabel')).map(boxOf));
+          const hitsNow=function(r){ return r && occ.some(function(o){ return !(r.right<=o.left||r.left>=o.right||r.bottom<=o.top||r.top>=o.bottom); }); };
+          const fc=os.getBoundingClientRect();
+          const fl=(osl.style.display!=='none')?osl.getBoundingClientRect():null;
+          if((hitsNow(fc)||hitsNow(fl)) && osl.style.display!=='none'){
+            osl.style.display='none';
+            placeOsCard();
+            return;
+          }
+        }catch(e){}
         /* final guarantee: at least GAP px between the name and the row */
         const short=(rr.top-GAP)-osl.getBoundingClientRect().bottom;
         if(short<-0.5){
@@ -1676,7 +1782,8 @@ SCENES.map={html:function(){
         });
       };
       placeLabels();
-      placeOsCard(); setTimeout(placeOsCard,160); setTimeout(placeOsCard,520); setTimeout(placeOsCard,1100);
+      try{ window.__placeOs=placeOsCard; }catch(e){}
+      placeOsCard(); setTimeout(placeOsCard,160); setTimeout(placeOsCard,520); setTimeout(placeOsCard,1100); setTimeout(placeOsCard,1500); setTimeout(placeOsCard,2100); setTimeout(placeOsCard,3200);
       setTimeout(placeLabels,160); setTimeout(placeLabels,520); setTimeout(placeLabels,1100); setTimeout(placeLabels,2000);
       /* the row grows when the fourth button joins or the font lands: re-place on every change */
       try{
@@ -3276,6 +3383,10 @@ html,body{width:100%;height:100vh;height:100dvh;overflow:hidden}
 .place .nm{font-size:clamp(14px,4vw,18px)}
 .plabel{font-size:clamp(14px,4vw,18px);max-width:46vw}
 @media (max-height:720px){.plabel{font-size:13px;line-height:1.15;padding:1px 9px}}
+/* a short screen has no room under the last bubble: the map rows get a little smaller so the card
+   still lands at the end of the dotted path without touching a bubble or a name */
+@media (max-height:720px){.place .bubble{width:clamp(72px,19vw,100px);height:clamp(72px,19vw,100px)}}
+@media (max-height:620px){.place .bubble{width:clamp(60px,17vw,88px);height:clamp(60px,17vw,88px)}}
 
 .nn-wrap{max-width:min(100%,560px)}
 .nn-grid{max-width:min(100%,430px)}
