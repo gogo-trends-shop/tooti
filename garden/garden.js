@@ -650,7 +650,7 @@ addGd('gdDuck','مشّي البطة','مشي صباعك والبطة وراك','
      '<div class="gd-zone" id="gdPond" style="right:-2%;bottom:0;width:158px;height:118px;z-index:2">'+svPond()+'</div>'+
      '<div class="gd-zone" data-gd-drag="finger" style="inset:0;z-index:3;cursor:pointer"></div>'+
      '<div class="gd-item" id="gdDuck" style="left:'+st.x+'%;bottom:'+st.y+'%;width:76px;height:66px;margin-left:-38px;z-index:6;pointer-events:none">'+svDuck()+'</div>'+
-     '<div class="gd-note">حرّكي صباعك على العشب</div>'+
+     '<div class="gd-note">زحلقي صباعك على العشب</div>'+
      '</div>';
  },
  null,
