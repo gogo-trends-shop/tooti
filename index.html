@@ -1138,7 +1138,7 @@ function lsGet(k,def){ try{ const v=localStorage.getItem(k); return v==null?def:
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 const ST={ stars:lsGet(K_STARS,0), done:lsGet(K_DONE,[]), album:lsGet(K_ALBUM,[]) };
 function saveState(){ lsSet(K_STARS,ST.stars); lsSet(K_DONE,ST.done); lsSet(K_ALBUM,ST.album); }
-function addStar(id){ WIN_AT=Date.now(); if(ST.done.indexOf(id)<0){ ST.done.push(id); ST.stars++; saveState(); try{confetti();}catch(e){} try{laughAny();}catch(e){} try{clap();}catch(e){} } starn.textContent=ST.stars; }
+function addStar(id){ WIN_AT=Date.now(); try{ if(typeof finishLine==='function') finishLine(); }catch(e){} if(ST.done.indexOf(id)<0){ ST.done.push(id); ST.stars++; saveState(); try{confetti();}catch(e){} try{laughAny();}catch(e){} try{clap();}catch(e){} } starn.textContent=ST.stars; }
 
 /* ---------- state / nav ---------- */
 const S={played:{},place:null,scene:'map',done:{},taps:0};
@@ -4068,13 +4068,13 @@ try{
 </div>
 <!-- build: v98f (hotfix over v98e) --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
-.nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
+.nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
    pictures rode up over the instruction line and the last row fell off the bottom. Give back the
    top padding and let the cards be a little shorter; still far above a comfortable touch size. */
 @media (max-height:620px){
-  .nn-wrap{padding-top:clamp(60px,9.6vh,82px);padding-bottom:max(6px,env(safe-area-inset-bottom));gap:6px}
+  .nn-wrap{padding-top:clamp(84px,12.6vh,98px);padding-bottom:max(6px,env(safe-area-inset-bottom));gap:6px}
   .nn-body{gap:5px;padding-block:1px}
   .nn-card{height:clamp(50px,11.6vh,110px)}
   .nn-grid .nn-card{height:clamp(50px,11.6vh,110px)}
@@ -4122,7 +4122,7 @@ function pencil(k='yellow'){return sticker('pencil-'+k);}
 function refresh(){const el=root(); const g=games.find(x=>x.id===S.scene); if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.nn.won);el.querySelector('.nn-body').innerHTML=g.draw(S.done.nn);}}
 function good(){try{sDing();}catch(e){}}
 function miss(t){if(t){t.classList.remove('nn-miss'); void t.offsetWidth;t.classList.add('nn-miss');}try{tone(330,.15,'sine',.045);}catch(e){}}
-function finish(st){if(st.won)return;st.won=true;refresh();const scene=S.scene; addStar(scene); try{finishLine();}catch(e){} try{sCheer();}catch(e){} setTimeout(()=>{if(S.scene===scene&&S.done.nn===st){winLine();setNext(true);}},520);}
+function finish(st){if(st.won)return;st.won=true;refresh();const scene=S.scene; addStar(scene); try{sCheer();}catch(e){} setTimeout(()=>{if(S.scene===scene&&S.done.nn===st){winLine();setNext(true);}},520);}
 function add(id,title,entry,prior,init,draw,act,extra={}){const g={id,title,entry,prior,init,draw,act,...extra};games.push(g);SCENES[id]={html(){const st=S.done.nn||(S.done.nn=init());return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">الحضانة · ${ar(games.indexOf(g)+1)}</span><h1>${title}</h1><p>${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},after(){const st=S.done.nn;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;const f=entryFiles[id];if(f){const line=id==='nnDay'?'رتّبي يومك '+entry:entry;LINE_FILE[line]=f;say(line,{nocap:true,force:true});}else say(prior,{nocap:true,force:true});}};}
 ACTS.nnAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.nn;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
 
@@ -5858,7 +5858,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w68';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w69';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }

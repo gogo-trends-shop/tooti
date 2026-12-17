@@ -55,7 +55,6 @@ function finish(st){
   if(st.won) return; st.won=true;
   try{ draw(); }catch(e){}
   try{ addStar(S.scene); }catch(e){}
-  try{ if(typeof finishLine==='function') finishLine(); }catch(e){}
   try{ sCheer(); }catch(e){}
   var scene=S.scene;
   setTimeout(function(){ if(S.scene===scene && S.done.gd===st){ try{ winLine(); }catch(e){} try{ setNext(true); }catch(e){} } },520);
