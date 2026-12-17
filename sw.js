@@ -1,7 +1,7 @@
 /* the whole game has to work with no internet after the first visit: the shell, the sea module,
    the family art the map needs and every recorded line are precached at install. Everything else
    (the rest of the pictures and the music clips) is cached the first time it is fetched. */
-const C='tooti-w86';
+const C='tooti-w87';
 const A=[
   './',
   './index.html',
@@ -13,7 +13,7 @@ const A=[
   './img/icons/icon-192.png',
   './img/icons/icon-512.png',
   './img/icons/apple-touch-icon-180.png',
-  './img/splash-1080x1920.webp',
+  './img/splash-1080x1920.webp?v=87',
   './img/tooti-sleep.webp',
   './img/owner-portrait-sticker.webp',
   './img/fam/fam-tooti.webp',
