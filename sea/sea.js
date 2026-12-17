@@ -74,7 +74,7 @@ function finish(st){
   setTimeout(function(){ if(S.scene===scene && S.done.sea===st){ try{ winLine(); }catch(e){} try{ setNext(true); }catch(e){} } },560);
 }
 /* the child must see what to touch in the first three seconds: a hand that taps the target */
-var HAND='<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M18 30V11a4 4 0 0 1 8 0v13" fill="#FFD9B8" stroke="#C98A5B" stroke-width="2.4" stroke-linejoin="round"/><path d="M26 24v-4a3.6 3.6 0 0 1 7 0v7" fill="#FFD9B8" stroke="#C98A5B" stroke-width="2.4" stroke-linejoin="round"/><path d="M33 27v-2a3.4 3.4 0 0 1 6.6 0V36c0 9-5 15-13 15h-4c-6 0-9-3-12-8l-5-9a3.8 3.8 0 0 1 6.4-4l4 5" fill="#FFD9B8" stroke="#C98A5B" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+var HAND='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M5 3l14 8.6-6.3 1.3-2.9 5.6z" fill="#FFFFFF" stroke="#3A2A32" stroke-width="1.7" stroke-linejoin="round"/></svg>';
 function hint(sel,dx,dy,ms){
   var c=stage.querySelector('.sx-card'); if(!c) return;
   var t=c.querySelector(sel); if(!t) return;
