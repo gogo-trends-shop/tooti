@@ -507,7 +507,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16x';
+const APP_VER='2026-12-16y';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -699,10 +699,18 @@ function releaseGameAudio(){
 const SCENE_VO={};
 ('famMissing famOrder famWho famWhom gdAnt gdApple gdBee gdClouds gdDandelion gdDig gdDuck gdFrog gdGate gdGrow gdLeaves gdNest gdRide gdSeed hmBed hmBooks hmChairs hmHands hmLaundry hmShoes hmSweep hmWater hmWho hmWindow mkBig mkClean mkCold mkColor mkCount3 mkEggs mkFruit mkList mkMoney mkScale mkShelves nnBag nnColors nnDay nnFamily nnLetters nnNumber nnOdd nnPairs nnPattern nnPencils nnPuzzle nnShadow nnTrace prBook prBox prDough prDraw prFix prMarble prPhone prRock prRug prShape prTidy prTower prTrain').split(' ').forEach(function(k){ SCENE_VO[k]='audio/lines/'+k+'.mp3'; });
 function voFile(sc){ return SCENE_VO[sc]||''; }
-function voPlay(sc){
+function voStop(){
+  /* one voice at a time: a new line never starts on top of the one before it */
+  try{ Object.keys(__POOL||{}).forEach(function(k){ if(k.indexOf('audio/lines/')===0){ var a=__POOL[k]; if(a){ try{ a.pause(); a.currentTime=0; }catch(e){} } } }); }catch(e){}
+}
+function voPlay(sc,force){
   var f=voFile(sc); if(!f) return false;
   try{
-    var a=__prepAudio(f,0); a.muted=false; a.volume=1; try{ a.currentTime=0; }catch(e){}
+    var a=__prepAudio(f,0);
+    /* already saying this exact line: never fire it twice from two call sites */
+    if(!force && a && !a.paused && a.currentTime>0.05) return true;
+    voStop();
+    a.muted=false; a.volume=1; try{ a.currentTime=0; }catch(e){}
     var p=a.play(); if(p&&p.catch) p.catch(function(){});
     return true;
   }catch(e){ return false; }
@@ -1868,7 +1876,7 @@ ACTS.place=function(t){ const id=t.getAttribute('data-id'); const p=PLACES.filte
   S.place=id; S.played[pick]=true;
   setTimeout(function(){ go(pick); },350); };
 ACTS.tootiName=function(){ if(SING.on){ singStop(); return; } badge('توتي','#FF5F9E'); singToggle(); };
-ACTS.voReplay=function(){ if(!voPlay(S.scene)) { try{ var g=games[S.scene]||null; }catch(e){} } };
+ACTS.voReplay=function(){ try{ voStop(); }catch(e){} voPlay(S.scene,true); };
 ACTS.song=function(){ sDing(); sngStop(); go('song'); };
 ACTS.album=function(){ sPop(); go('album'); };
 ACTS.candyGo=function(){ sPop(); go('candy'); };
@@ -2115,10 +2123,19 @@ function singStep(){
     heartsAt(50+Math.random()*260,240+Math.random()*280,3);
   }
   try{ sparkle(40+Math.random()*280,180+Math.random()*300,4); }catch(e){}
+  /* the next line starts when this clip actually ends, never on a guessed timer */
+  try{ if(vA){ vA.onended=null; vA.pause(); vA.currentTime=0; } }catch(e){}
   try{ saySong(SING.idx,line); }catch(e){}
-  const dur=1500+line.length*70;
+  const cur=vA; let moved=false;
+  const stepOn=function(){
+    if(moved) return; moved=true;
+    if(SING.timer){ clearTimeout(SING.timer); SING.timer=null; }
+    if(SING.on&&SING.id===id) singStep();
+  };
+  if(cur){ try{ cur.onended=stepOn; }catch(e){} }
   SING.idx++;
-  SING.timer=setTimeout(function(){ if(SING.on&&SING.id===id) singStep(); },dur);
+  /* safety net only: a clip that never reports ended must not park the song */
+  SING.timer=setTimeout(stepOn, 9000);
 }
 /* ---------- album ---------- */
 const FAMP={"fam1":"img/album/alb1.webp","fam2":"img/album/alb2.webp","fam3":"img/album/alb3.webp","fam4":"img/album/alb4.webp","fam5":"img/album/alb5.webp","fam6":"img/album/alb6.webp","fam7":"img/album/alb7.webp","fam8":"img/album/alb8.webp","fam9":"img/album/alb9.webp","fam10":"img/album/alb10.webp"};
@@ -5801,7 +5818,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v115';
+try{ (function(){ var BUILD='tooti-v116';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
