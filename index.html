@@ -201,6 +201,12 @@ html,body{overflow:hidden}
 .finish-line.on{opacity:1;transform:translate(-50%,-50%)}
 .winb-line{display:block;margin-top:6px;font-size:15px;font-weight:900;color:#6E1436;opacity:1;white-space:nowrap}
 .winb-line.on{opacity:1}
+/* the two choices after a win: big enough for a small hand, fixed at the bottom, never timed out */
+.win-actions{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;align-items:center;z-index:80;opacity:0;transition:opacity .3s ease;pointer-events:none}
+.win-actions.on{opacity:1;pointer-events:auto}
+.win-btn{min-height:56px;min-width:min(78vw,300px);border:0;border-radius:18px;font:900 18px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.18);padding:0 18px}
+.win-btn-main{background:#FF5F9E;color:#fff}
+.win-btn-alt{background:#fff;color:#8A2F5E;min-height:48px;font-size:16px}
 .updated-line{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:#43B96B;color:#fff;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .25s ease,transform .25s ease;z-index:75;pointer-events:none;white-space:nowrap}
 .updated-line.on{opacity:1;transform:translate(-50%,0)}
 .jumper{position:fixed;right:14px;left:auto;top:calc(128px + env(safe-area-inset-top));width:62px;margin-left:0;z-index:12;pointer-events:none;
@@ -1212,6 +1218,8 @@ function saySceneEntry(){
   },140);
 }
 function go(name,arg){ melodyStop(); musicStop();
+  /* a win panel belongs to the game that was just won: never carry it into the next screen */
+  try{ var _wa=document.getElementById('winActions'); if(_wa) _wa.remove(); }catch(e){}
   /* the praise banner belongs to the game that was just won: it must never cover the next card */
   try{ var wb=document.getElementById('winb'); if(wb) wb.remove(); }catch(e){}
   try{ danceStop(); }catch(e){}
@@ -1426,6 +1434,35 @@ function finishLine(){
     }
   }catch(e){}
 }
+/* after a win: two big buttons, no timer, nothing covering the game */
+function winActions(sc, advance){
+  try{
+    var old=document.getElementById('winActions'); if(old) old.remove();
+    var nxt=nextInPlace(sc);
+    var box=document.createElement('div'); box.id='winActions'; box.className='win-actions';
+    var b1=document.createElement('button'); b1.className='win-btn win-btn-main';
+    b1.textContent=nxt?'اللعبة اللي بعدها':'رجوع للخريطة';
+    b1.setAttribute('data-act','none');
+    b1.addEventListener('click',function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      try{ box.remove(); }catch(e){}
+      if(nxt) go(nxt); else go('map');
+    });
+    box.appendChild(b1);
+    if(nxt){
+      var b2=document.createElement('button'); b2.className='win-btn win-btn-alt';
+      b2.textContent='رجوع للمكان';
+      b2.addEventListener('click',function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        try{ box.remove(); }catch(e){}
+        try{ go(S.place||'map'); }catch(e){ go('map'); }
+      });
+      box.appendChild(b2);
+    }
+    document.body.appendChild(box);
+    setTimeout(function(){ try{ box.classList.add('on'); }catch(e){} },30);
+  }catch(e){}
+}
 function setNext(v){
   nextBtn.classList.remove('show');
   if(nextTimer){ clearTimeout(nextTimer); nextTimer=null; }
@@ -1452,16 +1489,9 @@ function setNext(v){
     if(nxt){ go(nxt); return; }
     if(SCENES[S.scene]&&SCENES[S.scene].next) SCENES[S.scene].next(); else go('map');
   };
-  /* the wait is measured from the win itself: the celebration inside setNext plus the praise line
-     must not add up to a parked card. No voice, a silent voice or a slow download all end here. */
-  var left=Math.max(0, 2000-(Date.now()-(WIN_AT||Date.now())));
-  nextTimer=setTimeout(function(){
-    nextTimer=null;
-    if(S.scene!==sc) return;
-    if(left<=0){ advance(); return; }
-    afterVoice(advance, memWin?2600:Math.max(200,left-200));
-  },memWin?900:Math.min(250,left));
-  if(!memWin) setTimeout(function(){ if(S.scene===sc) advance(); }, left);
+  /* nothing moves on its own after a win: the child gets two big buttons and decides. The panel
+     waits for the celebration so it never covers the praise, and it never times out. */
+  setTimeout(function(){ if(S.scene===sc) winActions(sc, advance); }, memWin?900:1400);
 }
 function unlock(){ if(S.unlocked)return; S.unlocked=true; ac();
   preloadVoice(); }
@@ -4207,7 +4237,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w82 --><style>
+<!-- build: tooti-w83 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6003,7 +6033,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w82';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w83';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
