@@ -81,6 +81,42 @@ for(const id of IDS){
     won=won||!!(await ev("(()=>!!document.getElementById('winActions'))()"));
     console.log('   ride count:', await ev("(document.getElementById('gdCount')||{}).textContent||''"));
   }
+  if(id==='hw'){
+    /* a quiz: read the question the game is asking and press the option that answers it */
+    for(let round=0; round<8 && !won; round++){
+      const ans=await ev(`(()=>{try{const q=HW.qs[HW.i]; if(!q) return '-1';
+        const want=(q.t==='count')?q.n:q.k;
+        const i=q.opts.findIndex(o=>String(o)===String(want));
+        return String(i)}catch(e){return '-1'}})()`);
+      if(ans==='-1') break;
+      const r=await ev(`(()=>{const b=document.querySelector('[data-act="hwAns"][data-id="${ans}"]');if(!b)return null;const r=b.getBoundingClientRect();return JSON.stringify({x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)})})()`);
+      if(r){ const q2=JSON.parse(r); await mouse('mousePressed',q2.x,q2.y); await mouse('mouseReleased',q2.x,q2.y); }
+      await sleep(420);
+      won=!!(await ev("(()=>!!document.getElementById('winActions'))()"));
+    }
+    console.log('   hw progress:', await ev("(()=>{try{return HW.ok+'/'+HW.qs.length}catch(e){return 'E'}})()"));
+  }
+  if(id==='gdApple'||id==='gdNest'||id==='gdBee'){
+    /* drag games: take each draggable item and work it across the stage until the game is won */
+    for(let round=0; round<6 && !won; round++){
+      const items=await ev("(()=>{const l=[...document.querySelectorAll('#stage .gd-item')].filter(e=>e.getBoundingClientRect().width>4);return JSON.stringify(l.map(e=>{const r=e.getBoundingClientRect();return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)}}))})()");
+      let list=[]; try{ list=JSON.parse(items); }catch(e){}
+      if(!list.length) break;
+      for(const p0 of list){
+        await mouse('mousePressed',p0.x,p0.y);
+        for(let k=0;k<22;k++){
+          const dx=(k%2?1:-1)*Math.min(120,k*7);
+          await c.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:p0.x+dx,y:p0.y+20+((k%3)*18),button:'left',buttons:1});
+          await sleep(28);
+        }
+        await mouse('mouseReleased',p0.x,p0.y);
+        await sleep(250);
+        if(await ev("(()=>!!document.getElementById('winActions'))()")){ won=true; break; }
+      }
+      await sleep(300);
+      won=won||!!(await ev("(()=>!!document.getElementById('winActions'))()"));
+    }
+  }
   for(let i=0;i<26 && !won;i++){
     const ok=await ev(`(()=>{const list=[...document.querySelectorAll('#stage [data-act]:not([data-act="none"]),#stage .tap,#stage .hitem,#stage .hm-opt,#stage .gd-btn,#stage .cdpair')].filter(e=>{const b=e.getBoundingClientRect();return b.width>2&&b.height>2});
       if(!list.length) return 0; window.__ci=(window.__ci||0)%list.length; const e=list[window.__ci++]; const b=e.getBoundingClientRect(); window.__pt={x:Math.round(b.left+b.width/2),y:Math.round(b.top+b.height/2)}; return 1})()`);
