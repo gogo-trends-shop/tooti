@@ -3318,7 +3318,9 @@ SCENES.bf={html:function(S){
   /* BF is a module object: after a win it kept won:true, so coming back in the same session opened on
      «برافو عليكي» with nothing to tap. go() clears S.done, so this marker gives one reset per entry. */
   if(!S.done.__bf){ BF.eaten=[]; BF.milk=false; BF.won=false; S.done.__bf=1; }
-  let plate='<ellipse cx="180" cy="632" rx="104" ry="64" fill="#EAF1F6"/><ellipse cx="180" cy="632" rx="90" ry="54" fill="#fff"/>';
+  /* on the win screen the plate and the cake go, and the cake moves up so the two buttons can
+     never sit on top of it */
+  let plate=BF.won?'':'<ellipse cx="180" cy="632" rx="104" ry="64" fill="#EAF1F6"/><ellipse cx="180" cy="632" rx="90" ry="54" fill="#fff"/>';
   let food='';
   if(!BF.milk && !BF.won){
     for(let i=0;i<BF_ITEMS.length;i++){
@@ -3327,7 +3329,7 @@ SCENES.bf={html:function(S){
     }
   }
   if(BF.won){
-    food=bfCake(128,600);
+    food=bfCake(180,470);
   } else if(BF.milk){
     food='<g class="tap" data-act="milk">'+bfGlass(128,604)+'</g>';
   }
@@ -3344,8 +3346,8 @@ SCENES.bf={html:function(S){
    '<g transform="translate(116,286)"><rect x="-11" y="-2" width="22" height="16" rx="5" fill="#C7A6F5"/><circle cx="0" cy="-10" r="7" fill="#FF9BC2"/></g>'+
    '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#C97B3C">فطّري توتي</text>'+
    cheer+
-   '<g id="bfToon" style="transition:transform .18s ease-out;transform:translate(300px,408px)">'+
-     '<image data-anim="breathe blink" href="'+IMG.tooti+'" x="-66" y="-122" width="132" height="245" preserveAspectRatio="xMidYMid meet"/></g>'+
+   (BF.won?'':('<g id="bfToon" style="transition:transform .18s ease-out;transform:translate(300px,408px)">'+
+     '<image data-anim="breathe blink" href="'+IMG.tooti+'" x="-66" y="-122" width="132" height="245" preserveAspectRatio="xMidYMid meet"/></g>'))+
    plate+food+hint+
    flower(312,688,'#FF9BC2')+flower(52,700,'#FFD34E')+
    '</svg>';
@@ -4372,7 +4374,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w94 --><style>
+<!-- build: tooti-w95 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6177,7 +6179,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w94';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w95';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
