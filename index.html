@@ -630,7 +630,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17j';
+const APP_VER='2026-12-17k';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -820,7 +820,7 @@ function releaseGameAudio(){
 }
 const SAY_LAST={};const SAID_ONCE={};
 function sayOnce(t){ if(SAID_ONCE[t]) return; SAID_ONCE[t]=1; say(t,{nocap:true}); }
-const SCENE_LINE={help:'جهّزي الأكل مع ماما',candy:'طابقي الحلويات اللي زي بعض',family:'دي عيلتنا الحلوة',album:'شوفي صور توتي',song:'يلا نغني مع بعض',count:'عدّي الحاجات معايا',missing:'دوري على الناقص',balloon:'فرقعي البلالين',shells:'رتّبي الأصداف على الرمل'}; /* written, never spoken, for the scenes that already have their own recorded line */
+const SCENE_LINE={help:'جهّزي الأكل مع ماما',candy:'طابقي الحلويات اللي زي بعض',family:'دي عيلتنا الحلوة',album:'شوفي صور توتي',song:'يلا نغني مع بعض',count:'دوسي على الإجابة الصح',missing:'دوري على الناقص',balloon:'فرقعي البلالين',shells:'دوسي على الأصداف من الصغير للكبير'}; /* written, never spoken, for the scenes that already have their own recorded line */
 const WRITE_ONLY={candy:1}; /* the colour game has no spoken line until the new recording (طابقي الشكل) arrives: the old clip says طابقي اللون and would contradict the screen */
 /* screens with no recorded line at all still have to SAY what to do: this is the written hint only,
    it is never spoken. One short sentence each, in the same words a parent would use. */
@@ -1316,6 +1316,7 @@ function saySceneEntry(){
 function go(name,arg){ melodyStop(); musicStop(); try{ if(SONG_FROM_TOOTI.on) stopSongFromTooti(); }catch(e){}
   /* a win panel belongs to the game that was just won: never carry it into the next screen */
   try{ var _wa=document.getElementById('winActions'); if(_wa) _wa.remove(); }catch(e){}
+  try{ winClear(); }catch(e){}
   /* the praise banner belongs to the game that was just won: it must never cover the next card */
   try{ var wb=document.getElementById('winb'); if(wb) wb.remove(); }catch(e){}
   try{ danceStop(); }catch(e){}
@@ -1523,6 +1524,9 @@ function afterVoice(fn,ms){
   setTimeout(run,ms||1400);
 }
 function finishLine(){
+  /* one balloon on every phone: the win card already carries the praise line, and a second line
+     of its own could land outside the card on some sizes. So there is no second line at all. */
+  return;
   try{
     if(document.getElementById('finishLine')) return;
     /* a scene with its own praise already has the words on screen: no second line floats over it */
@@ -1539,7 +1543,7 @@ function finishLine(){
       d.className='winb-line';
       wb.appendChild(d);
       setTimeout(function(){ d.classList.add('on'); },30);
-      setTimeout(function(){ try{ d.remove(); }catch(e){} },3400);
+      /* stays with the praise block until she leaves the game */
     } else {
       d.className='finish-line';
       document.body.appendChild(d);
@@ -2635,20 +2639,24 @@ function cntNew(){
 SCENES.count={html:function(S){
   if(!S.done.__laid){ cntNew(); S.done.__laid=1; }
   const n=CNT.n, xs=[];
+  /* the picture is 740 tall and a 320x480 phone shows only its middle, so the title and the
+     answer row are placed inside that visible band: nothing hides under the logo, nothing is cut */
+  const b=svgBand(740), sh=((window.innerHeight||640)<=720);
+  const tY=sh?198:150, sY=sh?234:184, obY=sh?300:290;
+  const ansY=Math.min(590, Math.round(b.bottom-96));
   const cols=n<=3?n:3, rows=Math.ceil(n/cols);
-  for(let i=0;i<n;i++){ const r=Math.floor(i/cols), c=i%cols; xs.push([180+(c-(cols-1)/2)*104, 290+r*104]); }
+  for(let i=0;i<n;i++){ const r=Math.floor(i/cols), c=i%cols; xs.push([180+(c-(cols-1)/2)*104, obY+r*104]); }
   let objs='';
   for(let i=0;i<n;i++){ objs+='<g transform="translate('+xs[i][0]+','+xs[i][1]+')">'+itemArt(CNT.item,-46,-46,92,'<circle r="34" fill="#FFD34E"/>')+'</g>'; }
   let ans='';
   CNT.opts.forEach(function(v,i){
     const x=76+i*104;
-    ans+='<g data-act="cnt" data-id="'+v+'" class="tap"><rect x="'+(x-44)+'" y="590" width="88" height="88" rx="22" fill="#FFF6E6" stroke="#FFD9A8" stroke-width="4"/>'+
-      '<text x="'+x+'" y="654" text-anchor="middle" font-size="48" font-weight="900" fill="#B4701F">'+hwDigit(v)+'</text></g>';
+    ans+='<g data-act="cnt" data-id="'+v+'" class="tap"><rect x="'+(x-44)+'" y="'+ansY+'" width="88" height="88" rx="22" fill="#FFF6E6" stroke="#FFD9A8" stroke-width="4"/>'+
+      '<text x="'+x+'" y="'+(ansY+64)+'" text-anchor="middle" font-size="48" font-weight="900" fill="#B4701F">'+hwDigit(v)+'</text></g>';
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="#FFF3E0"/>'+
-   '<text x="180" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">عدّي الحاجات</text>'+
-   '<text x="180" y="184" text-anchor="middle" font-size="19" font-weight="800" fill="#B4884F">عدّي الحاجات معايا</text>'+
+   '<text x="180" y="'+tY+'" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">عدّي الحاجات</text>'+
    objs+ans+
    '</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
@@ -2670,16 +2678,20 @@ function colNew(){
 SCENES.color={html:function(S){
   if(!S.done.__laid){ colNew(); S.done.__laid=1; }
   let ans='';
+  /* same as the counting room: title, picture and the three choices all sit in the part of the
+     740-tall picture a short phone really shows */
+  const b=svgBand(740), sh=((window.innerHeight||640)<=720);
+  const tY=sh?196:150, cY=sh?230:200, oY=Math.min(552, Math.round(b.bottom-104));
   COL.opts.forEach(function(k,i){
     const x=76+i*104;
-    ans+='<g data-act="col" data-id="'+k+'" class="tap">'+itemArt(k,x-46,554,92,92,'')+
-      '<rect x="'+(x-48)+'" y="552" width="96" height="96" rx="20" fill="none" stroke="#FFD9A8" stroke-width="4"/></g>';
+    ans+='<g data-act="col" data-id="'+k+'" class="tap">'+itemArt(k,x-46,oY+2,92,92,'')+
+      '<rect x="'+(x-48)+'" y="'+oY+'" width="96" height="96" rx="20" fill="none" stroke="#FFD9A8" stroke-width="4"/></g>';
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="none"/>'+
-   '<text x="180" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">طابقي الشكل</text>'+
-   '<rect x="66" y="200" width="228" height="228" rx="30" fill="#fff"/>'+
-   itemArt(COL.target,84,218,192,192,'')+
+   '<text x="180" y="'+tY+'" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">طابقي الشكل</text>'+
+   '<rect x="66" y="'+cY+'" width="228" height="228" rx="30" fill="#fff"/>'+
+   itemArt(COL.target,84,cY+18,192,192,'')+
    ans+
    '</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
@@ -3627,6 +3639,8 @@ const SHL_SIZE=[64,92,120];
 SCENES.shells={html:function(S){
   if(!S.done.__shl){ shlNew(); S.done.__shl=1; }
   const pos=[96,180,264];
+  const sh=((window.innerHeight||640)<=720);
+  const tY=sh?196:150, sY=sh?232:186;
   let g='';
   SHL.order.forEach(function(sz,slot){
     const x=pos[slot], s=SHL_SIZE[sz], y=556-s;
@@ -3640,8 +3654,7 @@ SCENES.shells={html:function(S){
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="#DFF3FB"/>'+
    '<path d="M0 545q90 -24 180 0t180 0v195H0z" fill="#F6E3C5"/>'+
-   '<text x="180" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">رتّبي الأصداف</text>'+
-   '<text x="180" y="186" text-anchor="middle" font-size="17" font-weight="800" fill="#6B93A8">من الصغير للكبير</text>'+
+   '<text x="180" y="'+tY+'" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">رتّبي الأصداف</text>'+
    g+'</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.shl=function(t){
@@ -4023,10 +4036,15 @@ function winBanner(t,noCard){
   dm.setAttribute('style','position:fixed;inset:0;background:rgba(70,20,45,.30);z-index:38;pointer-events:none;opacity:0;transition:opacity .3s ease');
   document.body.appendChild(dm);
   requestAnimationFrame(function(){ try{ dm.style.opacity='1'; }catch(e){} });
-  /* a five year old needs time to read «برافو! كسبتي نجمة»: the card stays up for three seconds.
-     The buttons are on screen the whole time, so she can leave whenever she wants. */
-  setTimeout(function(){ if(d) d.classList.add('out'); try{ dm.style.opacity='0'; }catch(e){} },2700);
-  setTimeout(function(){ try{ d.remove(); }catch(e){} try{ dm.remove(); }catch(e){} try{ var t2=document.getElementById('winTooni'); if(t2) t2.remove(); }catch(e){} try{ document.body.classList.remove('win-up'); }catch(e){} },3100);
+  /* a five year old looks away for a moment: the praise and Tooti stay on screen until she taps
+     «اللعبة اللي بعدها» or «الخريطة». go() takes them down, so they never land on the next screen. */
+}
+function winClear(){
+  try{ var a=document.getElementById('winb'); if(a) a.remove(); }catch(e){}
+  try{ var b=document.getElementById('winDim'); if(b) b.remove(); }catch(e){}
+  try{ var c=document.getElementById('winTooni'); if(c) c.remove(); }catch(e){}
+  try{ var d2=document.getElementById('finishLine'); if(d2) d2.remove(); }catch(e){}
+  try{ document.body.classList.remove('win-up'); }catch(e){}
 }
 /* ---- ten praise lines, one bag: no line twice in a row, no line back before the other nine,
    and the bag survives a page reload so the rotation continues instead of starting over ---- */
@@ -4516,7 +4534,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w115 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
+<!-- build: tooti-w116 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
    corner Tooti and the one balloon sit on empty ground, never on an answer or a sticker */
 body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:opacity .25s ease}</style><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
@@ -6393,7 +6411,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w115';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w116';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
