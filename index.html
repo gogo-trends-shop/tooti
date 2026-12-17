@@ -3137,7 +3137,7 @@ SCENES.maze={html:function(S){
             '<image data-anim="breathe" href="'+IMG.baba+'" x="'+(eC[0]+1)+'" y="'+(eC[1]-fs/2)+'" width="'+fw+'" height="'+fs+'" preserveAspectRatio="xMidYMid meet"/>';
   /* on-screen arrows: a real target for small fingers, drag still works too */
   const pad=function(id,left,bottom,rot,label){
-    return '<button class="btn mzpad" data-act="mz" data-id="'+id+'" aria-label="'+label+'" style="position:absolute;left:'+left+'%;bottom:calc('+bottom+'px + env(safe-area-inset-bottom));transform:translateX(-50%);width:66px;height:62px;border-radius:22px;padding:0;display:flex;align-items:center;justify-content:center;background:#FFE9B8;box-shadow:0 5px 12px rgba(140,110,60,.22)">'+
+    return '<button class="btn mzpad" data-act="mz" data-id="'+id+'" aria-label="'+label+'" style="position:absolute;z-index:7;left:'+left+'%;bottom:calc('+bottom+'px + env(safe-area-inset-bottom));transform:translateX(-50%);width:66px;height:62px;border-radius:22px;padding:0;display:flex;align-items:center;justify-content:center;background:#FFE9B8;box-shadow:0 5px 12px rgba(140,110,60,.22)">'+
       '<svg width="32" height="32" viewBox="0 0 24 24" style="transform:rotate('+rot+'deg)"><path d="M12 4.5l7.5 10.5H4.5z" fill="#C98A3E"/></svg></button>';
   };
   return '<div class="map" id="mzbox" style="touch-action:none">'+
@@ -4374,7 +4374,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w96 --><style>
+<!-- build: tooti-w97 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6179,9 +6179,9 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w96';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w97';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
-    /* the cache is named tooti-w96, tooti-w96... (a letter before the number): the old
+    /* the cache is named tooti-w97, tooti-w97... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
     var m=t.match(/tooti-[a-z]\d+/i); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
