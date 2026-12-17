@@ -507,7 +507,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16w';
+const APP_VER='2026-12-16x';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -578,8 +578,8 @@ const LINE_FILE={
  'قلوب مخبية في البحر':'hearts',
  'اقلبي كارتين زي بعض':'memory',
  'رتّبي يومك من الصبح':'order',
- 'برافو!':'win1',
- 'شاطرة!':'win2',
+ 'برافو يا توتي':'win1',
+ 'شاطرة خالص يا توتي':'win2',
  'جهّزي الأكل مع ماما':'help',
  'كاندي! يلا نلعب':'candy',
  'دي عيلتنا الحلوة':'family',
@@ -742,7 +742,7 @@ const SCENE_HINT={
   find:'دوسي على كل حاجة في الأوضة',
   hearts:'دوسي على القلوب اللي طايرة'
 };
-const WIN_LINES=['برافو!','شاطرة!','جميل أوي!'];
+const WIN_LINES=['برافو يا توتي','شاطرة خالص يا توتي','جميل أوي!'];
 function placeJumper(j){
   /* put the celebration tooti in the first free gap on the right edge: never over scene text */
   try{
@@ -3523,9 +3523,9 @@ try{ hwMake=hwMake2; }catch(e){}
 /* ---- 2) seven win lines, spoken + written ---- */
 try{
   WIN_LINES.length=0;
-  ['برافو!','شاطرة!','جميل أوي!','نجمة يا توتي!','جميلة!'].forEach(function(t){WIN_LINES.push(t);});
-  LINE_FILE['برافو!']='win1';
-  LINE_FILE['شاطرة!']='win2';
+  ['برافو يا توتي','شاطرة خالص يا توتي','جميل أوي!','نجمة يا توتي!','انتي جميلة خالص'].forEach(function(t){WIN_LINES.push(t);});
+  LINE_FILE['برافو يا توتي']='win1';
+  LINE_FILE['شاطرة خالص يا توتي']='win2';
   LINE_FILE['جميل أوي!']='win3';
   LINE_FILE['إيه الشطارة دي!']='win4';
   LINE_FILE['توتي الشاطرة!']='win5';
@@ -3542,7 +3542,7 @@ function winBanner(t){
 }
 /* ---- ten praise lines, one bag: no line twice in a row, no line back before the other nine,
    and the bag survives a page reload so the rotation continues instead of starting over ---- */
-var PRAISE=[{t:'برافو!',f:'win1'},{t:'شاطرة!',f:'win2'},{t:'جميل أوي!',f:'win3'},{t:'نجمة يا توتي!',f:'win8'},{t:'جميلة!',f:'gemila'}];
+var PRAISE=[{t:'برافو يا توتي',f:'win1'},{t:'شاطرة خالص يا توتي',f:'win2'},{t:'جميل أوي!',f:'win3'},{t:'نجمة يا توتي!',f:'win8'},{t:'انتي جميلة خالص',f:'gemila'}];
 var PRAISE_KEY='tooti_praise_v1';
 function praiseLoad(){
   var st=null;
@@ -3578,7 +3578,7 @@ winLine=function(){
   try{ winGemila(p.f); }catch(e){}
 };
 /* ===== win moment: one praise line from the ten-line rotation -> the transition ===== */
-var GEM_LINE='جميلة!';
+var GEM_LINE='انتي جميلة خالص';
 try{ LINE_FILE[GEM_LINE]='gemila'; }catch(e){}
 try{ NO_TTS['gemila']=1; }catch(e){}
 try{ LINE_FILE['نجمة يا توتي!']='win8'; }catch(e){}
@@ -5801,7 +5801,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v114';
+try{ (function(){ var BUILD='tooti-v115';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
