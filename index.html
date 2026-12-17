@@ -630,7 +630,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17h';
+const APP_VER='2026-12-17i';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -3519,7 +3519,15 @@ function findNew(){
   for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
   const spots=FIND_SPOTS.slice();
   for(let i=spots.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=spots[i]; spots[i]=spots[j]; spots[j]=t; }
-  FIND_NOW=pool.slice(0,3).map(function(it,i){ return {n:it.n,k:it.k,art:it.art,pos:spots[i]}; });
+  /* clamp each spot into the visible band of the room (with the item's own half-size as margin),
+     so no target can ever be cut by the screen edge or sit under the instruction bar */
+  const vb=svgBand(740), pad=34;
+  FIND_NOW=pool.slice(0,3).map(function(it,i){
+    const sp=spots[i];
+    const x=Math.min(360-pad-6, Math.max(pad+6, sp[0]));
+    const y=Math.min(vb.bottom-pad-6, Math.max(vb.top+pad+6, sp[1]));
+    return {n:it.n,k:it.k,art:it.art,pos:[x,y]};
+  });
 }
 SCENES.find={html:function(S){
   if(!S.done.__laid){ findNew(); S.done.__laid=1; }
@@ -3541,14 +3549,14 @@ SCENES.find={html:function(S){
   '<rect x="0" y="592" width="360" height="14" fill="#D9B48C"/>'+
   '<g transform="translate(0,'+dy+')">'+
   (dy?'':'<g>'+artImg('window',14,212,104,98,'<rect x="18" y="218" width="96" height="86" rx="10" fill="#BFE6FF" stroke="#fff" stroke-width="7"/>')+artImg('sun',44,239,44,44,sunFace(66,261,20))+
-  artImg('curtain',2,202,34,120,'<rect x="12" y="210" width="14" height="102" rx="7" fill="#F2A9C4"/>')+artImg('curtain',96,202,34,120,'<rect x="106" y="210" width="14" height="102" rx="7" fill="#F2A9C4"/>')+
+  artImg('curtain',14,202,34,120,'<rect x="24" y="210" width="14" height="102" rx="7" fill="#F2A9C4"/>')+artImg('curtain',96,202,34,120,'<rect x="106" y="210" width="14" height="102" rx="7" fill="#F2A9C4"/>')+
   artImg('home',140,232,60,50,'<rect x="142" y="194" width="56" height="46" rx="6" fill="#fff" stroke="#D9B48C" stroke-width="4"/><circle cx="158" cy="212" r="7" fill="#FFD34E"/><path d="M146 232l14 -12 10 8 12 -10 6 14z" fill="#8FD3F4"/>')+'</g>')+
   '<rect x="242" y="250" width="100" height="124" rx="10" fill="#C98A5B"/><rect x="242" y="250" width="100" height="10" rx="5" fill="#B0734A"/>'+
   '<line x1="292" y1="260" x2="292" y2="374" stroke="#B0734A" stroke-width="3"/><circle cx="284" cy="314" r="4" fill="#FFD34E"/><circle cx="300" cy="314" r="4" fill="#FFD34E"/>'+
   artImg('clock',122,272,56,56,'<circle cx="150" cy="300" r="24" fill="#fff" stroke="#E8C9A6" stroke-width="5"/><circle cx="150" cy="300" r="3" fill="#B4701F"/><path d="M150 284v16h12" stroke="#B4701F" stroke-width="3" fill="none" stroke-linecap="round"/>')+
   '<circle cx="150" cy="360" r="4" fill="#FFE0B2"/><circle cx="196" cy="372" r="4" fill="#FFE0B2"/>'+
-  artImg('bed',4,386,186,144,'<rect x="20" y="430" width="150" height="90" rx="12" fill="#C98A5B"/><rect x="20" y="380" width="20" height="140" rx="10" fill="#B0734A"/><rect x="40" y="398" width="70" height="44" rx="14" fill="#fff"/>')+
-  artImg('table',190,374,162,162,'<rect x="196" y="380" width="150" height="150" rx="12" fill="#E8A87C"/><rect x="196" y="440" width="150" height="8" fill="#C98A5B"/><rect x="196" y="500" width="150" height="8" fill="#C98A5B"/><circle cx="250" cy="470" r="4" fill="#8A5B3B"/>')+
+  artImg('bed',16,386,172,140,'<rect x="20" y="430" width="150" height="90" rx="12" fill="#C98A5B"/><rect x="20" y="380" width="20" height="140" rx="10" fill="#B0734A"/><rect x="40" y="398" width="70" height="44" rx="14" fill="#fff"/>')+
+  artImg('table',186,374,156,156,'<rect x="196" y="380" width="150" height="150" rx="12" fill="#E8A87C"/><rect x="196" y="440" width="150" height="8" fill="#C98A5B"/><rect x="196" y="500" width="150" height="8" fill="#C98A5B"/><circle cx="250" cy="470" r="4" fill="#8A5B3B"/>')+
   '<ellipse cx="180" cy="612" rx="150" ry="34" fill="#F2D6B8"/>'+
   objs+tray+
   '</g>'+
@@ -4509,7 +4517,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w113 --><style>
+<!-- build: tooti-w114 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6384,7 +6392,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w113';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w114';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
