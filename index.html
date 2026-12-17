@@ -3276,7 +3276,9 @@ SCENES.hw={html:function(S){
    '<rect x="34" y="'+cardY+'" width="292" height="'+cardH+'" rx="26" fill="#fff" stroke="#F0DCC0" stroke-width="5"/>'+
    '<rect x="34" y="'+cardY+'" width="292" height="18" rx="9" fill="#FFE0EF" opacity=".7"/>'+
    body+hint+ans+
-   '<g transform="translate(56,664)"><image data-anim="breathe blink" href="'+IMG.tooti+'" x="-34" y="-64" width="68" height="126" preserveAspectRatio="xMidYMid meet"/></g>'+
+   /* no mascot on this screen: on a 320x480 phone her head fell off the bottom edge (she sat at
+      y 441..555 on a 480 screen) and the answer row takes the whole width, so there is nowhere to
+      put her without covering an answer. The win screen still shows mama and baba. */
    flower(150,700,'#FF9BC2')+flower(232,706,'#FFD34E')+
    '</svg>';
 },after:function(S){
@@ -4430,7 +4432,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w104 --><style>
+<!-- build: tooti-w105 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -5313,7 +5315,7 @@ try{ warmPics(); }catch(e){}
 .px-scene{position:relative;width:100%;max-width:390px;justify-self:center;height:100%;min-height:0;
   border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#FFF6E8 0%,#FFEBD4 58%,#F6DAB8 100%);
   box-shadow:inset 0 0 0 3px #FFF1DD;touch-action:none}
-.px-floor{position:absolute;left:-4%;right:-4%;bottom:-8%;height:38%;border-radius:50% 50% 0 0/44px 44px 0 0;
+.px-floor{position:absolute;left:0;right:0;bottom:0;height:38%;border-radius:50% 50% 0 0/44px 44px 0 0;
   background:linear-gradient(180deg,#F3D3A6,#E2B77F);box-shadow:0 -4px 0 rgba(255,255,255,.45) inset}
 .px-room button{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
 .px-img{display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.16))}
@@ -6294,7 +6296,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w104';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w105';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
