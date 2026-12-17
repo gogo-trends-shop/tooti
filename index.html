@@ -630,7 +630,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17f';
+const APP_VER='2026-12-17g';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -3231,6 +3231,8 @@ const HW_SHAPES={
 };
 const HW_KEYS=['star','heart','circle','tri','moon'];
 const HW_FRUIT=['berry','lollipop','cake','donut','icecream'];
+/* single, countable things: one sprite = one item the child can point at */
+const HW_COUNT=['apple','banana','ball','star','carrot','heart','flower','melon'];
 const HW={qs:[],i:0,ok:0,won:false,bad:false};
 function hwDigit(n){ return String(n); }
 function hwPick(a){ return a[Math.floor(Math.random()*a.length)]; }
@@ -3249,14 +3251,24 @@ function hwMake(){
   qs.push({t:'letter',k:L,opts:hwShuffle([L,l1,l2])});
   return hwShuffle(qs);
 }
-function hwArt(q,cy0){
+function hwArt(q,cy0,box){
   const cx=180, cy=(cy0||330);
   if(q.t==='count'){
-    let a=''; const cols=q.n<=3?q.n:3;
+    /* the grid is fitted to the card the scene actually drew: on a short phone the old fixed
+       104px grid pushed the last row past the card edge, so a child counted four where five were
+       drawn (or the other way round). Now the cell shrinks until every berry is inside. */
+    const cols=q.n<=3?q.n:3, rows=Math.ceil(q.n/cols);
+    let cell=104, size=88;
+    if(box && box.h>0){
+      const roomH=Math.max(60, box.h-40), roomW=Math.max(60, box.w-40);
+      cell=Math.min(104, Math.floor(roomH/rows), Math.floor(roomW/cols));
+      size=Math.max(40, Math.round(cell*0.85));
+    }
+    let a='';
     for(let i=0;i<q.n;i++){
       const r=Math.floor(i/cols), c=i%cols;
-      const x=cx+(c-(cols-1)/2)*104, y=(cy-40)+r*104;
-      a+=itemArt('berry',x-44,y-44,88,88,'');
+      const x=cx+(c-(cols-1)/2)*cell, y=(cy-40)+r*cell;
+      a+=itemArt(q.k||'apple',x-size/2,y-size/2,size,size,'');
     }
     return a;
   }
@@ -3301,7 +3313,7 @@ SCENES.hw={ownWin:true,html:function(S){
          '<text x="180" y="'+Math.round(my+mh+30)+'" text-anchor="middle" font-size="24" font-weight="900" fill="#E0508A">برافو عليكي يا توتي!</text>'+
          '<text x="180" y="'+Math.round(my+mh+56)+'" text-anchor="middle" font-size="17" font-weight="800" fill="#B98AA0">ماما وبابا بيسقّفولك</text>';
   } else {
-    body=hwArt(q,cardMid)+dots;
+    body=hwArt(q,cardMid,{w:292,h:cardH-26}) + dots;
   }
   let ans='';
   if(!HW.won){
@@ -3432,7 +3444,7 @@ SCENES.bf={html:function(S){
    '<g transform="translate(116,286)"><rect x="-11" y="-2" width="22" height="16" rx="5" fill="#C7A6F5"/><circle cx="0" cy="-10" r="7" fill="#FF9BC2"/></g>'+
    '<text class="gtitle" x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#C97B3C">فطّري توتي</text>'+
    cheer+
-   (BF.won?'':('<g id="bfToon" style="transition:transform .18s ease-out;transform:translate(300px,408px)">'+
+   (BF.won?'':('<g id="bfToon" style="transition:transform .18s ease-out;transform:translate('+(window.innerHeight<=720?284:300)+'px,408px)">'+
      '<image data-anim="breathe blink" href="'+IMG.tooti+'" x="-66" y="-122" width="132" height="245" preserveAspectRatio="xMidYMid meet"/></g>'))+
    plate+food+hint+
    flower(312,688,'#FF9BC2')+flower(52,700,'#FFD34E')+
@@ -3453,7 +3465,7 @@ ACTS.bite=function(t){
   setTimeout(function(){
     BF.eaten.push(i); bfChew();
     const toon=document.getElementById('bfToon');
-    if(toon){ toon.style.transform='translate(282px,478px) scale(1.07)'; setTimeout(function(){ if(toon) toon.style.transform='translate(282px,478px) scale(1)'; },200); }
+    if(toon){ const bx=(window.innerHeight<=720?266:282); toon.style.transform='translate('+bx+'px,478px) scale(1.07)'; setTimeout(function(){ if(toon) toon.style.transform='translate('+bx+'px,478px) scale(1)'; },200); }
     if(BF.eaten.length>=BF_ITEMS.length){ BF.milk=true; setTimeout(function(){ try{ sayOnce('اشربي اللبن'); }catch(e){} },400); }
     render();
   },300);
@@ -3511,6 +3523,9 @@ function findNew(){
 }
 SCENES.find={html:function(S){
   if(!S.done.__laid){ findNew(); S.done.__laid=1; }
+  /* on a short phone the header, the title and the instruction bar take the top third, so the room
+     drops under them and the wall decorations (nothing to tap) stay out of the way */
+  const dy=(window.innerHeight<=720?40:0);
   const got=S.done.got||[];
   let objs='';
   FIND_NOW.forEach(function(it,i){
@@ -3524,9 +3539,10 @@ SCENES.find={html:function(S){
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
   '<rect width="360" height="740" fill="none"/><rect x="0" y="600" width="360" height="140" fill="#E8C9A6"/>'+
   '<rect x="0" y="592" width="360" height="14" fill="#D9B48C"/>'+
-  artImg('window',14,212,104,98,'<rect x="18" y="218" width="96" height="86" rx="10" fill="#BFE6FF" stroke="#fff" stroke-width="7"/>')+artImg('sun',44,239,44,44,sunFace(66,261,20))+
+  '<g transform="translate(0,'+dy+')">'+
+  (dy?'':'<g>'+artImg('window',14,212,104,98,'<rect x="18" y="218" width="96" height="86" rx="10" fill="#BFE6FF" stroke="#fff" stroke-width="7"/>')+artImg('sun',44,239,44,44,sunFace(66,261,20))+
   artImg('curtain',2,202,34,120,'<rect x="12" y="210" width="14" height="102" rx="7" fill="#F2A9C4"/>')+artImg('curtain',96,202,34,120,'<rect x="106" y="210" width="14" height="102" rx="7" fill="#F2A9C4"/>')+
-  artImg('home',140,232,60,50,'<rect x="142" y="194" width="56" height="46" rx="6" fill="#fff" stroke="#D9B48C" stroke-width="4"/><circle cx="158" cy="212" r="7" fill="#FFD34E"/><path d="M146 232l14 -12 10 8 12 -10 6 14z" fill="#8FD3F4"/>')+
+  artImg('home',140,232,60,50,'<rect x="142" y="194" width="56" height="46" rx="6" fill="#fff" stroke="#D9B48C" stroke-width="4"/><circle cx="158" cy="212" r="7" fill="#FFD34E"/><path d="M146 232l14 -12 10 8 12 -10 6 14z" fill="#8FD3F4"/>')+'</g>')+
   '<rect x="242" y="250" width="100" height="124" rx="10" fill="#C98A5B"/><rect x="242" y="250" width="100" height="10" rx="5" fill="#B0734A"/>'+
   '<line x1="292" y1="260" x2="292" y2="374" stroke="#B0734A" stroke-width="3"/><circle cx="284" cy="314" r="4" fill="#FFD34E"/><circle cx="300" cy="314" r="4" fill="#FFD34E"/>'+
   artImg('clock',122,272,56,56,'<circle cx="150" cy="300" r="24" fill="#fff" stroke="#E8C9A6" stroke-width="5"/><circle cx="150" cy="300" r="3" fill="#B4701F"/><path d="M150 284v16h12" stroke="#B4701F" stroke-width="3" fill="none" stroke-linecap="round"/>')+
@@ -3535,12 +3551,13 @@ SCENES.find={html:function(S){
   artImg('table',190,374,162,162,'<rect x="196" y="380" width="150" height="150" rx="12" fill="#E8A87C"/><rect x="196" y="440" width="150" height="8" fill="#C98A5B"/><rect x="196" y="500" width="150" height="8" fill="#C98A5B"/><circle cx="250" cy="470" r="4" fill="#8A5B3B"/>')+
   '<ellipse cx="180" cy="612" rx="150" ry="34" fill="#F2D6B8"/>'+
   objs+tray+
-  '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">لمّي الحاجات</text>'+
+  '</g>'+
+  '<text class="gtitle" x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">لمّي الحاجات</text>'+
   (got.length>=FIND_NOW.length?'':'<g transform="translate(320,660)"><rect x="-26" y="-24" width="52" height="48" rx="10" fill="#5FB0E8" opacity=".35"/>'+
   '<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="900" fill="#2B7BB0">'+String(got.length)+'/'+String(FIND_NOW.length)+'</text></g>')+
   '<ellipse cx="180" cy="612" rx="150" ry="34" fill="none" stroke="#E8B98C" stroke-width="3" stroke-dasharray="10 8" opacity=".55"/>'+
   artImg('plant',232,536,52,64,'<g transform="translate(258,566)"><rect x="-13" y="6" width="26" height="24" rx="6" fill="#E07A5F"/><path d="M0 6c0 -16 -14 -18 -14 -30 10 2 14 12 14 30z" fill="#6FBF73"/><path d="M0 6c0 -14 12 -16 12 -28 -9 2 -12 11 -12 28z" fill="#8FD694"/></g>')+
-  butterfly(300,240,'#FFD34E','fly1')+flower(50,660,'#FF9BC2')+flower(120,690,'#FFD34E')+flower(236,700,'#A6E0FF')+flower(308,714,'#FFB3D1')+
+  butterfly(300,240+(window.innerHeight<=720?60:0),'#FFD34E','fly1')+flower(50,660,'#FF9BC2')+flower(120,690,'#FFD34E')+flower(236,700,'#A6E0FF')+flower(308,714,'#FFB3D1')+
   '</svg>';
 },after:function(S){ setTimeout(function(){ sayOnce('لمّي الحاجات اللي في الأوضة'); },150); }};
 ACTS.look=function(t){
@@ -3935,12 +3952,23 @@ ACTS.bite=function(t){
   } else render();
 };
 /* homework: no letter questions, visual only */
+function hwCountQ(){
+  /* the child counts what is drawn, so the drawn number must be one of the three answers and the
+     three answers must differ. Build it, check it, and rebuild if it ever fails. */
+  for(var tries=0;tries<20;tries++){
+    var n=2+Math.floor(Math.random()*4);
+    var pool=[1,2,3,4,5,6].filter(function(x){return x!==n;});
+    var d1=hwPick(pool), d2=hwPick(pool.filter(function(x){return x!==d1;}));
+    var opts=hwShuffle([n,d1,d2]);
+    if(opts.length===3 && opts[0]!==opts[1] && opts[1]!==opts[2] && opts[0]!==opts[2] && opts.indexOf(n)>=0){
+      return {t:'count',n:n,k:hwPick(HW_COUNT),opts:opts};
+    }
+  }
+  return {t:'count',n:2,k:'apple',opts:[2,3,4]};
+}
 function hwMake2(){
   var qs=[];
-  var n=2+Math.floor(Math.random()*4);
-  var pool=[1,2,3,4,5,6].filter(function(x){return x!==n;});
-  var d1=hwPick(pool), d2=hwPick(pool.filter(function(x){return x!==d1;}));
-  qs.push({t:'count',n:n,opts:hwShuffle([n,d1,d2])});
+  qs.push(hwCountQ());
   var fp=hwPick(HW_FRUIT); var fo=HW_FRUIT.filter(function(k){return k!==fp;});
   var f1=hwPick(fo), f2=hwPick(fo.filter(function(k){return k!==f1;}));
   qs.push({t:'same',k:fp,opts:hwShuffle([fp,f1,f2])});
@@ -4481,7 +4509,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w111 --><style>
+<!-- build: tooti-w112 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6355,7 +6383,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w111';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w112';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
