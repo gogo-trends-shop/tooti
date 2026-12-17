@@ -121,6 +121,7 @@ document.addEventListener('click',function(e){
 });
 /* ---------- registration ---------- */
 function addSea(g){
+  try{ if(typeof SCENE_SAY!=='undefined'&&SCENE_SAY) SCENE_SAY[g.id]=g.entry||g.title; }catch(e){}
   games.push(g); byId[g.id]=g;
   SCENES[g.id]={ html:function(){
       var st=S.done.sea||(S.done.sea=g.init());

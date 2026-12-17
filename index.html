@@ -197,7 +197,7 @@ html,body{overflow:hidden}
 .blimg{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 10px rgba(60,20,40,.20))}
 .bl.pop{transform:scale(1.45);opacity:0}
 @keyframes floaty{0%{transform:translate(0,0)}100%{transform:translate(0,-26px)}}
-.finish-line{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#7A3E8A;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:9px 15px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.16);opacity:0;transition:opacity .28s ease,transform .28s ease;z-index:70;pointer-events:none;white-space:nowrap;max-width:94vw}
+.finish-line{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);background:#fff;color:#7A3E8A;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:9px 15px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.16);opacity:0;transition:opacity .28s ease,transform .28s ease;z-index:70;pointer-events:none;white-space:nowrap;max-width:94vw}
 .finish-line.on{opacity:1;transform:translate(-50%,-50%)}
 .updated-line{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:#43B96B;color:#fff;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .25s ease,transform .25s ease;z-index:75;pointer-events:none;white-space:nowrap}
 .updated-line.on{opacity:1;transform:translate(-50%,0)}
@@ -772,6 +772,17 @@ function sayOnce(t){ if(SAID_ONCE[t]) return; SAID_ONCE[t]=1; say(t,{nocap:true}
 const SCENE_LINE={help:'جهّزي الأكل مع ماما',candy:'كاندي! يلا نلعب',family:'دي عيلتنا الحلوة',album:'شوفي صور توتي',song:'يلا نغني مع بعض',count:'عدّي الحاجات معايا',missing:'دوري على الناقص',balloon:'فرقعي البلالين',shells:'رتّبي الأصداف على الرمل'}; /* the colour game has no spoken line until the new recording (طابقي الشكل) arrives: the old clip says طابقي اللون and would contradict the screen */
 /* screens with no recorded line at all still have to SAY what to do: this is the written hint only,
    it is never spoken. One short sentence each, in the same words a parent would use. */
+const SCENE_SAY={};
+/* the six oldest nursery scenes print their instruction inside the drawing, so their line is set
+   here by hand: without it they were the only games that opened in silence */
+try{
+  SCENE_SAY.n2='اسحبي كل حاجة على خزنتها';
+  SCENE_SAY.n6='دوسي على البالون الأكبر';
+  SCENE_SAY.n8='اسحبي كل مصاصة على لونها';
+  SCENE_SAY.n9='اسحبي القطعة لمكانها';
+  SCENE_SAY.n11='اسحبي الهدوم على توتي';
+  SCENE_SAY.n12='اسحبي توتي على الطريق';
+}catch(e){}
 const SCENE_HINT={
   color:'دوسي على اللي شبه اللي فوق',
   maze:'ودّي توتي لماما وبابا في آخر المتاهة',
@@ -911,7 +922,13 @@ function say(text,o){
   if(!o.nocap) cap(text);
   if(muted) return;
   const now=Date.now();
-  if(!o.force){
+  if(o.entry){
+    /* the line that tells a child how to play must never be swallowed by whatever is still
+       talking: stop it and say the new one */
+    try{ if(vA){ vA.pause(); vA.currentTime=0; } }catch(e){}
+    sayUntil=0;
+  }
+  if(!o.force && !o.entry){
     if(SAY_LAST[text] && now-SAY_LAST[text]<20000) return;   /* same line: 20s cooldown */
     if(now<sayUntil) return;                                 /* don't cut a running line */
   }
@@ -1198,6 +1215,23 @@ function render(){
   /* whatever the screen says out loud must also be readable: if this scene does not print the
      spoken line itself, print it at the top of the scene (family, song, candy, balloon, help) */
   try{
+    const speakScene=function(){
+      /* one line per game, spoken the moment it opens: a scene that names its own line uses it,
+         a scene that only prints its instruction on screen reads that text out, so none is silent */
+      var sp='';
+      try{ sp=SCENE_LINE[S.scene]||SCENE_HINT[S.scene]||SCENE_SAY[S.scene]||''; }catch(e){}
+      if(!sp){
+        try{
+          var el=document.querySelector('#stage .nn-sub')||document.querySelector('#stage .nn-head p')||document.querySelector('#stage .sub')||document.querySelector('#stage .instr');
+          if(el) sp=(el.textContent||'').trim();
+        }catch(e){}
+      }
+      if(!sp) return;
+      SAY_ENTRY=SAY_ENTRY||{};
+      if(SAY_ENTRY[S.scene]===sp) return;
+      SAY_ENTRY[S.scene]=sp;
+      try{ say(sp,{force:true,nocap:true,entry:true}); }catch(e){}
+    };
     const paintLine=function(txt){
       const flat=(stage.innerText||'').replace(/\s+/g,' ');
       const head=String(txt).split(/\s+/).slice(0,2).join(' ');
@@ -1224,11 +1258,9 @@ function render(){
           titleEl=best;
         }
       }catch(e){}
-      if(titleEl){
-        const tt=document.createElement('div'); tt.className='sceneBandTitle';
-        tt.textContent=(titleEl.textContent||'').trim();
-        if(tt.textContent){ band.appendChild(tt); titleEl.style.visibility='hidden'; }
-      }
+      /* the band carries the instruction only: the scene keeps its own title where it already is,
+         so the same words never appear twice and the band stays one line tall (which leaves the
+         scene more room, so it is scaled down far less and its text stays readable) */
       const t=document.createElement('div'); t.className='sceneBandLine'; t.textContent=txt;
       band.appendChild(t);
       /* the band sits under the header and its height is taken out of the scene box, so the bar can
@@ -1237,15 +1269,9 @@ function render(){
       try{ const hud=document.getElementById('hud'); if(hud){ const hb=hud.getBoundingClientRect().bottom; if(hb>10) top=Math.round(hb+2); } }catch(e){}
       band.style.top=top+'px';
       app.appendChild(band);
-      try{
-        const top2=Math.round(top+band.getBoundingClientRect().height+4);
-        /* the whole scene is scaled down as one piece and moved below the band: the bar can never sit
-           on top of anything, and nothing is cropped, because the scene keeps its own proportions */
-        const H=window.innerHeight;
-        const k=Math.max(0.5,(H-top2)/H);
-        stage.style.transformOrigin='50% 0';
-        stage.style.transform='translateY('+top2+'px) scale('+k.toFixed(4)+')';
-      }catch(e){}
+      /* the bar floats over the top of the scene instead of taking room from it: scaling the whole
+         stage to make space shrank every word on the screen (down to 9.8px), and the bar is one line
+         high, so it never sits on the game's own controls */
       /* never cut: if the words do not fit the bar, step the type down instead of clipping */
       try{
         let fs=parseFloat(getComputedStyle(t).fontSize)||16;
@@ -1257,9 +1283,18 @@ function render(){
     try{ [].slice.call(document.querySelectorAll('.sceneBand')).forEach(function(b){ if(b.parentNode) b.parentNode.removeChild(b); }); stage.style.transform=''; stage.style.transformOrigin=''; }catch(e){}
     const line=SCENE_LINE[S.scene];
     const hint=(!line)?SCENE_HINT[S.scene]:'';
-    const wanted=line||hint;
+    const own=(!line&&!hint)?SCENE_SAY[S.scene]:'';
+    const wanted=line||hint||own;
     if(wanted){
       paintLine(wanted);
+      /* every game speaks its instruction the moment it opens, once per visit: a child who cannot
+         read yet has to hear what to do. A recorded clip is used when there is one, otherwise the
+         line still gets spoken instead of staying silent. */
+      try{
+        SAY_ENTRY=SAY_ENTRY||{};
+        if(SAY_ENTRY[S.scene]!==wanted){ SAY_ENTRY[S.scene]=wanted; say(wanted,{force:true,nocap:true,entry:true}); }
+      }catch(e){}
+      try{ speakScene(); }catch(e){}
       /* a scene that redraws itself after a moment would wipe the bar: put it back if it goes */
       const keep=function(){ try{
         if(S.scene!==sc0) return;
@@ -1272,6 +1307,7 @@ function render(){
       setTimeout(keep,320); setTimeout(keep,760); setTimeout(keep,1300);
     }
   }catch(e){}
+  try{ speakScene(); }catch(e){}
   try{ animScan(); }catch(e){}
   log('scene',S.scene);
   }catch(err){ failCard('render:'+S.scene+' '+(err&&err.message||err)); }
@@ -2192,7 +2228,7 @@ SCENES.album={html:function(){
    '<svg viewBox="0 0 300 46" width="268" height="42" aria-hidden="true" style="margin-top:6px">'+flower(22,26,'#FF9BC2')+flower(96,26,'#FFD34E')+flower(204,26,'#A6E0FF')+flower(278,26,'#FFB3D1')+'</svg>'+
    '<div style="font-size:15px;font-weight:800;color:#C98BA4;text-align:center">صور عيلتنا الحلوة</div>'+
    '<img src="'+IMG.tooti+'" alt="" draggable="false" style="height:150px;margin-top:2px;animation:idleb 3.4s ease-in-out infinite">'+
-   '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+ST.stars+' من '+(function(){try{return games.length||99}catch(e){return 99}})()+' ⭐</div>'+
+   '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+ST.stars+' من '+(function(){try{return Math.max(1,Object.keys(SCENES).length-1)}catch(e){return 103}})()+' ⭐</div>'+
    '<button class="btn" data-act="toMap" style="margin-top:auto">رجوع للخريطة</button></div>';
 },after:function(){}};
 ACTS.albTap=function(t){ const i=+t.getAttribute('data-id'); const a=ALBUM[i];
@@ -4088,7 +4124,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: v98f (hotfix over v98e) --><style>
+<!-- build: tooti-w72 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -4145,7 +4181,7 @@ function refresh(){const el=root(); const g=games.find(x=>x.id===S.scene); if(el
 function good(){try{sDing();}catch(e){}}
 function miss(t){if(t){t.classList.remove('nn-miss'); void t.offsetWidth;t.classList.add('nn-miss');}try{tone(330,.15,'sine',.045);}catch(e){}}
 function finish(st){if(st.won)return;st.won=true;refresh();const scene=S.scene; addStar(scene); try{sCheer();}catch(e){} setTimeout(()=>{if(S.scene===scene&&S.done.nn===st){winLine();setNext(true);}},520);}
-function add(id,title,entry,prior,init,draw,act,extra={}){const g={id,title,entry,prior,init,draw,act,...extra};games.push(g);SCENES[id]={html(){const st=S.done.nn||(S.done.nn=init());return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">الحضانة · ${ar(games.indexOf(g)+1)}</span><h1>${title}</h1><p>${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},after(){const st=S.done.nn;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;const f=entryFiles[id];if(f){const line=id==='nnDay'?'رتّبي يومك '+entry:entry;LINE_FILE[line]=f;say(line,{nocap:true,force:true});}else say(prior,{nocap:true,force:true});}};}
+function add(id,title,entry,prior,init,draw,act,extra={}){const g={id,title,entry,prior,init,draw,act,...extra};try{SCENE_SAY[id]=entry||title;}catch(e){};games.push(g);SCENES[id]={html(){const st=S.done.nn||(S.done.nn=init());return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">الحضانة · ${ar(games.indexOf(g)+1)}</span><h1>${title}</h1><p>${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},after(){const st=S.done.nn;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;const f=entryFiles[id];if(f){const line=id==='nnDay'?'رتّبي يومك '+entry:entry;LINE_FILE[line]=f;say(line,{nocap:true,force:true});}else say(prior,{nocap:true,force:true});}};}
 ACTS.nnAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.nn;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
 
 add('nnPairs','كروت العيلة','اقلبي كارتين زي بعض','اقلبي كارتين زي بعض',()=>({deck:mix(['fam3','fam4','fam6','fam3','fam4','fam6']),open:[],ok:[]}),st=>
@@ -4354,6 +4390,7 @@ const bookArt=(h,c,d)=>{const y1=126-h;
   `<circle cx="52" cy="${(y1+h*0.56).toFixed(0)}" r="10" fill="#FFFFFF" opacity=".85"/>`+
   star(52,y1+h*0.56,6.5,d)+`</svg>`;};
 function add(id,title,entry,init,draw,act,extra={}){
+  try{ SCENE_SAY[id]=entry||title; }catch(e){}
   const g={id,title,entry,init,draw,act,...extra};
   games.push(g);
   SCENES[id]={html(){const st=S.done.hm||(S.done.hm=init());
@@ -4625,6 +4662,7 @@ try{ const _place0=ACTS.place; ACTS.place=function(t){
   return _place0.apply(this,arguments); }; }catch(e){}
 
 function add(id,title,entry,init,draw,act,extra={}){
+  try{ SCENE_SAY[id]=entry||title; }catch(e){}
   const g={id,title,entry,init,draw,act,...extra};
   games.push(g);
   SCENES[id]={html(){const st=S.done.mk||(S.done.mk=init());
@@ -4864,6 +4902,7 @@ const entryFiles={famWho:'fam-who',famMissing:'fam-missing',famOrder:'fam-order'
 const mark={'famWho':'العيلة','famMissing':'العيلة','famOrder':'العيلة','famWhom':'العيلة'};
 
 function add(id,title,entry,init,draw,act){
+  try{ SCENE_SAY[id]=entry||title; }catch(e){}
   const g={id,title,entry,init,draw,act};
   games.push(g);
   SCENES[id]={html(){const st=S.done.fm||(S.done.fm=init());
@@ -5163,6 +5202,7 @@ function finish(st){
   setTimeout(function(){ if(S.scene===sc && S.done.ply===st){ try{ winLine(); }catch(e){} try{ setNext(true); }catch(e){} } },520);
 }
 function add(id,title,entry,clip,init,drawFn,extra){
+  try{ SCENE_SAY[id]=entry||title; }catch(e){}
   var g={id:id,title:title,entry:entry,clip:clip,init:init,draw:drawFn};
   for(var k in (extra||{})) g[k]=extra[k];
   games[id]=g; order.push(id);
@@ -5880,7 +5920,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w71';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w72';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }

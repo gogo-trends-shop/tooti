@@ -337,6 +337,7 @@ function svRainbow(){ if(ART.rainbow) return artImg('rainbow'); return '<svg vie
 
 /* ---------- game registry ---------- */
 function addGd(id,title,entry,clip,init,drawFn,actFn,dragFn){
+  try{ if(typeof SCENE_SAY!=='undefined'&&SCENE_SAY) SCENE_SAY[id]=entry||title; }catch(e){}
   var g={id:id,title:title,entry:entry,clip:clip,init:init,draw:drawFn,act:actFn,drag:dragFn};
   games.push(g); byId[id]=g;
   SCENES[id]={html:function(){
