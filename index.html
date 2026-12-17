@@ -4064,6 +4064,9 @@ function winClear(){
   try{ var d3=document.getElementById('winActions'); if(d3) d3.remove(); }catch(e){}
   try{ document.body.classList.remove('win-up'); }catch(e){}
 }
+/* go() lives in the first script, this whole block is an IIFE: without this line the clear is out
+   of go()'s scope, the call throws and the win layer stays over the next game */
+window.winClear=winClear;
 /* ---- ten praise lines, one bag: no line twice in a row, no line back before the other nine,
    and the bag survives a page reload so the rotation continues instead of starting over ---- */
 var PRAISE=[{t:'إيه الجمال ده!',f:'win1'},{t:'شاطرة!',f:'win2'},{t:'جميلة أوي!',f:'win3'},{t:'نجمة يا توتي!',f:'win8'},{t:'جميلة!',f:'gemila'}];
