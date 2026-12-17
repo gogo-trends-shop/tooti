@@ -813,11 +813,29 @@ try{
   SCENE_SAY.n11='اسحبي الهدوم على توتي';
   SCENE_SAY.n12='اسحبي توتي على الطريق';
 }catch(e){}
+/* some scenes are several games behind one id (the «ساعدي ماما» room picks a kind at random, the
+   breakfast plate can be a birthday cake...). Their line has to come from the variant that is on
+   screen right now, never from the scene id alone. */
+const HELP_LINE={
+  sandwich:'جهّزي الساندوتش مع ماما',
+  dress:'جهّزي هدوم توتي',
+  teeth:'اغسلي سنان توتي',
+  plant:'ازرعي الزرعة مع ماما',
+  tidy:'لمّي الحاجات في الصندوق',
+  pack:'حضّري شنطة الحضانة'
+};
+const SCENE_DYN={
+  help:function(){ try{ return HELP_LINE[HELP.kind]||SCENE_LINE.help; }catch(e){ return SCENE_LINE.help; } }
+};
+function sceneLine(id){
+  try{ if(SCENE_DYN[id]){ const l=SCENE_DYN[id](); if(l) return l; } }catch(e){}
+  return SCENE_LINE[id]||'';
+}
 const SCENE_HINT={
   color:'دوسي على اللي شبه اللي فوق',
   maze:'ودّي توتي لماما وبابا في آخر المتاهة',
   hw:'دوسي على الإجابة الصح',
-  bf:'دوسي على الأكل، وبعدها اللبن',
+  bf:'دوسي على الأكل كله',   /* the milk only exists after the food is eaten, and it is named then («اشربي اللبن») */
   food:'دوسي على صاحبك، وبعدها على الأكل بتاعه',
   memory:'اقلبي كارتين زي بعض',
   order:'رتّبي الحاجات بالترتيب من الصبح',
@@ -1254,7 +1272,7 @@ function saySceneEntry(){
   var sc=''; try{ sc=S.scene; }catch(e){ return; }
   if(!sc||sc==='map') return;
   var sp='';
-  try{ sp=SCENE_LINE[sc]||SCENE_HINT[sc]||SCENE_SAY[sc]||''; }catch(e){}
+  try{ sp=sceneLine(sc)||SCENE_HINT[sc]||SCENE_SAY[sc]||''; }catch(e){}
   if(!sp){ try{ var el=document.querySelector('#stage .nn-sub')||document.querySelector('#stage .nn-head p'); if(el) sp=(el.textContent||'').trim(); }catch(e){} }
   if(!sp) return;
   var clip='';
@@ -1359,6 +1377,9 @@ function render(){
       try{ say(sp,{force:true,nocap:true,entry:true}); }catch(e){}
     };
     const paintLine=function(txt){
+      /* a scene that redraws itself after a win must not bring the instruction bar back over the
+         win screen: while the win buttons are up, the bar stays away */
+      try{ if(document.getElementById('winActions')) return; }catch(e){}
       const flat=(stage.innerText||'').replace(/\s+/g,' ');
       const head=String(txt).split(/\s+/).slice(0,2).join(' ');
       /* the screen already says the same thing in its own words: do not print a second title */
@@ -1415,7 +1436,7 @@ function render(){
       }catch(e){}
     };
     try{ [].slice.call(document.querySelectorAll('.sceneBand')).forEach(function(b){ if(b.parentNode) b.parentNode.removeChild(b); }); stage.style.transform=''; stage.style.transformOrigin=''; }catch(e){}
-    const line=SCENE_LINE[S.scene];
+    const line=sceneLine(S.scene);
     const hint=(!line)?SCENE_HINT[S.scene]:'';
     const own=(!line&&!hint)?SCENE_SAY[S.scene]:'';
     const wanted=line||hint||own;
@@ -1517,6 +1538,9 @@ function winActions(sc, advance){
       box.appendChild(b2);
     }
     document.body.appendChild(box);
+    /* the game is over: the instruction bar goes away with it, so the win screen never stacks on
+       a still-running scene */
+    try{ [].slice.call(document.querySelectorAll('.sceneBand')).forEach(function(b){ b.style.display='none'; }); }catch(e){}
     setTimeout(function(){ try{ box.classList.add('on'); }catch(e){} },30);
   }catch(e){}
 }
@@ -3305,7 +3329,9 @@ SCENES.bf={html:function(S){
   } else if(BF.milk){
     food='<g class="tap" data-act="milk">'+bfGlass(128,604)+'</g>';
   }
-  const cheer=BF.won?'<text x="180" y="236" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">برافو عليكي يا توتي!</text><text x="180" y="268" text-anchor="middle" font-size="18" font-weight="800" fill="#B98AA0">فطارك خلص، وخدتي نجمة</text>':'';
+  /* the praise is the global win banner's job: drawing it inside the scene as well put two
+     «برافو» lines on one screen and left the instruction bar over the finished game */
+  const cheer='';
   const hint=BF.won?'':(BF.milk?'<text x="180" y="700" text-anchor="middle" font-size="19" font-weight="900" fill="#8A5B3B">اشربي اللبن</text>':'');
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="none"/>'+
@@ -4344,7 +4370,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w92 --><style>
+<!-- build: tooti-w93 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6149,7 +6175,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w92';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w93';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
