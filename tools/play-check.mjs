@@ -66,6 +66,17 @@ for(const id of IDS){
     won=won||!!(await ev("(()=>!!document.getElementById('winActions'))()"));
     console.log('   maze pos:', await ev("(()=>{try{return MZP.r+','+MZP.c+' won='+MZP.won}catch(e){return 'E'}})()"));
   }
+  if(id==='gdRide'){
+    /* the ride collects whatever it meets on the road: click each collectible as it appears */
+    for(let i=0;i<320 && !won;i++){
+      await ev("(()=>{const e=document.querySelector('.gd-rideitem');if(e)e.click();})()");
+      if(await ev("(()=>{try{return !!(S.done.gd&&S.done.gd.won)}catch(e){return false}})()")){ won=true; break; }
+      await sleep(90);
+    }
+    await sleep(900);
+    won=won||!!(await ev("(()=>!!document.getElementById('winActions'))()"));
+    console.log('   ride count:', await ev("(document.getElementById('gdCount')||{}).textContent||''"));
+  }
   for(let i=0;i<26 && !won;i++){
     const ok=await ev(`(()=>{const list=[...document.querySelectorAll('#stage [data-act]:not([data-act="none"]),#stage .tap,#stage .hitem,#stage .hm-opt,#stage .gd-btn,#stage .cdpair')].filter(e=>{const b=e.getBoundingClientRect();return b.width>2&&b.height>2});
       if(!list.length) return 0; window.__ci=(window.__ci||0)%list.length; const e=list[window.__ci++]; const b=e.getBoundingClientRect(); window.__pt={x:Math.round(b.left+b.width/2),y:Math.round(b.top+b.height/2)}; return 1})()`);
