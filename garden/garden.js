@@ -598,7 +598,7 @@ function svPlant(n){
   return '<svg viewBox="0 0 120 120">'+stem+leaves+
     '<ellipse cx="60" cy="106" rx="34" ry="12" fill="#8A5B3B"/></svg>';
 }
-addGd('gdGrow','اسحبي العشبة لفوق','اسحبي العشبة لفوق','gd-grow',
+addGd('gdGrow','العشبة','اسحبي العشبة لفوق','gd-grow',
  function(){ return {won:false,n:0}; },
  function(st){
    return '<div class="gd-stage">'+sky()+grass()+soil()+
@@ -1006,7 +1006,7 @@ function rideCount(st){
   var c=document.getElementById('gdCount');
   if(c) c.textContent=st.n+' من '+RIDE_GOAL;
 }
-addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم على الطريق','bike00',
+addGd('gdRide','توتي بالعجلة','اجمعي التفاح والنجوم على الطريق','bike00',
  function(){ return {won:false,n:0,items:[],seq:0,road:0,tw:0,next:0,started:0,praise:0,w:320,set:ridePickSet().id}; },
  function(st){
    var its=''; st.items.forEach(function(o){ its+=rideItemHTML(o); });
