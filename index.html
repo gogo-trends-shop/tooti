@@ -1417,7 +1417,9 @@ function render(){
       /* the band sits under the header and its height is taken out of the scene box, so the bar can
          never sit on top of anything: the scene is drawn in whatever space is left */
       let top=58;
-      try{ const hud=document.getElementById('hud'); if(hud){ const hb=hud.getBoundingClientRect().bottom; if(hb>10) top=Math.round(hb+2); } }catch(e){}
+      /* the written line sits 8px under the header, not 2: at 2 the bar's top edge touched the
+         pink header on the screens that keep the band right under it */
+      try{ const hud=document.getElementById('hud'); if(hud){ const hb=hud.getBoundingClientRect().bottom; if(hb>10) top=Math.round(hb+8); } }catch(e){}
       /* a scene that draws its own title inside the picture (svg.scene text) keeps it on screen:
          the bar goes under that title, measured, so the instruction can never print over it */
       try{
@@ -3082,6 +3084,16 @@ function mzSetPath(p){
     if(q[1]+1>MZ_C) MZ_C=q[1]+1;
   });
   MZ_CELL=Math.min(70,Math.floor(320/Math.max(MZ_R,MZ_C)));
+  /* the four arrow buttons own the bottom 182px of the scene and the written line the top 90px,
+     so the last row of the maze must end above the pad at every screen height. The viewBox is
+     drawn with 'slice', so the same grid height lands on a different number of pixels per screen;
+     solve for the tallest grid that still clears the pad instead of picking one cell size. */
+  try{
+    const _W=window.innerWidth||320, _H=window.innerHeight||568;
+    const _s=Math.max(_W/360,_H/740);
+    const _maxTotal=Math.max(150,Math.floor((_H/2-182)/_s+156));
+    MZ_CELL=Math.max(34,Math.min(MZ_CELL,Math.floor(_maxTotal/MZ_R)));
+  }catch(e){}
   MZ_X=Math.round((360-MZ_C*MZ_CELL)/2); MZ_Y=214;
 }
 function mzLink(r,c,r2,c2){
@@ -4396,7 +4408,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w102 --><style>
+<!-- build: tooti-w103 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6204,9 +6216,9 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w102';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w103';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
-    /* the cache is named tooti-w102, tooti-w102... (a letter before the number): the old
+    /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
     var m=t.match(/tooti-[a-z]\d+/i); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
