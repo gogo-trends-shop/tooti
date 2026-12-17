@@ -15,7 +15,7 @@ try{
 </script>
 <script>/* the greeting is the first thing the child hears: start its download with the page, not with the tap */try{window.__apool={};var __a0=new Audio();__a0.src='audio/hello.mp3';__a0.preload='auto';try{__a0.load();}catch(e){}window.__apool['audio/hello.mp3']=__a0;}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#FFD1E8">
+<meta name="theme-color" content="#FFD7EB">
 <meta name="robots" content="noindex,nofollow">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,7 +27,7 @@ try{
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23FFD1E8%27/%3E%3Ccircle cx=%2732%27 cy=%2734%27 r=%2719%27 fill=%27%23F4C9A0%27/%3E%3Ccircle cx=%2725%27 cy=%2733%27 r=%273%27 fill=%27%233B2417%27/%3E%3Ccircle cx=%2739%27 cy=%2733%27 r=%273%27 fill=%27%233B2417%27/%3E%3Cpath d=%27M27 41q5 5 10 0%27 stroke=%27%238B4A3A%27 stroke-width=%272.5%27 fill=%27none%27 stroke-linecap=%27round%27/%3E%3Cellipse cx=%2732%27 cy=%2715%27 rx=%2713%27 ry=%274%27 fill=%27%232B2B2E%27/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#BFE6FF;
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFD7EB;
   font-family:system-ui,-apple-system,"Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;color:#3A2A32;touch-action:manipulation}
 #app{position:fixed;inset:0;overflow:hidden;height:100vh;height:100dvh}
 #stage{position:absolute;inset:0;overflow:hidden}
@@ -374,7 +374,10 @@ html,body{overflow:hidden}
 <!-- full-screen splash: the Tooti portrait on the icon's own pink, up before anything else paints
      and gone with a 300ms fade once the app is ready. Inline styles so the first paint is pink. -->
 <div id="splash" style="position:fixed;inset:0;z-index:100000;background:#FFD1E8;display:flex;align-items:center;justify-content:center;transition:opacity .3s ease">
-  <img src="img/splash-1080x1920.webp?v=88" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block">
+  <picture style="display:block;width:100%;height:100%">
+    <source srcset="img/splash-1080x1920.webp?v=89" type="image/webp">
+    <img src="img/splash-1080x1920.png?v=89" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block">
+  </picture>
 </div>
 <style>#splash.out{opacity:0;pointer-events:none}</style>
 <script>(function(){var s=document.getElementById('splash');if(!s)return;var t0=Date.now(),done=false;
@@ -4337,7 +4340,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w88 --><style>
+<!-- build: tooti-w89 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6142,7 +6145,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w88';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w89';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
