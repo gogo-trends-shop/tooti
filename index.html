@@ -247,7 +247,7 @@ html,body{overflow:hidden}
 .famtitle{font-size:26px;font-weight:900;color:#E0508A}
 /* short screens: the instruction bar sits over the top of the scene, so the title moves under it
    and the cards shrink a little to keep the button on screen */
-@media (max-height:720px){.famtitle{margin-top:44px;font-size:22px}.famgrid{max-width:300px;gap:8px}.famgrid .famcard{min-height:92px!important}.famgrid{zoom:.76}.famcard img{max-height:58px;width:auto}.famcard .gname{font-size:13px}}
+@media (max-height:720px){.famtitle{margin-top:44px;font-size:22px}.famgrid{max-width:300px;gap:8px}.famgrid .famcard{min-height:92px!important}.famgrid{zoom:.76}.famcard img{max-height:48px;width:auto}.famgrid .famcard{padding:4px 5px 8px}.famcard .gname{font-size:13px;line-height:1.2}}
 /* the photo album scrolls on a short phone: the decorations shrink so two full rows of photos and
    their names fit above the fold instead of being cut in the middle */
 @media (max-height:720px){.albpanel{gap:8px}.albtooti{height:74px!important}.albflow{height:26px!important}.albpanel .grid{gap:8px}.albpanel .ptitle{font-size:22px}.albpanel .grid>.alb img{max-height:58px}.albpanel .grid>.alb{font-size:13px}}
@@ -636,7 +636,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17o';
+const APP_VER='2026-12-17p';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -3038,11 +3038,11 @@ SCENES.candy={html:function(S){
    '<rect width="360" height="740" fill="url(#cdpage)"/>'+
    '<rect x="2" y="220" width="356" height="344" rx="30" fill="url(#cdw)"/>'+
    '<rect x="2" y="220" width="356" height="344" rx="30" fill="none" stroke="#35C6E8" stroke-width="3" opacity=".5"/>'+
+   g+
    '<g class="cdbar" transform="translate(2,120)"><rect width="356" height="44" rx="22" fill="#FFFFFF" stroke="#FF8FB8" stroke-width="2.5"/>'+
      '<rect x="4" y="4" width="'+(348*prog).toFixed(1)+'" height="36" rx="18" fill="url(#cdFill)"/>'+
-     '<text x="180" y="'+(((window.innerHeight||640)<=720)?196:31)+'" text-anchor="middle" font-size="22" font-weight="900" fill="#6B3B57">'+String(CD.pairs)+' من '+String(CD.goal)+'</text></g>'+
-   g+
-   '<g class="cdtooti" style="pointer-events:none"><image href="'+IMG.tooti+'" x="254" y="528" width="84" height="146" preserveAspectRatio="xMidYMid meet"/></g>'+
+     '<text x="180" y="'+(((window.innerHeight||640)<=720)?113:31)+'" text-anchor="middle" font-size="'+(((window.innerHeight||640)<=720)?17:22)+'" font-weight="900" fill="#6B3B57">'+String(CD.pairs)+' من '+String(CD.goal)+'</text></g>'+
+   '<g class="cdtooti" style="pointer-events:none"><image href="'+IMG.tooti+'" x="276" y="566" width="38" height="65" preserveAspectRatio="xMidYMid meet"/></g>'+
    '</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.cdpair=function(t){
@@ -4558,7 +4558,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w120 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
+<!-- build: tooti-w121 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
    corner Tooti and the one balloon sit on empty ground, never on an answer or a sticker */
 body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:opacity .25s ease}</style><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
@@ -6435,7 +6435,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w120';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w121';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
