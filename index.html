@@ -175,8 +175,10 @@ html,body{overflow:hidden}
 .blimg{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 10px rgba(60,20,40,.20))}
 .bl.pop{transform:scale(1.45);opacity:0}
 @keyframes floaty{0%{transform:translate(0,0)}100%{transform:translate(0,-26px)}}
-.finish-line{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:#fff;color:#7A3E8A;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:9px 15px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.16);opacity:0;transition:opacity .28s ease,transform .28s ease;z-index:70;pointer-events:none;white-space:nowrap;max-width:94vw}
-.finish-line.on{opacity:1;transform:translate(-50%,0)}
+.finish-line{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#7A3E8A;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:9px 15px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.16);opacity:0;transition:opacity .28s ease,transform .28s ease;z-index:70;pointer-events:none;white-space:nowrap;max-width:94vw}
+.finish-line.on{opacity:1;transform:translate(-50%,-50%)}
+.updated-line{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:#43B96B;color:#fff;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .25s ease,transform .25s ease;z-index:75;pointer-events:none;white-space:nowrap}
+.updated-line.on{opacity:1;transform:translate(-50%,0)}
 .jumper{position:fixed;right:14px;left:auto;top:calc(128px + env(safe-area-inset-top));width:62px;margin-left:0;z-index:12;pointer-events:none;
   transform-origin:50% 100%;animation:jumpTop 1.9s cubic-bezier(.4,0,.5,1) forwards}
 .jumperTop{right:8px;top:calc(84px + env(safe-area-inset-top));width:50px}
@@ -415,14 +417,58 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   window.addEventListener('unhandledrejection',function(ev){
     try{ var r=ev&&ev.reason; note((r&&r.message)?r.message:String(r||'')); }catch(x){}
   });
-  /* a new build taking over reloads the page once, so one update is enough */
+  /* auto update: a new build takes over by itself, but only at a safe moment. Never mid-game. */
   try{
     if(navigator.serviceWorker){
-      var hadController=!!navigator.serviceWorker.controller, reloaded=false;
-      navigator.serviceWorker.addEventListener('controllerchange',function(){
-        if(reloaded||!hadController) return;
-        reloaded=true; location.reload();
+      var AU={pending:false,reloading:false,reg:null};
+      var auLog=function(m){ try{ (window.__AULOG=window.__AULOG||[]).push(Math.round(performance.now())+':'+m); }catch(e){} };
+      var auSafe=function(){
+        try{
+          var w=document.getElementById('wakeScr');
+          if(w && !w.classList.contains('gone')) return true;   /* the start screen */
+        }catch(e){}
+        try{ return (typeof S!=='undefined') && (S.scene==='map'||S.scene==='boot'); }catch(e){ return true; }
+      };
+      var auToast=function(){
+        try{
+          if(sessionStorage.getItem('tooti_just_updated')!=='1') return;
+          sessionStorage.removeItem('tooti_just_updated'); auLog('toast');
+          var d=document.createElement('div'); d.className='updated-line'; d.textContent='تم التحديث';
+          document.body.appendChild(d);
+          setTimeout(function(){ d.classList.add('on'); },20);
+          setTimeout(function(){ try{ d.remove(); }catch(e){} },2600);
+        }catch(e){}
+      };
+      var auApply=function(){
+        if(!AU.pending||AU.reloading) return;
+        if(!auSafe()){ auLog('defer'); return; }
+        var t=0; try{ t=+(sessionStorage.getItem('tooti_updated_at')||0); }catch(e){}
+        if(Date.now()-t < 15000){ AU.pending=false; return; }   /* one reload, never a loop */
+        AU.reloading=true; auLog('reload');
+        try{ sessionStorage.setItem('tooti_updated_at',String(Date.now())); sessionStorage.setItem('tooti_just_updated','1'); }catch(e){}
+        location.reload();
+      };
+      navigator.serviceWorker.addEventListener('controllerchange',function(){ auLog('controllerchange'); AU.pending=true; auApply(); });
+      var auCheck=function(){ try{ if(AU.reg) AU.reg.update(); }catch(e){} };
+      var auArm=function(reg){
+        if(!reg) return;
+        AU.reg=reg;
+        if(reg.waiting){ auLog('waiting'); AU.pending=true; auApply(); }
+        reg.addEventListener('updatefound',function(){
+          var nw=reg.installing; if(!nw) return;
+          nw.addEventListener('statechange',function(){ auLog('state:'+nw.state); if(nw.state==='installed'){ AU.pending=true; auApply(); } });
+        });
+      };
+      navigator.serviceWorker.ready.then(function(reg){ auArm(reg); });
+      try{ navigator.serviceWorker.getRegistration().then(function(reg){ if(reg) auArm(reg); }); }catch(e){}
+      document.addEventListener('visibilitychange',function(){
+        if(document.visibilityState==='visible'){ auCheck(); auApply(); }
       });
+      setInterval(auCheck,1800000);   /* ask for a new build every 30 minutes while the app is open */
+      setInterval(auApply,4000);      /* a deferred update lands as soon as the child is back on the map */
+      setTimeout(auToast,900);
+      window.addEventListener('load',function(){ setTimeout(auToast,300); });
+      window.__AU=AU;
     }
   }catch(x){}
   var wrap=document.createElement('div');
@@ -1233,7 +1279,7 @@ function finishLine(){
   try{
     if(document.getElementById('finishLine')) return;
     const d=document.createElement('div'); d.id='finishLine'; d.className='finish-line';
-    d.textContent='برافو! تصبح على خير يا توتي';
+    d.textContent='برافو! كسبتي نجمة';
     document.body.appendChild(d);
     setTimeout(function(){ d.classList.add('on'); },30);
     setTimeout(function(){ try{ d.remove(); }catch(e){} },3400);
@@ -2124,7 +2170,7 @@ SCENES.album={html:function(){
    '<svg viewBox="0 0 300 46" width="268" height="42" aria-hidden="true" style="margin-top:6px">'+flower(22,26,'#FF9BC2')+flower(96,26,'#FFD34E')+flower(204,26,'#A6E0FF')+flower(278,26,'#FFB3D1')+'</svg>'+
    '<div style="font-size:15px;font-weight:800;color:#C98BA4;text-align:center">صور عيلتنا الحلوة</div>'+
    '<img src="'+IMG.tooti+'" alt="" draggable="false" style="height:150px;margin-top:2px;animation:idleb 3.4s ease-in-out infinite">'+
-   '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+ST.stars+' من 6 ⭐</div>'+
+   '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+ST.stars+' من '+(function(){try{return games.length||99}catch(e){return 99}})()+' ⭐</div>'+
    '<button class="btn" data-act="toMap" style="margin-top:auto">رجوع للخريطة</button></div>';
 },after:function(){}};
 ACTS.albTap=function(t){ const i=+t.getAttribute('data-id'); const a=ALBUM[i];
@@ -3404,9 +3450,7 @@ SCENES.memory.next=function(){ go('map'); };
 
 /* ---------- autoplay bootstrap: no mute button, sound on at the first touch ---------- */
 (function(){
-  try{ if(muteBtn) muteBtn.style.display='none'; }catch(e){}
-  try{ var _sb=document.getElementById('songBtn'); if(_sb) _sb.style.display='none'; }catch(e){}
-  try{ muted=false; lsSet('tooti_mute',false); paintMute(); }catch(e){}
+  try{ paintMute(); }catch(e){}
   var done=false;
   function boot(){
     if(done) return; done=true;
@@ -3462,7 +3506,7 @@ PHOTO['star']='img/inl/06e4be386197ed3a.webp';
 PHOTO['heart']='img/inl/8e1d7a70fd792224.webp';
 </script>
 <script>
-try{document.getElementById('songBtn').style.display='none';document.getElementById('muteBtn').style.display='none';}catch(e){}
+try{/* the mute and song buttons stay on screen: the mother has to be able to quiet the game */}catch(e){}
 /* ===== Tooti v59: cheerful items, 7 win lines, nursery 12 games ===== */
 (function(){
 var CHEER={
@@ -4020,16 +4064,17 @@ try{
     <img class="wimg" id="wSticker" alt="" draggable="false" style="display:none">
     <span class="wzz" id="wz1">z</span><span class="wzz b" id="wz2">z</span><span class="wzz c" id="wz3">z</span>
   </div>
-  <div class="wtxt">دوسي على توتي تصحى</div>
+  <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
 <!-- build: v98f (hotfix over v98e) --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
+.nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
    pictures rode up over the instruction line and the last row fell off the bottom. Give back the
    top padding and let the cards be a little shorter; still far above a comfortable touch size. */
 @media (max-height:620px){
-  .nn-wrap{padding-top:clamp(50px,8.6vh,76px);padding-bottom:max(6px,env(safe-area-inset-bottom));gap:6px}
+  .nn-wrap{padding-top:clamp(60px,9.6vh,82px);padding-bottom:max(6px,env(safe-area-inset-bottom));gap:6px}
   .nn-body{gap:5px;padding-block:1px}
   .nn-card{height:clamp(50px,11.6vh,110px)}
   .nn-grid .nn-card{height:clamp(50px,11.6vh,110px)}
@@ -4077,7 +4122,7 @@ function pencil(k='yellow'){return sticker('pencil-'+k);}
 function refresh(){const el=root(); const g=games.find(x=>x.id===S.scene); if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.nn.won);el.querySelector('.nn-body').innerHTML=g.draw(S.done.nn);}}
 function good(){try{sDing();}catch(e){}}
 function miss(t){if(t){t.classList.remove('nn-miss'); void t.offsetWidth;t.classList.add('nn-miss');}try{tone(330,.15,'sine',.045);}catch(e){}}
-function finish(st){if(st.won)return;st.won=true;refresh();const scene=S.scene; addStar(scene); try{sCheer();}catch(e){} setTimeout(()=>{if(S.scene===scene&&S.done.nn===st){winLine();setNext(true);}},520);}
+function finish(st){if(st.won)return;st.won=true;refresh();const scene=S.scene; addStar(scene); try{finishLine();}catch(e){} try{sCheer();}catch(e){} setTimeout(()=>{if(S.scene===scene&&S.done.nn===st){winLine();setNext(true);}},520);}
 function add(id,title,entry,prior,init,draw,act,extra={}){const g={id,title,entry,prior,init,draw,act,...extra};games.push(g);SCENES[id]={html(){const st=S.done.nn||(S.done.nn=init());return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">الحضانة · ${ar(games.indexOf(g)+1)}</span><h1>${title}</h1><p>${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},after(){const st=S.done.nn;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;const f=entryFiles[id];if(f){const line=id==='nnDay'?'رتّبي يومك '+entry:entry;LINE_FILE[line]=f;say(line,{nocap:true,force:true});}else say(prior,{nocap:true,force:true});}};}
 ACTS.nnAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.nn;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
 
@@ -4129,7 +4174,7 @@ add('nnLetters','حرف زي ده','اختاري الحرف اللي شكله ز
  tile(stamp(st.target),'nn-preview')+row(st.d.map(k=>button(k,stamp(k),stamps[k],'nn-card '+(st.won&&k===st.target?'nn-good':'')))),
  (st,k,t)=>{if(k!==st.target)return miss(t);good();finish(st);});
 
-add('nnNumber','عدد الصور','اختاري الرقم اللي قدّ الصور','عدّي الحاجات معايا',()=>{const n=2+Math.floor(Math.random()*2);return {n,d:mix([1,2,3]),p:mix(['fam1','fam2','fam3','fam5','fam6','fam8']).slice(0,n)};},st=>
+add('nnNumber','عدد الصور','اختاري الرقم اللي يساوي عدد الصور','عدّي الحاجات معايا',()=>{const n=2+Math.floor(Math.random()*2);return {n,d:mix([1,2,3]),p:mix(['fam1','fam2','fam3','fam5','fam6','fam8']).slice(0,n)};},st=>
  row(st.p.map(k=>tile(pic(k,'صورة من الألبوم'),'nn-card'))) + row(st.d.map(n=>button(n,num(n),ar(n),'nn-tiny-tile '+(st.won&&n===st.n?'nn-good':'')))),
  (st,k,t)=>{if(+k!==st.n)return miss(t);good();finish(st);});
 
@@ -4202,7 +4247,8 @@ stage.addEventListener('pointerup',dragEnd);stage.addEventListener('pointercance
 .hm-basket{position:relative;width:min(190px,60vw);margin:0 auto}
 .hm-inbasket{position:absolute;inset:0;pointer-events:none}
 .hm-target{width:min(150px,44vw);margin:0 auto}
-.hm-table{position:relative;width:min(320px,92vw);margin:0 auto}
+.hm-table{position:relative;width:min(320px,92vw);margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px;max-height:34vh;overflow:hidden}
+.hm-table>.hm-art,.hm-table>img{width:auto;height:clamp(44px,10vh,84px);max-height:10vh;object-fit:contain;flex:0 0 auto}
 .hm-chair{position:absolute;width:26%}
 .hm-num{font-size:clamp(26px,7vw,38px);font-weight:900;color:#5B3C86}
 .hm-asks{font-size:clamp(17px,4.6vw,21px);font-weight:900;color:#E0508A;text-align:center}
@@ -4816,7 +4862,7 @@ function finish(st){if(st.won)return;st.won=true;const scene=S.scene;try{refresh
 ACTS.fmAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.fm;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
 
 /* 1 · مين في البيت؟ — the name is written in the top band and spoken by the game clip */
-add('famWho','مين في الصورة؟','دوسي على اللي أقول اسمه',
+add('famWho','مين في الصورة؟','دوسي على اللي أقولك اسمه',
  ()=>{const deck=mix(['lolly','tooti','mama','baba']);return {deck,target:deck[Math.random()*deck.length|0],done:[]};},
  st=>`<div class="fm-house"><div class="fm-roof"></div><div class="fm-door">${st.done.length?st.done.map(k=>`<span class="fm-in">${pic(k)}</span>`).join(''):'<span class="fm-q">؟</span>'}</div></div>`+
    `<div class="fm-ask">${P[st.target].n}</div>`+
@@ -5812,7 +5858,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w67';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w68';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }

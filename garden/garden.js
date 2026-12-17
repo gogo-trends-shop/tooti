@@ -1011,11 +1011,12 @@ function rideCount(st){
   var c=document.getElementById('gdCount');
   if(c) c.textContent=st.n+' من '+RIDE_GOAL;
 }
-/* the opening line has no clip of its own yet: the first praise clip is saved for the first
-   pickup, so the line is written, not spoken */
+/* the opening line has its own clip now (ride-open.mp3, same voice as the praise clips) */
+try{ LINE_FILE['اجمعي التفاح والنجوم على الطريق']='ride-open'; }catch(e){}
 addGd('gdRide','توتي بالعجلة','اجمعي التفاح والنجوم على الطريق','',
  function(){ return {won:false,n:0,items:[],seq:0,road:0,tw:0,next:0,started:0,praise:0,w:320,set:ridePickSet().id}; },
  function(st){
+   if(!st.started){ st.started=1; try{ say('اجمعي التفاح والنجوم على الطريق',{force:true}); }catch(e){} }
    var its=''; st.items.forEach(function(o){ its+=rideItemHTML(o); });
    var set=rideSet(st);
    return '<div class="gd-stage">'+
