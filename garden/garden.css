@@ -193,4 +193,4 @@
    inside it was cut. On any screen this short let the stage take exactly the space it has. */
 @media (max-height:700px){ .gd-stage{min-height:0} }
 /* the ride gets the same painted sun as the garden scenes, in the sky, behind the road */
-.gd-ridesun{left:auto;right:14px;top:42px;width:clamp(40px,calc(var(--gh,600px)*0.13),82px);height:clamp(40px,calc(var(--gh,600px)*0.13),82px);margin-left:0;z-index:1;opacity:.98}
+.gd-ridesun{left:auto;right:20px;top:78px;width:clamp(40px,calc(var(--gh,600px)*0.13),82px);height:clamp(40px,calc(var(--gh,600px)*0.13),82px);margin-left:0;z-index:1;opacity:.98}
