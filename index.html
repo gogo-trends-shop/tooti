@@ -15,7 +15,7 @@ try{
 </script>
 <script>/* the greeting is the first thing the child hears: start its download with the page, not with the tap */try{window.__apool={};var __a0=new Audio();__a0.src='audio/hello.mp3';__a0.preload='auto';try{__a0.load();}catch(e){}window.__apool['audio/hello.mp3']=__a0;}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#BFE6FF">
+<meta name="theme-color" content="#FFD1E8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -202,11 +202,11 @@ html,body{overflow:hidden}
 .winb-line{display:block;margin-top:6px;font-size:15px;font-weight:900;color:#6E1436;opacity:1;white-space:nowrap}
 .winb-line.on{opacity:1}
 /* the two choices after a win: big enough for a small hand, fixed at the bottom, never timed out */
-.win-actions{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;align-items:center;z-index:80;opacity:0;transition:opacity .3s ease;pointer-events:none}
+.win-actions{position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;align-items:center;z-index:80;opacity:0;transition:opacity .3s ease;pointer-events:none}
 .win-actions.on{opacity:1;pointer-events:auto}
-.win-btn{min-height:56px;min-width:min(78vw,300px);border:0;border-radius:18px;font:900 18px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.18);padding:0 18px}
+.win-btn{min-height:52px;min-width:min(78vw,300px);border:0;border-radius:18px;font:900 18px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.18);padding:0 18px}
 .win-btn-main{background:#FF5F9E;color:#fff}
-.win-btn-alt{background:#fff;color:#8A2F5E;min-height:48px;font-size:16px}
+.win-btn-alt{background:#fff;color:#8A2F5E;min-height:46px;font-size:16px}
 .updated-line{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:#43B96B;color:#fff;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .25s ease,transform .25s ease;z-index:75;pointer-events:none;white-space:nowrap}
 .updated-line.on{opacity:1;transform:translate(-50%,0)}
 .jumper{position:fixed;right:14px;left:auto;top:calc(128px + env(safe-area-inset-top));width:62px;margin-left:0;z-index:12;pointer-events:none;
@@ -371,6 +371,18 @@ html,body{overflow:hidden}
 </style>
 </head>
 <body>
+<!-- full-screen splash: the Tooti portrait on the icon's own pink, up before anything else paints
+     and gone with a 300ms fade once the app is ready. Inline styles so the first paint is pink. -->
+<div id="splash" style="position:fixed;inset:0;z-index:100000;background:#FFD1E8;display:flex;align-items:center;justify-content:center;transition:opacity .3s ease">
+  <img src="img/splash-1080x1920.webp" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block">
+</div>
+<style>#splash.out{opacity:0;pointer-events:none}</style>
+<script>(function(){var s=document.getElementById('splash');if(!s)return;var t0=Date.now(),done=false;
+function hide(){if(done)return;done=true;try{s.classList.add('out');}catch(e){}
+  setTimeout(function(){try{s.parentNode&&s.parentNode.removeChild(s);}catch(e){}},320);}
+function ready(){setTimeout(hide,Math.max(0,700-(Date.now()-t0)));}
+if(document.readyState==='complete')ready();else window.addEventListener('load',ready);
+setTimeout(hide,3000);})();</script>
 <div id="logoBoot" aria-hidden="true">
   <div class="lbx">
     <div class="lbring"></div>
@@ -676,7 +688,8 @@ const LINE_FILE={
 const AUDIO_DIR='audio/';
 /* ---- main-screen audio pool: clips are fetched and decoded before they are needed and the same
    element is reused, so speaking starts on the tap itself instead of waiting for a download ---- */
-const __LEAD={song1:0.245,song13:0.245};
+/* the song files carry no leading silence any more, so nothing is skipped at the start */
+const __LEAD={};
 const __POOL=(window.__apool||(window.__apool={}));
 function __prepAudio(url,lead){
   let a=__POOL[url];
@@ -846,12 +859,53 @@ function ttsSay(text,o){
 }
 const QLINE=[];let AARMED=false;
 let homeSongDone=false;
+/* the song belongs to the tap on Tooti's sticker on the map, beside «أوس أوس»: the first tap
+   plays the whole song, the next tap on her stops it. Nothing starts it on its own, and
+   entering any game stops it (go() calls stopSongFromTooti). */
+var SONG_FROM_TOOTI={on:false};
+function startSongFromTooti(){
+  if(SONG_FROM_TOOTI.on) return;
+  SONG_FROM_TOOTI.on=true;
+  homeSongDone=false;
+  /* no welcome, no timer: the tap that reaches here is the user gesture, the file is already
+     downloaded and decoded by __warm(), so the first track plays inside the same tap. */
+  try{
+    if(S.scene==='map' && S.unlocked){ homeSongSeq(); return; }
+  }catch(e){}
+  /* only if the audio context is still locked (never on a real tap): retry a few times */
+  var tries=0;
+  var go2=function(){
+    try{
+      if(!SONG_FROM_TOOTI.on) return;
+      tries++;
+      if(S.scene!=='map' || !S.unlocked){ if(tries<12) setTimeout(go2,200); return; }
+      homeSongSeq();
+    }catch(e){}
+  };
+  go2();
+}
+/* the sticker hops on the beat while she sings; CSS only, and it goes back to normal
+   the moment the song stops or finishes */
+function tootiSinging(on){
+  try{
+    var st=document.getElementById('tootiStk');
+    if(!st) return;
+    if(on) st.classList.add('singing'); else st.classList.remove('singing');
+  }catch(e){}
+}
+function stopSongFromTooti(){
+  SONG_FROM_TOOTI.on=false;
+  tootiSinging(false);
+  homeSongDone=true;
+  try{ stopVoice(); }catch(e){}
+  try{ musicStop(); }catch(e){}
+}
 function homeSongSeq(){
   if(!S.unlocked||homeSongDone) return; homeSongDone=true;
   const L=['song1','song2','song3','song4','song5','song6','song7','song8','song9','song10','song11','song12','song13','song14'];
   let i=0;
   const next=function(){
-    if(i>=L.length) return;
+    if(i>=L.length){ SONG_FROM_TOOTI.on=false; homeSongDone=false; tootiSinging(false); return; }
     if(S.scene!=='map') return;
     const f=L[i]; i++;
     try{
@@ -859,10 +913,10 @@ function homeSongSeq(){
       const a=__prepAudio(AUDIO_DIR+f+'.mp3',__LEAD[f]); vA=a;
       a.addEventListener('ended',function(){ voiceEnd(); setTimeout(next,300); });
       a.addEventListener('error',function(){ voiceEnd(); setTimeout(next,150); });
-      const p=a.play(); if(p&&p.catch) p.catch(function(){ voiceEnd(); setTimeout(next,150); });
+      const p=a.play(); tootiSinging(true); if(p&&p.catch) p.catch(function(){ voiceEnd(); setTimeout(next,150); });
     }catch(e){ voiceEnd(); }
   };
-  setTimeout(next,250);
+  next();
 }
 var GESTURED=false;
 function armAudio(){
@@ -875,11 +929,7 @@ function armAudio(){
     if(!first) return;
     first=false;
     try{ melodyStart(S.scene); }catch(e){}
-    var hs=function(){ try{ if(S.scene==='map') homeSongSeq(); }catch(e){} };
-    try{
-      if(vA && String(vA.src).indexOf('/hello.mp3')>=0){ vA.addEventListener('ended',hs,{once:true}); setTimeout(hs,7000); }
-      else setTimeout(hs,600);
-    }catch(e){ setTimeout(hs,600); }
+    /* the welcome line plays alone: the song is a card on the map now, never automatic */
   };
   /* pointerdown alone is too early on touch: Chrome grants user activation on pointerup/touchend,
      so the first play() from a pointerdown flush is rejected. Listen on both, and never remove. */
@@ -1191,7 +1241,7 @@ function lsGet(k,def){ try{ const v=localStorage.getItem(k); return v==null?def:
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 const ST={ stars:lsGet(K_STARS,0), done:lsGet(K_DONE,[]), album:lsGet(K_ALBUM,[]) };
 function saveState(){ lsSet(K_STARS,ST.stars); lsSet(K_DONE,ST.done); lsSet(K_ALBUM,ST.album); }
-function addStar(id){ WIN_AT=Date.now(); try{ if(typeof finishLine==='function') finishLine(); }catch(e){} if(ST.done.indexOf(id)<0){ ST.done.push(id); ST.stars++; saveState(); try{confetti();}catch(e){} try{laughAny();}catch(e){} try{clap();}catch(e){} } starn.textContent=ST.stars; }
+function addStar(id){ WIN_AT=Date.now(); try{ if(typeof finishLine==='function') finishLine(); }catch(e){} try{ winActions(id,null); }catch(e){} if(ST.done.indexOf(id)<0){ ST.done.push(id); ST.stars++; saveState(); try{confetti();}catch(e){} try{laughAny();}catch(e){} try{clap();}catch(e){} } starn.textContent=ST.stars; }
 
 /* ---------- state / nav ---------- */
 const S={played:{},place:null,scene:'map',done:{},taps:0};
@@ -1217,7 +1267,7 @@ function saySceneEntry(){
     }catch(e){}
   },140);
 }
-function go(name,arg){ melodyStop(); musicStop();
+function go(name,arg){ melodyStop(); musicStop(); try{ if(SONG_FROM_TOOTI.on) stopSongFromTooti(); }catch(e){}
   /* a win panel belongs to the game that was just won: never carry it into the next screen */
   try{ var _wa=document.getElementById('winActions'); if(_wa) _wa.remove(); }catch(e){}
   /* the praise banner belongs to the game that was just won: it must never cover the next card */
@@ -1451,11 +1501,11 @@ function winActions(sc, advance){
     box.appendChild(b1);
     if(nxt){
       var b2=document.createElement('button'); b2.className='win-btn win-btn-alt';
-      b2.textContent='رجوع للمكان';
+      b2.textContent='الخريطة';
       b2.addEventListener('click',function(ev){
         ev.preventDefault(); ev.stopPropagation();
         try{ box.remove(); }catch(e){}
-        try{ go(S.place||'map'); }catch(e){ go('map'); }
+        go('map');
       });
       box.appendChild(b2);
     }
@@ -1491,7 +1541,9 @@ function setNext(v){
   };
   /* nothing moves on its own after a win: the child gets two big buttons and decides. The panel
      waits for the celebration so it never covers the praise, and it never times out. */
-  setTimeout(function(){ if(S.scene===sc) winActions(sc, advance); }, memWin?900:1400);
+  /* the buttons are built straight away: they sit at the bottom, the banner in the middle, so they
+     never cover each other and nothing waits on a timer that the celebration could delay */
+  /* the buttons were already built at the moment of the win (addStar) */
 }
 function unlock(){ if(S.unlocked)return; S.unlocked=true; ac();
   preloadVoice(); }
@@ -1523,7 +1575,14 @@ delegated tap handler therefore has to sit on #app, or every tap inside the card
   unlock();
   lastTouch=Date.now();
   try{ sparkle(ev.clientX,ev.clientY,6); }catch(e){}
-  try{ const ci=ev.target&&ev.target.closest?ev.target.closest('img.charimg'):null; if(ci){ laughAt(ci); } }catch(e){}
+  try{
+    const ci=ev.target&&ev.target.closest?ev.target.closest('img.charimg'):null;
+    if(ci){
+      /* Tooti is singing: the next tap on her stops the song instead of making her laugh */
+      if(SONG_FROM_TOOTI.on){ stopSongFromTooti(); return; }
+      laughAt(ci);
+    }
+  }catch(e){}
   const t=ev.target.closest?ev.target.closest('[data-act]'):null;
   if(!t) return;
   const fn=ACTS[t.getAttribute('data-act')];
@@ -1627,6 +1686,38 @@ const PLACES=[
  {id:'playroom',name:'أوضة اللعب',adv:'memory',label:'اقلبي الكروت',more:[{a:'missing',label:'دوري على الناقص',ic:'clock'}],x:27,y:70,icon:'playroom'},
  {id:'garden',name:'الحديقة',adv:'maze',label:'وصّلي توتي',more:[{a:'balloon',label:'فرقعي البلالين',ic:'beach'}],x:70,y:81,icon:'garden'}
 ];
+/* the Tooti sticker rides beside «أوس أوس»: placed from the Osama card's final position, so it
+   is always above the button row and never on a place bubble or name, at any screen size */
+function placeTooTiStk(){
+  var st=document.getElementById('tootiStk');
+  if(!st) return;
+  var os=document.getElementById('osamaCard'), mapEl=document.querySelector('.map');
+  if(!os||!mapEl) return;
+  var mapR=mapEl.getBoundingClientRect(), o=os.getBoundingClientRect();
+  var w=st.offsetWidth||72, h=st.offsetHeight||72;
+  var row=document.querySelector('.maprow');
+  var rowTop=row?row.getBoundingClientRect().top:window.innerHeight;
+  var rects=function(sel){ return [].slice.call(document.querySelectorAll(sel)).map(function(e){ var r=e.getBoundingClientRect(); return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}; }); };
+  var occ=rects('.place .bubble').concat(rects('.plabel'));
+  var clash=function(r){ return occ.some(function(b){ return !(r.right<=b.left||r.left>=b.right||r.bottom<=b.top||r.top>=b.bottom); }); };
+  var osR={left:o.left,right:o.right,top:o.top,bottom:o.bottom};
+  var cy0=o.top+o.height/2;
+  var cands=[{cx:o.left-w/2-4,cy:cy0},{cx:o.right+w/2+4,cy:cy0},
+             {cx:o.left-w/2-4,cy:cy0-h-2},{cx:o.right+w/2+4,cy:cy0-h-2},
+             {cx:o.left+o.width/2,cy:o.top-h/2-6}];
+  var pick=null;
+  for(var k=0;k<cands.length;k++){
+    var c=cands[k], r={left:c.cx-w/2,right:c.cx+w/2,top:c.cy-h/2,bottom:c.cy+h/2};
+    if(r.left<6||r.right>mapR.width-6) continue;
+    if(r.top<6||r.bottom>rowTop-4) continue;
+    if(clash(r)) continue;
+    if(!(r.right<=osR.left||r.left>=osR.right||r.bottom<=osR.top||r.top>=osR.bottom)) continue;
+    pick=c; break;
+  }
+  if(!pick) pick=cands[0];
+  st.style.left=Math.round(pick.cx-mapR.left)+'px';
+  st.style.top=Math.round(pick.cy-mapR.top)+'px';
+}
 function osamaFaceSVG(){ return '<svg viewBox="0 0 64 64" width="64" height="64">'+
   '<circle cx="32" cy="32" r="30" fill="#FFE3C4"/>'+
   '<path d="M12 26q2-16 20-16t20 16q-6-6-20-6T12 26z" fill="#4A3A2E"/>'+
@@ -1737,8 +1828,10 @@ SCENES.map={html:function(){
     places+
     '<div class="plabels">'+labels+'</div>'+
     '<div id="pick" class="pick" style="display:none" data-act="pickClose"><div class="pickbox" id="pickbox"></div></div>'+
-    '<div style="position:absolute;bottom:calc(6px + env(safe-area-inset-bottom));left:8px;z-index:3" data-act="tootiName">'+
-    '<img class="charimg" data-anim="breathe blink" src="'+IMG.tooti+'" data-ch="tooti" style="height:118px;display:block" draggable="false"></div>'+
+    '<div class="osama tootistk" id="tootiStk" style="left:19%;top:86%" data-act="tootiName">'+
+      '<div class="osbub"><span class="osface"><img class="osfaceimg" src="'+IMG.tooti+'" alt="" draggable="false" style="object-fit:contain;object-position:50% 50%"></span></div>'+
+      '<span class="stknote">♪</span>'+
+    '</div>'+
     '<div class="maprow" style="position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:0;right:0;z-index:6;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:0 6px;box-sizing:border-box">'+
 
     '<button class="btn" data-act="candyGo" style="padding:0 11px;min-height:48px;min-width:74px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#FFC02E;box-shadow:0 5px 14px rgba(255,192,46,.4)"><svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-left:5px"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.1l5.9-.8z" fill="#fff"/></svg>كاندي</button>'+
@@ -1993,6 +2086,7 @@ SCENES.map={html:function(){
           os.style.top=(curTop+short)+'px';
           osl.style.top=(curLTop+short)+'px';
         }
+        try{ placeTooTiStk(); }catch(e){}
       
       };
       /* every place name sits directly under its own bubble, never inside the next one. On a short
@@ -2068,7 +2162,11 @@ ACTS.place=function(t){ const id=t.getAttribute('data-id'); const p=PLACES.filte
   const pick=(fresh.length?fresh:all)[Math.floor(Math.random()*(fresh.length?fresh.length:all.length))];
   S.place=id; S.played[pick]=true;
   setTimeout(function(){ go(pick); },350); };
-ACTS.tootiName=function(){ sPop(); badge('توتي','#FF5F9E'); };
+ACTS.tootiName=function(){
+  if(SONG_FROM_TOOTI.on){ stopSongFromTooti(); return; }
+  sPop(); badge('توتي','#FF5F9E');
+  try{ startSongFromTooti(); }catch(e){}
+};
 ACTS.song=function(){ sDing(); sngStop(); go('song'); };
 ACTS.album=function(){ sPop(); go('album'); };
 ACTS.candyGo=function(){ sPop(); go('candy'); };
@@ -4237,7 +4335,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w83 --><style>
+<!-- build: tooti-w85 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -5946,6 +6044,15 @@ window.__PLY={games:games,order:order};
 .osama .osface{position:relative;display:block;width:60px;height:60px}
 .osama .osface svg,.osama .osface img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .osama:active .osbub{transform:scale(.94)}
+@keyframes tstkJ{0%,100%{transform:translateY(0)}42%{transform:translateY(-10px)}}
+.tootistk.singing .osbub{animation:tstkJ .5s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.tootistk.singing .osbub{animation:none}}
+.tootistk .osbub{width:58px;height:58px}
+.tootistk .osface{width:52px;height:52px}
+.tootistk .osfaceimg{object-fit:contain;object-position:50% 50%;padding:2px;box-sizing:border-box}
+.tootistk .stknote{position:absolute;right:0;bottom:2px;width:24px;height:24px;border-radius:50%;
+  background:#FF5F9E;color:#fff;font:800 14px/24px system-ui,sans-serif;text-align:center;
+  box-shadow:0 2px 7px rgba(255,95,158,.5)}
 .oslabel{position:absolute;transform:translateX(-50%);z-index:8;pointer-events:none;font-size:14px;font-weight:900;
   color:#fff;background:rgba(60,40,60,.34);border-radius:14px;padding:2px 10px;white-space:nowrap}
 .ospanel{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
@@ -6033,7 +6140,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w83';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w85';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
