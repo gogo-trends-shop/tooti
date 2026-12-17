@@ -630,7 +630,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17k';
+const APP_VER='2026-12-17l';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -2726,7 +2726,7 @@ SCENES.missing={html:function(S){
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="#FFF3F8"/>'+
-   '<text x="180" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#E0508A">دوري على الناقص</text>'+
+   '<text class="gtitle" x="180" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#E0508A">دوري على الناقص</text>'+
    row+
    '<text x="180" y="470" text-anchor="middle" font-size="30" font-weight="900" fill="#C79BAF">؟</text>'+
    ans+
@@ -3025,7 +3025,7 @@ SCENES.candy={html:function(S){
    '<rect x="2" y="220" width="356" height="344" rx="30" fill="none" stroke="#35C6E8" stroke-width="3" opacity=".5"/>'+
    '<g class="cdbar" transform="translate(2,120)"><rect width="356" height="44" rx="22" fill="#FFFFFF" stroke="#FF8FB8" stroke-width="2.5"/>'+
      '<rect x="4" y="4" width="'+(348*prog).toFixed(1)+'" height="36" rx="18" fill="url(#cdFill)"/>'+
-     '<text x="180" y="31" text-anchor="middle" font-size="22" font-weight="900" fill="#6B3B57">'+String(CD.pairs)+' من '+String(CD.goal)+'</text></g>'+
+     '<text x="180" y="'+(((window.innerHeight||640)<=720)?196:31)+'" text-anchor="middle" font-size="22" font-weight="900" fill="#6B3B57">'+String(CD.pairs)+' من '+String(CD.goal)+'</text></g>'+
    g+
    '<g class="cdtooti" style="pointer-events:none"><image href="'+IMG.tooti+'" x="254" y="528" width="84" height="146" preserveAspectRatio="xMidYMid meet"/></g>'+
    '</svg>';
@@ -3571,7 +3571,7 @@ SCENES.find={html:function(S){
   objs+tray+
   '</g>'+
   '<text class="gtitle" x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">لمّي الحاجات</text>'+
-  (got.length>=FIND_NOW.length?'':'<g transform="translate(320,660)"><rect x="-26" y="-24" width="52" height="48" rx="10" fill="#5FB0E8" opacity=".35"/>'+
+  (got.length>=FIND_NOW.length?'':'<g transform="translate(320,'+Math.min(660,Math.round(svgBand(740).bottom-40))+')}"><rect x="-26" y="-24" width="52" height="48" rx="10" fill="#5FB0E8" opacity=".35"/>'+
   '<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="900" fill="#2B7BB0">'+String(got.length)+'/'+String(FIND_NOW.length)+'</text></g>')+
   '<ellipse cx="180" cy="612" rx="150" ry="34" fill="none" stroke="#E8B98C" stroke-width="3" stroke-dasharray="10 8" opacity=".55"/>'+
   artImg('plant',232,536,52,64,'<g transform="translate(258,566)"><rect x="-13" y="6" width="26" height="24" rx="6" fill="#E07A5F"/><path d="M0 6c0 -16 -14 -18 -14 -30 10 2 14 12 14 30z" fill="#6FBF73"/><path d="M0 6c0 -14 12 -16 12 -28 -9 2 -12 11 -12 28z" fill="#8FD694"/></g>')+
@@ -3616,7 +3616,7 @@ SCENES.food={html:function(S){
   '<rect width="360" height="740" fill="url(#mk)"/><rect x="0" y="452" width="360" height="288" fill="#F2D6B8"/>'+
   '<path d="M0 452h360l-14 34H14z" fill="#F07A6A"/>'+
   '<rect x="18" y="508" width="324" height="118" rx="18" fill="#FFF6E9"/><rect x="18" y="508" width="324" height="118" rx="18" fill="none" stroke="#E8CBA8" stroke-width="2"/>'+
-  '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">وزّعي الأكل</text>'+
+  '<text class="gtitle" x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">وزّعي الأكل</text>'+
   fr+fd+
   butterfly(40,200,'#FF8FB8','fly2')+butterfly(320,220,'#A6E0FF','fly1')+
   '</svg>';
@@ -3699,7 +3699,7 @@ SCENES.hearts={html:function(S){
   '<circle cx="290" cy="560" r="7" fill="#fff" opacity=".45"/><circle cx="272" cy="600" r="5" fill="#fff" opacity=".35"/><circle cx="304" cy="632" r="4" fill="#fff" opacity=".3"/><circle cx="74" cy="596" r="6" fill="#fff" opacity=".35"/>'+
   '<text x="180" y="180" text-anchor="middle" font-size="27" font-weight="900" fill="#0E6A96">قلوب في البحر</text>'+
   sp+
-  '<g transform="translate(320,640)">'+itemArt('heart',-17,-17,34,'')+'<text x="0" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">'+found+'/'+SEA_HEARTS+'</text></g>'+
+  '<g transform="translate(320,'+Math.min(640,Math.round(svgBand(740).bottom-40))+')}">'+itemArt('heart',-17,-17,34,'')+'<text x="0" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">'+found+'/'+SEA_HEARTS+'</text></g>'+
   butterfly(50,250,'#FFD34E','fly1')+
   '</svg>';
 },after:function(S){ setTimeout(function(){ sayOnce('قلوب مخبية في البحر'); },150); }};
@@ -3807,7 +3807,7 @@ SCENES.order={html:function(S){
   '<rect width="360" height="740" fill="none"/><rect x="0" y="640" width="360" height="100" fill="#CFE9F7"/>'+
   '<ellipse cx="180" cy="690" rx="140" ry="40" fill="#BDE3F5" opacity=".85"/><ellipse cx="180" cy="690" rx="104" ry="28" fill="#A5D8F0" opacity=".7"/>'+
   '<circle cx="180" cy="700" r="0" fill="none"/>'+
-  '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">رتّبي يومك</text>'+
+  '<text class="gtitle" x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">رتّبي يومك</text>'+
   slots+cards+
   butterfly(292,706,'#FFD34E','fly2')+flower(40,690,'#FFD34E')+flower(320,698,'#FF9BC2')+
   '</svg>';
@@ -4534,7 +4534,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w116 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
+<!-- build: tooti-w117 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
    corner Tooti and the one balloon sit on empty ground, never on an answer or a sticker */
 body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:opacity .25s ease}</style><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
@@ -6411,7 +6411,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w116';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w117';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
