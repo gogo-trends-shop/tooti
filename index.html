@@ -1187,6 +1187,23 @@ function addStar(id){ WIN_AT=Date.now(); try{ if(typeof finishLine==='function')
 
 /* ---------- state / nav ---------- */
 const S={played:{},place:null,scene:'map',done:{},taps:0};
+/* the one place that speaks a game's opening line: go() calls it for every scene, so a scene
+   can never be added and stay silent. Only a recorded clip is used; the device voice never is. */
+function saySceneEntry(){
+  var sc=''; try{ sc=S.scene; }catch(e){ return; }
+  if(!sc||sc==='map') return;
+  var sp='';
+  try{ sp=SCENE_LINE[sc]||SCENE_HINT[sc]||SCENE_SAY[sc]||''; }catch(e){}
+  if(!sp){ try{ var el=document.querySelector('#stage .nn-sub')||document.querySelector('#stage .nn-head p'); if(el) sp=(el.textContent||'').trim(); }catch(e){} }
+  if(!sp) return;
+  var clip='';
+  try{ clip=(typeof OPEN_CLIPS!=='undefined'&&OPEN_CLIPS[sc])||LINE_FILE[sp]||''; }catch(e){}
+  if(!clip) return;
+  try{ LINE_FILE[sp]=clip; }catch(e){}
+  setTimeout(function(){
+    try{ if(S.scene!==sc) return; say(sp,{force:true,nocap:true,entry:true}); }catch(e){}
+  },140);
+}
 function go(name,arg){ melodyStop(); musicStop();
   /* the praise banner belongs to the game that was just won: it must never cover the next card */
   try{ var wb=document.getElementById('winb'); if(wb) wb.remove(); }catch(e){}
@@ -1199,7 +1216,7 @@ function go(name,arg){ melodyStop(); musicStop();
   if(vA){ try{vA.pause();}catch(e){} }
   S.scene=name; S.arg=arg||null; S.done={}; S.taps=0; try{ capEl.classList.remove('show'); }catch(e){}
   flashEl.classList.add('on'); setTimeout(function(){flashEl.classList.remove('on');},140);
-  render(); }
+  render(); try{ saySceneEntry(); }catch(e){} }
 function failCard(why){
   try{ console.log('[tooti] '+why); }catch(e){}
   var st=document.getElementById('stage'); if(!st) return;
@@ -4146,7 +4163,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w73 --><style>
+<!-- build: tooti-w74 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -5942,7 +5959,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w73';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w74';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
