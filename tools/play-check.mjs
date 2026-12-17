@@ -21,7 +21,11 @@ for(const id of IDS){
   const pre=await ev(`(()=>{const s=document.getElementById('stage');
     const off=[...s.querySelectorAll('[data-act],.tap,.hitem,.gd-item,.gd-btn,.gd-zone,.hm-opt')].filter(e=>{const b=e.getBoundingClientRect();return b.width>2&&b.height>2&&(b.top<0||b.bottom>innerHeight+.5||b.left<-.5||b.right>innerWidth+.5)}).length;
     const drawn=s.querySelectorAll('svg.scene svg').length;
-    const line=((document.querySelector('.sceneBandLine')||{}).textContent||'').trim();
+    const band=document.querySelector('.sceneBandLine');
+    const h1=document.querySelector('#stage .nn-head h1')||document.querySelector('#stage .nn-head p');
+    const sub=document.querySelector('#stage .nn-sub');
+    const svgT=[...document.querySelectorAll('#stage svg.scene text')].filter(e=>{const r=e.getBoundingClientRect();return r.width>18&&r.top<innerHeight*0.3}).map(e=>e.textContent.trim())[0]||'';
+    const line=[(band&&band.textContent)||'',(h1&&h1.textContent)||'',(sub&&sub.textContent)||'',svgT].map(x=>x.trim()).filter(Boolean).join(' / ');
     return JSON.stringify({off,drawn,line})})()`);
   let won=false;
   if(id==='candy'){
