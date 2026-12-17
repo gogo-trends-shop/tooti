@@ -429,7 +429,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
       '<div id="bootBar" style="height:100%;width:8%;border-radius:10px;background:#43B96B;transition:width .35s ease"></div></div>'+
     '<div id="bootCnt" style="margin-top:12px;font-size:15px;font-weight:800;color:#4A7FA6">0 / 0</div>'+
     '<div id="bootSlow" style="margin-top:18px;display:none">'+
-      '<div style="font-size:14px;font-weight:800;color:#4A7FA6;margin-bottom:10px">النت بطيء شوية، استنى لحظة</div>'+
+      '<div style="font-size:14px;font-weight:800;color:#4A7FA6;margin-bottom:10px">النت بطيء شوية، استني لحظة</div>'+
       '<button id="bootAgain" style="border:0;border-radius:18px;background:#fff;color:#2B7BB0;font-size:17px;font-weight:900;padding:12px 22px;min-height:52px;box-shadow:0 4px 0 #BFE0F5">جرّب تاني</button></div>'+
     '</div>';
   function mount(){ try{ (document.body||document.documentElement).appendChild(wrap); }catch(e){} }
@@ -442,7 +442,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
     d.id='bootFail';
     d.style.cssText='position:fixed;inset:0;z-index:99999;background:#EAF6FF;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif';
     d.innerHTML='<div style="background:#fff;border:4px solid #BFE0F5;border-radius:24px;padding:24px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 14px 34px rgba(40,90,140,.20)">'+
-      '<div style="font-size:21px;font-weight:900;color:#2B7BB0;line-height:1.6;margin-bottom:16px">حصلت مشكلة في التحميل.<br>دوس الزرار وهنصلّحها لوحدنا.</div>'+
+      '<div style="font-size:21px;font-weight:900;color:#2B7BB0;line-height:1.6;margin-bottom:16px">حصلت مشكلة في التحميل.<br>دوسي الزرار وهنصلّحها لوحدنا.</div>'+
       '<button id="bootRetry" style="border:0;border-radius:20px;background:#43B96B;color:#fff;font-size:21px;font-weight:900;padding:16px 28px;min-width:190px;min-height:60px;box-shadow:0 6px 0 #2E9152">دوس هنا</button>'+
       '<div id="bootErr" style="margin-top:14px;font-size:11px;color:#8A98A6;line-height:1.45;word-break:break-word;direction:ltr"></div></div>';
     (document.body||document.documentElement).appendChild(d);
@@ -507,7 +507,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16g';
+const APP_VER='2026-12-16h';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -4574,7 +4574,7 @@ add('mkEggs','البيضة في الكرتونة','حطّي البيضة في ا
  });
 
 /* 5 · التفاح على الميزان */
-add('mkScale','التفاح والميزان','حطّي التفاح على الميزان',
+add('mkScale','التفاح والميزان','حطّي التفاح والكمثرى والبرتقان على الميزان',
  ()=>({deck:['apple','pear','orange'],in:[]}),st=>{
  const n=st.in.length;
  return `<div class="mk-box">${art.scale.replace('rotate(-40 55 52)','rotate('+(-40+n*40)+' 55 52)')}`+
@@ -4759,7 +4759,7 @@ function finish(st){if(st.won)return;st.won=true;const scene=S.scene;try{refresh
 ACTS.fmAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.fm;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
 
 /* 1 · مين في البيت؟ — the name is written in the top band and spoken by the game clip */
-add('famWho','مين في البيت؟','دوسي على اللي أقول اسمه',
+add('famWho','مين في البيت؟','دوسي على اللي أقولك اسمه',
  ()=>{const deck=mix(['lolly','tooti','mama','baba']);return {deck,target:deck[Math.random()*deck.length|0],done:[]};},
  st=>`<div class="fm-house"><div class="fm-roof"></div><div class="fm-door">${st.done.length?st.done.map(k=>`<span class="fm-in">${pic(k)}</span>`).join(''):'<span class="fm-q">؟</span>'}</div></div>`+
    `<div class="fm-ask">${P[st.target].n}</div>`+
@@ -4786,7 +4786,7 @@ add('famOrder','من الصغير للكبير','رتّبيهم من الصغي�
  },(st,id,el)=>{ if(id===st.order[st.at]){good();st.at++;if(st.at>=st.order.length)finish(st);else refresh();} else miss(el); });
 
 /* 4 · مين اللي يخص الحاجة دي؟ — one real object, four portraits in a 2x2 grid */
-add('famWhom','مين اللي يخص الحاجة دي؟','مين اللي يخص الحاجة دي؟',
+add('famWhom','مين اللي يخص الحاجة دي؟','دوسي على صاحب الحاجة',
  ()=>{const objs=[{k:'rose',who:'rose',img:'img/fam/obj-rose.webp',n:'وردة'},
                  {k:'bag',who:'mama',img:'img/fam/obj-bag.webp',n:'شنطة'},
                  {k:'watch',who:'baba',img:'img/fam/obj-watch.webp',n:'ساعة'}];
@@ -4828,7 +4828,7 @@ try{ warmPics(); }catch(e){}
 
 <link rel="stylesheet" href="sea/sea.css?v=3">
 <script>try{window.__tootiNeed=Object.keys(IMG).length+Object.keys(window.ART3DFILE||{}).length+Object.keys(ART||{}).length+Object.keys(typeof CD_ART!=='undefined'?CD_ART:{}).length+Object.keys(typeof ART3D!=='undefined'?ART3D:{}).length;}catch(e){}</script>
-<script src="sea/sea.js?v=4"></script>
+<script src="sea/sea.js?v=5"></script>
 
 
 <style id="ply-css">
@@ -5296,7 +5296,7 @@ function engineSvg(){
     '<circle cx="86" cy="44" r="4" fill="#FFD34E"/>'+
   '</svg>';
 }
-add('prTrain','القطار','وصّلي العربيات بالقطر','voice/pr-train.wav',
+add('prTrain','وصّلي العربيات','وصّلي العربيات بالقطر','voice/pr-train.wav',
  function(){ return {won:false,n:0,move:0}; },
  function(st){
    var w='',i;
@@ -5751,11 +5751,11 @@ window.__PLY={games:games,order:order};
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
 <link rel="stylesheet" href="garden/garden.css?v=2">
-<script src="garden/garden.js?v=3"></script>
+<script src="garden/garden.js?v=4"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v100';
+try{ (function(){ var BUILD='tooti-v101';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
