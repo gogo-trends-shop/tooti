@@ -1231,7 +1231,7 @@ function rideTick(st){
   }
   var now=(window.performance?performance.now():Date.now());
   if(!st.won) ridePedal(st,now);
-  if(!st.won&&st.items.length<3&&now>st.next){ rideSpawn(st,st.w||320,false); st.next=now+1000; }
+  if(!st.won&&st.items.length<3&&now>st.next){ rideSpawn(st,st.w||320,false); st.next=now+700; }
   /* roadside things drifting past, so the eye sees distance covered */
   if(!st.won){ if(!st.nextProp) st.nextProp=now+900;
     if(now>st.nextProp){ rideAddProp(st); st.nextProp=now+430+Math.random()*260; } }

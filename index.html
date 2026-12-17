@@ -2986,10 +2986,9 @@ SCENES.candy={html:function(S){
    '<rect width="360" height="740" fill="url(#cdpage)"/>'+
    '<rect x="2" y="220" width="356" height="344" rx="30" fill="url(#cdw)"/>'+
    '<rect x="2" y="220" width="356" height="344" rx="30" fill="none" stroke="#35C6E8" stroke-width="3" opacity=".5"/>'+
-   '<g class="cdbar" transform="translate(16,120)"><rect width="286" height="44" rx="22" fill="#FFFFFF" stroke="#FF8FB8" stroke-width="2.5"/>'+
-     '<rect x="4" y="4" width="'+(278*prog).toFixed(1)+'" height="36" rx="18" fill="url(#cdFill)"/>'+
-     '<text x="143" y="31" text-anchor="middle" font-size="22" font-weight="900" fill="#6B3B57">'+String(CD.pairs)+' من '+String(CD.goal)+'</text></g>'+
-   '<g class="cdjar">'+cdJar(316,124)+'</g>'+
+   '<g class="cdbar" transform="translate(2,120)"><rect width="356" height="44" rx="22" fill="#FFFFFF" stroke="#FF8FB8" stroke-width="2.5"/>'+
+     '<rect x="4" y="4" width="'+(348*prog).toFixed(1)+'" height="36" rx="18" fill="url(#cdFill)"/>'+
+     '<text x="180" y="31" text-anchor="middle" font-size="22" font-weight="900" fill="#6B3B57">'+String(CD.pairs)+' من '+String(CD.goal)+'</text></g>'+
    g+
    '<g class="cdtooti" style="pointer-events:none"><image href="'+IMG.tooti+'" x="254" y="528" width="84" height="146" preserveAspectRatio="xMidYMid meet"/></g>'+
    '</svg>';
@@ -5428,8 +5427,8 @@ try{ warmPics(); }catch(e){}
 .pxk-teddy{position:absolute;left:50%;top:45%;width:58px;transform:translate(-50%,-50%);z-index:4;pointer-events:none}
 
 /* 9 · لمّي اللعب */
-.pxty-box{position:absolute;left:50%;top:7%;transform:translateX(-50%);width:196px;height:118px;z-index:2;display:grid;place-items:center}
-.pxty-box img{width:100%;height:100%;object-fit:contain}
+.pxty-box{position:absolute;left:50%;top:7%;transform:translateX(-50%);width:min(196px,56vw);height:118px;z-index:2;display:grid;place-items:center}
+.pxty-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .pxty-toy{width:64px;height:64px}
 
 /* 10 · الصلصال */
@@ -5897,7 +5896,7 @@ add('prTidy','لمّي اللعب','لمّي اللعب في الصندوق','vo
      tray+='<span class="px-drag pxty-toy" data-ply-drag="'+keys[i]+'">'+img(keys[i])+'</span>';
    }
    return '<div class="px-scene"><div class="px-floor"></div>'+
-     '<div class="pxty-box" data-ply-tgt="box">'+img('toybox')+'</div>'+
+     '<div class="pxty-box" data-ply-tgt="box">'+img('toybox','','width:100%;height:100%;object-fit:contain')+'</div>'+
      '<div class="px-tray">'+tray+'</div>'+dots(st.n,4)+'</div>';
  },
  { hint:'[data-ply-tgt="box"]',
