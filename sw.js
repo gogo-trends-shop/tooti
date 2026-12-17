@@ -1,12 +1,13 @@
 /* the whole game has to work with no internet after the first visit: the shell, the sea module,
    the family art the map needs and every recorded line are precached at install. Everything else
    (the rest of the pictures and the music clips) is cached the first time it is fetched. */
-const C='tooti-w80';
+const C='tooti-w81';
 const A=[
   './',
   './index.html',
   './sea/sea.js',
   './sea/sea.css',
+  './garden/garden.js',
   './manifest.webmanifest',
   './img/icons/icon-192.png',
   './img/icons/icon-512.png',
@@ -49,7 +50,6 @@ const A=[
   './music/5-hearts.mp3',
   './music/6-memory.mp3',
   './music/sfx-clap.mp3',
-  './music/sfx-clap.mp3',
 ];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
@@ -73,7 +73,13 @@ self.addEventListener('fetch',e=>{
       fetch(new Request(req.url,{cache:'no-store'})).then(res=>{
         try{ if(res && res.ok && res.status===200){ const copy=res.clone(); caches.open(C).then(c=>c.put(key,copy)).catch(()=>{}); } }catch(x){}
         return res;
-      }).catch(()=>caches.match(key).then(r=>r||caches.match(new Request(url.origin+url.pathname))).then(r=>r||caches.match('./index.html')))
+      }).catch(()=>caches.match(key).then(r=>r||caches.match(new Request(url.origin+url.pathname))).then(r=>{
+        if(r) return r;
+        /* a script, stylesheet or page that is not in the cache gets an honest 404: handing back
+           index.html would parse as JavaScript and break the whole app */
+        if(req.mode==='navigate' || /\.html?$/.test(url.pathname) || url.pathname.endsWith('/')) return caches.match('./index.html');
+        return new Response('', {status:404, statusText:'Not cached'});
+      }))
     );
   } else {
     e.respondWith(

@@ -129,7 +129,7 @@ var ART={
   flower_b:'img/garden/flower_b.webp', flower_c:'img/garden/flower_c.webp', honey_pot:'img/garden/honey_pot.webp',
   pad_a:'img/garden/pad_a.webp', pad_b:'img/garden/pad_b.webp', pad_c:'img/garden/pad_c.webp', frog:'img/garden/frog.webp',
   crumb:'img/garden/crumb.webp', anthill:'img/garden/anthill.webp', ant:'img/garden/ant.webp',
-  dest_hadana:'img/bike/dest-hadana.webp', dest_kenisa:'img/bike/dest-kenisa.webp', dest_ga3ga3:'img/art/market.webp',
+  dest_hadana:'img/bike/dest-hadana.webp', dest_ga3ga3:'img/art/market.webp',
   ride_butterfly:'img/bike/ride-butterfly-1.webp', ride_butterfly2:'img/bike/ride-butterfly-2.webp',
   ride_car:'img/bike/ride-car-1.webp', ride_car2:'img/bike/ride-car-2.webp',
   ride_house1:'img/bike/ride-house-1.webp', ride_house2:'img/bike/ride-house-2.webp', ride_house3:'img/bike/ride-house-3.webp',
@@ -920,7 +920,6 @@ function rideKindFor(n){
   return ['apple','star','balloon','flower','leaf'][n%5];
 }
 function rideDestDrawn(set){
-  if(set&&set.dest==='dest_kenisa') return svDestKenisa();
   if(set&&set.dest==='dest_ga3ga3') return svDestGa3ga3();
   return svDestHadana();
 }
@@ -950,43 +949,6 @@ function svDestHadana(){ return '<svg viewBox="0 0 100 100"><rect x="18" y="46" 
   '<rect x="43" y="62" width="15" height="24" rx="4" fill="#8FC96F"/>'+
   '<circle cx="33" cy="58" r="5" fill="#9AD7F0" stroke="#5FA9C9" stroke-width="2"/><circle cx="67" cy="58" r="5" fill="#9AD7F0" stroke="#5FA9C9" stroke-width="2"/>'+
   '<circle cx="50" cy="36" r="6" fill="#FFD34D" stroke="#E0A81F" stroke-width="2"/></svg>'; }
-function svDestKenisa(){ return '<svg viewBox="0 0 100 100"><rect x="24" y="44" width="52" height="42" rx="4" fill="#FFF4E0" stroke="#CBB79A" stroke-width="3"/>'+
-  '<path d="M50 18 q19 13 19 26 h-38 q0 -13 19 -26z" fill="#F2D7A8" stroke="#CBB79A" stroke-width="3"/>'+
-  '<rect x="47" y="6" width="6" height="14" rx="2" fill="#E0B84F"/><rect x="42" y="10" width="16" height="5" rx="2" fill="#E0B84F"/>'+
-  '<rect x="42" y="62" width="16" height="24" rx="8" fill="#9AD7F0" stroke="#5FA9C9" stroke-width="2"/></svg>'; }
-function svDestGa3ga3(){ return '<svg viewBox="0 0 100 100"><rect x="16" y="44" width="68" height="42" rx="5" fill="#FFEFD6" stroke="#D9A94F" stroke-width="3"/>'+
-  '<path d="M12 44 h76 l-6 -15 h-64 z" fill="#E9635B"/>'+
-  '<path d="M24 29 h11 v15 h-11z" fill="#FFF8EC"/><path d="M45 29 h11 v15 h-11z" fill="#FFF8EC"/><path d="M66 29 h11 v15 h-11z" fill="#FFF8EC"/>'+
-  '<rect x="34" y="58" width="32" height="28" rx="4" fill="#9AD7F0" stroke="#5FA9C9" stroke-width="2"/></svg>'; }
-function svRideButterfly(){ return '<svg viewBox="0 0 40 40"><ellipse cx="13" cy="15" rx="9" ry="8" fill="#FFB3D9"/><ellipse cx="27" cy="15" rx="9" ry="8" fill="#FFB3D9"/>'+
-  '<ellipse cx="15" cy="26" rx="6" ry="5" fill="#FFD1E8"/><ellipse cx="25" cy="26" rx="6" ry="5" fill="#FFD1E8"/>'+
-  '<rect x="18.6" y="10" width="2.8" height="22" rx="1.4" fill="#7A5A10"/></svg>'; }
-function svRideCar(){ return '<svg viewBox="0 0 60 40"><rect x="4" y="15" width="52" height="15" rx="6" fill="#7FB8E8"/>'+
-  '<path d="M14 15 q6 -9 16 -9 q10 0 14 9z" fill="#BFE0F5"/>'+
-  '<circle cx="16" cy="31" r="5" fill="#5A4632"/><circle cx="44" cy="31" r="5" fill="#5A4632"/></svg>'; }
-var RIDE_SETS=[
-  {id:'hadana', name:'الحضانة', arrive:'وصلنا الحضانة!',
-   bg:'img/bike/bg-hadana.webp', ground:'img/bike/road-hadana.webp', dest:'dest_hadana',
-   props:['flower_a','flower_b','dandelion','tree'], moving:'butterfly'},
-  /* the church left the map by the user's request, so the ride does not go there either */
-  {id:'souq', name:'السوق', arrive:'وصلنا السوق!',
-   bg:'img/bike/bg-ga3ga3.webp', ground:'img/bike/road-ga3ga3.webp', dest:'dest_ga3ga3',
-   props:['tree','twig','flower_c'], moving:'butterfly'},
-  {id:'ga3ga3', name:'محل چوچو', arrive:'وصلنا محل چوچو!',
-   bg:'img/bike/bg-ga3ga3.webp', ground:'img/bike/road-ga3ga3.webp', dest:'dest_ga3ga3',
-   props:['flower_a','twig','tree'], moving:'car'}
-];
-function rideSet(st){ var id=st&&st.set;
-  return RIDE_SETS.filter(function(x){ return x.id===id; })[0]||RIDE_SETS[0]; }
-/* the next trip never repeats the road before it */
-function ridePickSet(){
-  var last=''; try{ last=localStorage.getItem('tooti_ride_last')||''; }catch(e){}
-  var pool=RIDE_SETS.filter(function(x){ return x.id!==last; });
-  if(!pool.length) pool=RIDE_SETS.slice();
-  var s=pool[Math.floor(Math.random()*pool.length)];
-  try{ localStorage.setItem('tooti_ride_last',s.id); }catch(e){}
-  return s;
-}
 /* the ground picture is the destination's own; until its art exists, a distinct strip per destination */
 function rideGroundFor(set,cb){
   var i=RIDE_SETS.indexOf(set), fb=RIDE.strips[(i<0?0:i)%RIDE.strips.length];
