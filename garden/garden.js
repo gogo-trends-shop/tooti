@@ -141,7 +141,22 @@ var ART={
 /* picture over drawing: the drawn shape stays underneath, so a missing or broken file can never leave an empty box */
 function artOver(k,drawn){ if(!ART[k]) return drawn;
   return '<span class="gd-stack">'+drawn+'<img class="gd-art" src="'+ART[k]+'" alt="" draggable="false" onerror="this.style.display=\'none\'"></span>'; }
-function artImg(k,cls,style){ if(!ART[k]) return ''; return '<img class="gd-art'+(cls?' '+cls:'')+'" src="'+ART[k]+'" alt="" draggable="false"'+(style?' style="'+style+'"':'')+'>'; }
+function artImg(k,cls,style){
+  if(!ART[k]) return '';
+  /* a picture that fails to load must never make a game unplayable: the drawn fallback for this
+     key replaces the broken image on the spot (every sv*() already knows how to draw it) */
+  var fb="this.onerror=null;var f=(window.__SVGFB||{})['"+k+"'];if(f){this.outerHTML=f;}else{this.style.display='none';}";
+  return '<img class="gd-art'+(cls?' '+cls:'')+'" src="'+ART[k]+'" alt="" draggable="false" onerror="'+fb+'"'+(style?' style="'+style+'"':'')+'>';
+}
+
+/* every drawn fallback, captured once by asking the drawing functions with the art table hidden.
+   Used only when a picture fails to load. */
+try{
+  var __ARTKEEP=ART; ART={};
+  window.__SVGFB={seed:svSeed(),shovel:svTrowel(),key:svKey(),straw:svStraw(),twig:svTwig(),
+    leaf:svLeaf(),crumb:svCrumb(),worm:svWorm(),dirt:'',treasure:'',branch:'',apple:'',basket:''};
+  ART=__ARTKEEP;
+}catch(e){}
 
 /* ---------- props ---------- */
 function svSeed(){ if(ART.seed) return artImg('seed'); return '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="17" ry="21" fill="#A9714B"/>'+
