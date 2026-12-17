@@ -1273,7 +1273,7 @@ function rideTick(st){
     o.x-=1.3*RIDE_SLOW;
     var el=document.getElementById('gdi'+o.id);
     if(el){ el.style.left=Math.round(o.x)+'px'; if(o.hint&&o.x<(st.w||320)*0.45) el.classList.remove('gd-hint'); }
-    if(o.x<-90){ if(el) try{ el.remove(); }catch(e){} st.items.splice(i,1); }
+    if(o.x<-50){ o.x=(st.w||320)-46; if(el) el.style.left=Math.round(o.x)+'px'; }
   }
 }
 function rideArrive(st){

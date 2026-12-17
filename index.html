@@ -797,7 +797,8 @@ function releaseGameAudio(){
 }
 const SAY_LAST={};const SAID_ONCE={};
 function sayOnce(t){ if(SAID_ONCE[t]) return; SAID_ONCE[t]=1; say(t,{nocap:true}); }
-const SCENE_LINE={help:'جهّزي الأكل مع ماما',candy:'كاندي! يلا نلعب',family:'دي عيلتنا الحلوة',album:'شوفي صور توتي',song:'يلا نغني مع بعض',count:'عدّي الحاجات معايا',missing:'دوري على الناقص',balloon:'فرقعي البلالين',shells:'رتّبي الأصداف على الرمل'}; /* the colour game has no spoken line until the new recording (طابقي الشكل) arrives: the old clip says طابقي اللون and would contradict the screen */
+const SCENE_LINE={help:'جهّزي الأكل مع ماما',candy:'طابقي الحلويات اللي شكلها زي بعض',family:'دي عيلتنا الحلوة',album:'شوفي صور توتي',song:'يلا نغني مع بعض',count:'عدّي الحاجات معايا',missing:'دوري على الناقص',balloon:'فرقعي البلالين',shells:'رتّبي الأصداف على الرمل'}; /* written, never spoken, for the scenes that already have their own recorded line */
+const WRITE_ONLY={candy:1}; /* the colour game has no spoken line until the new recording (طابقي الشكل) arrives: the old clip says طابقي اللون and would contradict the screen */
 /* screens with no recorded line at all still have to SAY what to do: this is the written hint only,
    it is never spoken. One short sentence each, in the same words a parent would use. */
 const SCENE_SAY={};
@@ -1451,12 +1452,15 @@ function render(){
       paintLine(wanted);
       /* every game speaks its instruction the moment it opens, once per visit: a child who cannot
          read yet has to hear what to do. A recorded clip is used when there is one, otherwise the
-         line still gets spoken instead of staying silent. */
+         line still gets spoken instead of staying silent. A scene in WRITE_ONLY is written and not
+         spoken: it already has its own recorded line, and a second voice would contradict it. */
+      if(!WRITE_ONLY[S.scene]){
       try{
         SAY_ENTRY=SAY_ENTRY||{};
         if(SAY_ENTRY[S.scene]!==wanted){ SAY_ENTRY[S.scene]=wanted; say(wanted,{force:true,nocap:true,entry:true}); }
       }catch(e){}
       try{ speakScene(); }catch(e){}
+      }
       /* a scene that redraws itself after a moment would wipe the bar: put it back if it goes */
       const keep=function(){ try{
         if(S.scene!==sc0) return;
@@ -3243,7 +3247,7 @@ SCENES.hw={html:function(S){
     dots+='<circle cx="'+(150+i*20)+'" cy="470" r="6" fill="'+(i<=HW.i?'#FFC02E':'#E6DCCB')+'"/>';
   }
   let body;
-  const cardY=196, cardH=HW.won?372:300;
+  const cardY=216, cardH=HW.won?372:300;
   if(HW.won){
     body='<image data-anim="breathe" href="'+IMG.mama+'" x="98" y="228" width="88" height="200" preserveAspectRatio="xMidYMid meet"/>'+
          '<image data-anim="breathe" href="'+IMG.baba+'" x="192" y="232" width="88" height="194" preserveAspectRatio="xMidYMid meet"/>'+
@@ -3269,7 +3273,7 @@ SCENES.hw={html:function(S){
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="none"/>'+
    '<rect x="0" y="600" width="360" height="140" fill="#F6E3C6"/>'+
-   (HW.won?'':'<text x="180" y="'+(cardY+46)+'" text-anchor="middle" font-size="24" font-weight="900" fill="#C97B3C">حلّي الواجب</text>')+
+   (HW.won?'':'')+
    '<rect x="34" y="'+cardY+'" width="292" height="'+cardH+'" rx="26" fill="#fff" stroke="#F0DCC0" stroke-width="5"/>'+
    '<rect x="34" y="'+cardY+'" width="292" height="18" rx="9" fill="#FFE0EF" opacity=".7"/>'+
    body+hint+ans+
@@ -4500,7 +4504,7 @@ const sortKeys=['pink','blue','yellow'], sortNames={pink:'وردي',blue:'أزر
 function sortPut(st,i,k,t){if(st.ok.includes(i)||!Number.isInteger(i))return;if(st.deck[i]!==k){miss(t);return;}st.ok.push(i);st.sel=null;good();if(st.ok.length===3)return finish(st);refresh();}
 add('nnColors','سلات الألوان','حطّي كل قلم في سلّة نفس لونه','طابقي اللون',()=>({deck:mix(sortKeys),ok:[],sel:null}),st=>
  row(sortKeys.map(k=>button('b:'+k,sticker('basket-'+k)+(st.ok.some(i=>st.deck[i]===k)?'<span class="nn-winlabel">✓</span>':''),'سلّة '+sortNames[k],'nn-drop '+(st.ok.some(i=>st.deck[i]===k)?'nn-good':''),`data-nn-drop="${k}"`)))+
- note('↑')+row(st.deck.map((k,i)=>st.ok.includes(i)?tile('✓','nn-tiny-tile nn-good'):button('p:'+i,pencil(k),'قلم '+sortNames[k],'nn-card '+(st.sel===i?'nn-selected':''),`data-nn-drag="${i}" aria-pressed="${st.sel===i}"`)),'nn-sort-row'),
+ row(st.deck.map((k,i)=>st.ok.includes(i)?tile('✓','nn-tiny-tile nn-good'):button('p:'+i,pencil(k),'قلم '+sortNames[k],'nn-card '+(st.sel===i?'nn-selected':''),`data-nn-drag="${i}" aria-pressed="${st.sel===i}"`)),'nn-sort-row'),
  (st,key,t)=>{const [type,val]=key.split(':');if(type==='p'){st.sel=+val;refresh();}else if(st.sel!=null)sortPut(st,st.sel,val,t);else miss(t);},{drop:sortPut});
 
 function prop(k){return sticker(k==='ball'?'circle':k);}
@@ -5424,7 +5428,7 @@ try{ warmPics(); }catch(e){}
 .pxk-teddy{position:absolute;left:50%;top:45%;width:58px;transform:translate(-50%,-50%);z-index:4;pointer-events:none}
 
 /* 9 · لمّي اللعب */
-.pxty-box{position:absolute;left:50%;top:10%;transform:translateX(-50%);width:196px;height:140px;z-index:2;display:grid;place-items:center}
+.pxty-box{position:absolute;left:50%;top:7%;transform:translateX(-50%);width:196px;height:118px;z-index:2;display:grid;place-items:center}
 .pxty-box img{width:100%;height:100%;object-fit:contain}
 .pxty-toy{width:64px;height:64px}
 
