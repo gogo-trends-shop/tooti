@@ -507,7 +507,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16v';
+const APP_VER='2026-12-16w';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -709,6 +709,13 @@ function voPlay(sc){
 }
 function voSay(t,o){ if(voPlay(S.scene)) return; say(t,o); }
 /* anything that closes a panel or leaves a scene calls this: no sound survives the screen it belongs to */
+function resetSceneState(n){
+  /* a win flag that lives on the module outlives S.done, so a re-entry used to open on a dead win screen */
+  try{ if(n==='bf'){ BF.won=false; BF.milk=false; BF.eaten=[]; BF.cake=true; } }catch(e){}
+  try{ if(n==='candy'){ CD.won=false; CD.pairs=0; CD.score=0; } }catch(e){}
+  try{ if(n==='maze'){ MZP.won=false; } }catch(e){}
+  try{ if(n==='hw'){ HW.won=false; HW.i=0; HW.ok=0; HW.bad=false; } }catch(e){}
+}
 function stopAllAudio(){
   try{ if(typeof sngStop==='function') sngStop(); }catch(e){}
   try{ if(typeof singStop==='function') singStop(); }catch(e){}
@@ -1127,7 +1134,7 @@ function go(name,arg){ try{ stopAllAudio(); }catch(e){} melodyStop(); musicStop(
   try{ musicSet(null); }catch(e){}
   try{ melodyStart(name); }catch(e){}
   if(vA){ try{vA.pause();}catch(e){} }
-  S.scene=name; S.arg=arg||null; S.done={}; S.taps=0; try{ capEl.classList.remove('show'); }catch(e){}
+  S.scene=name; S.arg=arg||null; S.done={}; try{ resetSceneState(name); }catch(e){} S.taps=0; try{ capEl.classList.remove('show'); }catch(e){}
   flashEl.classList.add('on'); setTimeout(function(){flashEl.classList.remove('on');},140);
   render(); }
 function failCard(why){
@@ -1264,7 +1271,9 @@ function setNext(v){
     if(!memWin){ document.body.appendChild(j); placeJumper(j); setTimeout(function(){ try{ j.remove(); }catch(e){} try{ document.body.classList.remove('winning'); }catch(e){} },2450); }
   }catch(e){}
   try{ danceStart(); }catch(e){}
-  if(memWin){ try{ nextBtn.classList.add('show'); }catch(e){} }
+  try{ nextBtn.classList.add('show'); }catch(e){}
+  /* the breakfast win screen waits for the child: eat the cake, then leave when ready */
+  if(S.scene==='bf') return;
   var moved=false;
   var advance=function(){
     if(moved) return; moved=true;
@@ -2980,7 +2989,10 @@ SCENES.bf={html:function(S){
     }
   }
   if(BF.won){
-    food=bfCake(128,600);
+    /* the cake sits on the plate and it is the last thing she eats: tap it */
+    food=(BF.cake===false)
+      ? '<ellipse cx="180" cy="628" rx="46" ry="13" fill="#F6DCC0"/><ellipse cx="180" cy="624" rx="30" ry="8" fill="#FFE0AE"/><text x="180" y="590" text-anchor="middle" font-size="16" font-weight="900" fill="#B98AA0">\u062e\u0644\u0635\u062a\u064a \u0627\u0644\u062a\u0648\u0631\u062a\u0629</text>'
+      : '<g class="tap" data-act="bfCake" style="cursor:pointer">'+bfCake(180,604)+'</g>';
   } else if(BF.milk){
     food='<g class="tap" data-act="milk">'+bfGlass(128,604)+'</g>';
   }
@@ -2998,6 +3010,7 @@ SCENES.bf={html:function(S){
    '<g id="bfToon" style="transition:transform .18s ease-out;transform:translate(300px,408px)">'+
      '<image data-anim="breathe blink" href="'+IMG.tooti+'" x="-66" y="-122" width="132" height="245" preserveAspectRatio="xMidYMid meet"/></g>'+
    plate+food+hint+
+   (BF.won?'<g class="tap" data-act="toMap"><rect x="34" y="466" width="152" height="48" rx="24" fill="#FF5F9E"/><text x="110" y="497" text-anchor="middle" font-size="18" font-weight="900" fill="#ffffff">\u0646\u0631\u062c\u0639 \u0644\u0644\u062e\u0631\u064a\u0637\u0629</text></g>':'')+
    flower(312,688,'#FF9BC2')+flower(52,700,'#FFD34E')+
    '</svg>';
 },after:function(S){
@@ -3490,6 +3503,7 @@ ACTS.bite=function(t){
     setTimeout(function(){ winLine(); setNext(true); },650);
   } else render();
 };
+ACTS.bfCake=function(){ if(!BF.won||BF.cake===false) return; BF.cake=false; try{ sPop(); bfChew(); }catch(e){} render(); };
 /* homework: no letter questions, visual only */
 function hwMake2(){
   var qs=[];
@@ -5787,7 +5801,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v113';
+try{ (function(){ var BUILD='tooti-v114';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
