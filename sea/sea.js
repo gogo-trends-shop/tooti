@@ -224,7 +224,7 @@ addSea({id:'seaShell',title:'الصدفة المفتوحة',entry:'دوسي عل
       var pick=Math.floor(Math.random()*3);
       st.sh.forEach(function(s,i){ s.open=(i===pick); });
       refresh();
-    },1700);
+    },2600);
   },
   tap:function(st,id,node){
     var i=+id, s=st.sh[i]; if(!s||st.won) return;

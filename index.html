@@ -3312,7 +3312,12 @@ const BF_ITEMS=[
    to land under the fold on 320x480. svgBand() gives that visible band in viewBox units. */
 function svgBand(vbH){
   vbH=vbH||740;
-  var w=(window.innerWidth||360), h=(window.innerHeight||640);
+  /* the picture is laid out inside the visible area, so the height that matters is the smaller of
+     the window and the visual viewport: a phone with the URL bar showing is the worst case, and
+     placing the food rows for it means they never have to move when the bar collapses */
+  var vv=window.visualViewport;
+  var vh=(vv&&vv.height)?vv.height:(window.innerHeight||640);
+  var w=(window.innerWidth||360), h=Math.min(window.innerHeight||640, vh);
   var s=Math.max(w/360,h/vbH);
   var crop=(vbH*s-h)/2;
   return {top:crop/s,bottom:(h+crop)/s,s:s};
