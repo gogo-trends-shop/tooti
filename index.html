@@ -507,7 +507,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16n';
+const APP_VER='2026-12-16p';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -1907,7 +1907,8 @@ function heartsAt(x,y,n){
 }
 SCENES.family={html:function(){
   let g='';
-  FAM.forEach(function(c){
+  /* the order the family asked for: baba and mama on the top row, Tooti and Lolly under them */
+  ['baba','mama','tooti','lolly'].map(function(id){ return FAM.filter(function(x){ return x[0]===id; })[0]; }).forEach(function(c){
     g+='<div class="famcard" data-act="fam" data-id="'+c[0]+'"><div class="imgwrap"><img class="charimg" src="'+IMG[c[0]]+'" data-ch="'+c[0]+'" alt="" draggable="false">'
       +(EXPR[c[0]]?'<img class="expr wk" src="'+EXPR[c[0]].wink+'" alt="" draggable="false"><img class="expr ks" src="'+EXPR[c[0]].kiss+'" alt="" draggable="false">':'')+'</div>'
       +'<div class="fname">'+c[1]+'</div></div>';
@@ -5755,7 +5756,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v106';
+try{ (function(){ var BUILD='tooti-v107';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
@@ -5769,5 +5770,16 @@ try{ (function(){ var BUILD='tooti-v106';
  .mem{gap:14px}
 }
 /* the album keeps the back button on screen, so the photos get room to scroll above it */
-.albpanel{padding-bottom:calc(78px + env(safe-area-inset-bottom))}</style></body>
+.albpanel{padding-bottom:calc(78px + env(safe-area-inset-bottom))}</style><style id="famFit">/* the family screen is a 2x2 board: four equal quarters, Tooti as big as the card allows */
+.famwrap{padding:calc(52px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom))!important;gap:6px!important;justify-content:flex-start!important}
+.famtitle{font-size:18px!important;margin:0!important;line-height:1.15!important}
+.famhint{display:none!important}
+.famdeco{display:none!important}
+.famtooti{display:none!important}
+.famgrid{flex:1 1 auto!important;min-height:0!important;width:100%!important;max-width:none!important;gap:8px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important}
+.famcard{min-height:0!important;height:auto!important;padding:4px 4px 3px!important;justify-content:flex-end!important}
+.imgwrap{flex:1 1 auto!important;min-height:0!important;height:auto!important;align-items:flex-end!important}
+.imgwrap .charimg,.imgwrap .expr{height:100%!important;width:auto!important;max-width:100%!important;object-fit:contain!important}
+.famcard .fname{font-size:13px!important;line-height:1.12!important;margin-top:2px!important;white-space:nowrap!important}
+</style></body>
 </html>
