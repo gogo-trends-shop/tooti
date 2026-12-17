@@ -507,7 +507,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16h';
+const APP_VER='2026-12-16i';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -2915,7 +2915,7 @@ const BF_ITEMS=[
  {n:'موزة',k:'banana',art:'<path d="M-16 -8q16 -14 32 3q-12 16 -32 -3z" fill="#FFE066" stroke="#E8C23A" stroke-width="2.5"/>'},
  {n:'توت',k:'berry',art:'<circle r="7" fill="#B23A6B"/><circle cx="9" cy="4" r="7" fill="#C9457A"/><circle cx="2" cy="10" r="7" fill="#A62F60"/><path d="M-2 -8l4 -7 4 7z" fill="#6FBF73"/>'}
 ];
-const BF_SPOT=[[126,600],[234,600],[126,664],[234,664]];
+const BF_SPOT=[[126,596],[234,596],[126,640],[234,640]];
 const BF={eaten:[],milk:false,won:false};
 function bfChew(){ try{ tone(190,.07,'sine',.05,0,700); tone(150,.08,'sine',.045,.09,600); }catch(e){} }
 function bfGulp(){ try{ tone(260,.1,'sine',.05,0,900); tone(180,.12,'sine',.045,.1,500); }catch(e){} }
@@ -3771,7 +3771,7 @@ SCENES.n9={html:function(S){
       parts+=quad(PHOTO.cake,x,y,SZ,q);
     }
   }
-  var piece=N9.done?'':'<g class="tap" data-drag="piece" data-act="n9tap"><rect x="132" y="520" width="120" height="120" rx="16" fill="#fff" stroke="#FFD1E8" stroke-width="4"/>'+quad(PHOTO.cake,138,526,108,N9.q)+'</g>';
+  var piece=N9.done?'':'<g class="tap" data-drag="piece" data-act="n9tap"><rect x="132" y="450" width="120" height="120" rx="16" fill="#fff" stroke="#FFD1E8" stroke-width="4"/>'+quad(PHOTO.cake,138,456,108,N9.q)+'</g>';
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#FFF3F8"/>'+
     '<text class="gtitle" x="180" y="120" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">كمّلي الصورة</text>'+parts+
     '<text x="180" y="486" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">اسحبي القطعة لمكانها</text>'+piece+'</svg>';
@@ -5755,7 +5755,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v101';
+try{ (function(){ var BUILD='tooti-v102';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
