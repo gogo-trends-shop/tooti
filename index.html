@@ -642,7 +642,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z';
+const APP_VER='2026-12-17z2';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -4588,7 +4588,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w131 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
+<!-- build: tooti-w132 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
    corner Tooti and the one balloon sit on empty ground, never on an answer or a sticker */
 body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:opacity .25s ease}</style><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
@@ -4604,7 +4604,7 @@ body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:
   .nn-card{height:clamp(50px,11.6vh,110px)}
   .nn-grid .nn-card{height:clamp(50px,11.6vh,110px)}
   .hm-big .nn-art{max-height:clamp(64px,11.5vh,110px)}
-  .mk-box{max-height:min(170px,27vh)}
+  .mk-box{max-height:min(150px,21vh)}
   .hm-bedbox{max-height:min(150px,25vh)}
 }
 .nn-head{text-align:center;line-height:1.35}.nn-mark{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.02em;border-radius:999px;padding:4px 12px;background:#E8DBFF;color:#573993}.nn-head h1{font-size:clamp(23px,6.5vw,31px);margin:7px 0 2px;color:#362252}.nn-head p{font-size:15px;font-weight:800;color:#574467;margin:0;min-height:21px}.nn-body{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);padding-block:6px}.nn-row{display:flex;justify-content:center;align-items:center;gap:8px;width:100%}.nn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:390px}.nn-btn,.nn-tile{position:relative;display:grid;place-items:center;overflow:hidden;min-width:60px;min-height:60px;width:100%;margin:0;border:2px solid #E3D5F4;border-radius:19px;background:#fff;color:#362252;font:inherit;font-weight:900;box-sizing:border-box;padding:4px;flex:1 1 0;box-shadow:0 3px 0 #DDCDED}.nn-btn{cursor:pointer;touch-action:none}.nn-btn:focus-visible{outline:3px solid #563A92;outline-offset:2px}.nn-btn[aria-pressed=true],.nn-btn.nn-selected{border-color:#9258E5;background:#F0E6FF}.nn-good{border-color:#61BA9A!important;background:#E4FBED!important;box-shadow:0 3px 0 #AFE8CB!important}.nn-miss{animation:nn-shake .21s ease-in-out;border-color:#D26392!important}@keyframes nn-shake{30%{transform:translateX(-4px)}65%{transform:translateX(4px)}}.nn-pic{width:100%;height:100%;object-fit:contain;pointer-events:none;min-height:0;border-radius:12px}.nn-card{height:clamp(66px,15vh,135px)}.nn-grid .nn-card{height:clamp(65px,16vh,130px)}.nn-back{background:#AA81E8;color:#fff;font-size:30px;border-color:#976CD4}.nn-art{width:100%;height:min(100%,80px);pointer-events:none;display:grid;place-items:center}.nn-art svg{width:100%;height:100%;max-height:80px;max-width:80px}.nn-emoji{font-size:clamp(32px,9vw,50px);line-height:1;pointer-events:none}.nn-num{font-size:40px;line-height:1.12;display:inline-block}.nn-count{display:flex;align-items:center;gap:12px;padding:7px 16px;border-radius:24px;background:#fff;color:#514373}.nn-dot{display:inline-block;border-radius:50%;width:11px;height:11px;background:#B4A4CD;margin-inline:3px}.nn-dot.on{background:#3EA980}.nn-prompt{font-size:15px;font-weight:800;color:#624989;text-align:center}.nn-smallpic{max-width:145px;height:clamp(63px,12vh,96px)}.nn-preview{flex:0 1 180px;min-height:70px;width:min(100%,190px)}.nn-tiny-tile{height:67px}.nn-gap{color:#775DA0;font-size:32px;border-style:dashed;background:#F8F2FF}.nn-drop{min-height:76px}.nn-ghost{position:fixed!important;z-index:50;pointer-events:none;opacity:.88;transform:translate(-50%,-50%);width:74px;height:74px;box-shadow:0 7px 16px #34214c40}.nn-winlabel{font-weight:900;color:#237657}.nn-face{max-width:180px;max-height:145px;min-height:65px;object-fit:contain;border-radius:20px}.nn-big{font-size:54px}.nn-path{width:min(100%,320px);height:min(100%,330px);min-height:175px;background:white;border-radius:22px;touch-action:none}.nn-svg-target{cursor:pointer}.nn-sort-row .nn-card{height:clamp(61px,13vh,100px)}.nn-cap{font-size:15px;font-weight:900}.nn-target-label{font-size:13px}.nn-gamepic{height:clamp(75px,16vh,140px);width:min(100%,180px)}
@@ -6465,7 +6465,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w131';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w132';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
