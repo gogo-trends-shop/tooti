@@ -179,7 +179,11 @@ svg.scene{width:100%;height:100%;display:block}
 .hpile{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;align-items:flex-end;gap:2px}
 .hpileitem{width:66px;height:66px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.12));animation:hpIn .3s ease-out}
 .hrow{position:absolute;left:0;right:0;bottom:178px;display:flex;justify-content:center;align-items:center;gap:0;padding:0 4px}
-.hitem{position:relative;width:112px;height:112px;touch-action:none;filter:drop-shadow(0 5px 10px rgba(0,0,0,.16));z-index:6}
+.hitem{position:relative;width:min(112px,calc((100vw - 20px)/3));aspect-ratio:1;height:auto;touch-action:none;filter:drop-shadow(0 5px 10px rgba(0,0,0,.16));z-index:6}
+/* three items in one row must never spill past a 320 screen: the row is 320 wide with 4px padding,
+   so each item is capped at a third of what is left, and its picture scales with it */
+.hitem>svg{width:100%;height:100%;display:block}
+.hitem>img,.hitem>svg{width:100%!important;height:100%!important;display:block;object-fit:contain}
 .hitem.drag{transform:scale(1.08)}
 .htooti{position:absolute;right:6px;bottom:calc(4px + env(safe-area-inset-bottom));pointer-events:none}
 body.winning .htooti,body.winning .cdtooti{display:none}
@@ -3022,7 +3026,7 @@ SCENES.balloon={html:function(S){
   let b='';
   for(let i=0;i<7;i++){
     const p=BAL.pos[i];
-    b+='<div class="bl" data-act="bal" data-id="'+i+'" style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:'+(i*.4).toFixed(1)+'s"><img class="blimg" src="img/art/balloon.webp" alt="" draggable="false" style="filter:'+BAL.fil[i]+'"></div>';
+    b+='<div class="bl" data-act="bal" data-id="'+i+'" style="left:min('+p[0]+'%,calc(100% - 96px));top:'+p[1]+'%;animation-delay:'+(i*.4).toFixed(1)+'s"><img class="blimg" src="img/art/balloon.webp" alt="" draggable="false" style="filter:'+BAL.fil[i]+'"></div>';
   }
   return '<div class="blwrap">'+b+
     '<div class="balitem" id="balitem"><svg viewBox="0 0 200 200" width="200" height="200">'+itemArt(BAL.item,0,0,200,200,'')+'</svg></div>'+
@@ -4392,7 +4396,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w101 --><style>
+<!-- build: tooti-w102 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6200,9 +6204,9 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w101';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w102';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
-    /* the cache is named tooti-w101, tooti-w101... (a letter before the number): the old
+    /* the cache is named tooti-w102, tooti-w102... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
     var m=t.match(/tooti-[a-z]\d+/i); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
