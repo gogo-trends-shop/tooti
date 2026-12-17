@@ -3289,7 +3289,9 @@ const BF_ITEMS=[
  {n:'موزة',k:'banana',art:'<path d="M-16 -8q16 -14 32 3q-12 16 -32 -3z" fill="#FFE066" stroke="#E8C23A" stroke-width="2.5"/>'},
  {n:'توت',k:'berry',art:'<circle r="7" fill="#B23A6B"/><circle cx="9" cy="4" r="7" fill="#C9457A"/><circle cx="2" cy="10" r="7" fill="#A62F60"/><path d="M-2 -8l4 -7 4 7z" fill="#6FBF73"/>'}
 ];
-const BF_SPOT=[[126,600],[234,600],[126,664],[234,664]];
+/* the two lower spots sat under the fold on a 320x568 phone: the whole plate is lifted so every
+   bite is reachable without scrolling */
+const BF_SPOT=[[126,556],[234,556],[126,620],[234,620]];
 const BF={eaten:[],milk:false,won:false};
 function bfChew(){ try{ tone(190,.07,'sine',.05,0,700); tone(150,.08,'sine',.045,.09,600); }catch(e){} }
 function bfGulp(){ try{ tone(260,.1,'sine',.05,0,900); tone(180,.12,'sine',.045,.1,500); }catch(e){} }
@@ -4370,7 +4372,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w93 --><style>
+<!-- build: tooti-w94 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6175,7 +6177,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w93';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w94';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
