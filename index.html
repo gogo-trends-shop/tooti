@@ -3801,7 +3801,7 @@ html,body{width:100%;height:100vh;height:100dvh;overflow:hidden}
 #homeBtn,#songBtn,#muteBtn{box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.07),0 4px 9px rgba(60,40,70,.18)}
 #stars{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 3px 8px rgba(60,40,70,.14)}
 .place .bubble{box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 8px 16px rgba(50,80,110,.22),0 2px 0 rgba(255,255,255,.7)}
-</style><style>.winb{position:fixed;left:50%;top:52%;transform:translate(-50%,-50%) scale(.85);background:#fff;color:#6E1436;font-weight:900;font-size:clamp(25px,7.4vw,34px);width:auto;max-width:min(88vw,560px);text-align:center;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:normal;hyphens:none;border:4px solid #FFB3D2;line-height:1.35;padding:14px 30px;border-radius:22px;box-shadow:0 12px 34px rgba(110,20,54,.34),0 0 0 3px rgba(255,255,255,.6);z-index:40;pointer-events:none;opacity:0;animation:winbIn .3s ease-out forwards}@keyframes winbIn{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}.winb.out{animation:none;opacity:0;transition:opacity .5s,transform .5s;transform:translate(-50%,-50%) scale(.92)}#buildTag{position:fixed;left:6px;bottom:4px;z-index:9000;font:600 9px/1 system-ui,sans-serif;color:#8A8A8A;opacity:.55;pointer-events:none}
+</style><style>.winb{position:fixed;left:50%;top:66%;transform:translate(-50%,-50%) scale(.85);background:#fff;color:#6E1436;font-weight:900;font-size:clamp(25px,7.4vw,34px);width:auto;max-width:min(88vw,560px);text-align:center;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:normal;hyphens:none;border:4px solid #FFB3D2;line-height:1.35;padding:14px 30px;border-radius:22px;box-shadow:0 12px 34px rgba(110,20,54,.34),0 0 0 3px rgba(255,255,255,.6);z-index:40;pointer-events:none;opacity:0;animation:winbIn .3s ease-out forwards}@keyframes winbIn{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}.winb.out{animation:none;opacity:0;transition:opacity .5s,transform .5s;transform:translate(-50%,-50%) scale(.92)}#buildTag{position:fixed;left:6px;bottom:4px;z-index:9000;font:600 9px/1 system-ui,sans-serif;color:#8A8A8A;opacity:.55;pointer-events:none}
 svg.scene,#stage{touch-action:none;-webkit-user-select:none;user-select:none}
 [data-drag]{touch-action:none}
 </style>
@@ -3882,10 +3882,18 @@ try{
 var LASTWIN=-1;
 function winBanner(t){
   var old=document.getElementById('winb'); if(old) old.remove();
+  try{ var od=document.getElementById('winDim'); if(od) od.remove(); }catch(e){}
   var d=document.createElement('div'); d.id='winb'; d.className='winb'; d.textContent=t;
   document.body.appendChild(d);
-  setTimeout(function(){ if(d) d.classList.add('out'); },1200);
-  setTimeout(function(){ try{ d.remove(); }catch(e){} },1600);
+  /* the finished game dims behind the praise block, so the words never sit on the scene's own art.
+     The dim is born and dies with the block in this one function: nothing can leave the screen
+     dimmed after the banner has gone. */
+  var dm=document.createElement('div'); dm.id='winDim';
+  dm.setAttribute('style','position:fixed;inset:0;background:rgba(70,20,45,.30);z-index:38;pointer-events:none;opacity:0;transition:opacity .3s ease');
+  document.body.appendChild(dm);
+  requestAnimationFrame(function(){ try{ dm.style.opacity='1'; }catch(e){} });
+  setTimeout(function(){ if(d) d.classList.add('out'); try{ dm.style.opacity='0'; }catch(e){} },1200);
+  setTimeout(function(){ try{ d.remove(); }catch(e){} try{ dm.remove(); }catch(e){} },1600);
 }
 /* ---- ten praise lines, one bag: no line twice in a row, no line back before the other nine,
    and the bag survives a page reload so the rotation continues instead of starting over ---- */
@@ -4374,7 +4382,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w97 --><style>
+<!-- build: tooti-w98 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6179,9 +6187,9 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w97';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w98';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
-    /* the cache is named tooti-w97, tooti-w97... (a letter before the number): the old
+    /* the cache is named tooti-w98, tooti-w98... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
     var m=t.match(/tooti-[a-z]\d+/i); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
