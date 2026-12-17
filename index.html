@@ -630,7 +630,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17i';
+const APP_VER='2026-12-17j';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -3275,7 +3275,7 @@ function hwArt(q,cy0,box){
   if(q.t==='same') return itemArt(q.k,cx-88,cy-88,176,176,'');
   return '<text x="'+cx+'" y="'+(cy+30)+'" text-anchor="middle" font-size="110" font-weight="900" fill="#5FB0E8">'+q.k+'</text>';
 }
-SCENES.hw={ownWin:true,html:function(S){
+SCENES.hw={html:function(S){
   if(!S.done.__laid){ HW.qs=hwMake(); HW.i=0; HW.ok=0; HW.won=false; HW.bad=false; S.done.__laid=1; }
   const q=HW.qs[HW.i];
   /* the screen is laid out from the part of the picture the phone really shows, so the written
@@ -3307,11 +3307,9 @@ SCENES.hw={ownWin:true,html:function(S){
     const mh=Math.round(cardH*0.40), wH=Math.round(mh+104);
     cardHt=Math.min(cardH,wH);
     cardTopY=cardY+Math.round((cardH-cardHt)/2);
-    const my=cardTopY+20;
-    body='<image data-anim="breathe" href="'+IMG.mama+'" x="98" y="'+Math.round(my)+'" width="88" height="'+mh+'" preserveAspectRatio="xMidYMid meet"/>'+
-         '<image data-anim="breathe" href="'+IMG.baba+'" x="192" y="'+Math.round(my+4)+'" width="88" height="'+(mh-4)+'" preserveAspectRatio="xMidYMid meet"/>'+
-         '<text x="180" y="'+Math.round(my+mh+30)+'" text-anchor="middle" font-size="24" font-weight="900" fill="#E0508A">برافو عليكي يا توتي!</text>'+
-         '<text x="180" y="'+Math.round(my+mh+56)+'" text-anchor="middle" font-size="17" font-weight="800" fill="#B98AA0">ماما وبابا بيسقّفولك</text>';
+    /* one win screen for every game: the scene draws no card and no words of its own on the win,
+       the shared balloon in the middle says the praise and Tooti celebrates in the corner */
+    body='';
   } else {
     body=hwArt(q,cardMid,{w:292,h:cardH-26}) + dots;
   }
@@ -3329,8 +3327,8 @@ SCENES.hw={ownWin:true,html:function(S){
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="none"/>'+
    '<rect x="0" y="600" width="360" height="140" fill="#F6E3C6"/>'+
-   '<rect x="34" y="'+Math.round(cardTopY)+'" width="292" height="'+Math.round(cardHt)+'" rx="26" fill="#fff" stroke="#F0DCC0" stroke-width="5"/>'+
-   '<rect x="34" y="'+Math.round(cardTopY)+'" width="292" height="18" rx="9" fill="#FFE0EF" opacity=".7"/>'+
+   (HW.won?'':'<rect x="34" y="'+Math.round(cardTopY)+'" width="292" height="'+Math.round(cardHt)+'" rx="26" fill="#fff" stroke="#F0DCC0" stroke-width="5"/>'+
+   '<rect x="34" y="'+Math.round(cardTopY)+'" width="292" height="18" rx="9" fill="#FFE0EF" opacity=".7"/>')+
    body+ans+
    /* Tooti in the bottom-left corner, sized from the room left under the answers: whole, never on
       the card and never on an answer, 16px off the bottom edge */
@@ -4020,6 +4018,7 @@ function winBanner(t,noCard){
     tt.setAttribute('style','position:fixed;left:8px;bottom:calc(118px + env(safe-area-inset-bottom));height:clamp(54px,13vh,104px);width:auto;z-index:39;pointer-events:none;animation:wtHop .7s ease-in-out infinite');
     document.body.appendChild(tt);
   }catch(e){}
+  try{ document.body.classList.add('win-up'); }catch(e){}
   var dm=document.createElement('div'); dm.id='winDim';
   dm.setAttribute('style','position:fixed;inset:0;background:rgba(70,20,45,.30);z-index:38;pointer-events:none;opacity:0;transition:opacity .3s ease');
   document.body.appendChild(dm);
@@ -4027,7 +4026,7 @@ function winBanner(t,noCard){
   /* a five year old needs time to read «برافو! كسبتي نجمة»: the card stays up for three seconds.
      The buttons are on screen the whole time, so she can leave whenever she wants. */
   setTimeout(function(){ if(d) d.classList.add('out'); try{ dm.style.opacity='0'; }catch(e){} },2700);
-  setTimeout(function(){ try{ d.remove(); }catch(e){} try{ dm.remove(); }catch(e){} try{ var t2=document.getElementById('winTooni'); if(t2) t2.remove(); }catch(e){} },3100);
+  setTimeout(function(){ try{ d.remove(); }catch(e){} try{ dm.remove(); }catch(e){} try{ var t2=document.getElementById('winTooni'); if(t2) t2.remove(); }catch(e){} try{ document.body.classList.remove('win-up'); }catch(e){} },3100);
 }
 /* ---- ten praise lines, one bag: no line twice in a row, no line back before the other nine,
    and the bag survives a page reload so the rotation continues instead of starting over ---- */
@@ -4517,7 +4516,9 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w114 --><style>
+<!-- build: tooti-w115 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
+   corner Tooti and the one balloon sit on empty ground, never on an answer or a sticker */
+body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:opacity .25s ease}</style><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6392,7 +6393,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w114';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w115';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
