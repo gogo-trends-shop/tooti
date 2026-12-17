@@ -607,7 +607,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16c';
+const APP_VER='2026-12-17a';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -3224,8 +3224,8 @@ function hwMake(){
   qs.push({t:'letter',k:L,opts:hwShuffle([L,l1,l2])});
   return hwShuffle(qs);
 }
-function hwArt(q){
-  const cx=180, cy=330;
+function hwArt(q,cy0){
+  const cx=180, cy=(cy0||330);
   if(q.t==='count'){
     let a=''; const cols=q.n<=3?q.n:3;
     for(let i=0;i<q.n;i++){
@@ -3241,45 +3241,55 @@ function hwArt(q){
 SCENES.hw={html:function(S){
   if(!S.done.__laid){ HW.qs=hwMake(); HW.i=0; HW.ok=0; HW.won=false; HW.bad=false; S.done.__laid=1; }
   const q=HW.qs[HW.i];
+  /* the screen is laid out from the part of the picture the phone really shows, so the written
+     line, the card, the answers and Tooti all fit at every height and never touch each other */
+  const vb=svgBand(740), s=vb.s||1;
+  const hudEl=document.getElementById('hud');
+  const hudBottom=(hudEl&&hudEl.getBoundingClientRect().bottom>10)?hudEl.getBoundingClientRect().bottom:58;
+  const bandBottomCss=hudBottom+8+34;
+  const screenH=(window.innerHeight||640);
+  const safeTop=vb.top+bandBottomCss/s;
+  const mascotCss=Math.max(52,Math.min(108,Math.round((screenH-bandBottomCss)*0.155)));
+  const mascotH=mascotCss/s, mascotW=Math.round(mascotH*0.54);
+  const mascotBottom=vb.top+(screenH-16)/s;
+  const mascotTop=mascotBottom-mascotH;
+  const ansH=84, ansBottom=mascotTop-10/s, ansTop=ansBottom-ansH;
+  const cardY=safeTop, cardBottom=ansTop-8/s, cardH=cardBottom-cardY;
+  const cardMid=cardY+cardH*0.46;
   let dots='';
   for(let i=0;i<HW.qs.length;i++){
-    dots+='<circle cx="'+(150+i*20)+'" cy="470" r="6" fill="'+(i<=HW.i?'#FFC02E':'#E6DCCB')+'"/>';
+    dots+='<circle cx="'+(150+i*20)+'" cy="'+Math.round(cardBottom-26)+'" r="6" fill="'+(i<=HW.i?'#FFC02E':'#E6DCCB')+'"/>';
   }
   let body;
-  const cardY=216, cardH=HW.won?372:300;
   if(HW.won){
-    body='<image data-anim="breathe" href="'+IMG.mama+'" x="98" y="228" width="88" height="200" preserveAspectRatio="xMidYMid meet"/>'+
-         '<image data-anim="breathe" href="'+IMG.baba+'" x="192" y="232" width="88" height="194" preserveAspectRatio="xMidYMid meet"/>'+
-         '<text x="180" y="474" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">برافو عليكي يا توتي!</text>'+
-         '<text x="180" y="506" text-anchor="middle" font-size="18" font-weight="800" fill="#B98AA0">ماما وبابا بيسقّفولك</text>'+'<g transform="translate(180,544)"><path d="M0 -15l4.6 9.4 10.4 1.4-7.6 7.3 1.9 10.3-9.3-5.1-9.3 5.1 1.9-10.3-7.6-7.3 10.4-1.4z" fill="#FFC02E" stroke="#fff" stroke-width="1.6"/></g>';
+    const my=cardY+Math.round(cardH*0.18), mh=Math.round(cardH*0.46);
+    body='<image data-anim="breathe" href="'+IMG.mama+'" x="98" y="'+Math.round(my)+'" width="88" height="'+mh+'" preserveAspectRatio="xMidYMid meet"/>'+
+         '<image data-anim="breathe" href="'+IMG.baba+'" x="192" y="'+Math.round(my+4)+'" width="88" height="'+(mh-4)+'" preserveAspectRatio="xMidYMid meet"/>'+
+         '<text x="180" y="'+Math.round(my+mh+34)+'" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">برافو عليكي يا توتي!</text>'+
+         '<text x="180" y="'+Math.round(my+mh+62)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#B98AA0">ماما وبابا بيسقّفولك</text>';
   } else {
-    body=hwArt(q)+dots;
+    body=hwArt(q,cardMid)+dots;
   }
   let ans='';
   if(!HW.won){
     const xs=[82,180,278];
     for(let i=0;i<3;i++){
       const v=q.opts[i]; let inner;
-      if(q.t==='count') inner='<text x="'+xs[i]+'" y="562" text-anchor="middle" font-size="44" font-weight="900" fill="#E07A5F">'+hwDigit(v)+'</text>';
-      else if(q.t==='same') inner=itemArt(v,xs[i]-42,512,84,84,'');
-      else inner='<text x="'+xs[i]+'" y="566" text-anchor="middle" font-size="44" font-weight="900" fill="#2B7BB0">'+v+'</text>';
-      ans+='<g data-act="hwAns" data-id="'+i+'"><rect x="'+(xs[i]-48)+'" y="514" width="96" height="84" rx="20" fill="#FFF6E6" stroke="#FFD9A8" stroke-width="4"/>'+inner+'</g>';
+      if(q.t==='count') inner='<text x="'+xs[i]+'" y="'+Math.round(ansTop+48)+'" text-anchor="middle" font-size="44" font-weight="900" fill="#E07A5F">'+hwDigit(v)+'</text>';
+      else if(q.t==='same') inner=itemArt(v,xs[i]-42,Math.round(ansTop+2),84,84,'');
+      else inner='<text x="'+xs[i]+'" y="'+Math.round(ansTop+52)+'" text-anchor="middle" font-size="44" font-weight="900" fill="#2B7BB0">'+v+'</text>';
+      ans+='<g data-act="hwAns" data-id="'+i+'"><rect x="'+(xs[i]-48)+'" y="'+Math.round(ansTop)+'" width="96" height="'+ansH+'" rx="20" fill="#FFF6E6" stroke="#FFD9A8" stroke-width="4"/>'+inner+'</g>';
     }
   }
-  const sub=HW.won?'خلصتي الواجب':(HW.bad?'جرّبي تاني':(q.t==='count'?'كام واحدة؟':'زي إيه؟'));
-  const subFill=(!HW.won&&HW.bad)?'#E07A5F':'#D3A46E';
-  const hint='';
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
    '<rect width="360" height="740" fill="none"/>'+
    '<rect x="0" y="600" width="360" height="140" fill="#F6E3C6"/>'+
-   (HW.won?'':'')+
-   '<rect x="34" y="'+cardY+'" width="292" height="'+cardH+'" rx="26" fill="#fff" stroke="#F0DCC0" stroke-width="5"/>'+
-   '<rect x="34" y="'+cardY+'" width="292" height="18" rx="9" fill="#FFE0EF" opacity=".7"/>'+
-   body+hint+ans+
-   /* no mascot on this screen: on a 320x480 phone her head fell off the bottom edge (she sat at
-      y 441..555 on a 480 screen) and the answer row takes the whole width, so there is nowhere to
-      put her without covering an answer. The win screen still shows mama and baba. */
-   flower(150,700,'#FF9BC2')+flower(232,706,'#FFD34E')+
+   '<rect x="34" y="'+Math.round(cardY)+'" width="292" height="'+Math.round(cardH)+'" rx="26" fill="#fff" stroke="#F0DCC0" stroke-width="5"/>'+
+   '<rect x="34" y="'+Math.round(cardY)+'" width="292" height="18" rx="9" fill="#FFE0EF" opacity=".7"/>'+
+   body+ans+
+   /* Tooti in the bottom-left corner, sized from the room left under the answers: whole, never on
+      the card and never on an answer, 16px off the bottom edge */
+   '<g transform="translate(52,'+Math.round(mascotBottom)+')"><image data-anim="breathe blink" href="'+IMG.tooti+'" x="'+Math.round(-mascotW/2)+'" y="'+Math.round(-mascotH)+'" width="'+mascotW+'" height="'+Math.round(mascotH)+'" preserveAspectRatio="xMidYMid meet"/></g>'+
    '</svg>';
 },after:function(S){
   setTimeout(function(){ sayOnce('يلا نحل الواجب'); },150);
@@ -4432,7 +4442,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w105 --><style>
+<!-- build: tooti-w106 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6296,7 +6306,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w105';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w106';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
