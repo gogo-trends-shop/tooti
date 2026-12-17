@@ -266,7 +266,7 @@ addSea({id:'seaSun',title:'نزّلي الشمس',entry:'اسحبي الشمس �
 });
 
 /* ---------- 5 · هيطفو ولا هيغرق؟ ---------- */
-addSea({id:'seaFloat',title:'هيطفو ولا هيغرق؟',entry:'حطّي كل حاجة في البحر',clip:'sea-float',
+addSea({id:'seaFloat',title:'هيعوم ولا هيغرق؟',entry:'حطّي كل حاجة في البحر',clip:'sea-float',
   init:function(){ return {won:false,n:0,items:[
     {k:'ball',float:true,in:false,x:17},{k:'wood',float:true,in:false,x:39},
     {k:'shellClosed',float:false,in:false,x:61},{k:'key',float:false,in:false,x:82}]}; },
