@@ -141,22 +141,7 @@ var ART={
 /* picture over drawing: the drawn shape stays underneath, so a missing or broken file can never leave an empty box */
 function artOver(k,drawn){ if(!ART[k]) return drawn;
   return '<span class="gd-stack">'+drawn+'<img class="gd-art" src="'+ART[k]+'" alt="" draggable="false" onerror="this.style.display=\'none\'"></span>'; }
-function artImg(k,cls,style){
-  if(!ART[k]) return '';
-  /* a picture that fails to load must never make a game unplayable: the drawn fallback for this
-     key replaces the broken image on the spot (every sv*() already knows how to draw it) */
-  var fb="this.onerror=null;var f=(window.__SVGFB||{})['"+k+"'];if(f){this.outerHTML=f;}else{this.style.display='none';}";
-  return '<img class="gd-art'+(cls?' '+cls:'')+'" src="'+ART[k]+'" alt="" draggable="false" onerror="'+fb+'"'+(style?' style="'+style+'"':'')+'>';
-}
-
-/* every drawn fallback, captured once by asking the drawing functions with the art table hidden.
-   Used only when a picture fails to load. */
-try{
-  var __ARTKEEP=ART; ART={};
-  window.__SVGFB={seed:svSeed(),shovel:svTrowel(),key:svKey(),straw:svStraw(),twig:svTwig(),
-    leaf:svLeaf(),crumb:svCrumb(),worm:svWorm(),dirt:'',treasure:'',branch:'',apple:'',basket:''};
-  ART=__ARTKEEP;
-}catch(e){}
+function artImg(k,cls,style){ if(!ART[k]) return ''; return '<img class="gd-art'+(cls?' '+cls:'')+'" src="'+ART[k]+'" alt="" draggable="false"'+(style?' style="'+style+'"':'')+'>'; }
 
 /* ---------- props ---------- */
 function svSeed(){ if(ART.seed) return artImg('seed'); return '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="17" ry="21" fill="#A9714B"/>'+
@@ -352,7 +337,6 @@ function svRainbow(){ if(ART.rainbow) return artImg('rainbow'); return '<svg vie
 
 /* ---------- game registry ---------- */
 function addGd(id,title,entry,clip,init,drawFn,actFn,dragFn){
-  try{ if(typeof SCENE_SAY!=='undefined'&&SCENE_SAY) SCENE_SAY[id]=entry||title; }catch(e){}
   var g={id:id,title:title,entry:entry,clip:clip,init:init,draw:drawFn,act:actFn,drag:dragFn};
   games.push(g); byId[id]=g;
   SCENES[id]={html:function(){
@@ -583,17 +567,13 @@ addGd('gdNest','بيّتي العصفور','حطّي القش في العش','gd
      if(n>=3){
        var r=roomEl();
        if(r){
-         var rr=r.getBoundingClientRect(), nz=document.getElementById('gdNest');
-         var zr=nz?nz.getBoundingClientRect():null;
-         var landL=zr?Math.round(zr.left-rr.left+zr.width/2-39):Math.round(rr.width*0.44-39);
-         var landT=zr?Math.round(zr.top-rr.top+zr.height*0.30):Math.round(rr.height*0.50);
          var bd=document.createElement('div'); bd.className='gd-item';
-         bd.setAttribute('style','left:'+landL+'px;top:'+Math.round(rr.height*0.03)+'px;width:78px;height:70px;transition:left 1.1s ease,top 1.1s ease');
+         bd.setAttribute('style','left:66%;top:4%;width:78px;height:70px;transition:left 1.1s ease,top 1.1s ease');
          bd.innerHTML=svBird(); r.appendChild(bd);
-         T(80,function(){ bd.style.left=landL+'px'; bd.style.top=landT+'px'; });
+         T(80,function(){ bd.style.left='44%'; bd.style.top='50%'; });
        }
        T(900,function(){ chirp(); });
-       T(2400,function(){ good(); finish(st); });
+       T(1400,function(){ good(); finish(st); });
      }
    } }
 );
@@ -929,12 +909,10 @@ var RIDE_KINDS={
   leaf:{img:function(){ return ART.leaf||''; }, draw:function(){ return svLeafDrawn('#6FC46B'); }}
 };
 function rideKindFor(n){
-  /* an apple on every other thing, all ride long: the child must always see apples on the road,
-     not just in the first four. the rest rotate so the ride still changes as it goes. */
-  if(n%2===1) return 'apple';
-  if(n<=4) return 'star';
-  if(n<=8) return 'balloon';
-  return ['star','balloon','flower','leaf'][n%4];
+  if(n<=7) return (n%3===0?'star':'apple');
+  if(n<=14) return (n%3===0?'star':(n%3===1?'balloon':'flower'));
+  if(n<=21) return (n%2===0?'balloon':'apple');
+  return ['apple','star','balloon','flower','leaf'][n%5];
 }
 function rideDestDrawn(set){
   if(set&&set.dest==='dest_kenisa') return svDestKenisa();
@@ -947,19 +925,10 @@ function rideItemHTML(o){
     K.draw()+
     (pic?'<i class="gd-pic" style="background-image:url('+pic+')"></i>':'')+'</div>';
 }
-function rideGh(){ var r=roomEl(); var b=r?r.getBoundingClientRect():null; return (b&&b.height)||600; }
-function rideFenceSize(gh){ return Math.round(Math.min(56,Math.max(36,(gh||600)*0.105))); }
-function rideItemSize(gh){ return Math.round(Math.min(44,Math.max(30,(gh||600)*0.075))); }
 function rideSpawn(st,w,first){
-  var gh=rideGh(), isz=rideItemSize(gh);
-  var right=-1e9;
-  st.items.forEach(function(o){ if(o.x>right) right=o.x; });
-  var x=first?Math.round(w*0.72):Math.round(w-14);
-  /* nothing lands on anything: a new apple only enters when the right end of the road is clear,
-     otherwise the spawn waits for the next beat */
-  if(!first&&st.items.length&&right>x-isz*1.9) return false;
   st.seq++;
-  var o={id:'r'+st.seq,k:rideKindFor(st.n+st.items.length+1),x:x,hint:!!first};
+  var o={id:'r'+st.seq,k:rideKindFor(st.n+st.items.length+1),x:w+20,hint:!!first};
+  if(first) o.x=Math.round(w*0.72);
   st.items.push(o);
   var r=roomEl();
   if(r){
@@ -968,7 +937,6 @@ function rideSpawn(st,w,first){
     var el=box.firstChild;
     if(el) r.appendChild(el);
   }
-  return true;
 }
 /* one trip = one set: its own ground, its own background, its own scenery, its own arrival.
    adding a fourth destination later is adding an object to this array, nothing else. */
@@ -995,9 +963,8 @@ var RIDE_SETS=[
   {id:'hadana', name:'الحضانة', arrive:'وصلنا الحضانة!',
    bg:'img/bike/bg-hadana.webp', ground:'img/bike/road-hadana.webp', dest:'dest_hadana',
    props:['flower_a','flower_b','dandelion','tree'], moving:'butterfly'},
-  /* the church left the map by the user's request, so the ride does not go there either */
-  {id:'souq', name:'السوق', arrive:'وصلنا السوق!',
-   bg:'img/bike/bg-ga3ga3.webp', ground:'img/bike/road-ga3ga3.webp', dest:'dest_ga3ga3',
+  {id:'kenisa', name:'الكنيسة', arrive:'وصلنا الكنيسة!',
+   bg:'img/bike/bg-kenisa.webp', ground:'img/bike/road-kenisa.webp', dest:'dest_kenisa',
    props:['tree','twig','flower_c'], moving:'butterfly'},
   {id:'ga3ga3', name:'محل چوچو', arrive:'وصلنا محل چوچو!',
    bg:'img/bike/bg-ga3ga3.webp', ground:'img/bike/road-ga3ga3.webp', dest:'dest_ga3ga3',
@@ -1025,13 +992,13 @@ function rideGroundFor(set,cb){
 }
 var RIDE_PEDAL=['img/art/ride-pedal-0.webp','img/art/ride-pedal-1.webp','img/art/ride-pedal-2.webp','img/art/ride-pedal-3.webp'];
 function ridePedalMs(){ return Math.round(150/(RIDE_SLOW||1)); }
-var RIDE_GOAL=12;
+var RIDE_GOAL=28;
 /* a phone set to "reduce motion" must not freeze the ride: it slows it down instead */
 var RIDE_SLOW=(function(){ try{ return (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0.45:1; }catch(e){ return 1; } })();
 var RIDE_SPEED=1.9*RIDE_SLOW;
-var RIDE_BEATS=[2,4,6,8,10];
+var RIDE_BEATS=[7,14,21];
 function ridePraise(k){
-  var L=[['شاطرة يا توتي','bike-00'],['إيه الشطارة دي','bike-01'],['كملي كده يا حبيبتي','bike-02'],['جمعتي حاجات حلوة','bike-03'],['يلا نجمع كمان','bike-04']];
+  var L=[['إيه الشطارة دي؟','bike-01'],['كمّلي كده يا حبيبتي','bike-02'],['جمعت حاجات حلوة','bike-03']];
   var p=L[(k-1)%L.length]; if(!p) return;
   try{ LINE_FILE[p[0]]=p[1]; say(p[0],{force:true}); }catch(e){}
 }
@@ -1039,12 +1006,9 @@ function rideCount(st){
   var c=document.getElementById('gdCount');
   if(c) c.textContent=st.n+' من '+RIDE_GOAL;
 }
-/* the opening line has its own clip now (ride-open.mp3, same voice as the praise clips) */
-try{ LINE_FILE['اجمعي التفاح والنجوم على الطريق']='ride-open'; }catch(e){}
-addGd('gdRide','توتي بالعجلة','اجمعي التفاح والنجوم على الطريق','',
+addGd('gdRide','توتي بالعجلة','المسي التفاح والنجوم على الطريق','bike00',
  function(){ return {won:false,n:0,items:[],seq:0,road:0,tw:0,next:0,started:0,praise:0,w:320,set:ridePickSet().id}; },
  function(st){
-   if(!st.started){ st.started=1; try{ say('اجمعي التفاح والنجوم على الطريق',{force:true}); }catch(e){} }
    var its=''; st.items.forEach(function(o){ its+=rideItemHTML(o); });
    var set=rideSet(st);
    return '<div class="gd-stage">'+
@@ -1063,7 +1027,7 @@ addGd('gdRide','توتي بالعجلة','اجمعي التفاح والنجوم
      '<div class="gd-fringe"><i class="gd-strip" id="gdGA"></i><i class="gd-strip" id="gdGB"></i></div>'+
      '<div class="gd-verge"><i class="gd-strip" id="gdVA"></i><i class="gd-strip" id="gdVB"></i></div>'+
      '<div class="gd-count" id="gdCount">'+st.n+' من '+RIDE_GOAL+'</div>'+
-     '<div class="gd-desttag" id="gdDestTag">الحديقة</div>'+
+     '<div class="gd-desttag" id="gdDestTag">'+set.name+'</div>'+
      '</div>';
  },
  function(st,id,t){
@@ -1098,16 +1062,14 @@ function rideScenery(st){
   /* a small beat at every quarter: a puff of roadside things and the destination nearer */
   for(var i=0;i<3;i++) rideAddProp(st);
   var d=document.getElementById('gdDest');
-  if(d){ d.style.opacity=(0.5+0.5*(st.n/RIDE_GOAL)).toFixed(2); }
+  if(d){ d.style.width=(16+34*(st.n/RIDE_GOAL)).toFixed(0)+'%'; d.style.opacity=(0.5+0.5*(st.n/RIDE_GOAL)).toFixed(2); }
 }
 var RIDE_PROPS=['flower_a','flower_b','flower_c','tree','dandelion','twig'];
-function ridePropHTML(k,size,bottom,z){
-  /* a prop whose file did not arrive must vanish, never sit on the fence as an empty box */
-  return '<img class="gd-rideprop" src="img/garden/'+k+'.webp" alt="" draggable="false" onerror="this.remove()" style="width:'+size+'px;height:'+size+'px;bottom:'+bottom+'px;z-index:'+z+'">';
+function ridePropHTML(k,size,bottom){
+  return '<img class="gd-rideprop" src="img/garden/'+k+'.webp" alt="" draggable="false" style="width:'+size+'px;height:'+size+'px;bottom:'+bottom+'%">';
 }
 function rideAddProp(st){
   var r=roomEl(); if(!r) return;
-  var box=r.getBoundingClientRect(), w=box.width, gh=box.height||600;
   var list=(rideSet(st).props&&rideSet(st).props.length)?rideSet(st).props:RIDE_PROPS;
   var k=list[Math.floor(Math.random()*list.length)];
   /* one of each kind at a time: two posts side by side read as a broken fence */
@@ -1115,39 +1077,28 @@ function rideAddProp(st){
   while(st.lastProp&&k===st.lastProp&&tries<8){ k=list[Math.floor(Math.random()*list.length)]; tries++; }
   st.lastProp=k;
   var far=Math.random()<0.5;
-  var size=far? Math.round(Math.min(34,Math.max(20,gh*0.055))) : Math.round(Math.min(66,Math.max(26,gh*0.09)));
-  /* far things stand on the far side of the road with the houses; near things on the grass */
-  var bottom=far? Math.round(gh*0.442+rideFenceSize(gh)*0.55) : Math.round(gh*(0.04+Math.random()*0.08));
-  var x=w+30;
-  /* nothing lands on anything: keep a clear gap from whatever is still on screen */
-  if(st.props){
-    for(var pi=0;pi<st.props.length;pi++){ var pr0=st.props[pi];
-      if(pr0.x>x-(size*0.5+(pr0.size||30)*0.5+26)) return; }
+  var size=far? (26+Math.round(Math.random()*16)) : (40+Math.round(Math.random()*26));
+  var bottom=far? (47+Math.round(Math.random()*6)) : (4+Math.round(Math.random()*10));
+  var w=r.getBoundingClientRect().width;
+  if(st.props&&st.props.length){
+    var near=0;
+    for(var pi=0;pi<st.props.length;pi++){ if(st.props[pi].x>w-60) near++; }
+    if(near>=1) return;                       /* never stack two at the same spot */
   }
   var d=document.createElement('div');
   d.className='gd-ridepropwrap';
-  d.setAttribute('style','left:'+x+'px');
-  d.innerHTML=ridePropHTML(k,size,bottom,far?1:4);
+  d.setAttribute('style','left:'+(w+30)+'px;z-index:4');
+  d.innerHTML=ridePropHTML(k,size,bottom);
   r.appendChild(d);
-  st.props=st.props||[]; st.props.push({el:d,x:x,far:far,size:size});
+  st.props=st.props||[]; st.props.push({el:d,x:w+30,far:far});
 }
 function rideAddMoving(st){
   var r=roomEl(); if(!r) return;
   var set=rideSet(st), car=set.moving==='car';
-  var box=r.getBoundingClientRect(), w=box.width, gh=box.height||600;
-  /* a car waits for a clear stretch of the far side: it never drives through a house or a tree */
-  if(car&&st.houses&&st.houses.length){
-    for(var hi=0;hi<st.houses.length;hi++){ var hx=st.houses[hi].x;
-      if(hx>w*0.10&&hx<w*0.90) return; }
-  }
+  var w=r.getBoundingClientRect().width;
   var d=document.createElement('div');
   d.className='gd-move'+(car?' gd-movecar':'');
-  /* the car drives the far side of the road, behind the picket fence, so it can never cover
-     Tooti or an apple; the butterfly flies in the sky above the houses */
-  var mvBottom=car?Math.round(gh*0.442+rideFenceSize(gh)*0.32):Math.round(gh*(0.62+Math.random()*0.12));
-  var mvW=car?Math.round(Math.min(74,Math.max(52,gh*0.13))):Math.round(Math.min(42,Math.max(28,gh*0.072)));
-  /* the butterfly stays behind the sun and the houses: it crosses the sky, it never sits on them */
-  d.setAttribute('style','left:0;bottom:'+mvBottom+'px;width:'+mvW+'px;z-index:'+(car?3:0));
+  d.setAttribute('style','left:0;top:'+(car?(52+Math.round(Math.random()*8)):(30+Math.round(Math.random()*22)))+'%;width:'+(car?74:42)+'px');
   var alt=Math.random()<0.5;
   d.innerHTML=car? artOver(alt?'ride_car2':'ride_car',svRideCar()) : artOver(alt?'ride_butterfly2':'ride_butterfly',svRideButterfly());
   r.appendChild(d);
@@ -1172,38 +1123,31 @@ function ridePedal(st,now){
 }
 var FENCE_W=56, FENCE_GAP=55;
 function rideFenceInit(st,r){
-  var box=r.getBoundingClientRect(), w=box.width, gh=box.height||600;
-  var fw=rideFenceSize(gh), fg=Math.round(fw*0.98);
-  st.fw=fw; st.fg=fg;
-  try{ if(!window.__FENCE_IMG){ window.__FENCE_IMG=new Image(); window.__FENCE_IMG.src='img/bike/ride-fence.webp'; } }catch(e){}
-  var n=Math.ceil(w/fg)+2;
+  var w=r.getBoundingClientRect().width;
+  var n=Math.ceil(w/FENCE_GAP)+2;
   st.fence=[];
   for(var i=0;i<n;i++){
     var d=document.createElement('img');
     d.className='gd-fencepanel'; d.src='img/bike/ride-fence.webp'; d.alt=''; d.draggable=false;
-    /* one file for every panel: preloaded once, and a panel whose picture did not arrive
-       turns into a plain board instead of ten broken boxes across the garden */
-    d.onerror=function(){ this.onerror=null; this.removeAttribute('src'); this.style.background='#F4F1E9'; };
-    d.setAttribute('style','left:0;width:'+fw+'px;height:'+fw+'px');
+    d.setAttribute('style','left:0');
     r.appendChild(d);
-    st.fence.push({el:d,x:i*fg});
+    st.fence.push({el:d,x:i*FENCE_GAP});
   }
-  st.fenceN=n; st.fenceRun=n*fg;
+  st.fenceN=n; st.fenceRun=n*FENCE_GAP;
 }
 var RIDE_HOUSES=['ride_house1','ride_house2','ride_house3','ride_house4','ride_house5','ride_house6'];
 function rideAddHouse(st){
   var r=roomEl(); if(!r) return;
-  var box=r.getBoundingClientRect(), w=box.width, gh=box.height||600;
+  var w=r.getBoundingClientRect().width;
   if(st.houses&&st.houses.length){
     for(var i=0;i<st.houses.length;i++){ if(st.houses[i].x>w-30) return; }
   }
   var tree=Math.random()<0.28;
   var key=tree?'ride_treebg':RIDE_HOUSES[Math.floor(Math.random()*RIDE_HOUSES.length)];
-  var hs=Math.round(Math.min(76,Math.max(46,gh*0.145)));
   var d=document.createElement('div');
   d.className='gd-house';
-  /* one size and one ground line for every house: it stands behind the fence, it does not float */
-  d.setAttribute('style','left:0;bottom:'+Math.round(gh*0.442+rideFenceSize(gh)*0.55)+'px;width:'+hs+'px;height:'+hs+'px');
+  /* one width and one baseline for every house, so nothing bobs between them */
+  d.setAttribute('style','left:0;top:0;width:76px');
   d.innerHTML=artOver(key,'');
   r.appendChild(d);
   st.houses=st.houses||[];
@@ -1211,8 +1155,6 @@ function rideAddHouse(st){
 }
 function rideTick(st){
   var road=document.getElementById('gdRoad'), r=roomEl();
-  if(r){ var gh0=Math.round(r.getBoundingClientRect().height);
-    if(gh0&&gh0!==st.gh){ st.gh=gh0; r.style.setProperty('--gh',gh0+'px'); } }
   if(!st.layersSet){ st.layersSet=1;
     var farEl=document.querySelector('.gd-far'); if(farEl) farEl.style.display=(rideSet(st).bg?'none':'block');
     ['gdFA','gdFB'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.backgroundImage='url(img/ride/bg-pan.webp)'; });
@@ -1229,9 +1171,7 @@ function rideTick(st){
         ['gdSA','gdSB'].forEach(function(id){
           var e=document.getElementById(id); if(!e) return;
           e.style.backgroundImage=u; e.style.backgroundSize='auto 100%';
-          /* the two tiles must between them cover the whole road, however short one period is */
-          var wStage=Math.round(road.getBoundingClientRect().width||360);
-          e.style.width=Math.round(Math.max(st.roadPeriod,wStage+4))+'px';
+          e.style.width=Math.round(st.roadPeriod)+'px';
         });
       };
       im.onerror=function(){ st.roadPeriod=720; ['gdSA','gdSB'].forEach(function(id){ var e=document.getElementById(id); if(e){ e.style.backgroundImage=u; } }); };
@@ -1267,7 +1207,7 @@ function rideTick(st){
   }
   var now=(window.performance?performance.now():Date.now());
   if(!st.won) ridePedal(st,now);
-  if(!st.won&&st.items.length<3&&now>st.next){ st.next=now+(rideSpawn(st,st.w||320,false)?760:260); }
+  if(!st.won&&st.items.length<2&&now>st.next){ rideSpawn(st,st.w||320,false); st.next=now+1500; }
   /* roadside things drifting past, so the eye sees distance covered */
   if(!st.won){ if(!st.nextProp) st.nextProp=now+900;
     if(now>st.nextProp){ rideAddProp(st); st.nextProp=now+430+Math.random()*260; } }
@@ -1275,7 +1215,7 @@ function rideTick(st){
   if(st.fence&&st.fence.length){
     for(var fi=0;fi<st.fence.length;fi++){
       var fp=st.fence[fi]; fp.x-=RIDE_SPEED;
-      if(fp.x<-(st.fw||FENCE_W)) fp.x+=st.fenceRun;
+      if(fp.x<-FENCE_W) fp.x+=st.fenceRun;
       fp.el.style.transform='translate3d('+Math.round(fp.x)+'px,0,0)';
     }
   }
@@ -1309,13 +1249,12 @@ function rideTick(st){
     o.x-=1.3*RIDE_SLOW;
     var el=document.getElementById('gdi'+o.id);
     if(el){ el.style.left=Math.round(o.x)+'px'; if(o.hint&&o.x<(st.w||320)*0.45) el.classList.remove('gd-hint'); }
-    /* a missed one drives off the left edge and is gone; the spawner brings the next with a gap */
-    if(o.x<-56){ if(el){ try{ el.remove(); }catch(e){ el.style.display='none'; } } st.items.splice(i,1); }
+    if(o.x<-90){ if(el) try{ el.remove(); }catch(e){} st.items.splice(i,1); }
   }
 }
 function rideArrive(st){
   var set=rideSet(st), r=roomEl(); if(!r) return;
-  var d=document.getElementById('gdDest'); if(d){ d.style.opacity='1'; }
+  var d=document.getElementById('gdDest'); if(d){ d.style.width='52%'; d.style.opacity='1'; }
   var box=document.createElement('div');
   box.className='gd-arrive'; box.id='gdArrive';
   box.innerHTML='<div class="gd-arrbox">'+artOver(set.dest, rideDestDrawn(set))+'</div>'+
