@@ -16,6 +16,9 @@ if(w!=='gone'){ const p=JSON.parse(w); await mouse('mousePressed',p.x,p.y); awai
 await sleep(2000);
 for(const id of IDS){
   const t0=Date.now();
+  /* the previous game's win panel covers the stage (by design, the child presses a button):
+     clear it before measuring and playing the next game */
+  await ev("(()=>{const w=document.getElementById('winActions');if(w)w.remove();const b=document.getElementById('winb');if(b)b.remove();const d=document.getElementById('winDim');if(d)d.remove();return 1})()");
   await ev("(()=>{window.__S0=performance.now();try{go('"+id+"');return 1}catch(e){return 0}})()");
   await sleep(700);
   const pre=await ev(`(()=>{const s=document.getElementById('stage');
