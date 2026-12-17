@@ -642,7 +642,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z2';
+const APP_VER='2026-12-17z4';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -4588,7 +4588,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w132 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
+<!-- build: tooti-w134 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
    corner Tooti and the one balloon sit on empty ground, never on an answer or a sticker */
 body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:opacity .25s ease}</style><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
@@ -6405,7 +6405,7 @@ window.__PLY={games:games,order:order};
 .pxd-dough{position:absolute;left:50%;top:44%;width:min(250px,62vw);height:min(250px,62vw);margin:calc(-1*min(125px,31vw)) 0 0 calc(-1*min(125px,31vw));border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
 <link rel="stylesheet" href="garden/garden.css?v=5">
-<script src="garden/garden.js?v=6"></script>
+<script src="garden/garden.js?v=7"></script>
 <script>
 /* ---------- the eighteen: three games in each place, and nothing else on the map ----------
    Osama settled the count on 17 December: three games per place, six places. Every other game
@@ -6465,7 +6465,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w132';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w134';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
