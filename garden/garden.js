@@ -1132,6 +1132,11 @@ function rideAddMoving(st){
   var r=roomEl(); if(!r) return;
   var set=rideSet(st), car=set.moving==='car';
   var box=r.getBoundingClientRect(), w=box.width, gh=box.height||600;
+  /* a car waits for a clear stretch of the far side: it never drives through a house or a tree */
+  if(car&&st.houses&&st.houses.length){
+    for(var hi=0;hi<st.houses.length;hi++){ var hx=st.houses[hi].x;
+      if(hx>w*0.10&&hx<w*0.90) return; }
+  }
   var d=document.createElement('div');
   d.className='gd-move'+(car?' gd-movecar':'');
   /* the car drives the far side of the road, behind the picket fence, so it can never cover
