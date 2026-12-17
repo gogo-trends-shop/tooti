@@ -44,6 +44,16 @@ svg.scene{width:100%;height:100%;display:block}
 /* wide screens: the game layout is phone-shaped, so keep the logo inside the same band as the HUD buttons */
 
 @media (prefers-reduced-motion:reduce){.hudlogo svg{animation:none}}
+/* narrow phones: the mute, song and home buttons share the row with the logo, so they shrink a
+   little and the logo keeps its own space instead of being squeezed to nothing */
+@media (max-width:374px){
+  #songBtn,#muteBtn,#homeBtn{width:44px;height:44px}
+  #hud{gap:6px;padding-inline:8px}
+  .hudr{gap:6px}
+  .hudlogo svg{width:clamp(104px,32vw,150px)}
+  #stars{padding:5px 9px;gap:4px}
+  #stars .s{font-size:18px}
+}
 /* short screens: the scene design is cropped from the top, so its own title would slide under the logo */
 /* short screens crop the top of the scene, so the title is nudged down to clear the app logo. A scene
    that also prints a subtitle right under its title cannot take the full nudge, so those titles carry
@@ -53,6 +63,14 @@ svg.scene{width:100%;height:100%;display:block}
   box-shadow:0 2px 8px rgba(0,0,0,.10);font-size:18px;font-weight:900;color:#C77E00;flex:0 0 auto}
 #stars .s{font-size:20px}
 .hudr{display:flex;align-items:center;gap:8px;pointer-events:auto}
+/* narrow phones: five things share the header, so the round buttons shrink and the logo keeps its space */
+@media (max-width:374px){
+  #hud #muteBtn,#hud #songBtn,#hud #homeBtn{width:44px;height:44px;min-width:44px;min-height:44px}
+  #hud #songBtn svg,#hud #muteBtn svg,#hud #homeBtn svg{width:23px;height:23px}
+  #hud .hudr{gap:6px}
+  #hud .hudlogo svg{width:clamp(100px,31vw,148px)}
+  #hud #stars{padding:5px 9px;gap:4px}
+}
 #songBtn{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(0,0,0,.12);display:grid;place-items:center;padding:0;pointer-events:auto}
 #songBtn.on{background:#FFE3EF;animation:ringPulse 1.1s ease-in-out infinite}
 #muteBtn{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(0,0,0,.12);display:grid;place-items:center;padding:0;pointer-events:auto}
@@ -5858,7 +5876,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w69';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w70';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
