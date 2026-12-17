@@ -3900,8 +3900,10 @@ function winBanner(t){
   dm.setAttribute('style','position:fixed;inset:0;background:rgba(70,20,45,.30);z-index:38;pointer-events:none;opacity:0;transition:opacity .3s ease');
   document.body.appendChild(dm);
   requestAnimationFrame(function(){ try{ dm.style.opacity='1'; }catch(e){} });
-  setTimeout(function(){ if(d) d.classList.add('out'); try{ dm.style.opacity='0'; }catch(e){} },1200);
-  setTimeout(function(){ try{ d.remove(); }catch(e){} try{ dm.remove(); }catch(e){} try{ var t2=document.getElementById('winTooni'); if(t2) t2.remove(); }catch(e){} },1600);
+  /* a five year old needs time to read «برافو! كسبتي نجمة»: the card stays up for three seconds.
+     The buttons are on screen the whole time, so she can leave whenever she wants. */
+  setTimeout(function(){ if(d) d.classList.add('out'); try{ dm.style.opacity='0'; }catch(e){} },2700);
+  setTimeout(function(){ try{ d.remove(); }catch(e){} try{ dm.remove(); }catch(e){} try{ var t2=document.getElementById('winTooni'); if(t2) t2.remove(); }catch(e){} },3100);
 }
 /* ---- ten praise lines, one bag: no line twice in a row, no line back before the other nine,
    and the bag survives a page reload so the rotation continues instead of starting over ---- */
@@ -4390,7 +4392,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w100 --><style>
+<!-- build: tooti-w101 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -4631,6 +4633,7 @@ const art={
  ball: '<img class="hm-art" src="img/art/ball.webp" alt="" draggable="false">',
  car: '<img class="hm-art" src="img/art/car.webp" alt="" draggable="false">',
  book: '<img class="hm-art" src="img/art/book.webp" alt="" draggable="false">',
+ teddy: '<img class="hm-art" src="img/art/teddy.webp" alt="" draggable="false">',
  basket: '<img class="hm-art" src="img/art/basket.webp" alt="" draggable="false">',
  shoe:c=>`<svg viewBox="0 0 130 90" class="hm-art"><path d="M10 60q0-11 11-14l15-4 11-14q5-7 11-2l7 6 12 4 27 9q11 4 11 14v6H14q-4 0-4-4z" fill="${c}" stroke="#00000022" stroke-width="3"/><path d="M10 66h108v7q0 4-4 4H14q-4 0-4-4z" fill="#FFFFFF" stroke="#00000015" stroke-width="2"/><path d="M52 32l7 7M60 27l7 7" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".9"/><circle cx="96" cy="54" r="5" fill="#FFFFFF" opacity=".45"/></svg>`,
  chair: '<img class="hm-art" src="img/art/chair.webp" alt="" draggable="false">',
@@ -4672,10 +4675,12 @@ function finish(st){if(st.won)return;st.won=true;const scene=S.scene;try{refresh
 ACTS.hmAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.hm;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
 
 /* 1 · رتّبي السرير */
-add('hmBed','رتّبي السرير','حطّي المخدة والبطانية على السرير',()=>({left:['pillow','blanket'],on:[],sel:null}),st=>
+/* the bed picture is already made (it has its own pillow and blanket), so the game asks for the two
+   things that are NOT on it: the teddy and the book. The line names exactly what the tray holds. */
+add('hmBed','رتّبي السرير','حطّي التيدي والكتاب على السرير',()=>({left:['teddy','book'],on:[],sel:null}),st=>
  `<div class="hm-stage"><div class="hm-bedbox">${art.bed}<div class="hm-onbed">${st.on.map((k,i)=>`<span class="hm-placed" style="right:${14+i*34}%">${art[k]}</span>`).join('')}</div></div>`+
  button('bed',`<span class="hm-bedslot">${st.on.length?'':'حطّي هنا'}</span>`,'السرير','hm-droptarget')+`</div>`+
- row(st.left.map(k=>button(k,art[k],k==='pillow'?'المخدة':'البطانية','nn-card hm-item hm-big'+(st.sel===k?' hm-sel':''))),'hm-row'),
+ row(st.left.map(k=>button(k,art[k],k==='teddy'?'التيدي':'الكتاب','nn-card hm-item hm-big'+(st.sel===k?' hm-sel':''))),'hm-row'),
  (st,id,el)=>{
    if(id==='bed'){ if(!st.sel){ miss(el); return; } good(); st.on.push(st.sel); st.left=st.left.filter(x=>x!==st.sel); st.sel=null; if(!st.left.length) finish(st); else refresh(); return; }
    if(st.left.includes(id)){ st.sel=id; good(); refresh(); }
@@ -6195,9 +6200,9 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w100';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w101';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
-    /* the cache is named tooti-w100, tooti-w100... (a letter before the number): the old
+    /* the cache is named tooti-w101, tooti-w101... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
     var m=t.match(/tooti-[a-z]\d+/i); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
