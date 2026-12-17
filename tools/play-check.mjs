@@ -24,6 +24,27 @@ for(const id of IDS){
     const line=((document.querySelector('.sceneBandLine')||{}).textContent||'').trim();
     return JSON.stringify({off,drawn,line})})()`);
   let won=false;
+  if(id==='candy'){
+    /* matching pairs: CD.t holds the twelve sweets in DOM order and marks a removed slot null,
+       so the DOM position of a sweet is its rank among the non-null entries */
+    for(let round=0; round<8 && !won; round++){
+      const plan=await ev(`(()=>{try{const t=CD.t;const live=[];t.forEach((k,i)=>{if(k)live.push(i)});
+        const seen={};live.forEach(i=>{(seen[t[i]]=seen[t[i]]||[]).push(i)});
+        const pair=Object.keys(seen).filter(k=>seen[k].length===2).map(k=>seen[k])[0];
+        if(!pair) return '[]';
+        return JSON.stringify(pair.map(i=>live.indexOf(i))) }catch(e){return '[]'}})()`);
+      let pairs=[]; try{ pairs=JSON.parse(plan); }catch(e){ pairs=[]; }
+      if(!pairs.length) break;
+      for(const i of pairs){
+        const r=await ev(`(()=>{const l=[...document.querySelectorAll('#stage [data-act]')].filter(e=>e.getBoundingClientRect().width>2);const e=l[${i}];if(!e)return null;const b=e.getBoundingClientRect();return JSON.stringify({x:Math.round(b.left+b.width/2),y:Math.round(b.top+b.height/2)})})()`);
+        if(r){ const q=JSON.parse(r); await mouse('mousePressed',q.x,q.y); await mouse('mouseReleased',q.x,q.y); }
+        await sleep(300);
+      }
+      await sleep(350);
+      won=!!(await ev("(()=>!!document.getElementById('winActions'))()"));
+    }
+    console.log('   candy pairs done:', await ev("(()=>{try{return CD.pairs+'/'+CD.goal}catch(e){return 'E'}})()"));
+  }
   for(let i=0;i<26 && !won;i++){
     const ok=await ev(`(()=>{const list=[...document.querySelectorAll('#stage [data-act]:not([data-act="none"]),#stage .tap,#stage .hitem,#stage .hm-opt,#stage .gd-btn,#stage .cdpair')].filter(e=>{const b=e.getBoundingClientRect();return b.width>2&&b.height>2});
       if(!list.length) return 0; window.__ci=(window.__ci||0)%list.length; const e=list[window.__ci++]; const b=e.getBoundingClientRect(); window.__pt={x:Math.round(b.left+b.width/2),y:Math.round(b.top+b.height/2)}; return 1})()`);
