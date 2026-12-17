@@ -507,7 +507,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16i';
+const APP_VER='2026-12-16j';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -2106,8 +2106,8 @@ SCENES.album={html:function(){
    '<svg viewBox="0 0 300 46" width="268" height="42" aria-hidden="true" style="margin-top:6px">'+flower(22,26,'#FF9BC2')+flower(96,26,'#FFD34E')+flower(204,26,'#A6E0FF')+flower(278,26,'#FFB3D1')+'</svg>'+
    '<div style="font-size:15px;font-weight:800;color:#C98BA4;text-align:center">صور عيلتنا الحلوة</div>'+
    '<img src="'+IMG.tooti+'" alt="" draggable="false" style="height:150px;margin-top:2px;animation:idleb 3.4s ease-in-out infinite">'+
-   '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+ST.stars+' من 6 ⭐</div>'+
-   '<button class="btn" data-act="toMap" style="margin-top:auto">رجوع للخريطة</button></div>';
+   '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+ST.stars+' ⭐</div>'+
+   '<button class="btn" data-act="toMap" style="margin-top:auto;position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5">رجوع للخريطة</button></div>';
 },after:function(){}};
 ACTS.albTap=function(t){ const i=+t.getAttribute('data-id'); const a=ALBUM[i];
   if(ST.stars<a.need){ sNo(); return; }
@@ -5755,7 +5755,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v102';
+try{ (function(){ var BUILD='tooti-v103';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
@@ -5763,5 +5763,8 @@ try{ (function(){ var BUILD='tooti-v102';
   }).catch(function(){});
 })(); }catch(e){}
 </script>
-</body>
+<style id="lateFit">/* short screens: the family and playroom boards are scaled a little so every card and piece stays inside the screen */
+@media (max-height:620px){
+ .fm-room .nn-body,.px-room .nn-body{transform:scale(.955);transform-origin:top center}
+}</style></body>
 </html>
