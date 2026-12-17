@@ -929,10 +929,12 @@ var RIDE_KINDS={
   leaf:{img:function(){ return ART.leaf||''; }, draw:function(){ return svLeafDrawn('#6FC46B'); }}
 };
 function rideKindFor(n){
-  /* twelve things only: the first four are apple and star, then balloons and flowers, then a mix */
-  if(n<=4) return (n%3===0?'star':'apple');
-  if(n<=8) return (n%3===0?'star':(n%3===1?'balloon':'flower'));
-  return ['apple','star','balloon','flower','leaf'][n%5];
+  /* an apple on every other thing, all ride long: the child must always see apples on the road,
+     not just in the first four. the rest rotate so the ride still changes as it goes. */
+  if(n%2===1) return 'apple';
+  if(n<=4) return 'star';
+  if(n<=8) return 'balloon';
+  return ['star','balloon','flower','leaf'][n%4];
 }
 function rideDestDrawn(set){
   if(set&&set.dest==='dest_kenisa') return svDestKenisa();
@@ -1061,7 +1063,7 @@ addGd('gdRide','توتي بالعجلة','اجمعي التفاح والنجوم
      '<div class="gd-fringe"><i class="gd-strip" id="gdGA"></i><i class="gd-strip" id="gdGB"></i></div>'+
      '<div class="gd-verge"><i class="gd-strip" id="gdVA"></i><i class="gd-strip" id="gdVB"></i></div>'+
      '<div class="gd-count" id="gdCount">'+st.n+' من '+RIDE_GOAL+'</div>'+
-     '<div class="gd-desttag" id="gdDestTag">'+set.name+'</div>'+
+     '<div class="gd-desttag" id="gdDestTag">الحديقة</div>'+
      '</div>';
  },
  function(st,id,t){
