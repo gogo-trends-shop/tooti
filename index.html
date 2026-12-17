@@ -4340,7 +4340,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w89 --><style>
+<!-- build: tooti-w90 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6025,7 +6025,7 @@ window.__PLY={games:games,order:order};
 /* wide screens: the game is drawn for a phone, so give it a phone-width frame instead of
    stretching and cropping it. Everything the child sees sits inside the frame. */
 @media (min-width:760px){
-  html,body{background:radial-gradient(120% 80% at 50% 0%,#EAF6FF 0%,#D9EBFF 40%,#F3EAFE 100%)}
+  html,body{background:radial-gradient(120% 80% at 50% 0%,#FFE9F3 0%,#FFD7EB 45%,#F6B8D6 100%)}
   #app,#wakeScr,#logoBoot{
     position:fixed;top:0;bottom:0;left:50%;right:auto;transform:translateX(-50%);
     width:min(100vw, calc(100vh * 360 / 740));max-width:none;
@@ -6145,7 +6145,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w89';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w90';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
