@@ -247,7 +247,10 @@ html,body{overflow:hidden}
 .famtitle{font-size:26px;font-weight:900;color:#E0508A}
 /* short screens: the instruction bar sits over the top of the scene, so the title moves under it
    and the cards shrink a little to keep the button on screen */
-@media (max-height:720px){.famtitle{margin-top:58px;font-size:23px}.famgrid{max-width:270px;gap:7px}.famcard{min-height:112px}}
+@media (max-height:720px){.famtitle{margin-top:44px;font-size:22px}.famgrid{max-width:300px;gap:8px}.famgrid .famcard{min-height:92px!important}.famgrid{zoom:.76}.famcard img{max-height:58px;width:auto}.famcard .gname{font-size:13px}}
+/* the photo album scrolls on a short phone: the decorations shrink so two full rows of photos and
+   their names fit above the fold instead of being cut in the middle */
+@media (max-height:720px){.albpanel{gap:8px}.albtooti{height:74px!important}.albflow{height:26px!important}.albpanel .grid{gap:8px}.albpanel .ptitle{font-size:22px}.albpanel .grid>.alb img{max-height:58px}.albpanel .grid>.alb{font-size:13px}}
 .famhint{font-size:14px;font-weight:800;color:#C79BAF;min-height:18px;text-align:center}
 .famdeco{display:block;margin-bottom:-8px;opacity:.95}
 .famgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:326px}
@@ -633,7 +636,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17n';
+const APP_VER='2026-12-17o';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -2521,9 +2524,9 @@ SCENES.album={html:function(){
    '<div class="ptitle">شوفي صور توتي</div>'+
    '<div style="font-size:16px;font-weight:800;color:#B0607E">دوسي على أي صورة تكبّرها</div>'+
    '<div class="grid">'+g+'</div>'+
-   '<svg viewBox="0 0 300 46" width="268" height="42" aria-hidden="true" style="margin-top:6px">'+flower(22,26,'#FF9BC2')+flower(96,26,'#FFD34E')+flower(204,26,'#A6E0FF')+flower(278,26,'#FFB3D1')+'</svg>'+
+   '<svg class="albflow" viewBox="0 0 300 46" width="268" height="42" aria-hidden="true" style="margin-top:6px">'+flower(22,26,'#FF9BC2')+flower(96,26,'#FFD34E')+flower(204,26,'#A6E0FF')+flower(278,26,'#FFB3D1')+'</svg>'+
    '<div style="font-size:15px;font-weight:800;color:#C98BA4;text-align:center">صور عيلتنا الحلوة</div>'+
-   '<img src="'+IMG.tooti+'" alt="" draggable="false" style="height:150px;margin-top:2px;animation:idleb 3.4s ease-in-out infinite">'+
+   '<img class="albtooti" src="'+IMG.tooti+'" alt="" draggable="false" style="height:150px;margin-top:2px;animation:idleb 3.4s ease-in-out infinite">'+
    '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+ST.stars+' من '+(function(){try{return Math.max(1,Object.keys(SCENES).length-1)}catch(e){return 103}})()+' ⭐</div>'+
    '<button class="btn" data-act="toMap" style="margin-top:auto">رجوع للخريطة</button></div>';
 },after:function(){}};
@@ -3583,7 +3586,7 @@ SCENES.find={html:function(S){
   objs+tray+
   '</g>'+
   '<text class="gtitle" x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">لمّي الحاجات</text>'+
-  (got.length>=FIND_NOW.length?'':'<g transform="translate(320,'+Math.min(660,Math.round(svgBand(740).bottom-40))+')"><rect x="-26" y="-24" width="52" height="48" rx="10" fill="#5FB0E8" opacity=".35"/>'+
+  (got.length>=FIND_NOW.length?'':'<g transform="translate(312,'+Math.min(648,Math.round(svgBand(740).bottom-52))+')"><rect x="-26" y="-24" width="52" height="48" rx="10" fill="#5FB0E8" opacity=".35"/>'+
   '<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="900" fill="#2B7BB0">'+String(got.length)+'/'+String(FIND_NOW.length)+'</text></g>')+
   '<ellipse cx="180" cy="612" rx="150" ry="34" fill="none" stroke="#E8B98C" stroke-width="3" stroke-dasharray="10 8" opacity=".55"/>'+
   artImg('plant',232,536,52,64,'<g transform="translate(258,566)"><rect x="-13" y="6" width="26" height="24" rx="6" fill="#E07A5F"/><path d="M0 6c0 -16 -14 -18 -14 -30 10 2 14 12 14 30z" fill="#6FBF73"/><path d="M0 6c0 -14 12 -16 12 -28 -9 2 -12 11 -12 28z" fill="#8FD694"/></g>')+
@@ -3711,7 +3714,7 @@ SCENES.hearts={html:function(S){
   '<circle cx="290" cy="560" r="7" fill="#fff" opacity=".45"/><circle cx="272" cy="600" r="5" fill="#fff" opacity=".35"/><circle cx="304" cy="632" r="4" fill="#fff" opacity=".3"/><circle cx="74" cy="596" r="6" fill="#fff" opacity=".35"/>'+
   '<text x="180" y="180" text-anchor="middle" font-size="27" font-weight="900" fill="#0E6A96">قلوب في البحر</text>'+
   sp+
-  '<g transform="translate(320,'+Math.min(640,Math.round(svgBand(740).bottom-40))+')">'+itemArt('heart',-17,-17,34,'')+'<text x="0" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">'+found+'/'+SEA_HEARTS+'</text></g>'+
+  '<g transform="translate(312,'+Math.min(628,Math.round(svgBand(740).bottom-52))+')">'+itemArt('heart',-17,-17,34,'')+'<text x="0" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">'+found+'/'+SEA_HEARTS+'</text></g>'+
   butterfly(50,250,'#FFD34E','fly1')+
   '</svg>';
 },after:function(S){ setTimeout(function(){ sayOnce('قلوب مخبية في البحر'); },150); }};
@@ -4555,7 +4558,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w119 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
+<!-- build: tooti-w120 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
    corner Tooti and the one balloon sit on empty ground, never on an answer or a sticker */
 body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:opacity .25s ease}</style><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
@@ -6432,7 +6435,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w119';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w120';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
