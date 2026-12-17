@@ -1175,11 +1175,15 @@ function rideFenceInit(st,r){
   var box=r.getBoundingClientRect(), w=box.width, gh=box.height||600;
   var fw=rideFenceSize(gh), fg=Math.round(fw*0.98);
   st.fw=fw; st.fg=fg;
+  try{ if(!window.__FENCE_IMG){ window.__FENCE_IMG=new Image(); window.__FENCE_IMG.src='img/bike/ride-fence.webp'; } }catch(e){}
   var n=Math.ceil(w/fg)+2;
   st.fence=[];
   for(var i=0;i<n;i++){
     var d=document.createElement('img');
     d.className='gd-fencepanel'; d.src='img/bike/ride-fence.webp'; d.alt=''; d.draggable=false;
+    /* one file for every panel: preloaded once, and a panel whose picture did not arrive
+       turns into a plain board instead of ten broken boxes across the garden */
+    d.onerror=function(){ this.onerror=null; this.removeAttribute('src'); this.style.background='#F4F1E9'; };
     d.setAttribute('style','left:0;width:'+fw+'px;height:'+fw+'px');
     r.appendChild(d);
     st.fence.push({el:d,x:i*fg});
