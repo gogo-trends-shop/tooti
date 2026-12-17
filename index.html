@@ -607,7 +607,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17b';
+const APP_VER='2026-12-17c';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -1502,6 +1502,8 @@ function afterVoice(fn,ms){
 function finishLine(){
   try{
     if(document.getElementById('finishLine')) return;
+    /* a scene with its own praise already has the words on screen: no second line floats over it */
+    if(SCENES[S.scene]&&SCENES[S.scene].ownWin) return;
     var wb=document.getElementById('winb');
     if(!wb){
       /* the praise block appears a moment after the win: come back for it instead of floating */
@@ -3238,7 +3240,7 @@ function hwArt(q,cy0){
   if(q.t==='same') return itemArt(q.k,cx-88,cy-88,176,176,'');
   return '<text x="'+cx+'" y="'+(cy+30)+'" text-anchor="middle" font-size="110" font-weight="900" fill="#5FB0E8">'+q.k+'</text>';
 }
-SCENES.hw={html:function(S){
+SCENES.hw={ownWin:true,html:function(S){
   if(!S.done.__laid){ HW.qs=hwMake(); HW.i=0; HW.ok=0; HW.won=false; HW.bad=false; S.done.__laid=1; }
   const q=HW.qs[HW.i];
   /* the screen is laid out from the part of the picture the phone really shows, so the written
@@ -3249,11 +3251,11 @@ SCENES.hw={html:function(S){
   const bandBottomCss=hudBottom+8+34;
   const screenH=(window.innerHeight||640);
   const safeTop=vb.top+bandBottomCss/s;
-  const mascotCss=Math.max(52,Math.min(108,Math.round((screenH-bandBottomCss)*0.155)));
+  const mascotCss=Math.max(46,Math.min(108,Math.round((screenH-bandBottomCss)*(screenH<620?0.132:0.155))));
   const mascotH=mascotCss/s, mascotW=Math.round(mascotH*0.54);
   const mascotBottom=vb.top+(screenH-16)/s;
   const mascotTop=mascotBottom-mascotH;
-  const ansH=84, ansBottom=mascotTop-10/s, ansTop=ansBottom-ansH;
+  const ansH=84, ansBottom=mascotTop-16/s, ansTop=ansBottom-ansH;
   const cardY=safeTop, cardBottom=ansTop-8/s, cardH=cardBottom-cardY;
   const cardMid=cardY+cardH*0.46;
   let dots='';
@@ -3262,11 +3264,13 @@ SCENES.hw={html:function(S){
   }
   let body;
   if(HW.won){
-    const my=cardY+Math.round(cardH*0.18), mh=Math.round(cardH*0.46);
+    /* the shared win card praises her in the middle of the screen: the scene keeps the clapping
+       parents in the top of the card and adds no words of its own, so two praises never stack */
+    const mh=Math.round(cardH*0.40), my=cardY+Math.round(cardH*0.05);
     body='<image data-anim="breathe" href="'+IMG.mama+'" x="98" y="'+Math.round(my)+'" width="88" height="'+mh+'" preserveAspectRatio="xMidYMid meet"/>'+
          '<image data-anim="breathe" href="'+IMG.baba+'" x="192" y="'+Math.round(my+4)+'" width="88" height="'+(mh-4)+'" preserveAspectRatio="xMidYMid meet"/>'+
-         '<text x="180" y="'+Math.round(my+mh+34)+'" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">برافو عليكي يا توتي!</text>'+
-         '<text x="180" y="'+Math.round(my+mh+62)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#B98AA0">ماما وبابا بيسقّفولك</text>';
+         '<text x="180" y="'+Math.round(my+mh+30)+'" text-anchor="middle" font-size="24" font-weight="900" fill="#E0508A">برافو عليكي يا توتي!</text>'+
+         '<text x="180" y="'+Math.round(my+mh+56)+'" text-anchor="middle" font-size="17" font-weight="800" fill="#B98AA0">ماما وبابا بيسقّفولك</text>';
   } else {
     body=hwArt(q,cardMid)+dots;
   }
@@ -3289,7 +3293,7 @@ SCENES.hw={html:function(S){
    body+ans+
    /* Tooti in the bottom-left corner, sized from the room left under the answers: whole, never on
       the card and never on an answer, 16px off the bottom edge */
-   '<g transform="translate(52,'+Math.round(mascotBottom)+')"><image data-anim="breathe blink" href="'+IMG.tooti+'" x="'+Math.round(-mascotW/2)+'" y="'+Math.round(-mascotH)+'" width="'+mascotW+'" height="'+Math.round(mascotH)+'" preserveAspectRatio="xMidYMid meet"/></g>'+
+   (HW.won?'':'<g transform="translate(52,'+Math.round(mascotBottom)+')"><image data-anim="breathe blink" href="'+IMG.tooti+'" x="'+Math.round(-mascotW/2)+'" y="'+Math.round(-mascotH)+'" width="'+mascotW+'" height="'+Math.round(mascotH)+'" preserveAspectRatio="xMidYMid meet"/></g>')+
    '</svg>';
 },after:function(S){
   setTimeout(function(){ sayOnce('يلا نحل الواجب'); },150);
@@ -3851,7 +3855,7 @@ html,body{width:100%;height:100vh;height:100dvh;overflow:hidden}
 #homeBtn,#songBtn,#muteBtn{box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.07),0 4px 9px rgba(60,40,70,.18)}
 #stars{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 3px 8px rgba(60,40,70,.14)}
 .place .bubble{box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 8px 16px rgba(50,80,110,.22),0 2px 0 rgba(255,255,255,.7)}
-</style><style>.winb{position:fixed;left:70px;right:10px;top:66%;width:auto;transform:translateY(-50%) scale(.85);background:#fff;color:#6E1436;font-weight:900;font-size:clamp(25px,7.4vw,34px);width:auto;max-width:none;text-align:center;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:normal;hyphens:none;border:4px solid #FFB3D2;line-height:1.35;padding:14px 30px;border-radius:22px;box-shadow:0 12px 34px rgba(110,20,54,.34),0 0 0 3px rgba(255,255,255,.6);z-index:40;pointer-events:none;opacity:0;animation:winbIn .3s ease-out forwards}@keyframes winbIn{to{opacity:1;transform:translateY(-50%) scale(1)}}.winb.out{animation:none;opacity:0;transition:opacity .5s,transform .5s;transform:translateY(-50%) scale(.92)}@keyframes wtHop{0%,100%{transform:translateY(0) rotate(-2deg)}45%{transform:translateY(-9px) rotate(2deg)}}@media (prefers-reduced-motion:reduce){#winTooni{animation:none!important}}#buildTag{position:fixed;left:6px;bottom:4px;z-index:9000;font:600 9px/1 system-ui,sans-serif;color:#8A8A8A;opacity:.55;pointer-events:none}
+</style><style>.winb{position:fixed;left:50%;right:auto;top:50%;width:auto;max-width:min(84vw,430px);transform:translate(-50%,-50%) scale(.85);background:#fff;color:#6E1436;font-weight:900;font-size:clamp(25px,7.4vw,34px);width:min(86vw,420px);max-width:none;text-align:center;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:normal;hyphens:none;border:4px solid #FFB3D2;line-height:1.35;padding:14px 30px;border-radius:22px;box-shadow:0 12px 34px rgba(110,20,54,.34),0 0 0 3px rgba(255,255,255,.6);z-index:40;pointer-events:none;opacity:0;animation:winbIn .3s ease-out forwards}@keyframes winbIn{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}.winb.out{animation:none;opacity:0;transition:opacity .5s,transform .5s;transform:translate(-50%,-50%) scale(.92)}@keyframes wtHop{0%,100%{transform:translateY(0) rotate(-2deg)}45%{transform:translateY(-9px) rotate(2deg)}}@media (prefers-reduced-motion:reduce){#winTooni{animation:none!important}}#buildTag{position:fixed;left:6px;bottom:4px;z-index:9000;font:600 9px/1 system-ui,sans-serif;color:#8A8A8A;opacity:.55;pointer-events:none}
 svg.scene,#stage{touch-action:none;-webkit-user-select:none;user-select:none}
 [data-drag]{touch-action:none}
 </style>
@@ -3930,11 +3934,16 @@ try{
   LINE_FILE['حلو أوي يا توتي!']='win7';
 }catch(e){}
 var LASTWIN=-1;
-function winBanner(t){
+function winBanner(t,noCard){
   var old=document.getElementById('winb'); if(old) old.remove();
   try{ var od=document.getElementById('winDim'); if(od) od.remove(); }catch(e){}
-  var d=document.createElement('div'); d.id='winb'; d.className='winb'; d.textContent=t;
-  document.body.appendChild(d);
+  /* a scene that says its own praise still gets the dim, the celebration sticker and the buttons,
+     it just does not get the shared card on top of its own words */
+  var d=null;
+  if(!noCard){
+    d=document.createElement('div'); d.id='winb'; d.className='winb'; d.textContent=t;
+    document.body.appendChild(d);
+  }
   /* the finished game dims behind the praise block, so the words never sit on the scene's own art.
      The dim is born and dies with the block in this one function: nothing can leave the screen
      dimmed after the banner has gone. */
@@ -3943,7 +3952,7 @@ function winBanner(t){
   try{
     var ot=document.getElementById('winTooni'); if(ot) ot.remove();
     var tt=document.createElement('img'); tt.id='winTooni'; tt.src=IMG.tooti; tt.alt=''; tt.draggable=false;
-    tt.setAttribute('style','position:fixed;left:6px;bottom:calc(112px + env(safe-area-inset-bottom));height:118px;width:auto;z-index:39;pointer-events:none;animation:wtHop .7s ease-in-out infinite');
+    tt.setAttribute('style','position:fixed;left:8px;bottom:calc(118px + env(safe-area-inset-bottom));height:clamp(54px,13vh,104px);width:auto;z-index:39;pointer-events:none;animation:wtHop .7s ease-in-out infinite');
     document.body.appendChild(tt);
   }catch(e){}
   var dm=document.createElement('div'); dm.id='winDim';
@@ -3988,7 +3997,8 @@ function praisePick(){
 }
 winLine=function(){
   var i=praisePick(), p=PRAISE[i];
-  try{ winBanner(p.t); }catch(e){}
+  /* a scene that says its own praise (hw: the clapping parents) keeps the screen to itself */
+  try{ winBanner(p.t, !!(SCENES[S.scene]&&SCENES[S.scene].ownWin)); }catch(e){}
   try{ say(p.t,{nocap:true,force:true}); }catch(e){}
   try{ winGemila(p.f); }catch(e){}
 };
@@ -4442,7 +4452,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w107 --><style>
+<!-- build: tooti-w108 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6246,7 +6256,7 @@ window.__PLY={games:games,order:order};
 .pxd-dough{position:absolute;left:50%;top:44%;width:min(250px,62vw);height:min(250px,62vw);margin:calc(-1*min(125px,31vw)) 0 0 calc(-1*min(125px,31vw));border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
 <link rel="stylesheet" href="garden/garden.css?v=4">
-<script src="garden/garden.js?v=5"></script>
+<script src="garden/garden.js?v=6"></script>
 <script>
 /* ---------- the eighteen: three games in each place, and nothing else on the map ----------
    Osama settled the count on 17 December: three games per place, six places. Every other game
@@ -6306,7 +6316,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w107';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w108';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
