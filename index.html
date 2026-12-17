@@ -507,7 +507,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16m';
+const APP_VER='2026-12-16n';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -1120,7 +1120,7 @@ function render(){
   stage.firstElementChild&&stage.firstElementChild.classList.add('fade');
   setNext(false); starn.textContent=ST.stars;
   if(f.after) setTimeout(function(){ f.after(S); },60);
-  try{ const sl=SCENE_LINE[S.scene]; if(sl) setTimeout(function(){ say(sl); },260); }catch(e){}
+  try{ const sl=SCENE_LINE[S.scene]; if(sl && S.scene!=='song') setTimeout(function(){ say(sl); },260); }catch(e){}
   /* whatever the screen says out loud must also be readable: if this scene does not print the
      spoken line itself, print it at the top of the scene (family, song, candy, balloon, help) */
   try{
@@ -2038,8 +2038,8 @@ SCENES.song={html:function(){
    next:function(){ sngStop(); go('map'); }};
 ACTS.sing=function(t){
   const id=t.getAttribute('data-id');
-  /* the song starts only when Tooti's sticker is tapped, and the same tap stops it */
-  if(id==='tooti'){ if(SNG.active){ sngStop(); SNG.idx=0; sngPaint(); } else { SNG.active=true; SNG.idx=0; sngLine(); } return; }
+  /* Tooti's sticker works like Osama's card: one tap plays the song, the next tap stops it */
+  if(id==='tooti'){ if(SING.on){ singStop(); } else { singToggle(); } return; }
   if(!SNG.active){ return; }
   if(id===SNG.singer){ sngHit(id); }
   else { sngWrong(id); }
@@ -5755,7 +5755,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v105';
+try{ (function(){ var BUILD='tooti-v106';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
