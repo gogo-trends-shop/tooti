@@ -503,7 +503,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16e';
+const APP_VER='2026-12-16f';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -2030,10 +2030,12 @@ SCENES.song={html:function(){
   return '<div class="sngwrap fade"><div class="sngtitle" id="sngtitle">دوسي على اللي بيغني</div>'+
     '<div class="sngcircle">'+g+'</div>'+
     '<div class="sngbar"><i id="sngprog"></i></div></div>';
-},after:function(){ SNG.active=true; SNG.idx=0; SNG.waiting=false; SNG.timer=null; sngLine(); },
+},after:function(){ SNG.active=false; SNG.idx=0; SNG.waiting=false; SNG.timer=null; },
    next:function(){ sngStop(); go('map'); }};
 ACTS.sing=function(t){
   const id=t.getAttribute('data-id');
+  /* the song starts only when Tooti's sticker is tapped, and the same tap stops it */
+  if(id==='tooti'){ if(SNG.active){ sngStop(); SNG.idx=0; sngPaint(); } else { SNG.active=true; SNG.idx=0; sngLine(); } return; }
   if(!SNG.active){ return; }
   if(id===SNG.singer){ sngHit(id); }
   else { sngWrong(id); }
@@ -5749,7 +5751,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v99y';
+try{ (function(){ var BUILD='tooti-v99z';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
