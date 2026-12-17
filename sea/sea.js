@@ -74,7 +74,7 @@ function finish(st){
   setTimeout(function(){ if(S.scene===scene && S.done.sea===st){ try{ winLine(); }catch(e){} try{ setNext(true); }catch(e){} } },560);
 }
 /* the child must see what to touch in the first three seconds: a hand that taps the target */
-var HAND='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M5 3l14 8.6-6.3 1.3-2.9 5.6z" fill="#FFFFFF" stroke="#3A2A32" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+var HAND='<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M18 30V11a4 4 0 0 1 8 0v13" fill="#FFD9B8" stroke="#C98A5B" stroke-width="2.4" stroke-linejoin="round"/><path d="M26 24v-4a3.6 3.6 0 0 1 7 0v7" fill="#FFD9B8" stroke="#C98A5B" stroke-width="2.4" stroke-linejoin="round"/><path d="M33 27v-2a3.4 3.4 0 0 1 6.6 0V36c0 9-5 15-13 15h-4c-6 0-9-3-12-8l-5-9a3.8 3.8 0 0 1 6.4-4l4 5" fill="#FFD9B8" stroke="#C98A5B" stroke-width="2.4" stroke-linejoin="round"/></svg>';
 function hint(sel,dx,dy,ms){
   var c=stage.querySelector('.sx-card'); if(!c) return;
   var t=c.querySelector(sel); if(!t) return;
@@ -121,7 +121,6 @@ document.addEventListener('click',function(e){
 });
 /* ---------- registration ---------- */
 function addSea(g){
-  try{ if(typeof SCENE_SAY!=='undefined'&&SCENE_SAY) SCENE_SAY[g.id]=g.entry||g.title; }catch(e){}
   games.push(g); byId[g.id]=g;
   SCENES[g.id]={ html:function(){
       var st=S.done.sea||(S.done.sea=g.init());
@@ -224,7 +223,7 @@ addSea({id:'seaShell',title:'الصدفة المفتوحة',entry:'دوسي عل
       var pick=Math.floor(Math.random()*3);
       st.sh.forEach(function(s,i){ s.open=(i===pick); });
       refresh();
-    },2600);
+    },1700);
   },
   tap:function(st,id,node){
     var i=+id, s=st.sh[i]; if(!s||st.won) return;
@@ -267,7 +266,7 @@ addSea({id:'seaSun',title:'نزّلي الشمس',entry:'اسحبي الشمس �
 });
 
 /* ---------- 5 · هيطفو ولا هيغرق؟ ---------- */
-addSea({id:'seaFloat',title:'هيعوم ولا هيغرق؟',entry:'حطّي كل حاجة في البحر',clip:'sea-float',
+addSea({id:'seaFloat',title:'هيطفو ولا هيغرق؟',entry:'حطّي كل حاجة في البحر',clip:'sea-float',
   init:function(){ return {won:false,n:0,items:[
     {k:'ball',float:true,in:false,x:17},{k:'wood',float:true,in:false,x:39},
     {k:'shellClosed',float:false,in:false,x:61},{k:'key',float:false,in:false,x:82}]}; },
@@ -444,14 +443,10 @@ addSea({id:'seaCastle',title:'اعملي قلعة رمل',entry:'اعملي قل
 });
 
 /* ---------- 10 · لفّي الدوّامة ---------- */
-/* the vortex looked finished a fraction of a degree before the win was counted, because the drawn
-   value and the win test rounded differently; one function now decides both, so "looks full" and
-   "counts as full" are the same instant. */
-function spinP(a){ var p=a/540; if(p>0.995) p=1; return Math.max(0,Math.min(1,p)); }
 addSea({id:'seaSpin',title:'لفّي الدوّامة',entry:'لفّي إيدك حوالين الدوّامة',clip:'sea-spin',
   init:function(){ return {won:false,ang:0,fast:false}; },
   draw:function(st){
-    var p=spinP(st.ang);
+    var p=Math.max(0,Math.min(1,st.ang/540));
     return '<div class="sx-card sx-whirl">'+water(100,'sx-bigwater')+
       '<div class="sx-vortex" style="--spin:'+p.toFixed(2)+'"><i></i><i></i><i></i><i></i></div>'+
       (p>=1?'<div class="sx-jumpfish">'+img('fish','sx-jumpimg')+'</div>':'')+
@@ -473,7 +468,7 @@ addSea({id:'seaSpin',title:'لفّي الدوّامة',entry:'لفّي إيدك 
       var a=ang(e);
       if(last!=null){ var d=a-last; while(d>180)d-=360; while(d<-180)d+=360; st.ang+=Math.abs(d); }
       last=a;
-      var p=spinP(st.ang);
+      var p=Math.max(0,Math.min(1,st.ang/540));
       var v=c.querySelector('.sx-vortex'); if(v) v.style.setProperty('--spin',p.toFixed(2));
       if(p>=1&&!st.fast){
         st.fast=true; good();
