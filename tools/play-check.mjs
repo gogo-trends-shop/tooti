@@ -1,0 +1,39 @@
+import { connect, sleep } from './cdp.mjs';
+const BASE=process.argv[2]||'http://127.0.0.1:8099/index.html';
+const IDS=process.argv[3].split(',');
+const c=await connect(); await c.send('Page.enable'); await c.send('Runtime.enable');
+const ev=async e=>{ try{ const r=await Promise.race([c.send('Runtime.evaluate',{expression:e,returnByValue:true}), new Promise(r=>setTimeout(()=>r({timeout:1}),5000))]); if(r.timeout) return 'T'; return r.result&&r.result.value; }catch(x){ return null; } };
+const mouse=(t,x,y)=>c.send('Input.dispatchMouseEvent',{type:t,x,y,button:'left',buttons:t==='mouseReleased'?0:1,clickCount:1});
+async function clickSel(sel){ const j=await ev(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return 'none';const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return 'zero';return JSON.stringify({x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)})})()`); if(j==='none'||j==='zero') return false; const p=JSON.parse(j); await mouse('mousePressed',p.x,p.y); await mouse('mouseReleased',p.x,p.y); return true; }
+async function dragFirst(){ const j=await ev("(()=>{const e=document.querySelector('.gd-item,[data-gd-drag]');if(!e)return 'none';const r=e.getBoundingClientRect();return JSON.stringify({x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)})})()"); if(j==='none') return false; const p=JSON.parse(j);
+  await mouse('mousePressed',p.x,p.y);
+  for(let k=0;k<24;k++){ await c.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x+(k%2?1:-1)*Math.min(140,k*7),y:p.y-6-((k%4)*6),button:'left',buttons:1}); await sleep(25); }
+  await mouse('mouseReleased',p.x+40,p.y); return true; }
+await c.send('Emulation.setDeviceMetricsOverride',{width:320,height:568,deviceScaleFactor:1,mobile:true});
+await c.send('Page.navigate',{url:BASE+'?pl='+Date.now()}); await sleep(5000);
+const w=await ev("(()=>{const w=document.getElementById('wakeScr');if(!w)return 'gone';const b=w.getBoundingClientRect();return JSON.stringify({x:Math.round(b.width/2),y:Math.round(b.height/2)})})()");
+if(w!=='gone'){ const p=JSON.parse(w); await mouse('mousePressed',p.x,p.y); await mouse('mouseReleased',p.x,p.y); }
+await sleep(2000);
+for(const id of IDS){
+  const t0=Date.now();
+  await ev("(()=>{window.__S0=performance.now();try{go('"+id+"');return 1}catch(e){return 0}})()");
+  await sleep(700);
+  const pre=await ev(`(()=>{const s=document.getElementById('stage');
+    const off=[...s.querySelectorAll('[data-act],.tap,.hitem,.gd-item,.gd-btn,.gd-zone,.hm-opt')].filter(e=>{const b=e.getBoundingClientRect();return b.width>2&&b.height>2&&(b.top<0||b.bottom>innerHeight+.5||b.left<-.5||b.right>innerWidth+.5)}).length;
+    const drawn=s.querySelectorAll('svg.scene svg').length;
+    const line=((document.querySelector('.sceneBandLine')||{}).textContent||'').trim();
+    return JSON.stringify({off,drawn,line})})()`);
+  let won=false;
+  for(let i=0;i<26 && !won;i++){
+    const ok=await ev(`(()=>{const list=[...document.querySelectorAll('#stage [data-act]:not([data-act="none"]),#stage .tap,#stage .hitem,#stage .hm-opt,#stage .gd-btn,#stage .cdpair')].filter(e=>{const b=e.getBoundingClientRect();return b.width>2&&b.height>2});
+      if(!list.length) return 0; window.__ci=(window.__ci||0)%list.length; const e=list[window.__ci++]; const b=e.getBoundingClientRect(); window.__pt={x:Math.round(b.left+b.width/2),y:Math.round(b.top+b.height/2)}; return 1})()`);
+    if(ok){ const p2=await ev("JSON.stringify(window.__pt||null)"); if(p2&&p2!=='null'){ const q=JSON.parse(p2); await mouse('mousePressed',q.x,q.y); await mouse('mouseReleased',q.x,q.y); } }
+    if(!ok) await dragFirst();
+    await sleep(230);
+    won=!!(await ev("(()=>!!document.getElementById('winActions'))()"));
+  }
+  if(!won){ await dragFirst(); await sleep(400); won=!!(await ev("(()=>!!document.getElementById('winActions'))()")); }
+  const post=await ev("(()=>{const b=document.querySelector('.sceneBand');return JSON.stringify({band:b?getComputedStyle(b).display:'gone',panel:!!document.getElementById('winActions')})})()");
+  console.log([id, pre, 'won='+won, post, 'ms='+(Date.now()-t0)].join(' | '));
+}
+c.close(); process.exit(0);
