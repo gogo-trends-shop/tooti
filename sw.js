@@ -1,13 +1,13 @@
 /* the whole game has to work with no internet after the first visit: the shell, the sea module,
    the family art the map needs and every recorded line are precached at install. Everything else
    (the rest of the pictures and the music clips) is cached the first time it is fetched. */
-const C='tooti-w107';
+const C='tooti-w108';
 const A=[
   './',
   './index.html',
   './sea/sea.js',
   './sea/sea.css?v=3',
-  './garden/garden.js?v=5',
+  './garden/garden.js?v=6',
   './garden/garden.css?v=4',
   './manifest.webmanifest',
   './img/icons/icon-192.png',
