@@ -633,7 +633,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17m';
+const APP_VER='2026-12-17n';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -1319,7 +1319,9 @@ function saySceneEntry(){
 function go(name,arg){ melodyStop(); musicStop(); try{ if(SONG_FROM_TOOTI.on) stopSongFromTooti(); }catch(e){}
   /* a win panel belongs to the game that was just won: never carry it into the next screen */
   try{ var _wa=document.getElementById('winActions'); if(_wa) _wa.remove(); }catch(e){}
-  try{ winClear(); }catch(e){}
+  /* the win layer is built in the second script and cleared here, so the clear is called through
+     window.winClear. It is the only way out of a win now: no timer takes it down. */
+  try{ if(typeof window.winClear==='function') window.winClear(); }catch(e){ console.error('winClear failed',e); }
   /* the praise banner belongs to the game that was just won: it must never cover the next card */
   try{ var wb=document.getElementById('winb'); if(wb) wb.remove(); }catch(e){}
   try{ danceStop(); }catch(e){}
@@ -1567,7 +1569,12 @@ function winActions(sc, advance){
     b1.addEventListener('click',function(ev){
       ev.preventDefault(); ev.stopPropagation();
       try{ box.remove(); }catch(e){}
-      if(nxt) go(nxt); else go('map');
+      /* the child pressed the button: the win layer goes now, and the next game is entered even if
+         the win queue swallowed the first go (it used to leave the screen dimmed and untappable) */
+      try{ if(window.winClear) window.winClear(); }catch(e){ console.error('winClear failed',e); }
+      var target=nxt||'map';
+      go(target);
+      setTimeout(function(){ try{ if(S.scene===sc) go(target); }catch(e){} },360);
     });
     box.appendChild(b1);
     if(nxt){
@@ -1576,7 +1583,9 @@ function winActions(sc, advance){
       b2.addEventListener('click',function(ev){
         ev.preventDefault(); ev.stopPropagation();
         try{ box.remove(); }catch(e){}
+        try{ if(window.winClear) window.winClear(); }catch(e){ console.error('winClear failed',e); }
         go('map');
+        setTimeout(function(){ try{ if(S.scene===sc) go('map'); }catch(e){} },360);
       });
       box.appendChild(b2);
     }
@@ -3574,7 +3583,7 @@ SCENES.find={html:function(S){
   objs+tray+
   '</g>'+
   '<text class="gtitle" x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#B4701F">لمّي الحاجات</text>'+
-  (got.length>=FIND_NOW.length?'':'<g transform="translate(320,'+Math.min(660,Math.round(svgBand(740).bottom-40))+')}"><rect x="-26" y="-24" width="52" height="48" rx="10" fill="#5FB0E8" opacity=".35"/>'+
+  (got.length>=FIND_NOW.length?'':'<g transform="translate(320,'+Math.min(660,Math.round(svgBand(740).bottom-40))+')"><rect x="-26" y="-24" width="52" height="48" rx="10" fill="#5FB0E8" opacity=".35"/>'+
   '<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="900" fill="#2B7BB0">'+String(got.length)+'/'+String(FIND_NOW.length)+'</text></g>')+
   '<ellipse cx="180" cy="612" rx="150" ry="34" fill="none" stroke="#E8B98C" stroke-width="3" stroke-dasharray="10 8" opacity=".55"/>'+
   artImg('plant',232,536,52,64,'<g transform="translate(258,566)"><rect x="-13" y="6" width="26" height="24" rx="6" fill="#E07A5F"/><path d="M0 6c0 -16 -14 -18 -14 -30 10 2 14 12 14 30z" fill="#6FBF73"/><path d="M0 6c0 -14 12 -16 12 -28 -9 2 -12 11 -12 28z" fill="#8FD694"/></g>')+
@@ -3702,7 +3711,7 @@ SCENES.hearts={html:function(S){
   '<circle cx="290" cy="560" r="7" fill="#fff" opacity=".45"/><circle cx="272" cy="600" r="5" fill="#fff" opacity=".35"/><circle cx="304" cy="632" r="4" fill="#fff" opacity=".3"/><circle cx="74" cy="596" r="6" fill="#fff" opacity=".35"/>'+
   '<text x="180" y="180" text-anchor="middle" font-size="27" font-weight="900" fill="#0E6A96">قلوب في البحر</text>'+
   sp+
-  '<g transform="translate(320,'+Math.min(640,Math.round(svgBand(740).bottom-40))+')}">'+itemArt('heart',-17,-17,34,'')+'<text x="0" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">'+found+'/'+SEA_HEARTS+'</text></g>'+
+  '<g transform="translate(320,'+Math.min(640,Math.round(svgBand(740).bottom-40))+')">'+itemArt('heart',-17,-17,34,'')+'<text x="0" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">'+found+'/'+SEA_HEARTS+'</text></g>'+
   butterfly(50,250,'#FFD34E','fly1')+
   '</svg>';
 },after:function(S){ setTimeout(function(){ sayOnce('قلوب مخبية في البحر'); },150); }};
@@ -4013,7 +4022,11 @@ try{
   LINE_FILE['حلو أوي يا توتي!']='win7';
 }catch(e){}
 var LASTWIN=-1;
+/* a win layer that was asked for by the game the child already left must never land on the next
+   screen: leaving a win sets WIN_OFF, and any banner asked for just after that is dropped */
+var WIN_OFF=0;
 function winBanner(t,noCard){
+  if(Date.now()-WIN_OFF<2500) return;
   var old=document.getElementById('winb'); if(old) old.remove();
   try{ var od=document.getElementById('winDim'); if(od) od.remove(); }catch(e){}
   /* a scene that says its own praise still gets the dim, the celebration sticker and the buttons,
@@ -4043,10 +4056,12 @@ function winBanner(t,noCard){
      «اللعبة اللي بعدها» or «الخريطة». go() takes them down, so they never land on the next screen. */
 }
 function winClear(){
+  try{ WIN_OFF=Date.now(); }catch(e){}
   try{ var a=document.getElementById('winb'); if(a) a.remove(); }catch(e){}
   try{ var b=document.getElementById('winDim'); if(b) b.remove(); }catch(e){}
   try{ var c=document.getElementById('winTooni'); if(c) c.remove(); }catch(e){}
   try{ var d2=document.getElementById('finishLine'); if(d2) d2.remove(); }catch(e){}
+  try{ var d3=document.getElementById('winActions'); if(d3) d3.remove(); }catch(e){}
   try{ document.body.classList.remove('win-up'); }catch(e){}
 }
 /* ---- ten praise lines, one bag: no line twice in a row, no line back before the other nine,
@@ -4537,7 +4552,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w118 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
+<!-- build: tooti-w119 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
    corner Tooti and the one balloon sit on empty ground, never on an answer or a sticker */
 body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:opacity .25s ease}</style><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
@@ -6414,7 +6429,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w118';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w119';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
