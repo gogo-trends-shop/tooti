@@ -507,7 +507,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16y';
+const APP_VER='2026-12-16z';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -2102,6 +2102,8 @@ function singStop(){
 }
 function singToggle(){
   if(SING.on){ singStop(); return; }
+  /* the song starts alone: no greeting, no scene line, no map music underneath it */
+  try{ if(typeof stopAllAudio==='function') stopAllAudio(); }catch(e){}
   SING.on=true; SING.id++; SING.idx=0;
   try{ document.getElementById('songBtn').classList.add('on'); }catch(e){}
   try{ melodyStart(); sDing(); }catch(e){}
@@ -5818,7 +5820,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v116';
+try{ (function(){ var BUILD='tooti-v117';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
