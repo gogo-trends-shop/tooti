@@ -630,7 +630,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17g';
+const APP_VER='2026-12-17h';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -4509,10 +4509,11 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w112 --><style>
+<!-- build: tooti-w113 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+[data-nn-won] .nn-body{display:none}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
    pictures rode up over the instruction line and the last row fell off the bottom. Give back the
    top padding and let the cards be a little shorter; still far above a comfortable touch size. */
@@ -6383,7 +6384,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w112';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w113';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
