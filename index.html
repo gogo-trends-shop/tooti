@@ -244,6 +244,9 @@ html,body{overflow:hidden}
 .famwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
   padding:calc(104px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,#FFE9F3,#FFF7EC)}
+/* tall phones: spread the column over the whole height so the bottom half is not an empty
+   pink block under the button; short screens keep the tight centred stack */
+@media (min-height:700px){.famwrap{justify-content:space-evenly;gap:12px}}
 .famtitle{font-size:26px;font-weight:900;color:#E0508A}
 /* short screens: the instruction bar sits over the top of the scene, so the title moves under it
    and the cards shrink a little to keep the button on screen */
@@ -642,7 +645,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z6';
+const APP_VER='2026-12-17z7';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -4588,7 +4591,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w136 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
+<!-- build: tooti-w137 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
    corner Tooti and the one balloon sit on empty ground, never on an answer or a sticker */
 body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:opacity .25s ease}</style><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
@@ -6465,7 +6468,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w136';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w137';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
