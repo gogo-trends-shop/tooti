@@ -288,7 +288,7 @@ html,body{overflow:hidden}
 .sng{position:absolute;transform:translate(-50%,-50%);cursor:pointer}
 .sngin{position:relative;width:98px;display:flex;flex-direction:column;align-items:center;transition:transform .25s ease}
 .sng img{height:82px;width:auto;display:block}
-.sng .sngnm{font-size:12px;font-weight:800;color:#8A6B76;margin-top:16px;white-space:nowrap}
+.sng .sngnm{font-size:14px;font-weight:800;color:#8A6B76;margin-top:16px;white-space:nowrap}
 .sng .sngring{position:absolute;left:50%;top:29%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;
   border:4px solid #FFD34E;opacity:0;transform:scale(.7);transition:opacity .25s,transform .25s}
 .sng.singing .sngring{opacity:1;transform:scale(1);animation:ringPulse 1.1s ease-in-out infinite}
@@ -665,7 +665,7 @@ const LINE_FILE={
  'دوري على الناقص':'missing',
  'فرقعي البلالين':'balloon',
  'رتّبي الأصداف على الرمل':'shells',
- 'جميل أوي!':'win3'
+ 'جميلة أوي!':'win3'
 };
 const AUDIO_DIR='audio/';
 /* ---- main-screen audio pool: clips are fetched and decoded before they are needed and the same
@@ -803,7 +803,7 @@ const SCENE_HINT={
   hearts:'دوسي على القلوب اللي طايرة',
   n10:'دوسي على اللي عليه نفس الصورة'
 };
-const WIN_LINES=['برافو!','شاطرة!','جميل أوي!'];
+const WIN_LINES=['برافو!','شاطرة!','جميلة أوي!'];
 function placeJumper(j){
   /* put the celebration tooti in the first free gap on the right edge: never over scene text */
   try{
@@ -1223,7 +1223,30 @@ function go(name,arg){ melodyStop(); musicStop();
   if(vA){ try{vA.pause();}catch(e){} }
   S.scene=name; S.arg=arg||null; S.done={}; S.taps=0; try{ capEl.classList.remove('show'); }catch(e){}
   flashEl.classList.add('on'); setTimeout(function(){flashEl.classList.remove('on');},140);
-  render(); try{ saySceneEntry(); }catch(e){} }
+  render(); try{ saySceneEntry(); }catch(e){}
+  try{ setTimeout(prefetchNextLine,1500); }catch(e){}
+}
+
+/* quietly warm the clip of the next game in this place: the next screen opens talking, not waiting */
+function prefetchNextLine(){
+  try{
+    var ids=[]; try{ ids=Object.keys(SCENES).filter(function(x){ return x!=='map'; }); }catch(e){}
+    if(!ids.length) return;
+    var idx=ids.indexOf(S.scene);
+    var nextId=ids[(idx+1)%ids.length];
+    if(!nextId||nextId===S.scene) return;
+    var nx={id:nextId};
+    var sp=SCENE_LINE[nx.id]||SCENE_HINT[nx.id]||SCENE_SAY[nx.id]||'';
+    if(!sp) return;
+    var clip=(typeof OPEN_CLIPS!=='undefined'&&OPEN_CLIPS[nx.id])||LINE_FILE[sp]||'';
+    if(!clip) return;
+    var url=(clip.indexOf('/')>=0)?clip:('audio/'+clip+'.mp3');
+    if(PREFETCHED[url]) return;
+    PREFETCHED[url]=1;
+    try{ var a=new Audio(); a.preload='auto'; a.src=url; }catch(e){}
+  }catch(e){}
+}
+var PREFETCHED={};
 function failCard(why){
   try{ console.log('[tooti] '+why); }catch(e){}
   var st=document.getElementById('stage'); if(!st) return;
@@ -3680,10 +3703,10 @@ try{ hwMake=hwMake2; }catch(e){}
 /* ---- 2) seven win lines, spoken + written ---- */
 try{
   WIN_LINES.length=0;
-  ['برافو!','شاطرة!','جميل أوي!','نجمة يا توتي!','جميلة!'].forEach(function(t){WIN_LINES.push(t);});
+  ['برافو!','شاطرة!','جميلة أوي!','نجمة يا توتي!','جميلة!'].forEach(function(t){WIN_LINES.push(t);});
   LINE_FILE['برافو!']='win1';
   LINE_FILE['شاطرة!']='win2';
-  LINE_FILE['جميل أوي!']='win3';
+  LINE_FILE['جميلة أوي!']='win3';
   LINE_FILE['إيه الشطارة دي!']='win4';
   LINE_FILE['توتي الشاطرة!']='win5';
   LINE_FILE['كده يا توتي!']='win6';
@@ -3699,7 +3722,7 @@ function winBanner(t){
 }
 /* ---- ten praise lines, one bag: no line twice in a row, no line back before the other nine,
    and the bag survives a page reload so the rotation continues instead of starting over ---- */
-var PRAISE=[{t:'برافو!',f:'win1'},{t:'شاطرة!',f:'win2'},{t:'جميل أوي!',f:'win3'},{t:'نجمة يا توتي!',f:'win8'},{t:'جميلة!',f:'gemila'}];
+var PRAISE=[{t:'برافو!',f:'win1'},{t:'شاطرة!',f:'win2'},{t:'جميلة أوي!',f:'win3'},{t:'نجمة يا توتي!',f:'win8'},{t:'جميلة!',f:'gemila'}];
 var PRAISE_KEY='tooti_praise_v1';
 function praiseLoad(){
   var st=null;
@@ -4184,7 +4207,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w77 --><style>
+<!-- build: tooti-w78 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -5980,7 +6003,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w77';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w78';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
