@@ -251,18 +251,21 @@ html,body{overflow:hidden}
 .famtitle{font-size:26px;font-weight:900;color:#E0508A}
 /* short screens: the instruction bar sits over the top of the scene, so the title moves under it
    and the cards shrink a little to keep the button on screen */
-@media (max-height:820px){.famtitle{margin-top:44px;font-size:22px}.famgrid{max-width:302px;gap:8px}.famgrid .famcard{min-height:0!important;padding:3px 4px 1px}.imgwrap{height:108px}.imgwrap .charimg,.imgwrap .expr{height:108px}.famcard img{max-height:none;width:auto}.famcard .fname{font-size:13px;line-height:1.15;margin-top:0}.famtooti{display:none}}
+@media (max-height:820px){.famtitle{margin-top:30px;font-size:22px}.famgrid{max-width:302px;gap:8px}.famgrid .famcard{min-height:0!important;padding:3px 4px 4px}.imgwrap{height:108px}.imgwrap .charimg,.imgwrap .expr{height:108px}.famcard img{max-height:none;width:auto}.famcard .fname{font-size:13px;line-height:1.15;margin-top:0}.famtooti{display:none}}
 /* the photo album scrolls on a short phone: the decorations shrink so two full rows of photos and
    their names fit above the fold instead of being cut in the middle */
 @media (max-height:720px){.albpanel{gap:8px}.albtooti{height:74px!important}.albflow{height:26px!important}.albpanel .grid{gap:8px}.albpanel .ptitle{font-size:22px}.albpanel .grid>.alb img{max-height:58px}.albpanel .grid>.alb{font-size:13px}}
 .famhint{font-size:14px;font-weight:800;color:#C79BAF;min-height:18px;text-align:center}
 .famdeco{display:block;margin-bottom:-8px;opacity:.95}
+/* the smallest phone (320x480): the heading repeats the words on the button and the flowers sit on
+   the cards, so both go; the cards keep their size and the button ends above the bottom edge */
+@media (max-height:520px){.famwrap{padding-top:calc(88px + env(safe-area-inset-top))}.famtitle{display:none}.famdeco{display:none}.famgrid{gap:8px}}
 .famgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:326px}
-.famcard{position:relative;background:#fff;border-radius:20px;padding:4px 5px 2px;box-shadow:0 3px 10px rgba(0,0,0,.10);
+.famcard{position:relative;background:#fff;border-radius:20px;padding:4px 5px 4px;box-shadow:0 3px 10px rgba(0,0,0,.10);
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:126px}
-.imgwrap{position:relative;display:flex;align-items:flex-end;justify-content:center;height:116px;transform-origin:50% 96%}
-.imgwrap .charimg{height:116px;width:auto;display:block}
-.imgwrap .expr{position:absolute;bottom:0;left:0;right:0;margin:0 auto;height:116px;width:auto;opacity:0;pointer-events:none;transition:opacity .14s linear}
+.imgwrap{position:relative;display:flex;align-items:flex-end;justify-content:center;height:122px;transform-origin:50% 96%}
+.imgwrap .charimg{height:122px;width:auto;display:block}
+.imgwrap .expr{position:absolute;bottom:0;left:0;right:0;margin:0 auto;height:122px;width:auto;opacity:0;pointer-events:none;transition:opacity .14s linear}
 .fname{font-size:14px;font-weight:800;color:#8A6B76;margin-top:0}
 .famhint{font-size:16px;font-weight:800;color:#B98CA0;text-align:center;min-height:20px}
 .gst{position:absolute;top:5px;width:23px;height:23px;opacity:0;pointer-events:none;transform:scale(.55);z-index:2}
@@ -646,7 +649,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z8';
+const APP_VER='2026-12-17z9';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -4592,7 +4595,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w138 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
+<!-- build: tooti-w139 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
    corner Tooti and the one balloon sit on empty ground, never on an answer or a sticker */
 body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:opacity .25s ease}</style><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
@@ -6469,7 +6472,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w138';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w139';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
