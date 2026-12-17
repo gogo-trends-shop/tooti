@@ -3801,7 +3801,7 @@ html,body{width:100%;height:100vh;height:100dvh;overflow:hidden}
 #homeBtn,#songBtn,#muteBtn{box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.07),0 4px 9px rgba(60,40,70,.18)}
 #stars{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 3px 8px rgba(60,40,70,.14)}
 .place .bubble{box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 8px 16px rgba(50,80,110,.22),0 2px 0 rgba(255,255,255,.7)}
-</style><style>.winb{position:fixed;left:calc(50% + 56px);top:66%;transform:translate(-50%,-50%) scale(.85);background:#fff;color:#6E1436;font-weight:900;font-size:clamp(25px,7.4vw,34px);width:auto;max-width:min(calc(100vw - 132px),560px);text-align:center;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:normal;hyphens:none;border:4px solid #FFB3D2;line-height:1.35;padding:14px 30px;border-radius:22px;box-shadow:0 12px 34px rgba(110,20,54,.34),0 0 0 3px rgba(255,255,255,.6);z-index:40;pointer-events:none;opacity:0;animation:winbIn .3s ease-out forwards}@keyframes winbIn{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}.winb.out{animation:none;opacity:0;transition:opacity .5s,transform .5s;transform:translate(-50%,-50%) scale(.92)}@keyframes wtHop{0%,100%{transform:translateY(0) rotate(-2deg)}45%{transform:translateY(-9px) rotate(2deg)}}@media (prefers-reduced-motion:reduce){#winTooni{animation:none!important}}#buildTag{position:fixed;left:6px;bottom:4px;z-index:9000;font:600 9px/1 system-ui,sans-serif;color:#8A8A8A;opacity:.55;pointer-events:none}
+</style><style>.winb{position:fixed;left:70px;right:10px;top:66%;width:auto;transform:translateY(-50%) scale(.85);background:#fff;color:#6E1436;font-weight:900;font-size:clamp(25px,7.4vw,34px);width:auto;max-width:none;text-align:center;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:normal;hyphens:none;border:4px solid #FFB3D2;line-height:1.35;padding:14px 30px;border-radius:22px;box-shadow:0 12px 34px rgba(110,20,54,.34),0 0 0 3px rgba(255,255,255,.6);z-index:40;pointer-events:none;opacity:0;animation:winbIn .3s ease-out forwards}@keyframes winbIn{to{opacity:1;transform:translateY(-50%) scale(1)}}.winb.out{animation:none;opacity:0;transition:opacity .5s,transform .5s;transform:translateY(-50%) scale(.92)}@keyframes wtHop{0%,100%{transform:translateY(0) rotate(-2deg)}45%{transform:translateY(-9px) rotate(2deg)}}@media (prefers-reduced-motion:reduce){#winTooni{animation:none!important}}#buildTag{position:fixed;left:6px;bottom:4px;z-index:9000;font:600 9px/1 system-ui,sans-serif;color:#8A8A8A;opacity:.55;pointer-events:none}
 svg.scene,#stage{touch-action:none;-webkit-user-select:none;user-select:none}
 [data-drag]{touch-action:none}
 </style>
@@ -4390,7 +4390,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w99 --><style>
+<!-- build: tooti-w100 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -4412,7 +4412,7 @@ try{
 .nn-puzzle-board{height:clamp(116px,27vh,213px);aspect-ratio:1;max-width:100%;border-radius:16px;overflow:hidden;display:grid;grid-template:repeat(2,1fr)/repeat(2,1fr);gap:2px;background:#DCCEF1;border:3px solid #DCCEF1}.nn-puzzle-board .nn-pic{border-radius:0;display:block}.nn-hole{display:grid;place-items:center;color:#6D4F90;background:#F3E9FF;font-size:34px;font-weight:900}.nn-pattern{gap:4px}.nn-pattern-cell{min-width:0;min-height:49px;height:58px;border-radius:13px}.nn-pattern-cell .nn-art svg{max-height:48px}.nn-card .nn-pic{max-height:100%;display:block}.nn-pic{color:#493966}.nn-cap{white-space:nowrap}
 
 body:has(.nn-room) #homeBtn{min-width:60px;min-height:60px}
-body:has(.nn-room) .winb{width:min(300px,88vw);min-width:min(300px,88vw);max-width:min(92vw,560px);text-align:center;white-space:normal;overflow-wrap:break-word;padding:10px 18px;font-size:clamp(19px,5.2vw,22px)}
+body:has(.nn-room) .winb{width:auto;min-width:0;max-width:none;text-align:center;white-space:normal;overflow-wrap:break-word;padding:10px 18px;font-size:clamp(19px,5.2vw,22px)}
 
 .nn-pack-guide{display:flex;align-items:center;gap:9px;background:#fff;border:2px solid #E3D5F4;border-radius:20px;min-height:64px;padding:4px 10px;box-sizing:border-box}.nn-pack-guide>.nn-art{width:55px;height:54px}.nn-pack-check{display:flex;gap:4px}.nn-pack-check>div{width:44px;height:44px;border-radius:10px;background:#F5ECFF;display:grid;place-items:center}.nn-pack-check .nn-art{height:39px;width:39px}
 
@@ -6195,9 +6195,9 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w99';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w100';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
-    /* the cache is named tooti-w99, tooti-w99... (a letter before the number): the old
+    /* the cache is named tooti-w100, tooti-w100... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
     var m=t.match(/tooti-[a-z]\d+/i); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
