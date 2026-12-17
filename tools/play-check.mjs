@@ -45,6 +45,27 @@ for(const id of IDS){
     }
     console.log('   candy pairs done:', await ev("(()=>{try{return CD.pairs+'/'+CD.goal}catch(e){return 'E'}})()"));
   }
+  if(id==='maze'){
+    /* solve the maze in the page: BFS over the grid the game itself exposes, then tap the arrows */
+    const plan=await ev(`(()=>{try{const R=MZ_R,C=MZ_C,seen={},q=[{r:0,c:0,p:[]}];seen['0,0']=1;
+      const dirs=[['u',-1,0],['d',1,0],['l',0,-1],['r',0,1]];
+      while(q.length){const n=q.shift(); if(n.r===R-1&&n.c===C-1) return JSON.stringify(n.p);
+        for(const d of dirs){const nr=n.r+d[1],nc=n.c+d[2];
+          if(nr<0||nc<0||nr>=R||nc>=C) continue; if(!mzOpen(n.r,n.c,d[1],d[2])) continue;
+          const k=nr+','+nc; if(seen[k]) continue; seen[k]=1; q.push({r:nr,c:nc,p:n.p.concat([d[0]])});}}
+      return '[]'}catch(e){return '[]'}})()`);
+    let steps=[]; try{ steps=JSON.parse(plan); }catch(e){}
+    console.log('   maze path length:', steps.length);
+    for(const d of steps){
+      const r=await ev(`(()=>{const b=document.querySelector('.mzpad[data-id="${d}"]');if(!b)return null;const r=b.getBoundingClientRect();return JSON.stringify({x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)})})()`);
+      if(r){ const q2=JSON.parse(r); await mouse('mousePressed',q2.x,q2.y); await mouse('mouseReleased',q2.x,q2.y); }
+      await sleep(170);
+      if(await ev("(()=>!!document.getElementById('winActions'))()")){ won=true; break; }
+    }
+    await sleep(900);
+    won=won||!!(await ev("(()=>!!document.getElementById('winActions'))()"));
+    console.log('   maze pos:', await ev("(()=>{try{return MZP.r+','+MZP.c+' won='+MZP.won}catch(e){return 'E'}})()"));
+  }
   for(let i=0;i<26 && !won;i++){
     const ok=await ev(`(()=>{const list=[...document.querySelectorAll('#stage [data-act]:not([data-act="none"]),#stage .tap,#stage .hitem,#stage .hm-opt,#stage .gd-btn,#stage .cdpair')].filter(e=>{const b=e.getBoundingClientRect();return b.width>2&&b.height>2});
       if(!list.length) return 0; window.__ci=(window.__ci||0)%list.length; const e=list[window.__ci++]; const b=e.getBoundingClientRect(); window.__pt={x:Math.round(b.left+b.width/2),y:Math.round(b.top+b.height/2)}; return 1})()`);
