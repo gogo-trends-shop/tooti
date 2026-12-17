@@ -125,7 +125,7 @@ svg.scene{width:100%;height:100%;display:block}
 .sway{animation:sway 3.4s ease-in-out infinite;transform-origin:bottom center;transform-box:fill-box}
 /* panels */
 .panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(104px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));gap:12px}
-.albpanel{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.albpanel{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;clip-path:inset(calc(96px + env(safe-area-inset-top)) 0 0 0)}
 .ptitle{font-size:26px;font-weight:900;color:#E0508A;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
 .alb{background:#fff;border-radius:18px;padding:8px;box-shadow:0 3px 10px rgba(0,0,0,.10);text-align:center;font-size:13px;font-weight:800;color:#8A6B76}
@@ -199,6 +199,8 @@ html,body{overflow:hidden}
 @keyframes floaty{0%{transform:translate(0,0)}100%{transform:translate(0,-26px)}}
 .finish-line{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);background:#fff;color:#7A3E8A;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:9px 15px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.16);opacity:0;transition:opacity .28s ease,transform .28s ease;z-index:70;pointer-events:none;white-space:nowrap;max-width:94vw}
 .finish-line.on{opacity:1;transform:translate(-50%,-50%)}
+.winb-line{display:block;margin-top:6px;font-size:14px;font-weight:900;color:#7A3E8A;opacity:0;transition:opacity .25s ease}
+.winb-line.on{opacity:1}
 .updated-line{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:#43B96B;color:#fff;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .25s ease,transform .25s ease;z-index:75;pointer-events:none;white-space:nowrap}
 .updated-line.on{opacity:1;transform:translate(-50%,0)}
 .jumper{position:fixed;right:14px;left:auto;top:calc(128px + env(safe-area-inset-top));width:62px;margin-left:0;z-index:12;pointer-events:none;
@@ -1201,7 +1203,12 @@ function saySceneEntry(){
   if(!clip) return;
   try{ LINE_FILE[sp]=clip; }catch(e){}
   setTimeout(function(){
-    try{ if(S.scene!==sc) return; say(sp,{force:true,nocap:true,entry:true}); }catch(e){}
+    try{
+      if(S.scene!==sc) return;
+      var lastAt=0; Object.keys(SAY_LAST||{}).forEach(function(k){ if(SAY_LAST[k]>lastAt) lastAt=SAY_LAST[k]; });
+      if(lastAt && Date.now()-lastAt<700){ setTimeout(arguments.callee,900); return; }
+      say(sp,{force:true,nocap:true,entry:true});
+    }catch(e){}
   },140);
 }
 function go(name,arg){ melodyStop(); musicStop();
@@ -1375,11 +1382,25 @@ function afterVoice(fn,ms){
 function finishLine(){
   try{
     if(document.getElementById('finishLine')) return;
-    const d=document.createElement('div'); d.id='finishLine'; d.className='finish-line';
-    d.textContent='برافو! كسبتي نجمة';
-    document.body.appendChild(d);
-    setTimeout(function(){ d.classList.add('on'); },30);
-    setTimeout(function(){ try{ d.remove(); }catch(e){} },3400);
+    var wb=document.getElementById('winb');
+    if(!wb){
+      /* the praise block appears a moment after the win: come back for it instead of floating */
+      var tries=finishLine._t=(finishLine._t||0)+1;
+      if(tries<4){ setTimeout(function(){ try{ finishLine(); }catch(e){} },450); return; }
+    }
+    const d=document.createElement('div'); d.id='finishLine'; d.textContent='برافو! كسبتي نجمة';
+    if(wb){
+      /* inside the praise block, as a second line: one block, nothing of the game is covered */
+      d.className='winb-line';
+      wb.appendChild(d);
+      setTimeout(function(){ d.classList.add('on'); },30);
+      setTimeout(function(){ try{ d.remove(); }catch(e){} },3400);
+    } else {
+      d.className='finish-line';
+      document.body.appendChild(d);
+      setTimeout(function(){ d.classList.add('on'); },30);
+      setTimeout(function(){ try{ d.remove(); }catch(e){} },3400);
+    }
   }catch(e){}
 }
 function setNext(v){
@@ -4163,7 +4184,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w75 --><style>
+<!-- build: tooti-w76 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -5856,7 +5877,7 @@ window.__PLY={games:games,order:order};
     box-shadow:0 22px 70px rgba(40,60,110,.22)}
 }
 
-.osama{position:absolute;transform:translate(-50%,-50%);z-index:8;cursor:pointer}
+.osama{position:absolute;transform:translate(-50%,-50%);z-index:8;cursor:pointer;padding:7px;box-sizing:content-box}
 /* a scene whose recorded line is not printed anywhere gets it printed in a band under the header:
    title, then the written line, then the scene. The band's height is taken out of the scene box, so
    the bar can never sit on top of the scene's own art, and its two side margins are always equal. */
@@ -5959,7 +5980,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w75';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w76';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }

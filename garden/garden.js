@@ -968,8 +968,9 @@ var RIDE_SETS=[
   {id:'hadana', name:'الحضانة', arrive:'وصلنا الحضانة!',
    bg:'img/bike/bg-hadana.webp', ground:'img/bike/road-hadana.webp', dest:'dest_hadana',
    props:['flower_a','flower_b','dandelion','tree'], moving:'butterfly'},
-  {id:'kenisa', name:'الكنيسة', arrive:'وصلنا الكنيسة!',
-   bg:'img/bike/bg-kenisa.webp', ground:'img/bike/road-kenisa.webp', dest:'dest_kenisa',
+  /* the church left the map by the user's request, so the ride does not go there either */
+  {id:'souq', name:'السوق', arrive:'وصلنا السوق!',
+   bg:'img/bike/bg-ga3ga3.webp', ground:'img/bike/road-ga3ga3.webp', dest:'dest_ga3ga3',
    props:['tree','twig','flower_c'], moving:'butterfly'},
   {id:'ga3ga3', name:'محل چوچو', arrive:'وصلنا محل چوچو!',
    bg:'img/bike/bg-ga3ga3.webp', ground:'img/bike/road-ga3ga3.webp', dest:'dest_ga3ga3',
