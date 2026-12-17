@@ -247,7 +247,7 @@ html,body{overflow:hidden}
 .famtitle{font-size:26px;font-weight:900;color:#E0508A}
 /* short screens: the instruction bar sits over the top of the scene, so the title moves under it
    and the cards shrink a little to keep the button on screen */
-@media (max-height:720px){.famtitle{margin-top:44px;font-size:22px}.famgrid{max-width:300px;gap:8px}.famgrid .famcard{min-height:92px!important}.famgrid{zoom:.76}.famcard img{max-height:48px;width:auto}.famgrid .famcard{padding:4px 5px 8px}.famcard .gname{font-size:13px;line-height:1.2}}
+@media (max-height:720px){.famtitle{margin-top:44px;font-size:22px}.famgrid{max-width:300px;gap:8px}.famgrid .famcard{min-height:92px!important}.famgrid{zoom:.76}.famcard img{max-height:48px;width:auto}.famgrid .famcard{padding:4px 5px 8px}.famcard .fname{font-size:13px;line-height:1.2}}
 /* the photo album scrolls on a short phone: the decorations shrink so two full rows of photos and
    their names fit above the fold instead of being cut in the middle */
 @media (max-height:720px){.albpanel{gap:8px}.albtooti{height:74px!important}.albflow{height:26px!important}.albpanel .grid{gap:8px}.albpanel .ptitle{font-size:22px}.albpanel .grid>.alb img{max-height:58px}.albpanel .grid>.alb{font-size:13px}}
@@ -636,7 +636,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17p';
+const APP_VER='2026-12-17q';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -3607,12 +3607,15 @@ SCENES.food={html:function(S){
   if(!S.done.__map){ S.done.__map=shuffleArr([0,1,2]); }
   const given=S.done.given||[]; const sel=S.done.sel;
   let fr='';
+  /* short phones crop the top of the picture, and the instruction bar sits there: the three friends
+     move down so the bar never covers their heads */
+  const fy=((window.innerHeight||640)<=720)?56:0;
   FRIENDS.forEach(function(f,i){
     const x=76+i*104;
-    fr+='<g data-act="give" data-id="'+i+'" class="tap"><circle cx="'+x+'" cy="300" r="52" fill="'+(given.indexOf(i)>=0?'#C8F0C0':'#fff')+'" opacity=".9"/>'+
-      '<image href="'+IMG[f.k]+'" x="'+(x-40)+'" y="252" width="80" height="112" preserveAspectRatio="xMidYMid meet"/>'+
-      (given.indexOf(i)>=0?'<text x="'+x+'" y="404" text-anchor="middle" font-size="24">✓</text>':'<g transform="translate('+x+',404)">'+itemArt(FOODS[S.done.__map[i]].k,-30,-30,60,'')+'</g>')+
-      '<circle cx="'+x+'" cy="330" r="56" fill="transparent"/></g>';
+    fr+='<g data-act="give" data-id="'+i+'" class="tap"><circle cx="'+x+'" cy="'+(300+fy)+'" r="52" fill="'+(given.indexOf(i)>=0?'#C8F0C0':'#fff')+'" opacity=".9"/>'+
+      '<image href="'+IMG[f.k]+'" x="'+(x-40)+'" y="'+(252+fy)+'" width="80" height="112" preserveAspectRatio="xMidYMid meet"/>'+
+      (given.indexOf(i)>=0?'<text x="'+x+'" y="'+(404+fy)+'" text-anchor="middle" font-size="24">✓</text>':'<g transform="translate('+x+','+(404+fy)+')">'+itemArt(FOODS[S.done.__map[i]].k,-30,-30,60,'')+'</g>')+
+      '<circle cx="'+x+'" cy="'+(330+fy)+'" r="56" fill="transparent"/></g>';
   });
   /* the tray used to drop foods by the friend index that had been served, so once two friends were
      fed the tray could keep the wrong sweet and the last friend could never be served: the game was
@@ -3751,7 +3754,7 @@ SCENES.memory={html:function(S){
    '<img src="'+IMG.tooti+'" alt="" draggable="false" style="height:'+((S.done.pairs||0)>=4?'min(42vh,330px)':'min(158px,19vh)')+';margin-top:'+((S.done.pairs||0)>=4?'6px':'26px')+';animation:'+((S.done.pairs||0)>=4?'bigJump 1.1s ease-in-out infinite':'idleb 3.4s ease-in-out infinite')+'">'+
    '<svg viewBox="0 0 300 46" width="250" height="38" aria-hidden="true" style="margin-top:2px">'+flower(26,26,'#FF9BC2')+flower(150,26,'#FFD34E')+flower(274,26,'#A6E0FF')+'</svg>'+
    '<div style="position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(180deg,#C3E8A6,#8FD694)"></div>'+
-   '<div style="position:absolute;left:0;right:0;bottom:64px;text-align:center;font-size:16px;font-weight:800;color:#B4701F">لفيتي '+String(S.done.pairs||0)+' من 4</div></div>';
+   '<div style="position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:16px;font-weight:800;color:#B4701F;z-index:3"><span style="display:inline-block;background:rgba(255,255,255,.94);border-radius:14px;padding:4px 12px;box-shadow:0 2px 8px rgba(0,0,0,.12)">لفيتي '+String(S.done.pairs||0)+' من 4</span></div></div>';
 },after:function(S){ setTimeout(function(){ sayOnce('اقلبي كارتين زي بعض'); },150); }};
 let memLock=false, memOpen=[];
 ACTS.flip=function(t){
@@ -4558,7 +4561,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w121 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
+<!-- build: tooti-w122 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
    corner Tooti and the one balloon sit on empty ground, never on an answer or a sticker */
 body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:opacity .25s ease}</style><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
@@ -6435,7 +6438,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w121';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w122';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
