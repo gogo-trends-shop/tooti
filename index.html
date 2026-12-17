@@ -507,7 +507,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16t';
+const APP_VER='2026-12-16u';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -2227,11 +2227,13 @@ const CNT_POOL=['lollipop','icecream','cake','donut','candy','ball','star'];
 let CNT={n:0,opts:[],item:'banana'};
 function shuffleArr(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function cntNew(){
-  CNT.n=2+Math.floor(Math.random()*4);
+  /* a counting exercise needs more than one thing to count */
+  CNT.n=2+Math.floor(Math.random()*5);
   CNT.item=CNT_POOL[Math.floor(Math.random()*CNT_POOL.length)];
   const opts=[CNT.n];
   while(opts.length<3){ const v=1+Math.floor(Math.random()*6); if(opts.indexOf(v)<0) opts.push(v); }
-  CNT.opts=shuffleArr(opts);
+  /* the answers read 1 2 3 4 from left to right, the way a child learns to count */
+  CNT.opts=opts.slice().sort(function(a,b){ return a-b; });
 }
 SCENES.count={html:function(S){
   if(!S.done.__laid){ cntNew(); S.done.__laid=1; }
@@ -2825,7 +2827,7 @@ function hwMake(){
   let n=2+Math.floor(Math.random()*4);
   let pool=[1,2,3,4,5,6].filter(function(x){return x!==n;});
   const d1=hwPick(pool), d2=hwPick(pool.filter(function(x){return x!==d1;}));
-  qs.push({t:'count',n:n,opts:hwShuffle([n,d1,d2])});
+  qs.push({t:'count',n:n,opts:[n,d1,d2].slice().sort(function(a,b){ return a-b; })});
   const fp=hwPick(HW_FRUIT); const fo=HW_FRUIT.filter(function(k){return k!==fp;});
   const f1=hwPick(fo), f2=hwPick(fo.filter(function(k){return k!==f1;}));
   qs.push({t:'same',k:fp,opts:hwShuffle([fp,f1,f2])});
@@ -5759,7 +5761,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v111';
+try{ (function(){ var BUILD='tooti-v112';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
