@@ -199,7 +199,7 @@ html,body{overflow:hidden}
 @keyframes floaty{0%{transform:translate(0,0)}100%{transform:translate(0,-26px)}}
 .finish-line{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);background:#fff;color:#7A3E8A;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:9px 15px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.16);opacity:0;transition:opacity .28s ease,transform .28s ease;z-index:70;pointer-events:none;white-space:nowrap;max-width:94vw}
 .finish-line.on{opacity:1;transform:translate(-50%,-50%)}
-.winb-line{display:block;margin-top:6px;font-size:14px;font-weight:900;color:#7A3E8A;opacity:0;transition:opacity .25s ease}
+.winb-line{display:block;margin-top:6px;font-size:15px;font-weight:900;color:#6E1436;opacity:1;white-space:nowrap}
 .winb-line.on{opacity:1}
 .updated-line{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:#43B96B;color:#fff;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .25s ease,transform .25s ease;z-index:75;pointer-events:none;white-space:nowrap}
 .updated-line.on{opacity:1;transform:translate(-50%,0)}
@@ -4184,7 +4184,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w76 --><style>
+<!-- build: tooti-w77 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -4206,7 +4206,7 @@ try{
 .nn-puzzle-board{height:clamp(116px,27vh,213px);aspect-ratio:1;max-width:100%;border-radius:16px;overflow:hidden;display:grid;grid-template:repeat(2,1fr)/repeat(2,1fr);gap:2px;background:#DCCEF1;border:3px solid #DCCEF1}.nn-puzzle-board .nn-pic{border-radius:0;display:block}.nn-hole{display:grid;place-items:center;color:#6D4F90;background:#F3E9FF;font-size:34px;font-weight:900}.nn-pattern{gap:4px}.nn-pattern-cell{min-width:0;min-height:49px;height:58px;border-radius:13px}.nn-pattern-cell .nn-art svg{max-height:48px}.nn-card .nn-pic{max-height:100%;display:block}.nn-pic{color:#493966}.nn-cap{white-space:nowrap}
 
 body:has(.nn-room) #homeBtn{min-width:60px;min-height:60px}
-body:has(.nn-room) .winb{width:auto;max-width:min(88vw,560px);text-align:center;white-space:normal;overflow-wrap:break-word;padding:10px 18px;font-size:clamp(19px,5.2vw,22px)}
+body:has(.nn-room) .winb{width:auto;min-width:min(70vw,270px);max-width:min(88vw,560px);text-align:center;white-space:normal;overflow-wrap:break-word;padding:10px 18px;font-size:clamp(19px,5.2vw,22px)}
 
 .nn-pack-guide{display:flex;align-items:center;gap:9px;background:#fff;border:2px solid #E3D5F4;border-radius:20px;min-height:64px;padding:4px 10px;box-sizing:border-box}.nn-pack-guide>.nn-art{width:55px;height:54px}.nn-pack-check{display:flex;gap:4px}.nn-pack-check>div{width:44px;height:44px;border-radius:10px;background:#F5ECFF;display:grid;place-items:center}.nn-pack-check .nn-art{height:39px;width:39px}
 
@@ -5980,7 +5980,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w76';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w77';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
