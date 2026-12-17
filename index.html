@@ -507,7 +507,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16z';
+const APP_VER='2026-12-17a';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -2496,6 +2496,42 @@ function helpBind(){
   stage.addEventListener('pointerup',helpEnd);
   stage.addEventListener('pointercancel',helpEnd);
 }
+let BED_BOUND=0, BED_DRAG=null, BED_LAST=0;
+function bedBind(){
+  if(BED_BOUND) return; BED_BOUND=1;
+  stage.addEventListener('pointerdown',function(e){
+    if(S.scene!=='hmBed') return;
+    const el=e.target&&e.target.closest?e.target.closest('.hm-item[data-drag]'):null; if(!el) return;
+    const st=S.done.hm; if(!st||st.won) return;
+    const key=el.getAttribute('data-drag'); if(st.on.indexOf(key)>=0) return;
+    const r=el.getBoundingClientRect();
+    BED_DRAG={el:el,key:key,moved:false,sx:e.clientX,sy:e.clientY,offX:e.clientX-r.left,offY:e.clientY-r.top,id:e.pointerId};
+    try{ el.setPointerCapture(e.pointerId); }catch(x){}
+    try{ e.preventDefault(); }catch(x){}
+  });
+  stage.addEventListener('pointermove',function(e){
+    const d=BED_DRAG; if(!d||e.pointerId!==d.id) return;
+    if(Math.abs(e.clientX-d.sx)>8||Math.abs(e.clientY-d.sy)>8) d.moved=true;
+    if(d.moved){ d.el.style.position='fixed'; d.el.style.left=(e.clientX-d.offX)+'px'; d.el.style.top=(e.clientY-d.offY)+'px'; d.el.style.zIndex='8'; }
+  });
+  function bedEnd(e){
+    const d=BED_DRAG; if(!d||e.pointerId!==d.id) return; BED_DRAG=null;
+    const back=function(){ d.el.style.transition='left .18s ease-out,top .18s ease-out'; d.el.style.left=''; d.el.style.top=''; d.el.style.position=''; d.el.style.zIndex=''; setTimeout(function(){ try{ d.el.style.transition=''; }catch(x){} },220); };
+    if(!d.moved) return;                      /* a plain tap keeps working the old way */
+    BED_LAST=Date.now();
+    const box=document.querySelector('.hm-bedbox');
+    let near=false;
+    if(box){ const b=box.getBoundingClientRect(); near = e.clientX>b.left-50&&e.clientX<b.right+50&&e.clientY>b.top-50&&e.clientY<b.bottom+50; }
+    if(!near){ back(); return; }
+    const st=S.done.hm, g=games.find(function(x){return x.id==='hmBed';});
+    if(!st||!g) { back(); return; }
+    st.sel=d.key;
+    try{ g.act(st,'bed',document.querySelector('.hm-droptarget')||d.el); }catch(x){ back(); }
+  }
+  stage.addEventListener('pointerup',bedEnd);
+  stage.addEventListener('pointercancel',bedEnd);
+}
+try{ bedBind(); }catch(e){}
 function helpCommit(d){
   const idx=d.idx, el=d.el;
   if(HELP.placed.indexOf(idx)>=0) return;
@@ -4100,7 +4136,7 @@ function refresh(){const el=root(); const g=games.find(x=>x.id===S.scene); if(el
 function good(){try{sDing();}catch(e){}}
 function miss(t){if(t){t.classList.remove('nn-miss'); void t.offsetWidth;t.classList.add('nn-miss');}try{tone(330,.15,'sine',.045);}catch(e){}}
 function finish(st){if(st.won)return;st.won=true;refresh();const scene=S.scene; addStar(scene); try{sCheer();}catch(e){} setTimeout(()=>{if(S.scene===scene&&S.done.nn===st){winLine();setNext(true);}},520);}
-function add(id,title,entry,prior,init,draw,act,extra={}){const g={id,title,entry,prior,init,draw,act,...extra};games.push(g);SCENES[id]={html(){const st=S.done.nn||(S.done.nn=init());return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">الحضانة · ${ar(games.indexOf(g)+1)}</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},after(){const st=S.done.nn;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;const f=entryFiles[id];if(f){const line=id==='nnDay'?'رتّبي يومك '+entry:entry;LINE_FILE[line]=f;voSay(line,{nocap:true,force:true});}else voSay(prior,{nocap:true,force:true});}};}
+function add(id,title,entry,prior,init,draw,act,extra={}){const g={id,title,entry,prior,init,draw,act,...extra};games.push(g);SCENES[id]={html(){const st=S.done.nn||(S.done.nn=init());return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">${id.indexOf('gd')===0?'الحديقة':'الحضانة'} · ${ar(games.indexOf(g)+1)}</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},after(){const st=S.done.nn;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;const f=entryFiles[id];if(f){const line=id==='nnDay'?'رتّبي يومك '+entry:entry;LINE_FILE[line]=f;voSay(line,{nocap:true,force:true});}else voSay(prior,{nocap:true,force:true});}};}
 ACTS.nnAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.nn;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
 
 add('nnPairs','كروت العيلة','اقلبي كارتين زي بعض','اقلبي كارتين زي بعض',()=>({deck:mix(['fam3','fam4','fam6','fam3','fam4','fam6']),open:[],ok:[]}),st=>
@@ -4320,13 +4356,13 @@ function refresh(){const el=stage.querySelector('.nn-room');const g=games.find(x
 function good(){try{sDing();}catch(e){}}
 function miss(t){if(t){t.classList.remove('nn-miss');void t.offsetWidth;t.classList.add('nn-miss');}try{tone(330,.15,'sine',.045);}catch(e){}}
 function finish(st){if(st.won)return;st.won=true;const scene=S.scene;try{refresh();}catch(e){}addStar(scene);try{sCheer();}catch(e){}setTimeout(()=>{if(S.scene===scene&&S.done.hm===st){winLine();setNext(true);}},520);}
-ACTS.hmAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.hm;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
+ACTS.hmAction=function(t){ if(typeof BED_LAST!=='undefined'&&Date.now()-BED_LAST<400) return; const g=games.find(x=>x.id===S.scene),st=S.done.hm;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
 
 /* 1 · رتّبي السرير */
 add('hmBed','رتّبي السرير','حطّي المخدة والبطانية على السرير',()=>({left:['pillow','blanket'],on:[],sel:null}),st=>
  `<div class="hm-stage"><div class="hm-bedbox">${art.bed}<div class="hm-onbed">${st.on.map((k,i)=>`<span class="hm-placed" style="right:${14+i*34}%">${art[k]}</span>`).join('')}</div></div>`+
  button('bed',`<span class="hm-bedslot">${st.on.length?'':'حطّي هنا'}</span>`,'السرير','hm-droptarget')+`</div>`+
- row(st.left.map(k=>button(k,art[k],k==='pillow'?'المخدة':'البطانية','nn-card hm-item hm-big'+(st.sel===k?' hm-sel':''))),'hm-row'),
+ row(st.left.map(k=>button(k,art[k],k==='pillow'?'المخدة':'البطانية','nn-card hm-item hm-big'+(st.sel===k?' hm-sel':''),'data-drag="'+k+'"')),'hm-row'),
  (st,id,el)=>{
    if(id==='bed'){ if(!st.sel){ miss(el); return; } good(); st.on.push(st.sel); st.left=st.left.filter(x=>x!==st.sel); st.sel=null; if(!st.left.length) finish(st); else refresh(); return; }
    if(st.left.includes(id)){ st.sel=id; good(); refresh(); }
@@ -5820,7 +5856,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v117';
+try{ (function(){ var BUILD='tooti-v118';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
