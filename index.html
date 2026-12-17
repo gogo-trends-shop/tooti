@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17h';
+const APP_VER='2026-12-17j';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -4328,7 +4328,7 @@ const art={
  car: '<img class="hm-art" src="img/art/car.webp" alt="" draggable="false">',
  book: '<img class="hm-art" src="img/art/book.webp" alt="" draggable="false">',
  basket: '<img class="hm-art" src="img/art/basket.webp" alt="" draggable="false">',
- shoe:c=>`<svg viewBox="0 0 130 90" class="hm-art"><path d="M10 60q0-11 11-14l15-4 11-14q5-7 11-2l7 6 12 4 27 9q11 4 11 14v6H14q-4 0-4-4z" fill="${c}" stroke="#00000022" stroke-width="3"/><path d="M10 66h108v7q0 4-4 4H14q-4 0-4-4z" fill="#FFFFFF" stroke="#00000015" stroke-width="2"/><path d="M52 32l7 7M60 27l7 7" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".9"/><circle cx="96" cy="54" r="5" fill="#FFFFFF" opacity=".45"/></svg>`,
+ shoe:c=>`<img class="hm-art" src="img/art2/shoe-"+(c==='#E8556D'?'red':c==='#5FBF6A'?'green':c==='#4FA8E8'?'blue':'red')+".webp" alt="" draggable="false">`,
  chair: '<img class="hm-art" src="img/art/chair.webp" alt="" draggable="false">',
  table: '<img class="hm-art" src="img/art/table.webp" alt="" draggable="false">',
  broom: '<img class="hm-art" src="img/art/broom.webp" alt="" draggable="false">',
@@ -5866,8 +5866,8 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.textContent='نسخة 2026-12-17f · tooti-v125'; }catch(e){}
-try{ (function(){ var BUILD='tooti-v125';
+try{ (function(){ var BUILD='tooti-v127';
+  try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.textContent='نسخة '+APP_VER+' · '+BUILD; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
