@@ -947,7 +947,7 @@ function rideItemHTML(o){
 }
 function rideSpawn(st,w,first){
   st.seq++;
-  var o={id:'r'+st.seq,k:rideKindFor(st.n+st.items.length+1),x:w+20,hint:!!first};
+  var o={id:'r'+st.seq,k:rideKindFor(st.n+st.items.length+1),x:first?Math.round(w*0.72):Math.max(0,w-60),hint:!!first};
   if(first) o.x=Math.round(w*0.72);
   st.items.push(o);
   var r=roomEl();
