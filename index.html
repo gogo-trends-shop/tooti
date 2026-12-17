@@ -4374,7 +4374,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w95 --><style>
+<!-- build: tooti-w96 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6179,9 +6179,11 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w95';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w96';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
-    var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
+    /* the cache is named tooti-w96, tooti-w96... (a letter before the number): the old
+       /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
+    var m=t.match(/tooti-[a-z]\d+/i); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
     else { sessionStorage.removeItem('tooti_reload'); }
   }).catch(function(){});
