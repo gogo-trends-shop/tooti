@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17c';
+const APP_VER='2026-12-17e';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -1285,8 +1285,8 @@ function setNext(v){
   }catch(e){}
   try{ danceStart(); }catch(e){}
   try{ nextBtn.classList.add('show'); }catch(e){}
-  /* the breakfast win screen waits for the child: eat the cake, then leave when ready */
-  if(S.scene==='bf') return;
+  /* nothing moves by itself: the win screen waits for the child to tap the visible next button */
+  return;
   var moved=false;
   var advance=function(){
     if(moved) return; moved=true;
@@ -4027,6 +4027,7 @@ try{
 (function(){
   var boot=function(){
   var w=document.getElementById('wakeScr'); if(!w||w.__woke) return; w.__woke=true;
+  try{ var vv=document.getElementById('wakeVer'); if(vv) vv.textContent='نسخة '+APP_VER+' · '+BUILD; }catch(e){}
   var stars=''; for(var i=0;i<16;i++){ stars+='<span class="wstar" style="left:'+(Math.random()*96).toFixed(1)+'%;top:'+(Math.random()*62).toFixed(1)+'%;animation-delay:'+(Math.random()*2.6).toFixed(2)+'s"></span>'; }
   w.insertAdjacentHTML('afterbegin',stars);
   /* the wake screen shows Tooti asleep only: the awake cutout is never used here */
@@ -4072,6 +4073,7 @@ try{
 
 <div id="wakeScr">
   <div class="wmoon"></div>
+  <div id="wakeVer" style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font:700 12px/1.4 system-ui,sans-serif;color:rgba(255,255,255,.55);pointer-events:none;z-index:2"></div>
   <div class="wbox">
     <div class="wfallback" id="wFallback">
       <div class="wbed"></div>
@@ -5861,7 +5863,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v120';
+try{ (function(){ var BUILD='tooti-v122';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
