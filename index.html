@@ -642,7 +642,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17s';
+const APP_VER='2026-12-17t';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -876,7 +876,7 @@ const SCENE_HINT={
   maze:'ودّي توتي لماما وبابا في آخر المتاهة',
   hw:'دوسي على الإجابة الصح',
   bf:'دوسي على الأكل كله',   /* the milk only exists after the food is eaten, and it is named then («اشربي اللبن») */
-  food:'دوسي على صاحبك، وبعدها على الأكل بتاعه',
+  food:'اختاري الأكل، وبعدين دوسي على اللي بيحبه',
   memory:'اقلبي كارتين زي بعض',
   order:'رتّبي الحاجات بالترتيب من الصبح',
   find:'دوسي على كل حاجة في الأوضة',
@@ -4584,7 +4584,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w124 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
+<!-- build: tooti-w125 --><style>/* the win screen is the same for every game: the things the child could tap step back so the
    corner Tooti and the one balloon sit on empty ground, never on an answer or a sticker */
 body.win-up .scene [data-act],body.win-up .scene [data-id]{opacity:0;transition:opacity .25s ease}</style><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
@@ -6461,7 +6461,7 @@ try{
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w124';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w125';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     /* the cache is named tooti-w103, tooti-w103... (a letter before the number): the old
        /tooti-v\d+/ never matched, so the guard exited and an open app stayed on an old build */
