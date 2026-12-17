@@ -140,7 +140,8 @@
 .gd-riderimg{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 9px rgba(60,40,20,.28))}
 .gd-riderimg.gd-fallback{position:absolute;inset:0}
 @keyframes gdRideBob{50%{transform:translateY(-4px) rotate(-1.2deg)}}
-.gd-rideitem{width:37px;height:37px;bottom:39%;z-index:5;cursor:pointer}
+.gd-rideitem{width:44px;height:44px;bottom:39%;z-index:5;cursor:pointer}
+.gd-rideitem>svg,.gd-rideitem>.gd-pic{width:37px;height:37px;margin:3.5px}
 .gd-rideitem::after{content:"";position:absolute;inset:-24px}
 .gd-rideitem>svg{display:block;width:100%;height:100%;filter:drop-shadow(0 5px 7px rgba(60,40,20,.22))}
 .gd-pic{position:absolute;inset:0;background-position:50% 50%;background-repeat:no-repeat;background-size:contain;pointer-events:none}
