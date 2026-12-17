@@ -2861,7 +2861,7 @@ SCENES.help={html:function(S){
 },next:function(){ go('map'); }};
 
 /* ---------- adventure 14: كاندي توتي (مطابقة الأزواج) ---------- */
-const CD_COLS=4, CD_ROWS=3, CD_CELL=80, CD_GAPX=2, CD_GAPY=34, CD_LEFT=17, CD_TOPY=196;
+const CD_COLS=4, CD_ROWS=3, CD_CELL=80, CD_GAPX=2, CD_GAPY=34, CD_LEFT=17, CD_TOPY=224;
 const CD_POOL=['donut','lolli','star','balloon','teddy','cake','icecream','candy','heart','flower'];
 function cdShape(k,cx,cy,s){
   const r=s/2, h='';
@@ -2980,8 +2980,8 @@ SCENES.candy={html:function(S){
    '<defs><linearGradient id="cdw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4FA"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6FAFF"/></linearGradient><radialGradient id="cdpage" cx="50%" cy="18%" r="95%"><stop offset="0" stop-color="#FFE7F6"/><stop offset=".5" stop-color="#FFD3EB"/><stop offset="1" stop-color="#D5F3FF"/></radialGradient>'+
    '<linearGradient id="cdFill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFC7DE"/><stop offset="1" stop-color="#FF8FB8"/></linearGradient></defs>'+
    '<rect width="360" height="740" fill="url(#cdpage)"/>'+
-   '<rect x="2" y="168" width="356" height="378" rx="30" fill="url(#cdw)"/>'+
-   '<rect x="2" y="168" width="356" height="378" rx="30" fill="none" stroke="#35C6E8" stroke-width="3" opacity=".5"/>'+
+   '<rect x="2" y="204" width="356" height="360" rx="30" fill="url(#cdw)"/>'+
+   '<rect x="2" y="204" width="356" height="360" rx="30" fill="none" stroke="#35C6E8" stroke-width="3" opacity=".5"/>'+
    '<g class="cdbar" transform="translate(16,120)"><rect width="286" height="44" rx="22" fill="#FFFFFF" stroke="#FF8FB8" stroke-width="2.5"/>'+
      '<rect x="4" y="4" width="'+(278*prog).toFixed(1)+'" height="36" rx="18" fill="url(#cdFill)"/>'+
      '<text x="143" y="31" text-anchor="middle" font-size="22" font-weight="900" fill="#6B3B57">'+String(CD.pairs)+' من '+String(CD.goal)+'</text></g>'+
