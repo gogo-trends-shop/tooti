@@ -507,7 +507,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-16u';
+const APP_VER='2026-12-16v';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr')){
@@ -693,6 +693,31 @@ function releaseGameAudio(){
   try{ __unmuteAll(); }catch(e){}
   /* never restart a sentence that was cut; only the map music comes back if it was playing */
   try{ if(__wasMusic&&mEl){ mEl.play().catch(function(){}); } }catch(e){}
+}
+/* ---------- scene voice lines + one stop for every sound ---------- */
+/* the 65 scenes that have a real recorded line: the file name is the scene id */
+const SCENE_VO={};
+('famMissing famOrder famWho famWhom gdAnt gdApple gdBee gdClouds gdDandelion gdDig gdDuck gdFrog gdGate gdGrow gdLeaves gdNest gdRide gdSeed hmBed hmBooks hmChairs hmHands hmLaundry hmShoes hmSweep hmWater hmWho hmWindow mkBig mkClean mkCold mkColor mkCount3 mkEggs mkFruit mkList mkMoney mkScale mkShelves nnBag nnColors nnDay nnFamily nnLetters nnNumber nnOdd nnPairs nnPattern nnPencils nnPuzzle nnShadow nnTrace prBook prBox prDough prDraw prFix prMarble prPhone prRock prRug prShape prTidy prTower prTrain').split(' ').forEach(function(k){ SCENE_VO[k]='audio/lines/'+k+'.mp3'; });
+function voFile(sc){ return SCENE_VO[sc]||''; }
+function voPlay(sc){
+  var f=voFile(sc); if(!f) return false;
+  try{
+    var a=__prepAudio(f,0); a.muted=false; a.volume=1; try{ a.currentTime=0; }catch(e){}
+    var p=a.play(); if(p&&p.catch) p.catch(function(){});
+    return true;
+  }catch(e){ return false; }
+}
+function voSay(t,o){ if(voPlay(S.scene)) return; say(t,o); }
+/* anything that closes a panel or leaves a scene calls this: no sound survives the screen it belongs to */
+function stopAllAudio(){
+  try{ if(typeof sngStop==='function') sngStop(); }catch(e){}
+  try{ if(typeof singStop==='function') singStop(); }catch(e){}
+  try{ melodyStop(); }catch(e){}
+  try{ __allAudioEls().forEach(function(a){ try{ a.pause(); a.currentTime=0; }catch(e){} }); }catch(e){}
+  try{ if(mEl){ mEl.pause(); mEl.currentTime=0; } }catch(e){}
+  try{ if(vA){ vA.pause(); vA.currentTime=0; } }catch(e){}
+  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+  try{ clearTimeout(voiceT); clearTimeout(vTimer); }catch(e){}
 }
 const SAY_LAST={};const SAID_ONCE={};
 function sayOnce(t){ if(SAID_ONCE[t]) return; SAID_ONCE[t]=1; say(t,{nocap:true}); }
@@ -1092,7 +1117,7 @@ function addStar(id){ WIN_AT=Date.now(); if(ST.done.indexOf(id)<0){ ST.done.push
 
 /* ---------- state / nav ---------- */
 const S={played:{},place:null,scene:'map',done:{},taps:0};
-function go(name,arg){ melodyStop(); musicStop();
+function go(name,arg){ try{ stopAllAudio(); }catch(e){} melodyStop(); musicStop();
   /* the praise banner belongs to the game that was just won: it must never cover the next card */
   try{ var wb=document.getElementById('winb'); if(wb) wb.remove(); }catch(e){}
   try{ danceStop(); }catch(e){}
@@ -1833,7 +1858,8 @@ ACTS.place=function(t){ const id=t.getAttribute('data-id'); const p=PLACES.filte
   const pick=(fresh.length?fresh:all)[Math.floor(Math.random()*(fresh.length?fresh.length:all.length))];
   S.place=id; S.played[pick]=true;
   setTimeout(function(){ go(pick); },350); };
-ACTS.tootiName=function(){ sPop(); badge('توتي','#FF5F9E'); };
+ACTS.tootiName=function(){ if(SING.on){ singStop(); return; } badge('توتي','#FF5F9E'); singToggle(); };
+ACTS.voReplay=function(){ if(!voPlay(S.scene)) { try{ var g=games[S.scene]||null; }catch(e){} } };
 ACTS.song=function(){ sDing(); sngStop(); go('song'); };
 ACTS.album=function(){ sPop(); go('album'); };
 ACTS.candyGo=function(){ sPop(); go('candy'); };
@@ -2203,7 +2229,7 @@ ACTS.osamaThanks=function(){
   r.classList.add('tapped'); setTimeout(function(){ r.classList.remove('tapped'); },320);
   osCelebrate();
 };
-ACTS.osamaClose=function(){ const d=document.getElementById('osPanel'); if(d){ d.classList.add('out'); setTimeout(function(){ try{ d.remove(); }catch(e){}; releaseGameAudio(); },220); } else { releaseGameAudio(); } };
+ACTS.osamaClose=function(){ try{ stopAllAudio(); }catch(e){} const d=document.getElementById('osPanel'); if(d){ d.classList.add('out'); setTimeout(function(){ try{ d.remove(); }catch(e){}; releaseGameAudio(); },220); } else { releaseGameAudio(); } };
 ACTS.toMap=function(){ go('map'); };
 function pickIcon(k){ if(window.ART3DFILE[k]) return a3d(k,64,'pick-3d');
   if(k==='bag') return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="12" y="20" width="40" height="34" rx="10" fill="#7FC8F8"/><path d="M24 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#3E8FB8" stroke-width="5" stroke-linecap="round"/><rect x="12" y="34" width="40" height="8" fill="#5FB0E8"/><rect x="28" y="30" width="8" height="14" rx="3" fill="#FFD34E"/></svg>';
@@ -2220,7 +2246,7 @@ function openPick(all){ if(true) return;
   const ov=document.getElementById('pick'); if(ov) ov.style.display='flex';
 }
 ACTS.pickGo=function(t){ const ov=document.getElementById('pick'); if(ov) ov.style.display='none'; sPop(); go(t.getAttribute('data-id')); };
-ACTS.pickClose=function(){ const ov=document.getElementById('pick'); if(ov) ov.style.display='none'; };
+ACTS.pickClose=function(){ try{ stopAllAudio(); }catch(e){} const ov=document.getElementById('pick'); if(ov) ov.style.display='none'; };
 
 /* ---------- adventure 8: عدّي الحاجات ---------- */
 const CNT_POOL=['lollipop','icecream','cake','donut','candy','ball','star'];
@@ -2236,7 +2262,7 @@ function cntNew(){
   CNT.opts=opts.slice().sort(function(a,b){ return a-b; });
 }
 SCENES.count={html:function(S){
-  if(!S.done.__laid){ cntNew(); S.done.__laid=1; }
+  if(!S.done.__laid || CNT.opts.indexOf(CNT.n)<0){ cntNew(); S.done.__laid=1; }
   const n=CNT.n, xs=[];
   const cols=n<=3?n:3, rows=Math.ceil(n/cols);
   for(let i=0;i<n;i++){ const r=Math.floor(i/cols), c=i%cols; xs.push([180+(c-(cols-1)/2)*104, 290+r*104]); }
@@ -4041,7 +4067,7 @@ function refresh(){const el=root(); const g=games.find(x=>x.id===S.scene); if(el
 function good(){try{sDing();}catch(e){}}
 function miss(t){if(t){t.classList.remove('nn-miss'); void t.offsetWidth;t.classList.add('nn-miss');}try{tone(330,.15,'sine',.045);}catch(e){}}
 function finish(st){if(st.won)return;st.won=true;refresh();const scene=S.scene; addStar(scene); try{sCheer();}catch(e){} setTimeout(()=>{if(S.scene===scene&&S.done.nn===st){winLine();setNext(true);}},520);}
-function add(id,title,entry,prior,init,draw,act,extra={}){const g={id,title,entry,prior,init,draw,act,...extra};games.push(g);SCENES[id]={html(){const st=S.done.nn||(S.done.nn=init());return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">الحضانة · ${ar(games.indexOf(g)+1)}</span><h1>${title}</h1><p>${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},after(){const st=S.done.nn;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;const f=entryFiles[id];if(f){const line=id==='nnDay'?'رتّبي يومك '+entry:entry;LINE_FILE[line]=f;say(line,{nocap:true,force:true});}else say(prior,{nocap:true,force:true});}};}
+function add(id,title,entry,prior,init,draw,act,extra={}){const g={id,title,entry,prior,init,draw,act,...extra};games.push(g);SCENES[id]={html(){const st=S.done.nn||(S.done.nn=init());return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">الحضانة · ${ar(games.indexOf(g)+1)}</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},after(){const st=S.done.nn;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;const f=entryFiles[id];if(f){const line=id==='nnDay'?'رتّبي يومك '+entry:entry;LINE_FILE[line]=f;voSay(line,{nocap:true,force:true});}else voSay(prior,{nocap:true,force:true});}};}
 ACTS.nnAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.nn;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
 
 add('nnPairs','كروت العيلة','اقلبي كارتين زي بعض','اقلبي كارتين زي بعض',()=>({deck:mix(['fam3','fam4','fam6','fam3','fam4','fam6']),open:[],ok:[]}),st=>
@@ -4252,10 +4278,10 @@ function add(id,title,entry,init,draw,act,extra={}){
   const g={id,title,entry,init,draw,act,...extra};
   games.push(g);
   SCENES[id]={html(){const st=S.done.hm||(S.done.hm=init());
-    return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">البيت</span><h1>${title}</h1><p>${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},
+    return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">البيت</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},
     after(){const st=S.done.hm;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;
       const f=entryFiles[id];if(f)LINE_FILE[entry]=f;
-      say(entry,{nocap:true,force:true});}};
+      voSay(entry,{nocap:true,force:true});}};
 }
 function refresh(){const el=stage.querySelector('.nn-room');const g=games.find(x=>x.id===S.scene);if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.hm.won);el.querySelector('.nn-body').innerHTML=g.draw(S.done.hm);}}
 function good(){try{sDing();}catch(e){}}
@@ -4522,10 +4548,10 @@ function add(id,title,entry,init,draw,act,extra={}){
   const g={id,title,entry,init,draw,act,...extra};
   games.push(g);
   SCENES[id]={html(){const st=S.done.mk||(S.done.mk=init());
-    return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">السوق</span><h1>${title}</h1><p>${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},
+    return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">السوق</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},
     after(){const st=S.done.mk;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;
       const f=entryFiles[id];if(f)LINE_FILE[entry]=f;
-      say(entry,{nocap:true,force:true});}};
+      voSay(entry,{nocap:true,force:true});}};
 }
 function refresh(){const el=stage.querySelector('.nn-room');const g=games.find(x=>x.id===S.scene);if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.mk.won);el.querySelector('.nn-body').innerHTML=g.draw(S.done.mk);}}
 function good(){try{sDing();}catch(e){}}
@@ -4748,10 +4774,10 @@ function add(id,title,entry,init,draw,act){
   const g={id,title,entry,init,draw,act};
   games.push(g);
   SCENES[id]={html(){const st=S.done.fm||(S.done.fm=init());
-    return `<section class="nn-room fm-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">${mark[id]||'العيلة'}</span><h1>${title}</h1><p>${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},
+    return `<section class="nn-room fm-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">${mark[id]||'العيلة'}</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},
     after(){const st=S.done.fm;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;
       const f=entryFiles[id];if(f)LINE_FILE[entry]=f;
-      say(entry,{nocap:true,force:true});
+      voSay(entry,{nocap:true,force:true});
       /* soft hint so the game is never a dead end for a small child */
       if(st.hintAfter!==undefined) return;
       st.hintAfter=setTimeout(()=>{try{const el=document.querySelector('.fm-hint');if(el)el.classList.add('fm-glow');}catch(e){}},6000);}};
@@ -5050,11 +5076,11 @@ function add(id,title,entry,clip,init,drawFn,extra){
   SCENES[id]={ html:function(){
       var st=S.done.ply||(S.done.ply=g.init());
       return '<section class="nn-room px-room" aria-label="'+title+'"><div class="nn-wrap">'+
-        '<header class="nn-head"><span class="nn-mark">أوضة اللعب</span><h1>'+title+'</h1><p>'+entry+'</p></header>'+
+        '<header class="nn-head"><span class="nn-mark">أوضة اللعب</span><h1>'+title+'</h1><p data-act="voReplay">'+entry+'</p></header>'+
         '<div class="nn-body px-body">'+g.draw(st)+'</div></div></section>';
     }, after:function(){
       var st=S.done.ply; if(S.scene!==id||!st) return;
-      try{ if(clip){ LINE_FILE[entry]=clip; say(entry,{nocap:true,force:true}); } }catch(e){}
+      try{ if(clip) LINE_FILE[entry]=clip; if(voFile(S.scene)||clip) voSay(entry,{nocap:true,force:true}); }catch(e){}
       if(g.afterDraw){ try{ g.afterDraw(st); }catch(e){} }
       setTimeout(function(){ if(S.scene!==id) return; var h=g.hint?document.querySelector(g.hint):null; if(h) h.classList.add('px-hint'); },4200);
       if(g.tick){ try{ g.tick(st); }catch(e){} }
@@ -5761,7 +5787,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v112';
+try{ (function(){ var BUILD='tooti-v113';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
