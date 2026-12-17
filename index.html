@@ -8,7 +8,7 @@ try{
   /* a new build must never reload the page under a child who is already playing:
      this flag flips on the first real touch, so auto-reloads only happen on the start screen */
   window.__tootiStarted=false;
-  document.addEventListener('pointerdown',function(){ window.__tootiStarted=true; },{once:true,capture:true});
+  ['pointerdown','touchstart','click'].forEach(function(t){ document.addEventListener(t,function(){ window.__tootiStarted=true; },{once:true,capture:true}); });
   window.__AUDIOS=[]; window.__ACS=[];
   var _NA=window.Audio;
   window.Audio=function(src){ var a=new _NA(src); try{ window.__AUDIOS.push(a); }catch(e){} return a; };
@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17k';
+const APP_VER='2026-12-17m';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -5868,8 +5868,8 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v128';
-  try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.textContent='نسخة '+APP_VER+' · '+BUILD; }catch(e){}
+try{ (function(){ var BUILD='tooti-v129';
+  try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
