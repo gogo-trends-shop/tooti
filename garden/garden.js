@@ -1100,7 +1100,8 @@ function rideScenery(st){
 }
 var RIDE_PROPS=['flower_a','flower_b','flower_c','tree','dandelion','twig'];
 function ridePropHTML(k,size,bottom,z){
-  return '<img class="gd-rideprop" src="img/garden/'+k+'.webp" alt="" draggable="false" style="width:'+size+'px;height:'+size+'px;bottom:'+bottom+'px;z-index:'+z+'">';
+  /* a prop whose file did not arrive must vanish, never sit on the fence as an empty box */
+  return '<img class="gd-rideprop" src="img/garden/'+k+'.webp" alt="" draggable="false" onerror="this.remove()" style="width:'+size+'px;height:'+size+'px;bottom:'+bottom+'px;z-index:'+z+'">';
 }
 function rideAddProp(st){
   var r=roomEl(); if(!r) return;
