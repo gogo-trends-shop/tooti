@@ -1393,6 +1393,14 @@ function render(){
          never sit on top of anything: the scene is drawn in whatever space is left */
       let top=58;
       try{ const hud=document.getElementById('hud'); if(hud){ const hb=hud.getBoundingClientRect().bottom; if(hb>10) top=Math.round(hb+2); } }catch(e){}
+      /* a scene that draws its own title inside the picture (svg.scene text) keeps it on screen:
+         the bar goes under that title, measured, so the instruction can never print over it */
+      try{
+        if(titleEl && String(titleEl.tagName||'').toLowerCase()==='text'){
+          const tr=titleEl.getBoundingClientRect();
+          if(tr.height>2 && Math.round(tr.bottom)+4>top) top=Math.round(tr.bottom)+4;
+        }
+      }catch(e){}
       band.style.top=top+'px';
       app.appendChild(band);
       /* the bar floats over the top of the scene instead of taking room from it: scaling the whole
@@ -4336,7 +4344,7 @@ try{
   </div>
   <div class="wtxt">دوسي على توتي عشان تصحى</div>
 </div>
-<!-- build: tooti-w91 --><style>
+<!-- build: tooti-w92 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(96px,14vh,116px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .nn-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -6141,7 +6149,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w91';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w92';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
