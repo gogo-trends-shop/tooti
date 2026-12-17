@@ -63,12 +63,16 @@ svg.scene{width:100%;height:100%;display:block}
   box-shadow:0 2px 8px rgba(0,0,0,.10);font-size:18px;font-weight:900;color:#C77E00;flex:0 0 auto}
 #stars .s{font-size:20px}
 .hudr{display:flex;align-items:center;gap:8px;pointer-events:auto}
+/* no sound controls on screen: the game starts quiet-free by itself on the first touch */
+#hud #muteBtn,#hud #songBtn{display:none!important}
+/* with those two gone the logo owns the middle of the header */
+#hud .hudlogo svg{width:clamp(150px,44vw,210px)}
 /* narrow phones: five things share the header, so the round buttons shrink and the logo keeps its space */
 @media (max-width:374px){
   #hud #muteBtn,#hud #songBtn,#hud #homeBtn{width:44px;height:44px;min-width:44px;min-height:44px}
   #hud #songBtn svg,#hud #muteBtn svg,#hud #homeBtn svg{width:23px;height:23px}
   #hud .hudr{gap:6px}
-  #hud .hudlogo svg{width:clamp(100px,31vw,148px)}
+  #hud .hudlogo svg{width:clamp(150px,46vw,200px)}
   #hud #stars{padding:5px 9px;gap:4px}
 }
 #songBtn{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(0,0,0,.12);display:grid;place-items:center;padding:0;pointer-events:auto}
@@ -5876,7 +5880,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w70';
+try{ (function(){ /* must equal the service-worker cache name on every publish */ var BUILD='tooti-w71';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload')){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
