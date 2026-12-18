@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z62';
+const APP_VER='2026-12-17z64';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -1227,7 +1227,8 @@ function failCard(why){
    +'<div style="display:grid;place-items:center"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="22" r="13" fill="#FFD34E"/><circle cx="20" cy="30" r="9" fill="#FF9BC2"/><circle cx="44" cy="30" r="9" fill="#FF9BC2"/><circle cx="26" cy="40" r="9" fill="#FFB3D2"/><circle cx="38" cy="40" r="9" fill="#FFB3D2"/><circle cx="32" cy="30" r="6" fill="#FFF3B0"/><path d="M32 46v12" stroke="#6FC46B" stroke-width="4" stroke-linecap="round"/></svg></div>'
    +'<div style="font-size:21px;font-weight:900;color:#6E1436">\u0645\u0639\u0644\u0634\u060c \u0627\u0644\u0644\u0639\u0628\u0629 \u062f\u064a \u0645\u0634 \u0631\u0627\u0636\u064a\u0629 \u062a\u0641\u062a\u062d</div>'
    +'<div style="font-size:15px;font-weight:700;color:#7A6B72">\u062f\u0648\u0633\u064a \u0639\u0644\u0649 \u0627\u0644\u0632\u0631\u0627\u0631 \u0648\u0646\u0631\u062c\u0639 \u0646\u0644\u0639\u0628 \u062a\u0627\u0646\u064a</div>'
-   +'<button data-act="toMap" style="margin:0 auto;min-height:56px;min-width:190px;border:0;border-radius:18px;background:#FF5F9E;color:#fff;font-size:18px;font-weight:900;box-shadow:0 8px 20px rgba(255,95,158,.35)">\u0646\u0631\u062c\u0639 \u0644\u0644\u062e\u0631\u064a\u0637\u0629</button>'
+   +'<button data-act="toMap" onclick="try{location.reload()}catch(e){}" style="margin:0 auto;min-height:56px;min-width:190px;border:0;border-radius:18px;background:#FF5F9E;color:#fff;font-size:18px;font-weight:900;box-shadow:0 8px 20px rgba(255,95,158,.35)">\u0646\u0631\u062c\u0639 \u0644\u0644\u062e\u0631\u064a\u0637\u0629</button>'
+   +'<div style="font-size:11px;color:#B08A99;direction:ltr">'+String(why||'').replace(/[<>&]/g,'')+'</div>'
    +'</div>';
 }
 function render(){
@@ -1619,12 +1620,12 @@ SCENES.map={html:function(){
         '<img class="osfaceimg" src="img/owner-portrait-sticker.webp'+VQ+'" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
     '</div>'+
     '<div class="oslabel" style="left:'+osX+'%;top:calc('+osY+'% + 30px)">أوس أوس</div>';
-  return '<div class="map"><svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+bg+osCard+'</svg>'+
+  return '<div class="map"><svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+bg+osCard+
+      '<image data-act="tootiName" data-anim="breathe blink" href="tooti-map.webp'+VQ+'" x="150" y="92" width="64" height="118" preserveAspectRatio="xMidYMid meet" style="cursor:pointer"/>'+
+    '</svg>'+
     places+
     '<div class="plabels">'+labels+'</div>'+
     '<div id="pick" class="pick" style="display:none" data-act="pickClose"><div class="pickbox" id="pickbox"></div></div>'+
-    '<div id="mapTooti" style="position:fixed;top:16%;left:38%;z-index:5" data-act="tootiName">'+
-    '<img class="charimg" data-anim="breathe blink" src="tooti-map.webp'+VQ+'" data-ch="tooti" style="height:135px;display:block" draggable="false"></div>'+
     '<div class="maprow" style="position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:6px;padding:0 6px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box">'+
 
     '<button class="btn" data-act="candyGo" style="padding:0 6px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#FFC02E;box-shadow:0 5px 14px rgba(255,192,46,.4)"><svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-left:5px"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.1l5.9-.8z" fill="#fff"/></svg>كاندي</button>'+
@@ -1637,24 +1638,7 @@ SCENES.map={html:function(){
   /* the welcome is fired by the launch paths (wake tap / first touch), never by a repaint.
      Sound is armed here so the first real touch counts as the gesture that unlocks audio. */
   try{ armAudio(); }catch(e){}
-  /* Tooti now stands in the empty sky between the house and the sun (Osama's call):
-     she is anchored to the house bubble, so every screen size keeps her in that gap,
-     and the padded file means the soles are never flush with the image edge. */
-  (function(){
-    var place=function(){
-      try{
-        var t=document.getElementById('mapTooti'); if(!t) return;
-        var h=document.querySelector('.place[data-id="home"]');
-        if(!h) return;
-        var r=h.getBoundingClientRect();
-        if(!r.width) return;
-        t.style.left=Math.round(r.right+6)+'px';
-        t.style.top=Math.round(r.top-26)+'px';
-      }catch(e){}
-    };
-    place(); setTimeout(place,120); setTimeout(place,500); setTimeout(place,1200);
-    try{ window.addEventListener('resize',place); window.addEventListener('orientationchange',place); }catch(e){}
-  })();
+  /* Tooti is drawn inside the map SVG now: no positioning code, no clipping container */
   /* on short screens the last name would sit under the bottom button row: lift that
      one label above its bubble instead of letting the buttons cover it */
   setTimeout(function(){
@@ -4378,7 +4362,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v204 --><style>
+<!-- build: tooti-v206 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -6213,7 +6197,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v204';
+try{ (function(){ var BUILD='tooti-v206';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
