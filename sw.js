@@ -1,8 +1,15 @@
 /* the whole game has to work with no internet after the first visit: the shell, the sea module,
    the family art the map needs and every recorded line are precached at install. Everything else
    (the rest of the pictures and the music clips) is cached the first time it is fetched. */
-const C='tooti-v223';
+const C='tooti-v224';
 const A=[
+  './place-bg-home.webp',
+  './place-bg-nursery.webp',
+  './place-bg-market.webp',
+  './place-bg-playroom.webp',
+  './place-bg-garden.webp',
+  './place-bg-beach.webp',
+
   './blink2-tooti.webp',
   './tooti-laugh.webp',
   './blink2-lolly.webp',

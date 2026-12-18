@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z81';
+const APP_VER='2026-12-18z82';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -1258,6 +1258,28 @@ function render(){
   const f=SCENES[S.scene]; if(!f){ failCard('scene-missing:'+S.scene); return; }
   try{
   stage.innerHTML=typeof f.html==='function'?f.html(S):f.html;
+  // Match the background to the live map roster, without changing the game's own drawing or actions.
+  delete stage.dataset.placeBackdrop;
+  delete stage.parentNode.dataset.placeBackdrop;
+  delete stage.dataset.backdropScene;
+  if(!/^(map|maze|song|album)$/.test(S.scene)){
+    var locBg=PLACES.find(function(p){return p.adv===S.scene||(p.more||[]).some(function(g){return g.a===S.scene;});});
+    if(locBg){
+      stage.dataset.placeBackdrop=locBg.id;
+      stage.parentNode.dataset.placeBackdrop=locBg.id;
+      stage.dataset.backdropScene=S.scene;
+      var bgScene=stage.firstElementChild;
+      if(bgScene && bgScene.matches('svg.scene') && bgScene.viewBox && bgScene.viewBox.baseVal){
+        var vb=bgScene.viewBox.baseVal;
+        var bgCanvasRect=Array.from(bgScene.children).find(function(el){
+          return el.tagName==='rect' && !el.matches('.tap,[data-act],[data-id],[data-drag],[data-drop]') &&
+                 +(el.getAttribute('x')||0)===vb.x && +(el.getAttribute('y')||0)===vb.y &&
+                 +el.getAttribute('width')===vb.width && +el.getAttribute('height')===vb.height;
+        });
+        if(bgCanvasRect) bgCanvasRect.classList.add('place-flat-base');
+      }
+    }
+  }
   stage.firstElementChild&&stage.firstElementChild.classList.add('fade');
   setNext(false); starn.textContent=ST.stars;
   if(f.after) setTimeout(function(){ f.after(S); },60);
@@ -6268,7 +6290,7 @@ window.__PLY={games:games,order:order};
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=2026-12-18z81"></script>
+<script src="garden2.js?v=2026-12-18z82"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
@@ -6325,5 +6347,25 @@ try{ if('serviceWorker' in navigator){ var __swReloaded=false;
   setTimeout(function(){ clearInterval(iv); setInterval(fixPlay,400); },10000);
   window.addEventListener('resize',fixPlay);
   window.addEventListener('orientationchange',fixPlay);
-})();</script></body>
+})();</script><style id="place-backgrounds">
+#app[data-place-backdrop="home"] { --place-bg: url("place-bg-home.webp"); }
+#app[data-place-backdrop="nursery"] { --place-bg: url("place-bg-nursery.webp"); }
+#app[data-place-backdrop="market"] { --place-bg: url("place-bg-market.webp"); }
+#app[data-place-backdrop="playroom"] { --place-bg: url("place-bg-playroom.webp"); }
+#app[data-place-backdrop="garden"] { --place-bg: url("place-bg-garden.webp"); }
+#app[data-place-backdrop="beach"] { --place-bg: url("place-bg-beach.webp"); }
+#app[data-place-backdrop] { background-image:var(--place-bg); background-position:center; background-size:cover; background-repeat:no-repeat; }
+#stage[data-place-backdrop] > :is(.nn-room,.panel,.hwrap) { background:transparent !important; }
+#app[data-place-backdrop]:has(> #stage > svg.scene) { background-image:linear-gradient(rgb(255 250 242 / 43%),rgb(255 250 242 / 43%)),var(--place-bg); }
+#stage[data-place-backdrop] .place-flat-base { fill:transparent !important; }
+#stage[data-place-backdrop] > svg.scene > text { paint-order:stroke fill; stroke:rgb(255 255 255 / 92%); stroke-width:2px; stroke-linejoin:round; }
+#stage[data-place-backdrop] .nn-head { background:rgb(255 252 246 / 93%); border-radius:18px; padding:5px 10px 8px; }
+#stage[data-place-backdrop] .ptitle { background:rgb(255 252 246 / 93%); border-radius:18px; }
+#stage[data-place-backdrop]:not([data-backdrop-scene="gdRide"]) :is(.px-scene,.gd-stage,.sx-card) { background:rgb(255 250 237 / 18%) !important; }
+#stage[data-place-backdrop="playroom"] .px-floor { background:rgb(250 233 196 / 30%); }
+#stage[data-place-backdrop="garden"]:not([data-backdrop-scene="gdRide"]) .gd-grass { background:linear-gradient(#a3e49266,#5fb55e4d); }
+#stage[data-place-backdrop="beach"] .sx-water { opacity:.64; }
+#stage[data-backdrop-scene="seaShell"] .sx-water { opacity:0; }
+</style>
+</body>
 </html>
