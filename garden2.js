@@ -1243,14 +1243,20 @@ function rideTick(st){
       if(!st.voApple){ st.voApple=1; vf='vo-bike-apple.mp3'; }
       else if(st.n>=RIDE_GOAL-3 && !st.voClose){ st.voClose=1; vf='vo-bike-close.mp3'; }
       else { st.voRot=(st.voRot||0)+1; vf=(st.voRot%2)?'vo-bike-bravo.mp3':'vo-bike-shatara.mp3'; }
-      try{
-        if(!window.__RIDEA){ window.__RIDEA=new Audio(); }
-        var ra=window.__RIDEA;
-        try{ ra.pause(); }catch(e){}
-        ra.src=vf; try{ ra.currentTime=0; }catch(e){}
-        var rp=ra.play(); if(rp&&rp.catch) rp.catch(function(){});
-      }catch(e){}
-      st.voNext=now+6500+Math.random()*1500;
+      var busy=false;
+      try{ busy=!!(window.__RIDEA && !window.__RIDEA.paused && window.__RIDEA.currentTime>0.05); }catch(e){}
+      if(busy){
+        st.voNext=now+2000;                       /* never talk over a line that is still running */
+      } else {
+        try{
+          if(!window.__RIDEA) window.__RIDEA=new Audio();
+          var ra=window.__RIDEA;
+          try{ ra.pause(); }catch(e){}
+          ra.src=vf; try{ ra.currentTime=0; }catch(e){}
+          var rp=ra.play(); if(rp&&rp.catch) rp.catch(function(){});
+        }catch(e){}
+        st.voNext=now+6500+Math.random()*1500;
+      }
     }
   }
   if(!st.won){ if(!st.nextMove) st.nextMove=now+1500;
