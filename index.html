@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z51';
+const APP_VER='2026-12-17z52';
 try{ window.__APPVER=APP_VER; }catch(e){}
 try{
   var _prev=localStorage.getItem('tooti_appver');
@@ -2902,8 +2902,9 @@ function mzSetPath(p){
     if(q[0]+1>MZ_R) MZ_R=q[0]+1;
     if(q[1]+1>MZ_C) MZ_C=q[1]+1;
   });
-  MZ_CELL=Math.min(70,Math.floor(320/Math.max(MZ_R,MZ_C)));
-  MZ_X=Math.round((360-MZ_C*MZ_CELL)/2); MZ_Y=214;
+  /* the maze uses the full width (10px margins) and starts right under the instruction */
+  MZ_CELL=Math.min(86,Math.floor(340/Math.max(MZ_R,MZ_C)));
+  MZ_X=Math.round((360-MZ_C*MZ_CELL)/2); MZ_Y=150;
 }
 function mzLink(r,c,r2,c2){
   for(let i=0;i<MZ_PATH.length-1;i++){
@@ -2943,7 +2944,7 @@ function mzStep(d){
 SCENES.maze={html:function(S){
   if(!S.done.__laid){ mzSetPath(MZ_DESIGNS[Math.floor(Math.random()*MZ_DESIGNS.length)]); S.done.__laid=1; }
   const cw=MZ_CELL, ch=MZ_CELL, ox=MZ_X, oy=MZ_Y;
-  const tw=Math.round(MZ_CELL*0.31), th=Math.round(MZ_CELL*0.60);
+  const tw=Math.round(MZ_CELL*0.44), th=Math.round(MZ_CELL*0.74);
   let walls='';
   function seg(x1,y1,x2,y2){
     return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#4FA35B" stroke-width="12" stroke-linecap="round"/>'+
@@ -2957,7 +2958,7 @@ SCENES.maze={html:function(S){
     if(!mzLink(r,c,r,c+1)) walls+=seg(x+cw,y,x+cw,y+ch);
   }
   const eC=mzCenter(MZ_R-1,MZ_C-1), sC=mzCenter(0,0);
-  const fs=Math.round(35*MZ_CELL/70), fw=Math.round(19*MZ_CELL/70);
+  const fs=Math.round(35*MZ_CELL/70*1.35), fw=Math.round(19*MZ_CELL/70*1.35);
   const fam='<image data-anim="breathe" href="'+IMG.mama+'" x="'+(eC[0]-fw)+'" y="'+(eC[1]-fs/2)+'" width="'+fw+'" height="'+fs+'" preserveAspectRatio="xMidYMid meet"/>'+
             '<image data-anim="breathe" href="'+IMG.baba+'" x="'+(eC[0]+1)+'" y="'+(eC[1]-fs/2)+'" width="'+fw+'" height="'+fs+'" preserveAspectRatio="xMidYMid meet"/>';
   /* on-screen arrows: a real target for small fingers, drag still works too */
@@ -4329,7 +4330,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v193 --><style>
+<!-- build: tooti-v194 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -6164,7 +6165,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v193';
+try{ (function(){ var BUILD='tooti-v194';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
