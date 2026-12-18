@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17u';
+const APP_VER='2026-12-17v';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -3863,11 +3863,13 @@ ACTS.n8tap=function(){};
 var N9={q:0,done:false};
 function n9New(){ N9.q=Math.floor(Math.random()*4); N9.done=false; }
 function quad(k,x,y,s,q,extra){
-  /* draw one quarter of the picture by clipping the full image: the nested-svg crop leaked the
-     whole photo outside its box and pushed the tap area off-screen */
-  var qx=q%2, qy=Math.floor(q/2), vx=qx*128+28, vy=qy*128+28, vw=104, sc=s/vw, id='n9q'+q;
-  return '<defs><clipPath id="'+id+'" clipPathUnits="userSpaceOnUse"><rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" rx="10"/></clipPath></defs>'+
-    '<g clip-path="url(#'+id+')"'+(extra||'')+'><image href="'+k+'" x="'+(x-vx*sc)+'" y="'+(y-vy*sc)+'" width="'+(256*sc)+'" height="'+(256*sc)+'"/></g>';
+  /* one quarter of the picture as a pattern fill: the pattern clips by construction, so the
+     element's box is exactly the card and nothing spills or stretches the tap area */
+  var qx=q%2, qy=Math.floor(q/2), vx=qx*128+28, vy=qy*128+28, vw=104, sc=s/vw, pid='n9p'+q;
+  var tx=(x-vx*sc).toFixed(2), ty=(y-vy*sc).toFixed(2);
+  return '<defs><pattern id="'+pid+'" patternUnits="userSpaceOnUse" width="256" height="256" patternTransform="translate('+tx+','+ty+') scale('+sc.toFixed(4)+')">'+
+    '<image href="'+k+'" x="0" y="0" width="256" height="256"/></pattern></defs>'+
+    '<g'+(extra||'')+'><rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" rx="10" fill="url(#'+pid+')"/></g>';
 }
 SCENES.n9={html:function(S){
   if(!S.done.__laid){ n9New(); S.done.__laid=1; }
@@ -4090,7 +4092,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v136 --><style>
+<!-- build: tooti-v137 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -5870,7 +5872,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v136';
+try{ (function(){ var BUILD='tooti-v137';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
