@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z32';
+const APP_VER='2026-12-17z33';
 try{ window.__APPVER=APP_VER; }catch(e){}
 try{
   var _prev=localStorage.getItem('tooti_appver');
@@ -3877,7 +3877,7 @@ ACTS.n6=function(t){
 var N8={items:[],placed:[]};
 var N8_COLS=['#FF6FA5','#5FB0E8','#FFC93C'];
 function lolli(color,x,y,s){
-  var r=s*0.34, w=s*1.42, h=w*1.28;
+  var r=s*0.34, w=s*1.42, h=w*1.12;
   var f=({'#FF6FA5':'lolli-pink.webp','#5FB0E8':'lolli-blue.webp','#FFC93C':'lolli-yellow.webp'})[color]||'lolli-pink.webp';
   return '<image href="'+f+'" x="'+(x-w/2).toFixed(1)+'" y="'+(y-w/2).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" preserveAspectRatio="xMidYMin meet"/>';
 }
@@ -4095,26 +4095,35 @@ stage.addEventListener('pointermove',function(e){
   }
 });
 stage.addEventListener('pointerup',function(){ N12D=null; });
-/* ---- blinking: every character closes her eyes for a moment every few seconds ---- */
+/* ---- blinking: every character has her OWN random timer, so they never blink together ---- */
 (function(){
   var BL={'img/inl/f54f968f17b48550.webp':'blink2-tooti.webp',
-          'img/inl/64f31d2a9bf509ff.webp':'blink2-lolly.webp',
+          'img/inl/64f31d2a9bf509ff.webp':'blink3-lolly.webp',
           'img/inl/5bf9d41f2bef223b.webp':'blink2-mama.webp',
           'img/inl/871c589c9648fa56.webp':'blink2-baba.webp'};
-  function blinkOnce(){
+  var nextAt=new WeakMap();
+  function schedule(el){ nextAt.set(el, Date.now()+2200+Math.random()*4300); }
+  function tick(){
     try{
-      var all=document.querySelectorAll('img'), hits=[];
-      for(var i=0;i<all.length;i++){ var src=all[i].getAttribute('src'); if(src&&BL[src]) hits.push(all[i]); }
-      if(hits.length){
-        var el=hits[Math.floor(Math.random()*hits.length)], orig=el.getAttribute('src');
-        var pre=new Image(); pre.src=BL[orig];
-        var go=function(){ el.setAttribute('src',BL[orig]); setTimeout(function(){ try{ el.setAttribute('src',orig); }catch(e){} },140); };
-        if(pre.complete) go(); else pre.onload=go;
+      var all=document.querySelectorAll('img'), now=Date.now();
+      for(var i=0;i<all.length;i++){
+        var el=all[i], src=el.getAttribute('src');
+        if(!src||!BL[src]) continue;            /* while blinking the src is the closed frame: skip it */
+        var t=nextAt.get(el);
+        if(t==null){ schedule(el); continue; }
+        if(now>=t){
+          (function(e,orig,file){
+            var pre=new Image(); pre.src=file;
+            var go=function(){ e.setAttribute('src',file); setTimeout(function(){ try{ e.setAttribute('src',orig); }catch(x){} }, 115+Math.random()*55); };
+            if(pre.complete) go(); else pre.onload=go;
+          })(el, src, BL[src]);
+          schedule(el);
+        }
       }
     }catch(e){}
-    setTimeout(blinkOnce, 2600+Math.random()*3400);
+    setTimeout(tick, 200);
   }
-  setTimeout(blinkOnce, 2200);
+  setTimeout(tick, 700);
 })();
 try{ window.__V59={N2:N2,N6:N6,N8:N8,N9:N9,N10:N10,N11:N11,N12:N12,COL:COL,CNT:CNT,WMS:WMS,BAL:BAL,CD:CD,HELP:HELP,BF:BF}; }catch(e){}
 /* ---- 5) nursery rotation: 12 games ---- */
@@ -4195,7 +4204,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v174 --><style>
+<!-- build: tooti-v175 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -6024,7 +6033,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v174';
+try{ (function(){ var BUILD='tooti-v175';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
