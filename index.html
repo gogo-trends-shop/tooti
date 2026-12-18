@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17x';
+const APP_VER='2026-12-17y';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -2169,7 +2169,7 @@ SCENES.album={html:function(){
    '<svg class="albflow" viewBox="0 0 300 46" width="268" height="42" aria-hidden="true" style="margin-top:6px">'+flower(22,26,'#FF9BC2')+flower(96,26,'#FFD34E')+flower(204,26,'#A6E0FF')+flower(278,26,'#FFB3D1')+'</svg>'+
    '<div style="font-size:15px;font-weight:800;color:#C98BA4;text-align:center">صور عيلتنا الحلوة</div>'+
    '<img class="albdeco" src="'+IMG.tooti+'" alt="" draggable="false" style="height:150px;margin-top:2px;animation:idleb 3.4s ease-in-out infinite">'+
-   '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+ST.stars+' ⭐</div>'+
+   '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+ST.stars+' من 100 ⭐</div>'+
    '<button class="btn" data-act="toMap" style="margin-top:auto;position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5">رجوع للخريطة</button></div>';
 },after:function(){}};
 ACTS.albTap=function(t){ const i=+t.getAttribute('data-id'); const a=ALBUM[i];
@@ -3458,7 +3458,7 @@ SCENES.memory.next=function(){ go('map'); };
   /* second, service-worker-independent update check: if the live version.json differs from this
      build, reload once with a cache-busting query. sessionStorage stops any reload loop. */
   try{
-    var __V='2026-12-17x';
+    var __V='2026-12-17y';
     function __vchk(){
       fetch('version.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
         if(!j||!j.v||j.v===__V) return;
@@ -3832,8 +3832,8 @@ SCENES.n6={html:function(S){
   if(!S.done.__laid){ n6New(); S.done.__laid=1; }
   var b='';
   N6.order.forEach(function(si,i){
-    var s=N6.sizes[si], x=62+i*118, y=520-s/2;
-    var cw=s*0.94;
+    var s=N6.sizes[si], x=80+i*100, y=520-s/2;
+    var cw=Math.min(s*0.94,118);
     b+='<g class="tap" data-act="n6" data-id="'+si+'"><rect x="'+(x-cw/2)+'" y="'+(y-cw/2)+'" width="'+cw+'" height="'+cw+'" rx="'+(cw*0.18)+'" fill="#FFFFFF" stroke="#DCEBF7" stroke-width="3"/><image href="'+PHOTO.balloon+'" x="'+(x-s*0.42)+'" y="'+(y-s*0.42)+'" width="'+(s*0.84)+'" height="'+(s*0.84)+'" preserveAspectRatio="xMidYMid meet"/></g>';
   });
   var cue=N6.mode==='big'
@@ -4117,7 +4117,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v140 --><style>
+<!-- build: tooti-v141 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -4452,8 +4452,8 @@ add('hmWho','مين في البيت؟','دوسي على اللي أقولك عل
 });
 
 /* 7 · رتّبي الكتب */
-add('hmBooks','رتّبي الكتب','رتّبي الكتب من الصغير للكبير',()=>({i:0,order:['s','m','l'],deck:mix(['s','m','l']),h:{s:64,m:92,l:124},c:{s:'#FFB3C8',m:'#8FD3F4',l:'#FFD34E'},d:{s:'#F090AE',m:'#63B6E0',l:'#E8B93F'}}),st=>
- row(st.deck.map(k=>button(k,bookArt(st.h[k],st.c[k],st.d[k]),k,'nn-card hm-item hm-book'+(st.order.indexOf(k)<st.i?' nn-good':''))),'hm-row hm-row-end'),
+add('hmBooks','رتّبي الكتب','رتّبي الكتب من الصغير للكبير',()=>({i:0,order:['s','m','l'],deck:mix(['s','m','l']),h:{s:96,m:136,l:184},c:{s:'#FFB3C8',m:'#8FD3F4',l:'#FFD34E'},d:{s:'#F090AE',m:'#63B6E0',l:'#E8B93F'}}),st=>
+ row(st.deck.map(k=>button(k,bookArt(st.h[k],st.c[k],st.d[k]),k,'nn-card hm-item hm-book hm-book-'+k+(st.order.indexOf(k)<st.i?' nn-good':''))),'hm-row hm-row-end'),
  (st,id,el)=>{
    if(id===st.order[st.i]){ good(); st.i++; if(st.i>=3) finish(st); else refresh(); }
    else miss(el);
@@ -5865,6 +5865,13 @@ window.__PLY={games:games,order:order};
 .osstar2{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.18em;margin:0 .1em}
 .osstar2 svg{display:block;width:100%;height:100%}
 .maprow button{box-sizing:border-box;flex:1 1 0;min-width:0!important;max-width:100%;min-height:48px}
+.hm-row{justify-content:center!important;align-items:flex-end!important;gap:14px!important;width:min(100%,88%)!important;margin-inline:auto!important}
+.hm-row>.nn-btn.hm-book{flex:0 0 auto!important;max-width:none!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;height:auto!important;min-height:0!important}
+.hm-book .nn-art{max-height:none!important;height:auto!important;display:block!important}
+.hm-book .nn-art svg,.hm-book .hm-art{height:100%!important;width:auto!important;max-height:none!important;max-width:100%!important;display:block!important}
+.hm-book.hm-book-s{height:clamp(72px,24vw,96px)!important}
+.hm-book.hm-book-m{height:clamp(102px,34vw,136px)!important}
+.hm-book.hm-book-l{height:clamp(138px,46vw,184px)!important}
 .maprow{overflow:visible}
 .hm-chairs{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:4px}
 .hm-chairs .hm-art{height:clamp(64px,20vw,116px)!important;width:auto!important;flex:0 1 auto;min-width:0}
@@ -5897,7 +5904,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v140';
+try{ (function(){ var BUILD='tooti-v141';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
