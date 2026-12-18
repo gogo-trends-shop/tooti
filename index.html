@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z2';
+const APP_VER='2026-12-17z3';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -3458,7 +3458,7 @@ SCENES.memory.next=function(){ go('map'); };
   /* second, service-worker-independent update check: if the live version.json differs from this
      build, reload once with a cache-busting query. sessionStorage stops any reload loop. */
   try{
-    var __V='2026-12-17z2';
+    var __V='2026-12-17z3';
     function __vchk(){
       fetch('version.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
         if(!j||!j.v||j.v===__V) return;
@@ -4117,7 +4117,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v144 --><style>
+<!-- build: tooti-v145 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -4568,6 +4568,13 @@ ACTS.place=function(t){
 .mk-gone{opacity:.18}
 .mk-needle{transition:transform .35s ease-out;transform-origin:50% 100%}
 .mk-list{width:min(150px,44vw);margin:0 auto}
+.mk-list{width:min(232px,72vw)!important;display:flex!important;flex-direction:column;gap:6px;background:#FFFDF6;border:3px solid #DFD4BE;border-radius:16px;padding:10px 12px;box-sizing:border-box}
+.mk-line{position:relative;display:flex;align-items:center;justify-content:center;height:72px;border-bottom:2px dashed #CFE3F5}
+.mk-line:last-child{border-bottom:0}
+.mk-line svg{height:62px!important;width:auto!important;max-width:100%}
+.mk-line.done{opacity:.5}
+.mk-tick{position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:900;color:#3EA980}
+
 .mk-shelves{display:flex;gap:8px;justify-content:center;width:100%}
 .mk-shelves>.nn-btn{flex:1 1 0;min-width:0;max-width:33%;height:clamp(96px,17vh,124px)}
 .mk-shelves .hm-art{width:100%;height:100%;max-height:82px}
@@ -4733,7 +4740,7 @@ add('mkScale','التفاح والميزان','حطّي التفاح والكم�
 /* 6 · هاتي اللي في الورقة */
 add('mkList','ورقة السوق','هاتي اللي مكتوب في الورقة',
  ()=>({want:['orange','eggplant'],deck:mix(['orange','eggplant','pear','chili','cup','lemon']),got:[]}),st=>
- `<div class="mk-list">${art.list}</div>`+
+ `<div class="mk-list">${st.want.map(k=>`<div class="mk-line${st.got.includes(k)?' done':''}">${art[k]}<span class="mk-tick">${st.got.includes(k)?'✔':''}</span></div>`).join('')}</div>`+
  grid(st.deck.map(k=>button(k,art[k],k,'nn-card mk-item'+(st.got.includes(k)?' mk-gone':'')))),
  (st,id,el)=>{
    if(st.want.includes(id)&&!st.got.includes(id)){good();st.got.push(id);if(st.got.length===2)finish(st);else refresh();}
@@ -5914,7 +5921,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v144';
+try{ (function(){ var BUILD='tooti-v145';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
