@@ -8,7 +8,7 @@ try{
   /* a new build must never reload the page under a child who is already playing:
      this flag flips on the first real touch, so auto-reloads only happen on the start screen */
   window.__tootiStarted=false;
-  document.addEventListener('pointerdown',function(){ window.__tootiStarted=true; },{once:true,capture:true});
+  ['pointerdown','touchstart','click'].forEach(function(t){ document.addEventListener(t,function(){ window.__tootiStarted=true; },{once:true,capture:true}); });
   window.__AUDIOS=[]; window.__ACS=[];
   var _NA=window.Audio;
   window.Audio=function(src){ var a=new _NA(src); try{ window.__AUDIOS.push(a); }catch(e){} return a; };
@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17k';
+const APP_VER='2026-12-17q';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -1880,7 +1880,7 @@ ACTS.place=function(t){ const id=t.getAttribute('data-id'); const p=PLACES.filte
   const pick=(fresh.length?fresh:all)[Math.floor(Math.random()*(fresh.length?fresh.length:all.length))];
   S.place=id; S.played[pick]=true;
   setTimeout(function(){ go(pick); },350); };
-ACTS.tootiName=function(){ if(SING.on){ singStop(); return; } badge('توتي','#FF5F9E'); singToggle(); };
+ACTS.tootiName=function(){ if(SING.on){ stopAllAudio(); return; } badge('توتي','#FF5F9E'); singToggle(); };
 ACTS.voReplay=function(){ try{ voStop(); }catch(e){} voPlay(S.scene,true); };
 ACTS.song=function(){ sDing(); sngStop(); go('song'); };
 ACTS.album=function(){ sPop(); go('album'); };
@@ -3949,14 +3949,14 @@ SCENES.n11={html:function(S){
   N11.items.forEach(function(k,i){
     if(N11.placed.indexOf(k)>=0) return;
     var x=72+i*108;
-    items+='<g class="tap" data-drag="'+k+'"><rect x="'+(x-44)+'" y="596" width="88" height="88" rx="16" fill="#FFFFFF" stroke="#FFD1E8" stroke-width="3"/>'+
+    items+='<g class="tap" data-drag="'+k+'"><rect x="'+(x-44)+'" y="572" width="88" height="88" rx="16" fill="#FFFFFF" stroke="#FFD1E8" stroke-width="3"/>'+
       '<g transform="translate('+(x-38)+',602)">'+hItemSvg(k,76)+'</g></g>';
   });
   var on='';
   N11.items.forEach(function(k,i){
     if(N11.placed.indexOf(k)>=0) on+='<g transform="translate('+(120+i*60)+',560)"><circle r="16" fill="#8FD694"/><path d="M-7 0l5 6 9-11" stroke="#FFFFFF" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>';
   });
-  return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#FFF3F8"/>'+
+  return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid meet"><rect width="360" height="740" fill="#FFF3F8"/>'+
     '<text class="gtitle" x="180" y="100" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">ساعدي توتي تلبس</text>'+
     '<text x="180" y="140" text-anchor="middle" font-size="18" font-weight="800" fill="#C79BAF">اسحبي الهدوم على توتي</text>'+
     '<g data-drop="tooti"><rect x="96" y="180" width="168" height="380" rx="26" fill="#FFFFFF" opacity=".55"/>'+
@@ -5868,8 +5868,8 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v128';
-  try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.textContent='نسخة '+APP_VER+' · '+BUILD; }catch(e){}
+try{ (function(){ var BUILD='tooti-v132';
+  try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
