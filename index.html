@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z79';
+const APP_VER='2026-12-18z80';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -934,7 +934,11 @@ function playLine(file,text,o,ms){
   /* before the first user gesture no play() can succeed: queue it instead of provoking a console error */
   if(!GESTURED){ if(!QLINE.some(function(q){return q.file===file;})) QLINE.push({file:file,text:text,o:o,ms:ms,at:Date.now()}); armAudio(); return; }
   /* try audio/<file>.mp3 first; fall back to the browser voice on any error */
-  const url=(file.indexOf('/')>=0||/\.(mp3|wav)$/.test(file))?file:AUDIO_DIR+file+'.mp3';
+  /* the lines re-recorded in Tooti's own voice carry a version so a phone that cached the old
+     clip fetches the new one instead of playing the male copy again */
+  const NEWV={'n11-open':1,'hw-open':1,'food-open':1,'n6-open':1,'n10-open':1,'gdNest':1,'bike-04':1};
+  const url0=(file.indexOf('/')>=0||/\.(mp3|wav)$/.test(file))?file:AUDIO_DIR+file+'.mp3';
+  const url=(NEWV[String(file).replace(/^.*\//,'').replace(/\.mp3$/,'')]&&url0.indexOf('?')<0)?url0+'?v=80':url0;
   const fb=function(){ if(NO_TTS[file]){ voiceEnd(); return; } ttsSay(text,o); };
   if(BADF[url]){ fb(); return; }
   let settled=false;
@@ -6263,7 +6267,7 @@ window.__PLY={games:games,order:order};
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=2026-12-18z79"></script>
+<script src="garden2.js?v=2026-12-18z80"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
