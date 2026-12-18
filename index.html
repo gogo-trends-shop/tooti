@@ -345,6 +345,21 @@ html,body{overflow:hidden}
 @keyframes logoBreathe{0%,100%{transform:scale(1) rotate(-1.1deg)}
   50%{transform:scale(1.055) rotate(-1.1deg)}}
 </style>
+<style>
+/* one rule for every game: the play area fills the screen. No card, no rounded frame, no border,
+   no shadow and no side margin around a game. Text, sizes and positions stay exactly as they are. */
+#stage .nn-head,#stage .gd-stage,#stage .sx-card,#stage .px-scene,#stage .panel,#stage .map,#stage .blwrap,
+#stage .gd-room .nn-wrap,#stage>.nn-room .nn-wrap,#stage .mem,#stage .sngwrap{
+  border-radius:0!important;border:0!important;box-shadow:none!important;
+  max-width:none!important;margin-left:0!important;margin-right:0!important;
+}
+#stage .gd-stage{width:100%!important}
+/* the frame keeps no padding either: the game runs from edge to edge. Anything that needs air keeps
+   its own inner padding, so no text or control ends up glued to the screen edge. */
+#stage .gd-room .nn-wrap,#stage>.nn-room .nn-wrap{padding-left:0!important;padding-right:0!important;padding-bottom:0!important}
+/* the frame is full-bleed; the pieces inside it keep a hair of air so nothing is glued to the edge */
+#stage .nn-body{padding-left:6px!important;padding-right:6px!important}
+</style>
 </head>
 <body>
 <div id="logoBoot" aria-hidden="true">
@@ -521,7 +536,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z88';
+const APP_VER='2026-12-18z90';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
