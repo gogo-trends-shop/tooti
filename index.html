@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z86';
+const APP_VER='2026-12-18z87';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -752,7 +752,7 @@ function voPlay(sc,force){
     /* already saying this exact line: never fire it twice from two call sites */
     if(!force && a && !a.paused && a.currentTime>0.05) return true;
     /* a name line that is still speaking finishes first: the instruction waits, it never cuts it */
-    try{ var __ne2=window.__nameEl; if(__ne2 && __ne2!==a && !__ne2.paused && !__ne2.ended){
+    try{ var __ne2=window.__nameEl; if(__ne2 && __ne2!==a && !__ne2.ended){
         var __f2=false; var __go2=function(){ if(__f2) return; __f2=true; try{ voPlay(sc,force); }catch(e){} };
         __ne2.addEventListener('ended',__go2,{once:true}); setTimeout(__go2,6000); return true; } }catch(e){}
     voStop();
@@ -797,18 +797,44 @@ function voSay(t,o){
 }
 /* any element carrying data-sayname makes the app say that name in Leda's voice, once per render */
 var NAME_VO={tooti:'vo-name-tooti.mp3',mama:'vo-name-mama.mp3',baba:'vo-name-baba.mp3',lolly:'vo-name-lolly.mp3'};
+const NAME_LAST={k:'',t:0};
 function sayName(k){
   var f=NAME_VO[k]; if(!f) return;
+  /* one name, once: the observer can ask for the same name twice in the same instant, and the second
+     ask used to stop the first one dead at 0 so the name was never heard */
   try{
+    var now=Date.now();
+    if(NAME_LAST.k===f && now-NAME_LAST.t<1500) return;
+    if(window.__nameEl && !window.__nameEl.ended && window.__nameEl.__nameKey===f) return;
+    NAME_LAST.k=f; NAME_LAST.t=now;
     var a=__prepAudio(f,0);
     if(a && !a.paused && a.currentTime>0.05) return;
-    if(window.__nameEl && !window.__nameEl.paused && !window.__nameEl.ended) return;
     voStop(); a.muted=false; a.volume=1; try{ a.currentTime=0; }catch(e){}
-    window.__nameEl=a;
-    try{ a.addEventListener('ended',function(){ if(window.__nameEl===a) window.__nameEl=null; },{once:true}); }catch(e){}
-    var p=a.play(); if(p&&p.catch) p.catch(function(){});
+    a.__nameKey=f; window.__nameEl=a;
+    a.addEventListener('ended',function(){ if(window.__nameEl===a) window.__nameEl=null; },{once:true});
+    a.addEventListener('error',function(){ if(window.__nameEl===a) window.__nameEl=null; },{once:true});
+    var p=a.play();
+    if(p&&p.catch) p.catch(function(e){
+      if((e&&e.name)==='NotAllowedError'){
+        if(window.__nameEl===a) window.__nameEl=null;   /* it never spoke: the next touch must be free to speak it */
+        window.__pendingName=k; NAME_LAST.t=0; try{ armAudio(); }catch(x){}
+      }
+    });
   }catch(e){}
 }
+/* the first touch of a session may be the one that opens the game: a name that the browser refused
+   before that touch is spoken on the next one instead of being lost */
+try{ document.addEventListener('pointerdown',function(){
+  var k=window.__pendingName; if(!k) return; window.__pendingName=null; NAME_LAST.t=0;
+  setTimeout(function(){
+    try{ sayName(k); }catch(e){}
+    /* the instruction that the browser refused before the touch is said right after the name */
+    setTimeout(function(){ try{
+      var st=window.__voiceStartedAt||0;
+      if(Date.now()-st>4000){ try{ S.__voOnce=0; }catch(e){}; voPlay(S.scene,true); }   /* the instruction never really sounded: say it now */
+    }catch(e){} },1800);
+  },150);
+},true); }catch(e){}
 try{ new MutationObserver(function(){ try{ scanSayNames(document); }catch(e){} }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 function scanSayNames(root){
   try{
@@ -951,7 +977,7 @@ function playLine(file,text,o,ms){
      (song lines are a sequence on purpose, so they are exempt) */
   try{ if(!o.force && String(file).indexOf('song')!==0 && __voiceBusy()) return; }catch(e){}
   /* the name the child was asked to find finishes before the next line starts */
-  try{ var __ne=window.__nameEl; if(!o.force && String(file).indexOf('song')!==0 && __ne && !__ne.paused && !__ne.ended){
+  try{ var __ne=window.__nameEl; if(!o.force && String(file).indexOf('song')!==0 && __ne && !__ne.ended){
       var __fired=false; var __go=function(){ if(__fired) return; __fired=true; try{ playLine(file,text,o,ms); }catch(e){} };
       __ne.addEventListener('ended',__go,{once:true}); setTimeout(__go,6000); return; } }catch(e){}
   /* the opening greeting owns the audio channel while it plays: nothing steps on it */
@@ -974,7 +1000,7 @@ function playLine(file,text,o,ms){
     a.addEventListener('ended',function(){ if(settled) return; settled=true; duck=false; voiceEnd(); });
     const p=a.play();
     if(p&&p.then){
-      p.then(function(){ voiceBegin(); },function(){});
+      p.then(function(){ voiceBegin(); try{ window.__voiceStartedAt=Date.now(); }catch(e){} },function(){});
       p.catch(function(err){ if(settled) return;
         const nm=(err&&err.name)||'';
         if(nm==='NotAllowedError'||nm==='AbortError'){ settled=true; voiceEnd();
