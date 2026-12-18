@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z52';
+const APP_VER='2026-12-17z53';
 try{ window.__APPVER=APP_VER; }catch(e){}
 try{
   var _prev=localStorage.getItem('tooti_appver');
@@ -826,7 +826,7 @@ function placeJumper(j){
     j.style.left=Math.round(W-14-w)+'px'; j.style.right='auto'; j.style.top=Math.round(y)+'px';
   }catch(e){}
 }
-function winLine(){ for(var wi=0;wi<WIN_LINES.length;wi++){ var wt=WIN_LINES[wi]; if(!SAID_ONCE[wt]){ SAID_ONCE[wt]=1; say(wt,{nocap:true}); return; } } }
+function winLine(){ for(var wi=0;wi<WIN_LINES.length;wi++){ var wt=WIN_LINES[wi]; if(!SAID_ONCE[wt]){ SAID_ONCE[wt]=1; say(wt,{nocap:true,noVo:true,force:true}); return; } } }
 
 function ttsSay(text,o){
   /* browser voice removed on Osama's request: no speechSynthesis line may ever speak.
@@ -926,6 +926,8 @@ function playLine(file,text,o,ms){
 function preloadVoice(){ try{ const f=LINE_FILE['\u0623\u0647\u0644\u0627\u064b \u0628\u064a\u0643\u064a \u0641\u064a \u0639\u0627\u0644\u0645 \u062a\u0648\u062a\u064a']; if(f&&!BADF[AUDIO_DIR+f+'.mp3']){ const a=new Audio(AUDIO_DIR+f+'.mp3'); a.preload='auto'; } }catch(e){} }
 function say(text,o){
   o=o||{};
+  /* a praise line is never replaced by the scene's instruction clip */
+  try{ if(typeof WIN_LINES!=='undefined' && WIN_LINES.indexOf(text)>=0) o.noVo=true; }catch(e){}
   try{ if(VO_NEW[S.scene] && !o.noVo && voPlay(S.scene)) return; }catch(e){}
   if(AUDIO_LOCK && !o.owner) return;
   if(!o.nocap) cap(text);
@@ -4330,7 +4332,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v194 --><style>
+<!-- build: tooti-v195 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -6165,7 +6167,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v194';
+try{ (function(){ var BUILD='tooti-v195';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
