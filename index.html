@@ -247,6 +247,10 @@ html,body{overflow:hidden}
 .famcard{transition:transform .1s ease}
 .famgrid.beat .famcard{transform:translateY(-5px) scale(1.02)}
 .famcard img.charimg{transition:opacity .06s linear}
+.famcard img.charimg{animation:none!important}
+.osama .osfaceimg,.osama .osfacebigimg{animation:none!important}
+.famcard .imgwrap{transition:transform .22s ease}
+.famcard.tapbig .imgwrap{transform:scale(1.12)}
 .famgrid.dancing .famcard:nth-child(2) img{animation-delay:.12s}
 .famgrid.dancing .famcard:nth-child(3) img{animation-delay:.24s}
 .famgrid.dancing .famcard:nth-child(4) img{animation-delay:.36s}
@@ -512,7 +516,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z36';
+const APP_VER='2026-12-17z37';
 try{ window.__APPVER=APP_VER; }catch(e){}
 try{
   var _prev=localStorage.getItem('tooti_appver');
@@ -1921,6 +1925,23 @@ function exprLoop(wrap,gd){
   setInterval(function(){ if(!document.body.contains(wrap)) return;
     show(wk,240); setTimeout(function(){ if(document.body.contains(wrap)) show(ks,280); },1920); },3840);
 }
+function exprTap(wrap){
+  if(!wrap) return;
+  var base=wrap.querySelector('.charimg'), wk=wrap.querySelector('.expr.wk'), ks=wrap.querySelector('.expr.ks');
+  if(!base) return;
+  var card=wrap.closest?wrap.closest('.famcard'):null;
+  if(wrap.__t1) clearTimeout(wrap.__t1);
+  if(wrap.__t2) clearTimeout(wrap.__t2);
+  if(wrap.__t3) clearTimeout(wrap.__t3);
+  var show=function(el){ if(!el) return; try{ base.style.opacity='0'; el.style.opacity='1'; }catch(e){} };
+  var hide=function(){ try{ if(wk) wk.style.opacity='0'; if(ks) ks.style.opacity='0'; base.style.opacity='1'; }catch(e){} };
+  if(card){ card.classList.add('tapbig'); }
+  hide();
+  try{ laughAt(base); }catch(e){}
+  wrap.__t1=setTimeout(function(){ show(wk); },560);
+  wrap.__t2=setTimeout(function(){ show(ks); },1140);
+  wrap.__t3=setTimeout(function(){ hide(); if(card) card.classList.remove('tapbig'); },1800);
+}
 function famCard(id){ return document.querySelector('.famcard[data-id="'+id+'"]'); }
 /* ---------- pose-frame dancing on the beat ---------- */
 const DANCE_BPM=125, DANCE_BEAT=Math.round(60000/DANCE_BPM);
@@ -1982,15 +2003,16 @@ SCENES.family={html:function(){
     '<div class="famtitle">ارقصي مع العيلة</div><div class="famhint" id="famhint"></div><div class="famgrid">'+g+'</div>'+
     '<button class="btn gold" data-act="dance" id="danceBtn" style="padding:12px 22px;font-size:17px">ارقصي مع العيلة</button></div>';
 },after:function(){ setNext(false);
-    var gd=[0,.48,.96,1.44];
-    Array.prototype.forEach.call(document.querySelectorAll('.famcard .imgwrap'),function(w,i){ try{ exprLoop(w,gd[i%4]); }catch(e){} });
+    /* expressions play on tap only (Osama: still sticker, tap = grow+laugh+wink+kiss) */
   },next:function(){ go('map'); }};
 ACTS.family=function(){ sPop(); go('family'); };
 ACTS.fam=function(t){
   const hh=document.getElementById('famhint');
   const id=t.getAttribute('data-id');
   if(S.dance){ famDanceTap(id); return; }
-  const img=t.querySelector('img'); if(img) laughAt(img);
+  const w=t.querySelector('.imgwrap');
+  if(w){ try{ exprTap(w); }catch(e){ const im=t.querySelector('img'); if(im) laughAt(im); } }
+  else { const img=t.querySelector('img'); if(img) laughAt(img); }
   const r=t.getBoundingClientRect(); heartsAt(r.left+r.width/2,r.top+28,5);
   if(id==='mama'){ cardAnim('mama','hugA',900); cardAnim('tooti','hugB',900); }
   else if(id==='baba'){ cardAnim('tooti','liftU',1000); cardAnim('baba','squatD',1000); }
@@ -4100,8 +4122,7 @@ stage.addEventListener('pointerup',function(){ N12D=null; });
   var BL={'img/inl/f54f968f17b48550.webp':'blink2-tooti.webp',
           'img/inl/64f31d2a9bf509ff.webp':'blink3-lolly.webp',
           'img/inl/5bf9d41f2bef223b.webp':'blink2-mama.webp',
-          'img/inl/871c589c9648fa56.webp':'blink2-baba.webp',
-          'img/owner-portrait-sticker.webp':'blink2-osama.webp'};
+          'img/inl/871c589c9648fa56.webp':'blink2-baba.webp'};
   var nextAt=new WeakMap();
   function schedule(el){ nextAt.set(el, Date.now()+1800+Math.random()*1700); }
   function tick(){
@@ -4205,7 +4226,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v178 --><style>
+<!-- build: tooti-v179 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -6034,7 +6055,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v178';
+try{ (function(){ var BUILD='tooti-v179';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
