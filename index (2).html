@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z62';
+const APP_VER='2026-12-18z80';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -726,7 +726,20 @@ function voFile(sc){
 }
 function voStop(){
   /* one voice at a time: a new line never starts on top of the one before it */
-  try{ Object.keys(__POOL||{}).forEach(function(k){ if(k.indexOf('audio/lines/')===0){ var a=__POOL[k]; if(a){ try{ a.pause(); a.currentTime=0; }catch(e){} } } }); }catch(e){}
+  try{ Object.keys(__POOL||{}).forEach(function(k){ if(k.indexOf('audio/lines/')===0 || /(^|\/)vo-[^\/]+\.mp3$/.test(k)){ var a=__POOL[k]; if(a){ try{ a.pause(); a.currentTime=0; }catch(e){} } } }); }catch(e){}
+}
+function __voiceBusy(){
+  try{
+    if(vA && !vA.paused && !vA.ended && vA.currentTime>0.02) return true;
+    var b=false;
+    Object.keys(__POOL||{}).forEach(function(k){
+      if(k.indexOf('audio/lines/')===0 || /(^|\/)vo-[^\/]+\.mp3$/.test(k)){
+        var a=__POOL[k];
+        if(a && !a.paused && !a.ended && a.currentTime>0.02) b=true;
+      }
+    });
+    return b;
+  }catch(e){ return false; }
 }
 function voPlay(sc,force){
   var f=voFile(sc); if(!f) return false;
@@ -743,8 +756,10 @@ function voPlay(sc,force){
 function mapVoiceSeq(){
   /* every launch: the welcome is the first thing the child hears, the map line waits for it to end */
   if(S.scene!=='map') return;
+  if(window.__helloPlayed) return;
   try{ delete SAID_ONCE['أهلاً بيكي في عالم توتي']; }catch(e){}
   try{ say('أهلاً بيكي في عالم توتي',{force:true,nocap:true}); }catch(e){}
+  setTimeout(function(){ try{ if(vA && /hello\.mp3/.test(String(vA.src))) window.__helloPlayed=true; }catch(e){} },700);
   var fired=false;
   var go=function(){ if(fired) return; fired=true; try{ if(S.scene==='map') voPlay('map',true); }catch(e){} };
   var hooked=false;
@@ -911,12 +926,19 @@ function playLine(file,text,o,ms){
   if(AUDIO_LOCK) return;
   /* inside the song scene the only sounds are the song itself: no greeting on a stop tap */
   try{ if(S.scene==='song' && file==='hello') return; }catch(e){}
+  /* one sound at a time: a line that is not forced waits for the line that is really running
+     (song lines are a sequence on purpose, so they are exempt) */
+  try{ if(!o.force && String(file).indexOf('song')!==0 && __voiceBusy()) return; }catch(e){}
   /* the opening greeting owns the audio channel while it plays: nothing steps on it */
   try{ if(file!=='hello' && vA && !vA.paused && String(vA.src).indexOf('/hello.mp3')>=0) return; }catch(e){}
   /* before the first user gesture no play() can succeed: queue it instead of provoking a console error */
   if(!GESTURED){ if(!QLINE.some(function(q){return q.file===file;})) QLINE.push({file:file,text:text,o:o,ms:ms,at:Date.now()}); armAudio(); return; }
   /* try audio/<file>.mp3 first; fall back to the browser voice on any error */
-  const url=(file.indexOf('/')>=0||/\.(mp3|wav)$/.test(file))?file:AUDIO_DIR+file+'.mp3';
+  /* the lines re-recorded in Tooti's own voice carry a version so a phone that cached the old
+     clip fetches the new one instead of playing the male copy again */
+  const NEWV={'n11-open':1,'hw-open':1,'food-open':1,'n6-open':1,'n10-open':1,'gdNest':1,'bike-04':1};
+  const url0=(file.indexOf('/')>=0||/\.(mp3|wav)$/.test(file))?file:AUDIO_DIR+file+'.mp3';
+  const url=(NEWV[String(file).replace(/^.*\//,'').replace(/\.mp3$/,'')]&&url0.indexOf('?')<0)?url0+'?v=80':url0;
   const fb=function(){ if(NO_TTS[file]){ voiceEnd(); return; } ttsSay(text,o); };
   if(BADF[url]){ fb(); return; }
   let settled=false;
@@ -1227,7 +1249,8 @@ function failCard(why){
    +'<div style="display:grid;place-items:center"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="22" r="13" fill="#FFD34E"/><circle cx="20" cy="30" r="9" fill="#FF9BC2"/><circle cx="44" cy="30" r="9" fill="#FF9BC2"/><circle cx="26" cy="40" r="9" fill="#FFB3D2"/><circle cx="38" cy="40" r="9" fill="#FFB3D2"/><circle cx="32" cy="30" r="6" fill="#FFF3B0"/><path d="M32 46v12" stroke="#6FC46B" stroke-width="4" stroke-linecap="round"/></svg></div>'
    +'<div style="font-size:21px;font-weight:900;color:#6E1436">\u0645\u0639\u0644\u0634\u060c \u0627\u0644\u0644\u0639\u0628\u0629 \u062f\u064a \u0645\u0634 \u0631\u0627\u0636\u064a\u0629 \u062a\u0641\u062a\u062d</div>'
    +'<div style="font-size:15px;font-weight:700;color:#7A6B72">\u062f\u0648\u0633\u064a \u0639\u0644\u0649 \u0627\u0644\u0632\u0631\u0627\u0631 \u0648\u0646\u0631\u062c\u0639 \u0646\u0644\u0639\u0628 \u062a\u0627\u0646\u064a</div>'
-   +'<button data-act="toMap" style="margin:0 auto;min-height:56px;min-width:190px;border:0;border-radius:18px;background:#FF5F9E;color:#fff;font-size:18px;font-weight:900;box-shadow:0 8px 20px rgba(255,95,158,.35)">\u0646\u0631\u062c\u0639 \u0644\u0644\u062e\u0631\u064a\u0637\u0629</button>'
+   +'<button data-act="toMap" onclick="try{location.reload()}catch(e){}" style="margin:0 auto;min-height:56px;min-width:190px;border:0;border-radius:18px;background:#FF5F9E;color:#fff;font-size:18px;font-weight:900;box-shadow:0 8px 20px rgba(255,95,158,.35)">\u0646\u0631\u062c\u0639 \u0644\u0644\u062e\u0631\u064a\u0637\u0629</button>'
+   +'<div style="font-size:11px;color:#B08A99;direction:ltr">'+String(why||'').replace(/[<>&]/g,'')+'</div>'
    +'</div>';
 }
 function render(){
@@ -1237,7 +1260,7 @@ function render(){
   stage.firstElementChild&&stage.firstElementChild.classList.add('fade');
   setNext(false); starn.textContent=ST.stars;
   if(f.after) setTimeout(function(){ f.after(S); },60);
-  try{ const sl=SCENE_LINE[S.scene]; var wkOn=!!document.getElementById('wakeScr'); if((sl || VO_NEW[S.scene]) && S.scene!=='song' && !S.__voPlayed && !wkOn){ S.__voPlayed=1; setTimeout(function(){ say(sl||' '); },260); } }catch(e){}
+  try{ const sl=SCENE_LINE[S.scene]; var wkOn=!!document.getElementById('wakeScr'); if((sl || VO_NEW[S.scene]) && S.scene!=='song' && !f.__selfLine && !S.__voPlayed && !wkOn){ S.__voPlayed=1; setTimeout(function(){ say(sl||' '); },260); } }catch(e){}
   try{ setTimeout(function(){ scanSayNames(stage); },300); }catch(e){}
   /* whatever the screen says out loud must also be readable: if this scene does not print the
      spoken line itself, print it at the top of the scene (family, song, candy, balloon, help) */
@@ -1594,7 +1617,7 @@ SCENES.map={html:function(){
 
    starS(60,64,6,'#FFF3A8','twk')+starS(196,48,5,'#FFF3A8','twk')+starS(150,146,5,'#FFF3A8','twk');
   const lastP=PLACES[PLACES.length-1];
-  const osX=34, osY=86;
+  const osX=18.6, osY=86;
   const osPath='M'+(lastP.x*W/100)+' '+(lastP.y*H/100)+' Q'+((lastP.x*W/100+osX*W/100)/2+18)+' '+((lastP.y*H/100+osY*H/100)/2)+' '+(osX*W/100)+' '+(osY*H/100);
   let places='';
   PLACES.forEach(function(p){
@@ -1608,53 +1631,36 @@ SCENES.map={html:function(){
      cover a name, and the name must never be pushed off the edge of a small screen */
   let labels='';
   PLACES.forEach(function(p){
-    labels+='<div class="plabel" data-for="'+p.id+'" style="left:'+p.x+'%;top:calc('+p.y+'% + var(--lboff,41px))">'+p.name+'</div>';
+    const lTop=(p.id==='playroom') ? 'calc('+p.y+'% - var(--ploff,70px))' : 'calc('+p.y+'% + var(--lboff,54px))';
+    labels+='<div class="plabel" data-for="'+p.id+'" style="left:'+p.x+'%;top:'+lTop+'">'+p.name+'</div>';
   });
   const noteSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M9 17V5l11-2v12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="7" cy="17" r="3" fill="#fff"/><circle cx="18" cy="15" r="3" fill="#fff"/></svg>';
   const heartSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M12 20s-7-4.4-7-9.1A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.9C19 15.6 12 20 12 20z" fill="#fff"/></svg>';
   const bookSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="8.5" cy="9.5" r="2" fill="#fff"/><path d="M4 17l5-5 4 4 3-3 4 4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
   const osCard='<path d="'+osPath+'" stroke="#F7E3B8" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="2 14" opacity=".85"/>'+
-    '<div class="osama" id="osamaCard" style="left:'+osX+'%;top:'+osY+'%" data-act="osamaTap">'+
+    '<div class="osama" id="osamaCard" style="left:'+osX+'%;top:calc('+osY+'% - 17px)" data-act="osamaTap">'+
       '<div class="osbub"><span class="osface"><span class="osfacedraw" style="display:none">'+osamaFaceSVG()+'</span>'+
         '<img class="osfaceimg" src="img/owner-portrait-sticker.webp'+VQ+'" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
-    '</div>'+
-    '<div class="oslabel" style="left:'+osX+'%;top:calc('+osY+'% + 30px)">أوس أوس</div>';
-  return '<div class="map"><svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+bg+osCard+'</svg>'+
+    '</div>';
+  return '<div class="map"><svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+bg+osCard+
+    '</svg>'+
     places+
     '<div class="plabels">'+labels+'</div>'+
     '<div id="pick" class="pick" style="display:none" data-act="pickClose"><div class="pickbox" id="pickbox"></div></div>'+
-    '<div id="mapTooti" style="position:fixed;top:16%;left:38%;z-index:5" data-act="tootiName">'+
-    '<img class="charimg" data-anim="breathe blink" src="tooti-map.webp'+VQ+'" data-ch="tooti" style="height:135px;display:block" draggable="false"></div>'+
-    '<div class="maprow" style="position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:6px;padding:0 6px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box">'+
+    '<img id="mapTooti" data-act="tootiName" data-anim="breathe" src="tooti-map.webp'+VQ+'" style="position:absolute;left:35%;top:11%;height:118px;width:auto;z-index:4;cursor:pointer" draggable="false">'+
+    '<div class="maprow" style="position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:4px;padding:0 4px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box">'+
 
-    '<button class="btn" data-act="candyGo" style="padding:0 6px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#FFC02E;box-shadow:0 5px 14px rgba(255,192,46,.4)"><svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-left:5px"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.1l5.9-.8z" fill="#fff"/></svg>كاندي</button>'+
-    '<button class="btn" data-act="bikeGo" style="padding:0 6px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;background:#43B96B;box-shadow:0 5px 14px rgba(67,185,107,.38)"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-4px;margin-left:5px"><circle cx="5.4" cy="16.4" r="3.6" fill="none" stroke="#fff" stroke-width="2"/><circle cx="18.6" cy="16.4" r="3.6" fill="none" stroke="#fff" stroke-width="2"/><path d="M5.4 16.4l3.4-6.2h5.6l4.2 6.2M9 10.2h6.4M12.2 10.2l2.6 6.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.2 7.4h2.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>العجلة</button>'+
-    '<button class="btn blue" data-act="album" style="padding:0 6px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:15px">'+bookSvg+'الألبوم</button>'+
-    (ST.stars>=1?'<button class="btn" data-act="family" style="padding:0 10px;min-height:48px;min-width:70px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#FF8FB8;box-shadow:0 5px 14px rgba(255,143,184,.35)">'+heartSvg+'العيلة</button>':'')+'</div>'+
+    '<button class="btn" data-act="candyGo" style="padding:0 4px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:#FFC02E;box-shadow:0 5px 14px rgba(255,192,46,.4)"><svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-left:5px"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.1l5.9-.8z" fill="#fff"/></svg>كاندي</button>'+
+    '<button class="btn" data-act="bikeGo" style="padding:0 4px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:#43B96B;box-shadow:0 5px 14px rgba(67,185,107,.38)"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-4px;margin-left:5px"><circle cx="5.4" cy="16.4" r="3.6" fill="none" stroke="#fff" stroke-width="2"/><circle cx="18.6" cy="16.4" r="3.6" fill="none" stroke="#fff" stroke-width="2"/><path d="M5.4 16.4l3.4-6.2h5.6l4.2 6.2M9 10.2h6.4M12.2 10.2l2.6 6.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.2 7.4h2.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>العجلة</button>'+
+    '<button class="btn blue" data-act="album" style="padding:0 4px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:13px">'+bookSvg+'الألبوم</button>'+
+    ('<button class="btn" data-act="family" style="padding:0 6px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:#FF8FB8;box-shadow:0 5px 14px rgba(255,143,184,.35)">'+heartSvg+'العيلة</button>')+'</div>'+
     '<div id="mapVer" style="position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:0;right:0;text-align:center;font:700 11px/1.4 system-ui,-apple-system,sans-serif;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.35);z-index:7;pointer-events:none">نسخة '+APP_VER+'</div>'+
     '</div>';
 },after:function(){
   /* the welcome is fired by the launch paths (wake tap / first touch), never by a repaint.
      Sound is armed here so the first real touch counts as the gesture that unlocks audio. */
   try{ armAudio(); }catch(e){}
-  /* Tooti now stands in the empty sky between the house and the sun (Osama's call):
-     she is anchored to the house bubble, so every screen size keeps her in that gap,
-     and the padded file means the soles are never flush with the image edge. */
-  (function(){
-    var place=function(){
-      try{
-        var t=document.getElementById('mapTooti'); if(!t) return;
-        var h=document.querySelector('.place[data-id="home"]');
-        if(!h) return;
-        var r=h.getBoundingClientRect();
-        if(!r.width) return;
-        t.style.left=Math.round(r.right+6)+'px';
-        t.style.top=Math.round(r.top-26)+'px';
-      }catch(e){}
-    };
-    place(); setTimeout(place,120); setTimeout(place,500); setTimeout(place,1200);
-    try{ window.addEventListener('resize',place); window.addEventListener('orientationchange',place); }catch(e){}
-  })();
+  /* Tooti is drawn inside the map SVG now: no positioning code, no clipping container */
   /* on short screens the last name would sit under the bottom button row: lift that
      one label above its bubble instead of letting the buttons cover it */
   setTimeout(function(){
@@ -1678,7 +1684,7 @@ SCENES.map={html:function(){
          from the label's bottom edge to the row's top edge and lift by exactly the shortfall,
          so 780, 675, 640 and 568 all pass without hard-coded percentages. */
       const placeOsCard=function(){
-        if(!(os&&osl&&row)) return;
+        if(!(os&&row)) return;
         /* a short screen has no room for the card's own name as well: the map already prints
            «أوس أوس» beside the girl, so on short screens the card is the face alone */
         try{ osl.style.display = (window.innerHeight<=820) ? 'none' : ''; }catch(e){}
@@ -1902,34 +1908,26 @@ SCENES.map={html:function(){
       /* every place name sits directly under its own bubble, never inside the next one. On a short
          phone the last bubble is already at the button row, so that name goes inside its bubble
          instead of crossing the row. Measured from the real bubble, not from a fixed offset. */
-      const placeLabels=function(){
-        const rowEl=document.querySelector('.maprow');
-        const rowTop=rowEl?rowEl.getBoundingClientRect().top:window.innerHeight;
-        const layer=document.querySelector('.plabels');
-        if(!layer) return;
-        const lr=layer.getBoundingClientRect();
-        [].slice.call(document.querySelectorAll('.place')).forEach(function(pl){
-          const id=pl.getAttribute('data-id');
-          const bub=pl.querySelector('.bubble');
-          const lab=layer.querySelector('.plabel[data-for="'+id+'"]');
-          if(!bub||!lab) return;
-          const b=bub.getBoundingClientRect();
-          const lb=lab.getBoundingClientRect();
-          const lh=lb.height||17, lw=lb.width||60;
-          const cx=b.left+b.width/2;
-          const below={left:cx-lw/2,right:cx+lw/2,top:b.bottom+12,bottom:b.bottom+12+lh};
-          const others=[].slice.call(document.querySelectorAll('.place')).filter(function(q){ return q.getAttribute('data-id')!==id; })
-            .map(function(q){ return q.querySelector('.bubble').getBoundingClientRect(); });
-          const clash=others.some(function(o){ return !(below.right<=o.left||below.left>=o.right||below.bottom<=o.top||below.top>=o.bottom); });
-          let top=b.bottom-lr.top+3;
-          if(clash||below.bottom>rowTop-2){ top=b.bottom-lr.top-lh-8; }
-          lab.style.top=Math.max(0,Math.round(top))+'px';
-        });
-      };
+      /* the map draws every name from its own bubble's percentage; the play room name is
+         corrected separately, in real pixels, by the small helper at the end of the page */
+      const placeLabels=function(){};
       placeLabels();
       try{ window.__placeOs=placeOsCard; }catch(e){}
       placeOsCard(); setTimeout(placeOsCard,160); setTimeout(placeOsCard,520); setTimeout(placeOsCard,1100); setTimeout(placeOsCard,1500); setTimeout(placeOsCard,2100); setTimeout(placeOsCard,3200);
       setTimeout(placeLabels,160); setTimeout(placeLabels,520); setTimeout(placeLabels,1100); setTimeout(placeLabels,2000);
+      /* the scene can still re-scale after the fonts and the pictures land, so the names are
+         measured once more when everything has settled - they never stay inside a bubble */
+      setTimeout(placeLabels,3200); setTimeout(placeLabels,4600); setTimeout(placeLabels,6200);
+      /* whenever the map or the row changes size (fonts, pictures, a rotating phone) the names
+         are measured again from the bubbles that are really on screen at that moment */
+      try{
+        if(window.ResizeObserver){
+          if(window.__tootiMapRO) window.__tootiMapRO.disconnect();
+          window.__tootiMapRO=new ResizeObserver(function(){ try{ placeLabels(); }catch(e){} });
+          const svgEl=document.querySelector('.map .scene'); if(svgEl) window.__tootiMapRO.observe(svgEl);
+          const rowEl2=document.querySelector('.maprow'); if(rowEl2) window.__tootiMapRO.observe(rowEl2);
+        }
+      }catch(e){}
       /* the row grows when the fourth button joins or the font lands: re-place on every change */
       try{
         if(window.ResizeObserver&&row){
@@ -1939,9 +1937,15 @@ SCENES.map={html:function(){
         }
         window.addEventListener('resize',placeOsCard);
       }catch(e){}
+      /* the map settles over the first seconds (fonts, pictures, the row growing): while that
+         happens the names are re-measured a few times a second, so they can never be left
+         sitting inside a bubble */
+      try{
+        var __ln=0, __lt=setInterval(function(){ try{ placeLabels(); }catch(e){} if(++__ln>50) clearInterval(__lt); },120);
+      }catch(e){}
       labels.forEach(function(l,i){
         const r=l.getBoundingClientRect();
-        if(r.bottom>rowTop-4 && bubbles[i]){
+        if(r.bottom>rowTop-2 && bubbles[i]){
           const b=bubbles[i].getBoundingClientRect();
           l.style.top=Math.max(4,b.top-r.height-6)+'px';
         }
@@ -1972,7 +1976,37 @@ ACTS.place=function(t){ const id=t.getAttribute('data-id'); const p=PLACES.filte
   const pick=(fresh.length?fresh:all)[Math.floor(Math.random()*(fresh.length?fresh.length:all.length))];
   S.place=id; S.played[pick]=true;
   setTimeout(function(){ go(pick); },350); };
-ACTS.tootiName=function(){ if(SING.on){ stopAllAudio(); return; } badge('توتي','#FF5F9E'); singToggle(); };
+let __bigToot=null;
+function bigTootClose(){
+  if(__bigToot){ try{ clearTimeout(__bigToot.__t); }catch(e){} try{ __bigToot.remove(); }catch(e){} __bigToot=null; }
+  try{ if(SING.on) singStop(); }catch(e){}
+}
+function bigTootOpen(){
+  if(__bigToot&&document.body.contains(__bigToot)) return;
+  const d=document.createElement('div');
+  d.className='bigtoot'; d.id='bigToot';
+  d.innerHTML='<img src="tooti-map.webp'+VQ+'" alt="" draggable="false">';
+  const im=d.querySelector('img');
+  if(im){
+    im.addEventListener('click',function(ev){ ev.stopPropagation(); });
+    /* the same idea as the Osama card: she blinks, winks and blows a kiss while she sings */
+    const BASE='tooti-map.webp'+VQ;
+    const SEQ=[['blink2-tooti.webp',170],['tooti-laugh.webp',320],[(EXPR.tooti&&EXPR.tooti.wink)||'blink2-tooti.webp',520],[(EXPR.tooti&&EXPR.tooti.kiss)||'blink2-tooti.webp',900]];
+    let k=0;
+    const step=function(){
+      if(!document.body.contains(im)) return;
+      if(k>=SEQ.length){ k=0; d.__t=setTimeout(step,2600); return; }
+      const it=SEQ[k]; k++;
+      try{ im.setAttribute('src',it[0]); }catch(e){}
+      d.__t=setTimeout(function(){ try{ im.setAttribute('src',BASE); }catch(e){} d.__t=setTimeout(step,it[1]); },it[1]);
+    };
+    d.__t=setTimeout(step,2200);
+  }
+  d.addEventListener('click',function(ev){ ev.stopPropagation(); ev.preventDefault(); bigTootClose(); });
+  (document.getElementById('app')||document.querySelector('.map')||document.body).appendChild(d);
+  __bigToot=d;
+}
+ACTS.tootiName=function(){ if(SING.on){ bigTootClose(); return; } bigTootOpen(); singToggle(); };
 ACTS.voReplay=function(){ try{ voStop(); }catch(e){} voPlay(S.scene,true); };
 ACTS.song=function(){ sDing(); sngStop(); go('song'); };
 ACTS.album=function(){ sPop(); go('album'); };
@@ -2927,7 +2961,7 @@ const MZ_DESIGNS=[
  [[0,0],[0,1],[0,2],[1,2],[1,3],[1,4],[2,4],[2,3],[3,3],[3,2],[4,2],[5,2],[5,3],[4,3],[4,4],[5,4]]
 ];
 let MZ_PATH=MZ_DESIGNS[0];
-let MZ_R=4,MZ_C=4,MZ_CELL=70,MZ_X=40,MZ_Y=214;
+let MZ_R=4,MZ_C=4,MZ_CELL=70,MZ_CW=70,MZ_CH=70,MZ_X=40,MZ_Y=214;
 const MZP={r:0,c:0,won:false};
 let MZ_ON={};
 let MZ_LASTSTEP=0;
@@ -2939,8 +2973,12 @@ function mzSetPath(p){
     if(q[1]+1>MZ_C) MZ_C=q[1]+1;
   });
   /* the maze uses the full width (10px margins) and starts right under the instruction */
-  MZ_CELL=Math.min(86,Math.floor(340/Math.max(MZ_R,MZ_C)));
-  MZ_X=Math.round((360-MZ_C*MZ_CELL)/2); MZ_Y=150;
+  /* the maze owns the whole screen: cells are sized from the real stage, so the walls run to
+     every edge and no band of empty grass is left above or below it */
+  MZ_CW=Math.floor((360-12)/MZ_C);
+  MZ_CH=Math.floor((740-36)/MZ_R);
+  MZ_CELL=Math.min(MZ_CW,MZ_CH);
+  MZ_X=6; MZ_Y=28;   /* starts just under the spoken line, so nothing covers the first row */
 }
 function mzLink(r,c,r2,c2){
   for(let i=0;i<MZ_PATH.length-1;i++){
@@ -2954,7 +2992,7 @@ function mzOpen(r,c,dr,dc){
   if(!MZ_ON[nr+','+nc]) return false;
   return mzLink(r,c,nr,nc);
 }
-function mzCenter(r,c){ return [MZ_X+c*MZ_CELL+MZ_CELL/2, MZ_Y+r*MZ_CELL+MZ_CELL/2]; }
+function mzCenter(r,c){ return [MZ_X+c*MZ_CW+MZ_CW/2, MZ_Y+r*MZ_CH+MZ_CH/2]; }
 function mzPlace(){
   const g=document.getElementById('mzToon'); if(!g) return;
   const p=mzCenter(MZP.r,MZP.c);
@@ -2979,8 +3017,8 @@ function mzStep(d){
 }
 SCENES.maze={html:function(S){
   if(!S.done.__laid){ mzSetPath(MZ_DESIGNS[Math.floor(Math.random()*MZ_DESIGNS.length)]); S.done.__laid=1; }
-  const cw=MZ_CELL, ch=MZ_CELL, ox=MZ_X, oy=MZ_Y;
-  const tw=Math.round(MZ_CELL*0.44), th=Math.round(MZ_CELL*0.74);
+  const cw=MZ_CW, ch=MZ_CH, ox=MZ_X, oy=MZ_Y;
+  const tw=Math.round(Math.min(MZ_CW*0.56,52)), th=Math.round(Math.min(MZ_CH*0.62,tw*1.68));
   let walls='';
   function seg(x1,y1,x2,y2){
     return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#4FA35B" stroke-width="12" stroke-linecap="round"/>'+
@@ -2994,7 +3032,7 @@ SCENES.maze={html:function(S){
     if(!mzLink(r,c,r,c+1)) walls+=seg(x+cw,y,x+cw,y+ch);
   }
   const eC=mzCenter(MZ_R-1,MZ_C-1), sC=mzCenter(0,0);
-  const fs=Math.round(35*MZ_CELL/70*1.35), fw=Math.round(19*MZ_CELL/70*1.35);
+  const fw=Math.round(Math.min(MZ_CW*0.42,34)), fs=Math.round(Math.min(MZ_CH*0.58,fw*1.75));
   const fam='<image data-anim="breathe" href="'+IMG.mama+'" x="'+(eC[0]-fw)+'" y="'+(eC[1]-fs/2)+'" width="'+fw+'" height="'+fs+'" preserveAspectRatio="xMidYMid meet"/>'+
             '<image data-anim="breathe" href="'+IMG.baba+'" x="'+(eC[0]+1)+'" y="'+(eC[1]-fs/2)+'" width="'+fw+'" height="'+fs+'" preserveAspectRatio="xMidYMid meet"/>';
   /* on-screen arrows: a real target for small fingers, drag still works too */
@@ -3003,18 +3041,18 @@ SCENES.maze={html:function(S){
       '<svg width="32" height="32" viewBox="0 0 24 24" style="transform:rotate('+rot+'deg)"><path d="M12 4.5l7.5 10.5H4.5z" fill="#C98A3E"/></svg></button>';
   };
   return '<div class="map" id="mzbox" style="touch-action:none">'+
-   '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
+   '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="none">'+
    '<rect width="360" height="740" fill="#EAF7E4"/>'+
    '<rect x="'+(ox-16)+'" y="'+(oy-16)+'" width="'+(MZ_C*cw+32)+'" height="'+(MZ_R*ch+32)+'" rx="26" fill="#DFF3D0"/>'+
    ''+
    ''+
    walls+fam+
-   '<circle cx="'+sC[0]+'" cy="'+sC[1]+'" r="21" fill="#FFF4D6" opacity=".8"/>'+
+
    '<g id="mzToon" style="transition:transform .17s ease-out;transform:translate('+sC[0]+'px,'+sC[1]+'px)">'+
      '<image data-anim="breathe blink" href="'+IMG.tooti+'" x="'+(-tw/2)+'" y="'+(-th/2)+'" width="'+tw+'" height="'+th+'" preserveAspectRatio="xMidYMid meet"/></g>'+
    butterfly(32,688,'#FFD34E','fly1')+butterfly(312,152,'#FF8FB8','fly2')+flower(40,540,'#FF9BC2')+flower(310,436,'#FFD34E')+
    '</svg>'+
-   pad('u',50,112,0,'فوق')+pad('l',30,46,270,'شمال')+pad('d',50,46,180,'تحت')+pad('r',70,46,90,'يمين')+
+
    '</div>';
 },after:function(S){
   MZP.r=0; MZP.c=0; MZP.won=false; MZ_LASTSTEP=0; mzPlace();
@@ -4216,30 +4254,29 @@ stage.addEventListener('pointermove',function(e){
 stage.addEventListener('pointerup',function(){ N12D=null; });
 /* ---- blinking: every character has her OWN random timer, so they never blink together ---- */
 (function(){
-  var BL={'img/inl/f54f968f17b48550.webp':'blink2-tooti.webp',
+  var BL={'tooti-map.webp':'blink2-tooti.webp',
+          'img/inl/f54f968f17b48550.webp':'blink2-tooti.webp',
           'img/inl/64f31d2a9bf509ff.webp':'blink3-lolly.webp',
           'img/inl/5bf9d41f2bef223b.webp':'blink2-mama.webp',
           'img/inl/871c589c9648fa56.webp':'blink2-baba.webp',
           'img/owner-portrait-sticker.webp':'osama-blink.webp'};
   var nextAt=new WeakMap();
   function schedule(el){
-    var src=el.getAttribute?el.getAttribute('src'):'';
-    /* Osama blinks all the time: 2-3 seconds, every time */
-    if(src==='img/owner-portrait-sticker.webp') nextAt.set(el, Date.now()+2000+Math.random()*1000);
-    else nextAt.set(el, Date.now()+1800+Math.random()*1700);
+    /* every 3-5 seconds, never on top of each other */
+    nextAt.set(el, Date.now()+3000+Math.random()*2000);
   }
   function tick(){
     try{
       var all=document.querySelectorAll('img'), now=Date.now();
       for(var i=0;i<all.length;i++){
-        var el=all[i], src=el.getAttribute('src');
+        var el=all[i], src=(el.getAttribute('src')||'').split('?')[0];
         if(!src||!BL[src]) continue;            /* while blinking the src is the closed frame: skip it */
         var t=nextAt.get(el);
-        if(t==null){ nextAt.set(el, src==='img/owner-portrait-sticker.webp' ? Date.now()+2000+Math.random()*1000 : Date.now()+Math.random()*2500); continue; }
+        if(t==null){ nextAt.set(el, Date.now()+Math.random()*2500); continue; }
         if(now>=t){
           (function(e,orig,file){
             var pre=new Image(); pre.src=file;
-            var go=function(){ e.setAttribute('src',file); setTimeout(function(){ try{ e.setAttribute('src',orig); }catch(x){} }, 205+Math.random()*40); };
+            var go=function(){ e.setAttribute('src',file); setTimeout(function(){ try{ e.setAttribute('src',orig); }catch(x){} }, 170+Math.random()*20); };
             if(pre.complete) go(); else pre.onload=go;
           })(el, src, BL[src]);
           schedule(el);
@@ -4255,7 +4292,7 @@ stage.addEventListener('pointerup',function(){ N12D=null; });
   var BASE='img/owner-portrait-sticker.webp', WINK='osama-wink.webp';
   function tick(){
     try{
-      var els=document.querySelectorAll('img[src="'+BASE+'"]');
+      var els=[].slice.call(document.querySelectorAll('img')).filter(function(e){ return (e.getAttribute('src')||'').split('?')[0]===BASE; });
       for(var i=0;i<els.length;i++){
         var el=els[i], now=Date.now();
         if(el.__winkAt==null){ el.__winkAt=now+8000+Math.random()*6000; continue; }
@@ -4263,7 +4300,7 @@ stage.addEventListener('pointerup',function(){ N12D=null; });
           el.__winkAt=now+9000+Math.random()*7000;
           (function(e){
             try{ e.setAttribute('src',WINK); }catch(x){}
-            setTimeout(function(){ try{ if(e.getAttribute('src')===WINK) e.setAttribute('src',BASE); }catch(x){} },520);
+            setTimeout(function(){ try{ if((e.getAttribute('src')||'').indexOf(WINK)>=0) e.setAttribute('src',BASE); }catch(x){} },520);
           })(el);
         }
       }
@@ -4295,12 +4332,27 @@ try{
     /* the sleep screen is once per device, but the welcome is the first thing she hears on every
        launch: arm it for the first touch, then the map line after it */
     try{
+      /* the greeting is the first thing she hears on every launch. The phone only allows sound
+         after a real touch, so the app keeps listening to the first touches until the greeting
+         has actually started - one lost gesture no longer means a silent launch. */
+      var __tries=0,__done=false,__inflight=false;
       var __arm=function(){
-        if(S.scene==='map'){ mapVoiceSeq(); return; }
-        try{ if(VO_NEW[S.scene] && !S.__voPlayed){ S.__voPlayed=1; say(SCENE_LINE[S.scene]||' '); } }catch(e){}
+        if(__done||__inflight||__tries>5) return;
+        __tries++; __inflight=true;
+        try{
+          if(S.scene==='map') mapVoiceSeq();
+          else if(VO_NEW[S.scene] && !S.__voPlayed){ S.__voPlayed=1; say(SCENE_LINE[S.scene]||' '); }
+        }catch(e){}
+        /* the greeting is on the wire the moment it is handed to the player: mark it now so the
+           next finger does not start it again, and only retry when nothing started at all */
+        try{ if(vA && /hello\.mp3/.test(String(vA.src))){ __done=true; window.__helloPlayed=true; } }catch(e){}
+        setTimeout(function(){
+          __inflight=false;
+          try{ if(vA && /hello\.mp3/.test(String(vA.src)) && !vA.paused){ __done=true; window.__helloPlayed=true; } }catch(e){}
+        },900);
       };
-      ['pointerup','touchend','click','keydown'].forEach(function(t){
-        document.addEventListener(t,function h(){ document.removeEventListener(t,h,true); setTimeout(__arm,80); },true);
+      ['pointerdown','touchstart','pointerup','touchend','click','keydown'].forEach(function(t){
+        document.addEventListener(t,function(){ if(!__done) setTimeout(__arm,60); },true);
       });
     }catch(e){}
     return; } }catch(e){}
@@ -4378,7 +4430,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v204 --><style>
+<!-- build: tooti-v211 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -5261,7 +5313,7 @@ try{ warmPics(); }catch(e){}
 
 <link rel="stylesheet" href="sea/sea.css?v=3">
 <script>try{window.__tootiNeed=Object.keys(IMG).length+Object.keys(window.ART3DFILE||{}).length+Object.keys(ART||{}).length+Object.keys(typeof CD_ART!=='undefined'?CD_ART:{}).length+Object.keys(typeof ART3D!=='undefined'?ART3D:{}).length;}catch(e){}</script>
-<script src="sea/sea.js?v=5"></script>
+<script src="sea/sea.js?v=6"></script>
 
 
 <style id="ply-css">
@@ -5341,6 +5393,8 @@ try{ warmPics(); }catch(e){}
 .pss-hole{position:absolute;width:56px;height:56px;display:grid;place-items:center}
 .pss-hole svg{width:100%;height:100%}
 .pss-piece{width:64px;height:64px}
+.pss-hole.pss-done{animation:pssPop .45s ease}
+@keyframes pssPop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
 .pss-tray{bottom:12px}
 .pss-piece img{width:100%;height:100%;object-fit:contain}
 
@@ -5613,7 +5667,7 @@ add('prBox','مين جوه الصندوق؟','دوسي على الصندوق ا�
      '<div class="pxb-open">'+
        '<img src="'+IMG.teddy+'" style="left:4px;top:26px" alt="" draggable="false">'+
        '<img src="'+IMG.ball+'" style="left:72px;top:0" alt="" draggable="false">'+
-       '<img src="'+IMG.car+'" style="left:142px;top:30px" alt="" draggable="false">'+
+       '<img src="img/art/car.webp'+VQ+'" style="left:142px;top:30px" alt="" draggable="false">'+
      '</div><div class="px-sparkles"><i></i><i></i><i></i><i></i></div>'+dots(3,3)+'</div>';
    var b='',i;
    for(i=0;i<3;i++){
@@ -5653,7 +5707,8 @@ add('prShape','ركّبي الشكل','حطّي الشكل في مكانه','voi
  function(st){
    var holes='',tray='',i,s;
    for(i=0;i<3;i++){ s=SHAPES[i];
-     holes+='<div class="pss-hole" data-ply-hole="'+s.k+'" style="left:'+(i*30+20)+'%;top:50%;margin:-28px 0 0 -28px">'+shapeImg(s.k,true)+'</div>';
+     /* a filled hole shows the real, full-colour shape — never the pale outline */
+     holes+='<div class="pss-hole'+(st.put[s.k]?' pss-done':'')+'" data-ply-hole="'+s.k+'" style="left:'+(i*30+20)+'%;top:50%;margin:-28px 0 0 -28px">'+shapeImg(s.k,!st.put[s.k])+'</div>';
    }
    for(i=0;i<3;i++){ s=SHAPES[i];
      if(st.put[s.k]) continue;
@@ -6097,12 +6152,15 @@ window.__PLY={games:games,order:order};
 .sceneBandLine{width:100%;box-sizing:border-box;text-align:center;font-size:clamp(15px,4.4vw,19px);font-weight:900;
   color:#6B4A7A;background:rgba(255,255,255,.86);border-radius:16px;padding:6px 12px;line-height:1.3;
   white-space:normal;overflow-wrap:anywhere;hyphens:none}
-.osama .osbub{width:84px;height:84px;border-radius:50%;background:transparent;border:0;
+.bigtoot{position:fixed;inset:0;z-index:46;display:grid;place-items:center;background:transparent;cursor:pointer;touch-action:manipulation}
+.bigtoot img{height:min(62vh,420px);width:auto;display:block;pointer-events:auto;cursor:default;filter:drop-shadow(0 18px 26px rgba(0,0,0,.22));animation:bigtootbob 2.4s ease-in-out infinite}
+@keyframes bigtootbob{0%,100%{transform:translateY(0) rotate(-1.2deg) scale(1)}50%{transform:translateY(-12px) rotate(1.2deg) scale(1.015)}}
+.osama .osbub{width:118px;height:118px;border-radius:50%;background:transparent;border:0;animation:breathe 3s ease-in-out infinite;
   box-shadow:none;display:grid;place-items:center;overflow:visible}
-.osama .osface{position:relative;display:block;width:78px;height:78px}
+.osama .osface{position:relative;display:block;width:118px;height:118px}
 .osama .osface svg,.osama .osface img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0}
 .osama:active .osbub{transform:scale(.94)}
-.oslabel{position:absolute;transform:translateX(-50%);z-index:8;pointer-events:none;font-size:14px;font-weight:900;
+.oslabel{display:none!important;position:absolute;transform:translateX(-50%);z-index:8;pointer-events:none;font-size:14px;font-weight:900;
   color:#fff;background:rgba(60,40,60,.34);border-radius:14px;padding:2px 10px;white-space:nowrap}
 .ospanel{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
   background:rgba(60,40,60,.42);opacity:0;animation:osIn .22s ease forwards}
@@ -6206,14 +6264,14 @@ window.__PLY={games:games,order:order};
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
-.gd-stage .gd-house{left:0;bottom:25%;z-index:2}
+.gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=1"></script>
+<script src="garden2.js?v=2026-12-18z80"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v204';
+try{ (function(){ var BUILD='tooti-v221';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
@@ -6242,5 +6300,29 @@ try{ (function(){ var BUILD='tooti-v204';
 </style><script>/* when a new build takes over, reload once so an open page can never keep running old code */
 try{ if('serviceWorker' in navigator){ var __swReloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){ if(__swReloaded) return; if(window.__tootiStarted) return; __swReloaded=true; setTimeout(function(){ try{ location.reload(); }catch(e){} },80); });
-} }catch(e){}</script></body>
+} }catch(e){}</script><script>/* the play room keeps its name ABOVE its bubble (the Osama sticker stands under it).
+   The bubble grows with the screen, so the gap is measured in real pixels after the map has
+   finished scaling - never from a fixed number that only fits one phone. */
+(function(){
+  function fixPlay(){
+    try{
+      var lab=document.querySelector('.plabel[data-for="playroom"]');
+      var bub=document.querySelector('.place[data-id="playroom"] .bubble');
+      if(!lab||!bub) return;
+      var lb=lab.getBoundingClientRect(), bb=bub.getBoundingClientRect();
+      if(lb.height<4||bb.height<4) return;
+      var want=bb.top-4-lb.height;
+      var d=Math.round(lb.top-want);
+      if(Math.abs(d)<1) return;
+      var cs=getComputedStyle(document.documentElement);
+      var cur=parseFloat(cs.getPropertyValue('--ploff'))||70;
+      document.documentElement.style.setProperty('--ploff',Math.round(cur+d)+'px');
+    }catch(e){}
+  }
+  [200,500,900,1500,2500,4000,6000,9000].forEach(function(t){ setTimeout(fixPlay,t); });
+  var iv=setInterval(fixPlay,150);
+  setTimeout(function(){ clearInterval(iv); setInterval(fixPlay,400); },10000);
+  window.addEventListener('resize',fixPlay);
+  window.addEventListener('orientationchange',fixPlay);
+})();</script></body>
 </html>
