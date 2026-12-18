@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z18';
+const APP_VER='2026-12-17z20';
 try{ window.__APPVER=APP_VER; }catch(e){}
 try{
   var _prev=localStorage.getItem('tooti_appver');
@@ -4161,7 +4161,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v160 --><style>
+<!-- build: tooti-v162 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -4519,13 +4519,6 @@ add('hmSweep','نضّفي التراب','امسكي المكنسة وامسحي 
    `<div class="hm-broom" id="hmBroom" data-hm-drag="broom">${art.broom}</div>`+
  `</div><div class="nn-count">${[0,1,2].map(i=>`<span class="nn-dot ${st.done.length>i?'on':''}"></span>`).join('')}</div>`,
  (st,id,el)=>{
-   if(id==='curtain'){
-     if(st.open) return;
-     var c=document.getElementById('hmCurtain'); if(c) c.classList.add('hm-open');
-     st.open=true; try{ good(); }catch(e){}
-     setTimeout(function(){ finish(st); },220);
-     return;
-   }
    if(String(id).indexOf('spot-')===0){
      var i=+String(id).slice(5);
      if(st.done.indexOf(i)>=0) return;
@@ -4552,6 +4545,14 @@ add('hmWindow','افتحي الشباك','اسحبي الستارة على جن�
  `<div class="hm-win"><img class="hm-wimg" src="img/art/hm-window.webp" alt="" draggable="false"><div class="hm-curtain${st.open?' hm-open':''}" id="hmCurtain" data-hm-drag="curtain" data-act="hmAction" data-id="curtain"><img class="hm-cimg" src="img/art/hm-curtain-closed.webp" alt="" draggable="false"><img class="hm-cimg hm-cimg-open" src="img/art/hm-curtain-open.webp" alt="" draggable="false"></div></div>`+
  `<div class="hm-hint">اسحبي الستارة</div>`,
  (st,id,el)=>{
+   if(id==='curtain'){
+     if(st.open) return;
+     var c=document.getElementById('hmCurtain'); if(c) c.classList.add('hm-open');
+     st.open=true; try{ good(); }catch(e){}
+     setTimeout(function(){ finish(st); },220);
+     return;
+   }
+
    if(String(id).indexOf('spot-')===0){
      var i=+String(id).slice(5);
      if(st.done.indexOf(i)>=0) return;
@@ -5748,7 +5749,7 @@ function crayonSvg(col){
     '<rect x="16" y="40" width="28" height="8" fill="'+dark+'" opacity=".45"/>'+
   '</svg>';
 }
-var DRAW_CELLS=34;
+var DRAW_CELLS=30;
 function initCanvas(st){
   var cv=document.querySelector('[data-ply-canvas]'); if(!cv) return;
   var box=cv.parentElement.getBoundingClientRect();
@@ -5763,8 +5764,8 @@ function initCanvas(st){
   function seg(a,b,c){ st.strokes=st.strokes||[]; st.strokes.push({a:[a.x,a.y],b:[b.x,b.y],c:c}); if(st.strokes.length>900) st.strokes.shift(); }
   function pos(e){ var r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
   function mark(x,y){
-    var gx=Math.floor(x/W*12), gy=Math.floor(y/H*10);
-    if(gx<0||gy<0||gx>11||gy>9) return;
+    var gx=Math.floor(x/W*6), gy=Math.floor(y/H*5);
+    if(gx<0||gy<0||gx>5||gy>4) return;
     var k=gx+'|'+gy; if(st.cells[k]) return;
     st.cells[k]=1; st.n++;
     var d=document.querySelectorAll('.px-dots span');
@@ -5993,7 +5994,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v160';
+try{ (function(){ var BUILD='tooti-v162';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
