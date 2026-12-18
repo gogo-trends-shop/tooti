@@ -1015,7 +1015,9 @@ function rideSpeak(file,text){
 function ridePraise(k){
   var L=[['إيه الشطارة دي؟','bike-01'],['كمّلي كده يا حبيبتي','bike-02'],['جمعت حاجات حلوة','bike-03']];
   var p=L[(k-1)%L.length]; if(!p) return;
-  rideSpeak('audio/'+p[1]+'.mp3',p[0]);
+  /* the three praise lines were re-recorded in Tooti's voice: the version on the URL is what
+     makes the phone drop the old male copy instead of serving it from its cache */
+  rideSpeak('audio/'+p[1]+'.mp3?v=77',p[0]);
 }
 function rideCount(st){
   var c=document.getElementById('gdCount');
