@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z82';
+const APP_VER='2026-12-18z83';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -4114,7 +4114,7 @@ SCENES.n9={html:function(S){
   var piece=N9.done?'':'<g class="tap" data-drag="piece" data-act="n9tap"><rect x="132" y="450" width="120" height="120" rx="16" fill="#fff" stroke="#FFD1E8" stroke-width="4"/>'+quad(PHOTO.cake,138,456,108,N9.q)+'</g>';
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#FFF3F8"/>'+
     '<text class="gtitle" x="180" y="120" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">كمّلي الصورة</text>'+parts+
-    '<text x="180" y="486" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">دوسي على القطعة عشان تكمّلي</text>'+piece+'</svg>';
+    '<text x="180" y="436" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">دوسي على القطعة عشان تكمّلي</text>'+piece+'</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.n9tap=function(){ if(N9.done) return; N9.done=true; try{ sDing(); }catch(e){} render(); nWin('n9'); };
 /* ---- game 12: trace the path to nursery ---- */
@@ -6290,7 +6290,7 @@ window.__PLY={games:games,order:order};
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=2026-12-18z82"></script>
+<script src="garden2.js?v=2026-12-18z83"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
