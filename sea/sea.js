@@ -147,7 +147,7 @@ addSea({id:'seaRod',title:'اسحبي الصنارة',entry:'اسحبي الصن
     return '<div class="sx-card sx-skyday">'+clouds()+water(48)+
       '<div class="sx-fish2'+(st.caught?' sx-up':'')+'" data-sx-tap="fish">'+img('fish','sx-fishimg')+'</div>'+
       (st.caught?splash():'')+
-      '<div class="sx-rod2">'+img('rod','sx-rodimg')+'</div>'+
+      '<div class="sx-rod2" data-sx-tap="rod" style="cursor:pointer">'+img('rod','sx-rodimg')+'</div>'+
       '<div class="sx-hook2'+(st.caught?' sx-hooked':'')+'" data-sx-drag="hook"><span class="sx-hookline"></span>'+img('hook','sx-hookimg')+'</div>'+
     '</div>';
   },
@@ -167,8 +167,26 @@ addSea({id:'seaRod',title:'اسحبي الصنارة',entry:'اسحبي الصن
     }
     node.style.transform='';
   },
-  tap:function(st,id){ if(id==='fish') caught(st); }
+  tap:function(st,id){
+    if(id==='fish'){ caught(st); return; }
+    if(id==='rod') castRod(st);
+  }
 });
+/* one tap on the rod does the whole job: the hook goes down to the fish and it is caught.
+   The drag path is untouched - whoever still drags the hook gets the same result. */
+function castRod(st){
+  if(!st||st.caught||st.won) return;
+  var hook=stage.querySelector('.sx-hook2'), fish=stage.querySelector('.sx-fish2');
+  try{ tone2(430,.1,.07); }catch(e){}
+  if(hook&&fish){
+    var a=fish.getBoundingClientRect(), b=hook.getBoundingClientRect();
+    var dx=(a.left+a.width/2)-(b.left+b.width/2);
+    var dy=(a.top+a.height/2)-(b.top+b.height/2);
+    hook.style.transition='transform .5s cubic-bezier(.35,.1,.55,1)';
+    hook.style.transform='translate('+dx+'px,'+dy+'px)';
+  }
+  setTimeout(function(){ if(st&&!st.caught&&!st.won) caught(st); },560);
+}
 function caught(st){
   if(st.caught||st.won) return;
   st.caught=true; good();
@@ -413,7 +431,6 @@ addSea({id:'seaCastle',title:'اعملي قلعة رمل',entry:'اعملي قل
   draw:function(st){
     return '<div class="sx-card sx-sand">'+water(26,'sx-shallow')+
       '<div class="sx-mold"><div class="sx-castle2 sx-n'+st.n+'">'+
-        [0,1,2].map(function(i){ return '<i class="'+(st.n>i?'on':'')+'" style="bottom:'+(i*30)+'px"></i>'; }).join('')+
         img('castle','sx-castleimg')+
         (st.n>=3?'<span class="sx-cflag"><i></i></span>':'')+
       '</div></div>'+
