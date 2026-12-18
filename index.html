@@ -521,7 +521,9 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z59';
+const APP_VER='2026-12-17z60';
+/* every sticker URL carries the build: a new build can never show a cached picture */
+var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
 try{
   var _prev=localStorage.getItem('tooti_appver');
@@ -1614,7 +1616,7 @@ SCENES.map={html:function(){
   const osCard='<path d="'+osPath+'" stroke="#F7E3B8" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="2 14" opacity=".85"/>'+
     '<div class="osama" id="osamaCard" style="left:'+osX+'%;top:'+osY+'%" data-act="osamaTap">'+
       '<div class="osbub"><span class="osface"><span class="osfacedraw" style="display:none">'+osamaFaceSVG()+'</span>'+
-        '<img class="osfaceimg" src="img/owner-portrait-sticker.webp" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
+        '<img class="osfaceimg" src="img/owner-portrait-sticker.webp'+VQ+'" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
     '</div>'+
     '<div class="oslabel" style="left:'+osX+'%;top:calc('+osY+'% + 30px)">أوس أوس</div>';
   return '<div class="map"><svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+bg+osCard+'</svg>'+
@@ -1622,7 +1624,7 @@ SCENES.map={html:function(){
     '<div class="plabels">'+labels+'</div>'+
     '<div id="pick" class="pick" style="display:none" data-act="pickClose"><div class="pickbox" id="pickbox"></div></div>'+
     '<div id="mapTooti" style="position:fixed;top:16%;left:38%;z-index:5" data-act="tootiName">'+
-    '<img class="charimg" data-anim="breathe blink" src="tooti-map.webp" data-ch="tooti" style="height:135px;display:block" draggable="false"></div>'+
+    '<img class="charimg" data-anim="breathe blink" src="tooti-map.webp'+VQ+'" data-ch="tooti" style="height:135px;display:block" draggable="false"></div>'+
     '<div class="maprow" style="position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:6px;padding:0 6px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box">'+
 
     '<button class="btn" data-act="candyGo" style="padding:0 6px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#FFC02E;box-shadow:0 5px 14px rgba(255,192,46,.4)"><svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-left:5px"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.1l5.9-.8z" fill="#fff"/></svg>كاندي</button>'+
@@ -2325,7 +2327,7 @@ ACTS.osamaTap=function(){
   d.className='ospanel'; d.id='osPanel'; d.setAttribute('data-act','osamaClose');
   d.innerHTML='<div class="osbox">'+
     '<div class="osbig"><span class="osfacebig"><span class="osfacedraw" style="display:none">'+osamaFaceSVG()+'</span>'+
-      '<img class="osfacebigimg" src="img/owner-portrait-sticker.webp" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
+      '<img class="osfacebigimg" src="img/owner-portrait-sticker.webp'+VQ+'" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
     '<div class="osline" id="osLine1">'+line1html+'</div>'+
     '<div class="osreply" id="osLine2" data-act="osamaThanks"><img class="osto" src="'+IMG.tooti+'" alt="" draggable="false"><span>'+line2+stars2+'</span></div>'+
     '</div>';
@@ -4375,7 +4377,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v201 --><style>
+<!-- build: tooti-v202 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -6210,7 +6212,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v201';
+try{ (function(){ var BUILD='tooti-v202';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
