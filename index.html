@@ -512,7 +512,8 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z12';
+const APP_VER='2026-12-17z13';
+try{ window.__APPVER=APP_VER; }catch(e){}
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -3466,7 +3467,7 @@ SCENES.memory.next=function(){ go('map'); };
   /* second, service-worker-independent update check: if the live version.json differs from this
      build, reload once with a cache-busting query. sessionStorage stops any reload loop. */
   try{
-    var __V='2026-12-17z10';
+    var __V=(window.__APPVER||'');
     function __vchk(){
       fetch('version.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
         if(!j||!j.v||j.v===__V) return;
@@ -3994,7 +3995,7 @@ SCENES.n11={html:function(S){
     '<span class="nn-mark">الحضانة · ١١</span><h1>ساعدي توتي تلبس</h1><p>دوسي على الهدوم عشان توتي تلبسها</p></header>'+
     '<div class="nn-body"><div class="hm-target"><img src="'+IMG.tooti+'" class="nn-pic" alt="" draggable="false"></div>'+
     '<div class="nn-row hm-row">'+b+'</div></div></div></div>';
-},after:function(){ setNext(false); if(N11.won||N11.placed.length){ N11.won=0; N11.placed=[]; render(); } },next:function(){ go('map'); }};
+},after:function(){ setNext(false); if(!S.done.__n11fresh){ S.done.__n11fresh=1; N11.won=0; N11.placed=[]; render(); } },next:function(){ N11.won=0; N11.placed=[]; go('map'); }};
 ACTS.n11=function(t){
   var k=t.getAttribute('data-id');
   if(N11.placed.indexOf(k)>=0) return;
@@ -4136,7 +4137,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v154 --><style>
+<!-- build: tooti-v155 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -5960,7 +5961,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v154';
+try{ (function(){ var BUILD='tooti-v155';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
