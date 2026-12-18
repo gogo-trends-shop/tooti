@@ -104,7 +104,7 @@ svg.scene{width:100%;height:100%;display:block}
 .sway{animation:sway 3.4s ease-in-out infinite;transform-origin:bottom center;transform-box:fill-box}
 /* panels */
 .panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(104px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));gap:12px}
-.albpanel{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.albpanel{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}.albflow,.albdeco{display:block}@media (max-height:820px){.albpanel .albflow,.albpanel .albdeco{display:none}}
 .ptitle{font-size:26px;font-weight:900;color:#E0508A;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
 .alb{background:#fff;border-radius:18px;padding:8px;box-shadow:0 3px 10px rgba(0,0,0,.10);text-align:center;font-size:13px;font-weight:800;color:#8A6B76}
@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17v';
+const APP_VER='2026-12-17w';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -2144,6 +2144,7 @@ function singStep(){
   /* safety net only: a clip that never reports ended must not park the song */
   SING.timer=setTimeout(stepOn, 9000);
 }
+
 /* ---------- album ---------- */
 const FAMP={"fam1":"img/album/alb1.webp","fam2":"img/album/alb2.webp","fam3":"img/album/alb3.webp","fam4":"img/album/alb4.webp","fam5":"img/album/alb5.webp","fam6":"img/album/alb6.webp","fam7":"img/album/alb7.webp","fam8":"img/album/alb8.webp","fam9":"img/album/alb9.webp","fam10":"img/album/alb10.webp"};
 const ALBUM=[
@@ -2165,9 +2166,9 @@ SCENES.album={html:function(){
    '<div class="ptitle">شوفي صور توتي</div>'+
    '<div style="font-size:16px;font-weight:800;color:#B0607E">دوسي على أي صورة تكبّرها</div>'+
    '<div class="grid">'+g+'</div>'+
-   '<svg viewBox="0 0 300 46" width="268" height="42" aria-hidden="true" style="margin-top:6px">'+flower(22,26,'#FF9BC2')+flower(96,26,'#FFD34E')+flower(204,26,'#A6E0FF')+flower(278,26,'#FFB3D1')+'</svg>'+
+   '<svg class="albflow" viewBox="0 0 300 46" width="268" height="42" aria-hidden="true" style="margin-top:6px">'+flower(22,26,'#FF9BC2')+flower(96,26,'#FFD34E')+flower(204,26,'#A6E0FF')+flower(278,26,'#FFB3D1')+'</svg>'+
    '<div style="font-size:15px;font-weight:800;color:#C98BA4;text-align:center">صور عيلتنا الحلوة</div>'+
-   '<img src="'+IMG.tooti+'" alt="" draggable="false" style="height:150px;margin-top:2px;animation:idleb 3.4s ease-in-out infinite">'+
+   '<img class="albdeco" src="'+IMG.tooti+'" alt="" draggable="false" style="height:150px;margin-top:2px;animation:idleb 3.4s ease-in-out infinite">'+
    '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+ST.stars+' ⭐</div>'+
    '<button class="btn" data-act="toMap" style="margin-top:auto;position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5">رجوع للخريطة</button></div>';
 },after:function(){}};
@@ -4092,7 +4093,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v137 --><style>
+<!-- build: tooti-v138 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -5872,7 +5873,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v137';
+try{ (function(){ var BUILD='tooti-v138';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
