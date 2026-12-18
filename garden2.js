@@ -1006,10 +1006,16 @@ var RIDE_SPEED=1.9*RIDE_SLOW;
 var RIDE_BEATS=[3,6,9];
 /* every bike line goes through playLine, the game's one voice channel: it refuses to start
    while another line is really running, so two voices can never be heard together */
+var __rideSpeakAt=0;
 function rideSpeak(file,text){
   /* says the line only when the voice is free, and reports back so a skipped line can be
      tried again a moment later instead of being lost for the rest of the ride */
+  var now=(window.performance?performance.now():Date.now());
+  /* two lines can be asked for in the same tick (a collected apple that is also the third one):
+     the second must wait its turn instead of cutting the first one after 90 milliseconds */
+  if(now-__rideSpeakAt<700) return false;
   try{ if(typeof __voiceBusy==='function' && __voiceBusy()) return false; }catch(e){}
+  __rideSpeakAt=now;
   try{ playLine(file,text,{nocap:true},Math.max(900,String(text||'').length*95)); return true; }catch(e){ return false; }
 }
 function ridePraise(k){
