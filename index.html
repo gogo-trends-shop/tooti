@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17r';
+const APP_VER='2026-12-17s';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -3943,27 +3943,26 @@ ACTS.n10=function(t){
 };
 /* ---- game 11: dress tooti (drag) ---- */
 var N11={items:['cap','shirt','shoes'],placed:[]};
+/* n11: same DOM as the working hm games - header, one target, one row, tap to place */
 SCENES.n11={html:function(S){
-  if(!S.done.__laid){ N11.placed=[]; S.done.__laid=1; }
-  var items='';
-  N11.items.forEach(function(k,i){
-    if(N11.placed.indexOf(k)>=0) return;
-    var x=70+i*110;
-    items+='<g class="tap" data-drag="'+k+'"><rect x="'+(x-48)+'" y="556" width="96" height="96" rx="18" fill="#FFFFFF" stroke="#FFD1E8" stroke-width="3"/>'+
-      '<g transform="translate('+(x-40)+',564)">'+hItemSvg(k,80)+'</g></g>';
-  });
-  var on='';
-  N11.items.forEach(function(k,i){
-    if(N11.placed.indexOf(k)>=0) on+='<g transform="translate('+(120+i*60)+',470)"><circle r="16" fill="#8FD694"/><path d="M-7 0l5 6 9-11" stroke="#FFFFFF" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>';
-  });
-  return '<svg class="scene n11scene" viewBox="0 0 360 700" preserveAspectRatio="xMidYMid meet">'+
-    '<rect width="360" height="700" fill="#FFF3F8"/>'+
-    '<text class="gtitle" x="180" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">ساعدي توتي تلبس</text>'+
-    '<g data-drop="tooti"><rect x="100" y="72" width="160" height="430" rx="24" fill="#FFFFFF" opacity=".6"/>'+
-    '<image href="'+IMG.tooti+'" x="112" y="86" width="136" height="400" preserveAspectRatio="xMidYMid meet"/></g>'+
-    on+items+'</svg>';
+  var it=[['cap','الكاب'],['shirt','التيشيرت'],['shoes','الجزمة']];
+  var b='';
+  for(var i=0;i<it.length;i++){
+    var done=N11.placed.indexOf(it[i][0])>=0;
+    b+='<button class="nn-btn hm-item hm-big'+(done?' nn-good':'')+'" data-act="n11" data-id="'+it[i][0]+'" aria-label="'+it[i][1]+'">'+
+       '<span class="nn-art">'+hItemSvg(it[i][0],80)+'</span></button>';
+  }
+  return '<div class="nn-room"><div class="nn-wrap"><header class="nn-head">'+
+    '<span class="nn-mark">الحضانة · ١١</span><h1>ساعدي توتي تلبس</h1><p>دوسي على الهدوم عشان توتي تلبسها</p></header>'+
+    '<div class="nn-body"><div class="hm-target"><img src="'+IMG.tooti+'" class="nn-pic" alt="" draggable="false"></div>'+
+    '<div class="nn-row hm-row">'+b+'</div></div></div></div>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
-ACTS.n11=function(){};
+ACTS.n11=function(t){
+  var k=t.getAttribute('data-id');
+  if(N11.placed.indexOf(k)>=0) return;
+  N11.placed.push(k); try{ sDing(); }catch(e){} render();
+  if(N11.placed.length>=3) nWin('n11');
+};
 /* ---- drop router ---- */
 function handleDrop(dragId, dropKey){
   if(S.scene==='n2'){
@@ -4088,7 +4087,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: v98f (hotfix over v98e) --><style>
+<!-- build: tooti-v134 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -5837,8 +5836,6 @@ window.__PLY={games:games,order:order};
 .osstar2 svg{display:block;width:100%;height:100%}
 .maprow button{box-sizing:border-box;flex:1 1 0;min-width:0!important;max-width:100%;min-height:48px}
 .maprow{overflow:visible}
-.n11scene{overflow:visible}
-.n11scene text.gtitle{transform:none}
 .hm-chairs{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:4px}
 .hm-chairs .hm-art{height:clamp(64px,20vw,116px)!important;width:auto!important;flex:0 1 auto;min-width:0}
 @media (max-width:400px){ .maprow button{padding:0 6px!important;font-size:13px!important} }
@@ -5870,7 +5867,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v133';
+try{ (function(){ var BUILD='tooti-v134';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
