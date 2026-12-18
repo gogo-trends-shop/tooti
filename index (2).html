@@ -214,7 +214,7 @@ html,body{overflow:hidden}
 .famcard{position:relative;background:#fff;border-radius:20px;padding:5px 5px 3px;box-shadow:0 3px 10px rgba(0,0,0,.10);
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:146px}
 .imgwrap{position:relative;display:flex;align-items:flex-end;justify-content:center;height:112px;transform-origin:50% 96%}
-.imgwrap .charimg{height:112px;width:auto;display:block}
+.imgwrap .charimg{height:112px;width:auto;display:block;object-fit:contain}
 .imgwrap .expr{position:absolute;bottom:0;left:0;right:0;margin:0 auto;height:112px;width:auto;opacity:0;pointer-events:none;transition:opacity .14s linear}
 .fname{font-size:14px;font-weight:800;color:#8A6B76;margin-top:2px}
 .famhint{font-size:16px;font-weight:800;color:#B98CA0;text-align:center;min-height:20px}
@@ -247,6 +247,15 @@ html,body{overflow:hidden}
 .famcard{transition:transform .1s ease}
 .famgrid.beat .famcard{transform:translateY(-5px) scale(1.02)}
 .famcard img.charimg{transition:opacity .06s linear}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.famcard img.charimg{animation:breathe 4s ease-in-out infinite}
+.famcard:nth-child(2) img.charimg{animation-delay:.6s}
+.famcard:nth-child(3) img.charimg{animation-delay:1.1s}
+.famcard:nth-child(4) img.charimg{animation-delay:1.6s}
+.osama .osbub{animation:breathe 4s ease-in-out infinite}
+.osama .osfaceimg,.osama .osfacebigimg{animation:none}
+.famcard .imgwrap{transition:transform .22s ease}
+.famcard.tapbig .imgwrap{transform:scale(1.12)}
 .famgrid.dancing .famcard:nth-child(2) img{animation-delay:.12s}
 .famgrid.dancing .famcard:nth-child(3) img{animation-delay:.24s}
 .famgrid.dancing .famcard:nth-child(4) img{animation-delay:.36s}
@@ -512,7 +521,10 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17x';
+const APP_VER='2026-12-17z62';
+/* every sticker URL carries the build: a new build can never show a cached picture */
+var VQ='?v='+APP_VER;
+try{ window.__APPVER=APP_VER; }catch(e){}
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -703,7 +715,15 @@ function releaseGameAudio(){
 /* the 65 scenes that have a real recorded line: the file name is the scene id */
 const SCENE_VO={};
 ('famMissing famOrder famWho famWhom gdAnt gdApple gdBee gdClouds gdDandelion gdDig gdDuck gdFrog gdGate gdGrow gdLeaves gdNest gdRide gdSeed hmBed hmBooks hmChairs hmHands hmLaundry hmShoes hmSweep hmWater hmWho hmWindow mkBig mkClean mkCold mkColor mkCount3 mkEggs mkFruit mkList mkMoney mkScale mkShelves nnBag nnColors nnDay nnFamily nnLetters nnNumber nnOdd nnPairs nnPattern nnPencils nnPuzzle nnShadow nnTrace prBook prBox prDough prDraw prFix prMarble prPhone prRock prRug prShape prTidy prTower prTrain').split(' ').forEach(function(k){ SCENE_VO[k]='audio/lines/'+k+'.mp3'; });
-function voFile(sc){ return SCENE_VO[sc]||''; }
+var VO_NEW={bf:1,color:1,food:1,hearts:1,hw:1,memory:1,n2:1,n8:1,n9:1,song:1,n11:1,n12:1,n6:1,n10:1,gdRide:1,balloon:1};
+var VO_ROOT={bf:'vo-bf.mp3',color:'vo-color.mp3',food:'vo-food.mp3',hearts:'vo-hearts.mp3',hw:'vo-hw.mp3',memory:'vo-memory.mp3',n2:'vo-n2.mp3',n8:'vo-n8.mp3',n9:'vo-n9.mp3',song:'vo-song.mp3',n11:'vo-n11.mp3',n12:'vo-n12.mp3',gdRide:'vo-gdRide.mp3',balloon:'vo-balloon.mp3',map:'vo-map.mp3'};
+Object.keys(VO_ROOT).forEach(function(k){ SCENE_VO[k]=VO_ROOT[k]; });
+var N10_VO={'lollipop':1,'icecream':2,'cake':3,'donut':4,'candy':5,'teddy':6,'ball':7,'star':8};
+function voFile(sc){
+  if(sc==='n10'){ try{ var i=N10_VO[window.__N10ITEM || (N10&&N10.item)]; return i?('vo-n10-'+i+'.mp3'):''; }catch(e){ return ''; } }
+  if(sc==='n6'){ try{ var md=(window.__N6MODE || (N6&&N6.mode) || 'big'); return (md==='big')?'vo-n6-big.mp3':'vo-n6-small.mp3'; }catch(e){ return 'vo-n6-big.mp3'; } }
+  return SCENE_VO[sc]||'';
+}
 function voStop(){
   /* one voice at a time: a new line never starts on top of the one before it */
   try{ Object.keys(__POOL||{}).forEach(function(k){ if(k.indexOf('audio/lines/')===0){ var a=__POOL[k]; if(a){ try{ a.pause(); a.currentTime=0; }catch(e){} } } }); }catch(e){}
@@ -720,7 +740,49 @@ function voPlay(sc,force){
     return true;
   }catch(e){ return false; }
 }
-function voSay(t,o){ if(voPlay(S.scene)) return; say(t,o); }
+function mapVoiceSeq(){
+  /* every launch: the welcome is the first thing the child hears, the map line waits for it to end */
+  if(S.scene!=='map') return;
+  try{ delete SAID_ONCE['أهلاً بيكي في عالم توتي']; }catch(e){}
+  try{ say('أهلاً بيكي في عالم توتي',{force:true,nocap:true}); }catch(e){}
+  var fired=false;
+  var go=function(){ if(fired) return; fired=true; try{ if(S.scene==='map') voPlay('map',true); }catch(e){} };
+  var hooked=false;
+  try{
+    if(vA && String(vA.src).indexOf('/hello.mp3')>=0){
+      vA.addEventListener('ended',function(){ setTimeout(go,150); },{once:true});
+      hooked=true;
+    }
+  }catch(e){}
+  setTimeout(go,hooked?3600:900);   /* safety: the map line still comes if 'ended' never fires */
+}
+function voSay(t,o){
+  /* a scene's instruction is said once on entry: repainting the scene must not restart it */
+  try{ if(S.__voOnce && voFile(S.scene)) return; }catch(e){}
+  if(voPlay(S.scene)){ try{ S.__voOnce=1; }catch(e){} return; }
+  say(t,o);
+}
+/* any element carrying data-sayname makes the app say that name in Leda's voice, once per render */
+var NAME_VO={tooti:'vo-name-tooti.mp3',mama:'vo-name-mama.mp3',baba:'vo-name-baba.mp3',lolly:'vo-name-lolly.mp3'};
+function sayName(k){
+  var f=NAME_VO[k]; if(!f) return;
+  try{
+    var a=__prepAudio(f,0);
+    if(a && !a.paused && a.currentTime>0.05) return;
+    voStop(); a.muted=false; a.volume=1; try{ a.currentTime=0; }catch(e){}
+    var p=a.play(); if(p&&p.catch) p.catch(function(){});
+  }catch(e){}
+}
+try{ new MutationObserver(function(){ try{ scanSayNames(document); }catch(e){} }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+function scanSayNames(root){
+  try{
+    var list=(root||document).querySelectorAll('[data-sayname]');
+    for(var i=0;i<list.length;i++){
+      var el=list[i]; if(el.__said) continue; el.__said=1;
+      sayName(el.getAttribute('data-sayname'));
+    }
+  }catch(e){}
+}
 /* anything that closes a panel or leaves a scene calls this: no sound survives the screen it belongs to */
 function resetSceneState(n){
   /* a win flag that lives on the module outlives S.done, so a re-entry used to open on a dead win screen */
@@ -782,7 +844,7 @@ function placeJumper(j){
     j.style.left=Math.round(W-14-w)+'px'; j.style.right='auto'; j.style.top=Math.round(y)+'px';
   }catch(e){}
 }
-function winLine(){ for(var wi=0;wi<WIN_LINES.length;wi++){ var wt=WIN_LINES[wi]; if(!SAID_ONCE[wt]){ SAID_ONCE[wt]=1; say(wt,{nocap:true}); return; } } }
+function winLine(){ for(var wi=0;wi<WIN_LINES.length;wi++){ var wt=WIN_LINES[wi]; if(!SAID_ONCE[wt]){ SAID_ONCE[wt]=1; say(wt,{nocap:true,noVo:true,force:true}); return; } } }
 
 function ttsSay(text,o){
   /* browser voice removed on Osama's request: no speechSynthesis line may ever speak.
@@ -843,10 +905,12 @@ function stopVoice(){
   vA=null; voiceOn=false;
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
 }
-function flushLine(){ if(!QLINE.length) return; var it=QLINE[0]; QLINE.length=0; if(it.at && Date.now()-it.at>30000) return; playLine(it.file,it.text,it.o,it.ms); }
+function flushLine(){ if(!QLINE.length) return; var it=QLINE[0]; QLINE.length=0; if(it.file!=='hello' && it.at && Date.now()-it.at>30000) return; playLine(it.file,it.text,it.o,it.ms); }
 function playLine(file,text,o,ms){
   /* the owner card owns the audio channel while it is open: nothing else may start */
   if(AUDIO_LOCK) return;
+  /* inside the song scene the only sounds are the song itself: no greeting on a stop tap */
+  try{ if(S.scene==='song' && file==='hello') return; }catch(e){}
   /* the opening greeting owns the audio channel while it plays: nothing steps on it */
   try{ if(file!=='hello' && vA && !vA.paused && String(vA.src).indexOf('/hello.mp3')>=0) return; }catch(e){}
   /* before the first user gesture no play() can succeed: queue it instead of provoking a console error */
@@ -880,6 +944,9 @@ function playLine(file,text,o,ms){
 function preloadVoice(){ try{ const f=LINE_FILE['\u0623\u0647\u0644\u0627\u064b \u0628\u064a\u0643\u064a \u0641\u064a \u0639\u0627\u0644\u0645 \u062a\u0648\u062a\u064a']; if(f&&!BADF[AUDIO_DIR+f+'.mp3']){ const a=new Audio(AUDIO_DIR+f+'.mp3'); a.preload='auto'; } }catch(e){} }
 function say(text,o){
   o=o||{};
+  /* a praise line is never replaced by the scene's instruction clip */
+  try{ if(typeof WIN_LINES!=='undefined' && WIN_LINES.indexOf(text)>=0) o.noVo=true; }catch(e){}
+  try{ if(VO_NEW[S.scene] && !o.noVo && voPlay(S.scene)) return; }catch(e){}
   if(AUDIO_LOCK && !o.owner) return;
   if(!o.nocap) cap(text);
   if(muted) return;
@@ -1132,12 +1199,15 @@ const K_STARS='tooti_stars',K_DONE='tooti_done',K_ALBUM='tooti_album';
 function lsGet(k,def){ try{ const v=localStorage.getItem(k); return v==null?def:JSON.parse(v); }catch(e){ return def; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 const ST={ stars:lsGet(K_STARS,0), done:lsGet(K_DONE,[]), album:lsGet(K_ALBUM,[]) };
+/* legacy saves counted the same game more than once: a star is one finished game, so never more than the games that were finished */
+if(ST.stars>ST.done.length){ ST.stars=ST.done.length; try{ saveState(); }catch(e){} }
 function saveState(){ lsSet(K_STARS,ST.stars); lsSet(K_DONE,ST.done); lsSet(K_ALBUM,ST.album); }
 function addStar(id){ WIN_AT=Date.now(); if(ST.done.indexOf(id)<0){ ST.done.push(id); ST.stars++; saveState(); try{confetti();}catch(e){} try{laughAny();}catch(e){} try{clap();}catch(e){} } starn.textContent=ST.stars; }
 
 /* ---------- state / nav ---------- */
 const S={played:{},place:null,scene:'map',done:{},taps:0};
 function go(name,arg){ try{ stopAllAudio(); }catch(e){} melodyStop(); musicStop();
+  try{ S.__voPlayed=0; S.__voOnce=0; }catch(e){}
   /* the praise banner belongs to the game that was just won: it must never cover the next card */
   try{ var wb=document.getElementById('winb'); if(wb) wb.remove(); }catch(e){}
   try{ danceStop(); }catch(e){}
@@ -1167,7 +1237,8 @@ function render(){
   stage.firstElementChild&&stage.firstElementChild.classList.add('fade');
   setNext(false); starn.textContent=ST.stars;
   if(f.after) setTimeout(function(){ f.after(S); },60);
-  try{ const sl=SCENE_LINE[S.scene]; if(sl && S.scene!=='song') setTimeout(function(){ say(sl); },260); }catch(e){}
+  try{ const sl=SCENE_LINE[S.scene]; var wkOn=!!document.getElementById('wakeScr'); if((sl || VO_NEW[S.scene]) && S.scene!=='song' && !S.__voPlayed && !wkOn){ S.__voPlayed=1; setTimeout(function(){ say(sl||' '); },260); } }catch(e){}
+  try{ setTimeout(function(){ scanSayNames(stage); },300); }catch(e){}
   /* whatever the screen says out loud must also be readable: if this scene does not print the
      spoken line itself, print it at the top of the scene (family, song, candy, balloon, help) */
   try{
@@ -1545,24 +1616,45 @@ SCENES.map={html:function(){
   const osCard='<path d="'+osPath+'" stroke="#F7E3B8" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="2 14" opacity=".85"/>'+
     '<div class="osama" id="osamaCard" style="left:'+osX+'%;top:'+osY+'%" data-act="osamaTap">'+
       '<div class="osbub"><span class="osface"><span class="osfacedraw" style="display:none">'+osamaFaceSVG()+'</span>'+
-        '<img class="osfaceimg" src="img/owner-portrait-sticker.webp" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
+        '<img class="osfaceimg" src="img/owner-portrait-sticker.webp'+VQ+'" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
     '</div>'+
     '<div class="oslabel" style="left:'+osX+'%;top:calc('+osY+'% + 30px)">أوس أوس</div>';
   return '<div class="map"><svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+bg+osCard+'</svg>'+
     places+
     '<div class="plabels">'+labels+'</div>'+
     '<div id="pick" class="pick" style="display:none" data-act="pickClose"><div class="pickbox" id="pickbox"></div></div>'+
-    '<div style="position:absolute;bottom:calc(6px + env(safe-area-inset-bottom));left:8px;z-index:3" data-act="tootiName">'+
-    '<img class="charimg" data-anim="breathe blink" src="'+IMG.tooti+'" data-ch="tooti" style="height:118px;display:block" draggable="false"></div>'+
+    '<div id="mapTooti" style="position:fixed;top:16%;left:38%;z-index:5" data-act="tootiName">'+
+    '<img class="charimg" data-anim="breathe blink" src="tooti-map.webp'+VQ+'" data-ch="tooti" style="height:135px;display:block" draggable="false"></div>'+
     '<div class="maprow" style="position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:6px;padding:0 6px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box">'+
 
     '<button class="btn" data-act="candyGo" style="padding:0 6px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#FFC02E;box-shadow:0 5px 14px rgba(255,192,46,.4)"><svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-left:5px"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.1l5.9-.8z" fill="#fff"/></svg>كاندي</button>'+
     '<button class="btn" data-act="bikeGo" style="padding:0 6px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;background:#43B96B;box-shadow:0 5px 14px rgba(67,185,107,.38)"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-4px;margin-left:5px"><circle cx="5.4" cy="16.4" r="3.6" fill="none" stroke="#fff" stroke-width="2"/><circle cx="18.6" cy="16.4" r="3.6" fill="none" stroke="#fff" stroke-width="2"/><path d="M5.4 16.4l3.4-6.2h5.6l4.2 6.2M9 10.2h6.4M12.2 10.2l2.6 6.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.2 7.4h2.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>العجلة</button>'+
     '<button class="btn blue" data-act="album" style="padding:0 6px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:15px">'+bookSvg+'الألبوم</button>'+
     (ST.stars>=1?'<button class="btn" data-act="family" style="padding:0 10px;min-height:48px;min-width:70px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#FF8FB8;box-shadow:0 5px 14px rgba(255,143,184,.35)">'+heartSvg+'العيلة</button>':'')+'</div>'+
+    '<div id="mapVer" style="position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:0;right:0;text-align:center;font:700 11px/1.4 system-ui,-apple-system,sans-serif;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.35);z-index:7;pointer-events:none">نسخة '+APP_VER+'</div>'+
     '</div>';
 },after:function(){
-  setTimeout(function(){ sayOnce('أهلاً بيكي في عالم توتي'); },200);
+  /* the welcome is fired by the launch paths (wake tap / first touch), never by a repaint.
+     Sound is armed here so the first real touch counts as the gesture that unlocks audio. */
+  try{ armAudio(); }catch(e){}
+  /* Tooti now stands in the empty sky between the house and the sun (Osama's call):
+     she is anchored to the house bubble, so every screen size keeps her in that gap,
+     and the padded file means the soles are never flush with the image edge. */
+  (function(){
+    var place=function(){
+      try{
+        var t=document.getElementById('mapTooti'); if(!t) return;
+        var h=document.querySelector('.place[data-id="home"]');
+        if(!h) return;
+        var r=h.getBoundingClientRect();
+        if(!r.width) return;
+        t.style.left=Math.round(r.right+6)+'px';
+        t.style.top=Math.round(r.top-26)+'px';
+      }catch(e){}
+    };
+    place(); setTimeout(place,120); setTimeout(place,500); setTimeout(place,1200);
+    try{ window.addEventListener('resize',place); window.addEventListener('orientationchange',place); }catch(e){}
+  })();
   /* on short screens the last name would sit under the bottom button row: lift that
      one label above its bubble instead of letting the buttons cover it */
   setTimeout(function(){
@@ -1907,6 +1999,23 @@ function exprLoop(wrap,gd){
   setInterval(function(){ if(!document.body.contains(wrap)) return;
     show(wk,240); setTimeout(function(){ if(document.body.contains(wrap)) show(ks,280); },1920); },3840);
 }
+function exprTap(wrap){
+  if(!wrap) return;
+  var base=wrap.querySelector('.charimg'), wk=wrap.querySelector('.expr.wk'), ks=wrap.querySelector('.expr.ks');
+  if(!base) return;
+  var card=wrap.closest?wrap.closest('.famcard'):null;
+  if(wrap.__t1) clearTimeout(wrap.__t1);
+  if(wrap.__t2) clearTimeout(wrap.__t2);
+  if(wrap.__t3) clearTimeout(wrap.__t3);
+  var show=function(el){ if(!el) return; try{ base.style.opacity='0'; el.style.opacity='1'; }catch(e){} };
+  var hide=function(){ try{ if(wk) wk.style.opacity='0'; if(ks) ks.style.opacity='0'; base.style.opacity='1'; }catch(e){} };
+  if(card){ card.classList.add('tapbig'); }
+  hide();
+  try{ laughAt(base); }catch(e){}
+  wrap.__t1=setTimeout(function(){ show(wk); },560);
+  wrap.__t2=setTimeout(function(){ show(ks); },1140);
+  wrap.__t3=setTimeout(function(){ hide(); if(card) card.classList.remove('tapbig'); },1800);
+}
 function famCard(id){ return document.querySelector('.famcard[data-id="'+id+'"]'); }
 /* ---------- pose-frame dancing on the beat ---------- */
 const DANCE_BPM=125, DANCE_BEAT=Math.round(60000/DANCE_BPM);
@@ -1968,15 +2077,16 @@ SCENES.family={html:function(){
     '<div class="famtitle">ارقصي مع العيلة</div><div class="famhint" id="famhint"></div><div class="famgrid">'+g+'</div>'+
     '<button class="btn gold" data-act="dance" id="danceBtn" style="padding:12px 22px;font-size:17px">ارقصي مع العيلة</button></div>';
 },after:function(){ setNext(false);
-    var gd=[0,.48,.96,1.44];
-    Array.prototype.forEach.call(document.querySelectorAll('.famcard .imgwrap'),function(w,i){ try{ exprLoop(w,gd[i%4]); }catch(e){} });
+    /* expressions play on tap only (Osama: still sticker, tap = grow+laugh+wink+kiss) */
   },next:function(){ go('map'); }};
 ACTS.family=function(){ sPop(); go('family'); };
 ACTS.fam=function(t){
   const hh=document.getElementById('famhint');
   const id=t.getAttribute('data-id');
   if(S.dance){ famDanceTap(id); return; }
-  const img=t.querySelector('img'); if(img) laughAt(img);
+  const w=t.querySelector('.imgwrap');
+  if(w){ try{ exprTap(w); }catch(e){ const im=t.querySelector('img'); if(im) laughAt(im); } }
+  else { const img=t.querySelector('img'); if(img) laughAt(img); }
   const r=t.getBoundingClientRect(); heartsAt(r.left+r.width/2,r.top+28,5);
   if(id==='mama'){ cardAnim('mama','hugA',900); cardAnim('tooti','hugB',900); }
   else if(id==='baba'){ cardAnim('tooti','liftU',1000); cardAnim('baba','squatD',1000); }
@@ -2029,6 +2139,7 @@ function sngPaint(){
     e.classList.toggle('singing', e.getAttribute('data-id')===SNG.singer);
   });
 }
+function sngStart(){ sngStop(); SNG.active=true; SNG.idx=0; SNG.waiting=false; sngPaint(); sngLine(); }
 function sngLine(){
   if(!SNG.active) return;
   const lines=SONGS.tooti.lines;
@@ -2085,12 +2196,12 @@ SCENES.song={html:function(){
   return '<div class="sngwrap fade"><div class="sngtitle" id="sngtitle">دوسي على اللي بيغني</div>'+
     '<div class="sngcircle">'+g+'</div>'+
     '<div class="sngbar"><i id="sngprog"></i></div></div>';
-},after:function(){ SNG.active=false; SNG.idx=0; SNG.waiting=false; SNG.timer=null; },
+},after:function(){ SNG.active=false; SNG.idx=0; SNG.waiting=false; SNG.timer=null; setTimeout(function(){ if(S.scene==='song') sngStart(); },700); },
    next:function(){ sngStop(); go('map'); }};
 ACTS.sing=function(t){
   const id=t.getAttribute('data-id');
   /* Tooti's sticker works like Osama's card: one tap plays the song, the next tap stops it */
-  if(id==='tooti'){ if(SING.on){ singStop(); } else { singToggle(); } return; }
+  if(id==='tooti' && !(SNG.active && SNG.singer==='tooti')){ if(SING.on){ singStop(); } else { singToggle(); } return; }
   if(!SNG.active){ return; }
   if(id===SNG.singer){ sngHit(id); }
   else { sngWrong(id); }
@@ -2169,7 +2280,7 @@ SCENES.album={html:function(){
    '<svg class="albflow" viewBox="0 0 300 46" width="268" height="42" aria-hidden="true" style="margin-top:6px">'+flower(22,26,'#FF9BC2')+flower(96,26,'#FFD34E')+flower(204,26,'#A6E0FF')+flower(278,26,'#FFB3D1')+'</svg>'+
    '<div style="font-size:15px;font-weight:800;color:#C98BA4;text-align:center">صور عيلتنا الحلوة</div>'+
    '<img class="albdeco" src="'+IMG.tooti+'" alt="" draggable="false" style="height:150px;margin-top:2px;animation:idleb 3.4s ease-in-out infinite">'+
-   '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+ST.stars+' ⭐</div>'+
+   '<div style="font-size:17px;font-weight:900;color:#E0508A;text-align:center">نجومك: '+Math.min(ST.stars,100)+' من 100 ⭐</div>'+
    '<button class="btn" data-act="toMap" style="margin-top:auto;position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5">رجوع للخريطة</button></div>';
 },after:function(){}};
 ACTS.albTap=function(t){ const i=+t.getAttribute('data-id'); const a=ALBUM[i];
@@ -2217,11 +2328,33 @@ ACTS.osamaTap=function(){
   d.className='ospanel'; d.id='osPanel'; d.setAttribute('data-act','osamaClose');
   d.innerHTML='<div class="osbox">'+
     '<div class="osbig"><span class="osfacebig"><span class="osfacedraw" style="display:none">'+osamaFaceSVG()+'</span>'+
-      '<img class="osfacebigimg" src="img/owner-portrait-sticker.webp" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
+      '<img class="osfacebigimg" src="img/owner-portrait-sticker.webp'+VQ+'" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
     '<div class="osline" id="osLine1">'+line1html+'</div>'+
     '<div class="osreply" id="osLine2" data-act="osamaThanks"><img class="osto" src="'+IMG.tooti+'" alt="" draggable="false"><span>'+line2+stars2+'</span></div>'+
     '</div>';
   (document.getElementById('app')||document.querySelector('.map')||document.body).appendChild(d);
+  /* while the recording plays he laughs, winks and blows a kiss, then settles again */
+  try{
+    var bigImg=d.querySelector('.osfacebigimg');
+    /* the sequence the family asked for, with a blink short enough to read as a blink:
+       blink 170ms -> wink 270ms -> kiss 900ms -> heart 900ms -> laugh 1100ms -> back */
+    var STEPS=[
+      ['osama-blink.webp',170],
+      ['osama-wink.webp',270],
+      ['osama-kiss.webp',900],
+      ['osama-heart.webp',900],
+      ['osama-laugh.webp',1100]
+    ];
+    var si=0;
+    var runStep=function(){
+      if(!bigImg||!document.body.contains(bigImg)) return;
+      if(si>=STEPS.length){ try{ bigImg.setAttribute('src','img/owner-portrait-sticker.webp'); }catch(e){} return; }
+      var step=STEPS[si]; si++;
+      try{ bigImg.setAttribute('src',step[0]); }catch(e){}
+      setTimeout(runStep,step[1]);
+    };
+    setTimeout(runStep,220);
+  }catch(e){}
   /* one recording holds both sentences, and the second line is revealed by the recording's own
      clock: at 4.2s the words appear, whatever the phone is doing. It never hides again. */
   let replyShown=false;
@@ -2643,7 +2776,7 @@ function cdShape(k,cx,cy,s){
 
 let CD={t:[],sel:null,score:0,goal:6,pairs:0,won:false,bad:null,badT:null};
 function cdNew(){
-  CD.t=[]; CD.sel=null; CD.score=0; CD.pairs=0; CD.won=false; CD.bad=null;
+  CD.t=[]; CD.sel=null; CD.score=0; CD.pairs=0; CD.won=false; CD.bad=null; CD.goal=CD_ROWS*CD_COLS/2;
   if(CD.badT){ clearTimeout(CD.badT); CD.badT=null; }
   const pool=shuffleArr(CD_POOL.slice()).slice(0,6);
   const items=[];
@@ -2805,8 +2938,9 @@ function mzSetPath(p){
     if(q[0]+1>MZ_R) MZ_R=q[0]+1;
     if(q[1]+1>MZ_C) MZ_C=q[1]+1;
   });
-  MZ_CELL=Math.min(70,Math.floor(320/Math.max(MZ_R,MZ_C)));
-  MZ_X=Math.round((360-MZ_C*MZ_CELL)/2); MZ_Y=214;
+  /* the maze uses the full width (10px margins) and starts right under the instruction */
+  MZ_CELL=Math.min(86,Math.floor(340/Math.max(MZ_R,MZ_C)));
+  MZ_X=Math.round((360-MZ_C*MZ_CELL)/2); MZ_Y=150;
 }
 function mzLink(r,c,r2,c2){
   for(let i=0;i<MZ_PATH.length-1;i++){
@@ -2846,7 +2980,7 @@ function mzStep(d){
 SCENES.maze={html:function(S){
   if(!S.done.__laid){ mzSetPath(MZ_DESIGNS[Math.floor(Math.random()*MZ_DESIGNS.length)]); S.done.__laid=1; }
   const cw=MZ_CELL, ch=MZ_CELL, ox=MZ_X, oy=MZ_Y;
-  const tw=Math.round(MZ_CELL*0.31), th=Math.round(MZ_CELL*0.60);
+  const tw=Math.round(MZ_CELL*0.44), th=Math.round(MZ_CELL*0.74);
   let walls='';
   function seg(x1,y1,x2,y2){
     return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#4FA35B" stroke-width="12" stroke-linecap="round"/>'+
@@ -2860,7 +2994,7 @@ SCENES.maze={html:function(S){
     if(!mzLink(r,c,r,c+1)) walls+=seg(x+cw,y,x+cw,y+ch);
   }
   const eC=mzCenter(MZ_R-1,MZ_C-1), sC=mzCenter(0,0);
-  const fs=Math.round(35*MZ_CELL/70), fw=Math.round(19*MZ_CELL/70);
+  const fs=Math.round(35*MZ_CELL/70*1.35), fw=Math.round(19*MZ_CELL/70*1.35);
   const fam='<image data-anim="breathe" href="'+IMG.mama+'" x="'+(eC[0]-fw)+'" y="'+(eC[1]-fs/2)+'" width="'+fw+'" height="'+fs+'" preserveAspectRatio="xMidYMid meet"/>'+
             '<image data-anim="breathe" href="'+IMG.baba+'" x="'+(eC[0]+1)+'" y="'+(eC[1]-fs/2)+'" width="'+fw+'" height="'+fs+'" preserveAspectRatio="xMidYMid meet"/>';
   /* on-screen arrows: a real target for small fingers, drag still works too */
@@ -3195,18 +3329,20 @@ const FOODS=[{n:'موزة',k:'banana'},{n:'جبنة',k:'cheese'},{n:'تفاحة'
 const FRIENDS=[{n:'ماما چوچو',k:'mama'},{n:'بابا مينا',k:'baba'},{n:'لولي',k:'lolly'}];
 SCENES.food={html:function(S){
   if(!S.done.__map){ S.done.__map=shuffleArr([0,1,2]); }
-  const given=S.done.given||[]; const sel=S.done.sel;
+  const given=S.done.given||[]; const sel=S.done.selF;
   let fr='';
   FRIENDS.forEach(function(f,i){
-    const x=76+i*104;
-    fr+='<g data-act="give" data-id="'+i+'" class="tap"><circle cx="'+x+'" cy="300" r="52" fill="'+(given.indexOf(i)>=0?'#C8F0C0':'#fff')+'" opacity=".9"/>'+
+    const x=76+i*104, isGiven=given.indexOf(i)>=0;
+    fr+='<g data-act="give" data-id="'+i+'" class="tap'+(S.done.__shake===i?' gdshake':'')+'">'+
+      '<circle cx="'+x+'" cy="300" r="52" fill="#fff" opacity=".95" stroke="'+(sel===i?'#FFD34E':'#EADFD2')+'" stroke-width="'+(sel===i?6:3)+'"/>'+
       '<image href="'+IMG[f.k]+'" x="'+(x-40)+'" y="252" width="80" height="112" preserveAspectRatio="xMidYMid meet"/>'+
-      (given.indexOf(i)>=0?'<text x="'+x+'" y="404" text-anchor="middle" font-size="24">✓</text>':'<g transform="translate('+x+',404)">'+itemArt(FOODS[S.done.__map[i]].k,-30,-30,60,'')+'</g>')+
+      (isGiven?'<g transform="translate('+x+',404)">'+itemArt(FOODS[S.done.__map[i]].k,-26,-26,52,'')+'</g>'+
+        '<text x="'+(x+36)+'" y="382" text-anchor="middle" font-size="24" font-weight="900" fill="#3EA980">✓</text>':'')+
       '<circle cx="'+x+'" cy="330" r="56" fill="transparent"/></g>';
   });
   let fd='';
   FOODS.forEach(function(f,i){
-    if(given.indexOf(i)>=0) return;
+    if(given.some(function(fi){ return S.done.__map[fi]===i; })) return;
     const x=72+i*108, y=566;
     fd+='<g data-act="pick" data-id="'+i+'" class="tap"><circle cx="'+x+'" cy="'+y+'" r="44" fill="#fff" opacity=".95" stroke="'+(sel===i?'#FFD34E':'#EADFD2')+'" stroke-width="'+(sel===i?6:3)+'"/>'+
       itemArt(f.k,x-38,y-38,76,'')+'<circle cx="'+x+'" cy="'+y+'" r="52" fill="transparent"/></g>';
@@ -3220,15 +3356,21 @@ SCENES.food={html:function(S){
   fr+fd+
   butterfly(40,200,'#FF8FB8','fly2')+butterfly(320,220,'#A6E0FF','fly1')+
   '</svg>';
-},after:function(S){ setTimeout(function(){ sayOnce('اختاري الأكل الأول'); },150); }};
-ACTS.pick=function(t){ const i=+t.getAttribute('data-id'); S.done.sel=i; sPop(); render(); };
+},after:function(S){ if(S.done.__won){ S.done.__won=0; S.done.given=[]; S.done.selF=null; S.done.__map=null; render(); } setTimeout(function(){ sayOnce('دوسي على صاحبك الأول'); },150); }};
+ACTS.pick=function(t){
+  const i=+t.getAttribute('data-id');
+  if(S.done.selF==null){ sNo(); return; }
+  const f=S.done.selF;
+  S.done.given=S.done.given||[];
+  if(S.done.__map[f]===i){ S.done.given.push(f); S.done.selF=null; sCheer(); render();
+    if(S.done.given.length>=3){ S.done.__won=1; addStar('food'); setTimeout(function(){ winLine(); setNext(true); },700); } }
+  else { sNo(); S.done.__shake=f; render(); setTimeout(function(){ S.done.__shake=null; render(); },420); }
+};
 ACTS.give=function(t){
-  const f=+t.getAttribute('data-id'); S.done.given=S.done.given||[];
-  if(S.done.sel==null){ sPop(); return; }
-  if(S.done.given.indexOf(f)>=0){ sPop(); return; }
-  if(S.done.__map[f]===S.done.sel){ S.done.given.push(f); S.done.sel=null; sCheer(); render();
-    if(S.done.given.length>=3){ addStar('food'); setTimeout(function(){ winLine(); setNext(true); },700); } }
-  else { sNo(); }
+  const f=+t.getAttribute('data-id');
+  S.done.given=S.done.given||[];
+  if(S.done.given.indexOf(f)>=0) return;
+  S.done.selF=f; sPop(); render();
 };
 </script>
 <script>
@@ -3330,11 +3472,12 @@ SCENES.memory={html:function(S){
    '<div style="position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(180deg,#C3E8A6,#8FD694)"></div>'+
    '<div style="font-size:16px;font-weight:800;color:#B4701F;margin-top:auto;margin-bottom:84px">لفيتي '+String(S.done.pairs||0)+' من 4</div></div>';
 },after:function(S){ setTimeout(function(){ sayOnce('اقلبي كارتين زي بعض'); },150); }};
-let memLock=false, memOpen=[];
+let memLock=false, memOpen=[], memPending=null;
+function memUnlock(){ memLock=false; const p=memPending; memPending=null; if(p!=null){ const el=document.querySelectorAll('[data-act=flip]')[p]; if(el) ACTS.flip(el); } }
 ACTS.flip=function(t){
-  if(memLock) return;
   const i=+t.getAttribute('data-id'); const c=MEM[i];
   if(c.up||c.done) return;
+  if(memLock){ memPending=i; return; }
   c.up=true; sPop(); render();
   memOpen.push(i);
   if(memOpen.length===2){
@@ -3342,10 +3485,10 @@ ACTS.flip=function(t){
     const a=MEM[memOpen[0]], b=MEM[memOpen[1]];
     if(a.k===b.k){
       a.done=b.done=true; S.done.pairs=(S.done.pairs||0)+1;
-      sDing(); setTimeout(function(){ memOpen=[]; memLock=false; render();
+      sDing(); setTimeout(function(){ memOpen=[]; render(); memUnlock();
         if(S.done.pairs>=4){ addStar('memory'); sCheer(); setTimeout(function(){ winLine(); setNext(true); },600); } },500);
     } else {
-      setTimeout(function(){ a.up=false; b.up=false; memOpen=[]; memLock=false; render(); },900);
+      setTimeout(function(){ a.up=false; b.up=false; memOpen=[]; render(); memUnlock(); },900);
     }
   }
 };
@@ -3458,7 +3601,7 @@ SCENES.memory.next=function(){ go('map'); };
   /* second, service-worker-independent update check: if the live version.json differs from this
      build, reload once with a cache-busting query. sessionStorage stops any reload loop. */
   try{
-    var __V='2026-12-17x';
+    var __V=(window.__APPVER||'');
     function __vchk(){
       fetch('version.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
         if(!j||!j.v||j.v===__V) return;
@@ -3538,7 +3681,7 @@ html,body{width:100%;height:100vh;height:100dvh;overflow:hidden}
 #homeBtn,#songBtn,#muteBtn{box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.07),0 4px 9px rgba(60,40,70,.18)}
 #stars{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 3px 8px rgba(60,40,70,.14)}
 .place .bubble{box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 8px 16px rgba(50,80,110,.22),0 2px 0 rgba(255,255,255,.7)}
-</style><style>.winb{position:fixed;left:50%;top:52%;transform:translate(-50%,-50%) scale(.85);background:#fff;color:#6E1436;font-weight:900;font-size:clamp(25px,7.4vw,34px);width:auto;max-width:min(88vw,560px);text-align:center;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:normal;hyphens:none;border:4px solid #FFB3D2;line-height:1.35;padding:14px 30px;border-radius:22px;box-shadow:0 12px 34px rgba(110,20,54,.34),0 0 0 3px rgba(255,255,255,.6);z-index:40;pointer-events:none;opacity:0;animation:winbIn .3s ease-out forwards}@keyframes winbIn{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}.winb.out{animation:none;opacity:0;transition:opacity .5s,transform .5s;transform:translate(-50%,-50%) scale(.92)}#buildTag{position:fixed;left:6px;bottom:4px;z-index:9000;font:600 9px/1 system-ui,sans-serif;color:#8A8A8A;opacity:.55;pointer-events:none}
+</style><style>.winb{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 52px);transform:translate(-50%,0) scale(.85);background:#fff;color:#6E1436;font-weight:900;font-size:clamp(25px,7.4vw,34px);width:auto;max-width:min(88vw,560px);text-align:center;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:normal;hyphens:none;border:4px solid #FFB3D2;line-height:1.35;padding:14px 30px;border-radius:22px;box-shadow:0 12px 34px rgba(110,20,54,.34),0 0 0 3px rgba(255,255,255,.6);z-index:40;pointer-events:none;opacity:0;animation:winbIn .3s ease-out forwards}@keyframes winbIn{to{opacity:1;transform:translate(-50%,0) scale(1)}}.winb.out{animation:none;opacity:0;transition:opacity .5s,transform .5s;transform:translate(-50%,0) scale(.92)}body:has(#winb) .gtitle,body:has(#winb) .nn-head h1,body:has(#winb) .nn-head p{opacity:0;transition:opacity .2s}#buildTag{position:fixed;left:6px;bottom:4px;z-index:9000;font:600 9px/1 system-ui,sans-serif;color:#8A8A8A;opacity:.55;pointer-events:none}
 svg.scene,#stage{touch-action:none;-webkit-user-select:none;user-select:none}
 [data-drag]{touch-action:none}
 </style>
@@ -3824,16 +3967,16 @@ SCENES.n2={html:function(S){
     '<text class="gtitle" x="180" y="112" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">علّقي الحاجات في الخزنة</text>'+
     g+items+'<text x="180" y="512" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">اسحبي كل حاجة على خزنتها</text></svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
-ACTS.n2tap=function(){};
+ACTS.n2tap=function(t){ var k=t.getAttribute('data-id'); if(!k) return; handleDrop(k,k); };
 /* ---- game 6: bigger / smaller ---- */
 var N6={mode:'big',sizes:[],order:[]};
-function n6New(){ N6.mode=(Math.random()<.5?'big':'small'); N6.sizes=[80,104,128]; N6.order=shuffleArr([0,1,2]); }
+function n6New(){ N6.mode=(Math.random()<.5?'big':'small'); try{ window.__N6MODE=N6.mode; }catch(e){} N6.sizes=[80,104,128]; N6.order=shuffleArr([0,1,2]); }
 SCENES.n6={html:function(S){
   if(!S.done.__laid){ n6New(); S.done.__laid=1; }
   var b='';
   N6.order.forEach(function(si,i){
-    var s=N6.sizes[si], x=62+i*118, y=520-s/2;
-    var cw=s*0.94;
+    var s=N6.sizes[si], x=80+i*100, y=520-s/2;
+    var cw=Math.min(s*0.94,118);
     b+='<g class="tap" data-act="n6" data-id="'+si+'"><rect x="'+(x-cw/2)+'" y="'+(y-cw/2)+'" width="'+cw+'" height="'+cw+'" rx="'+(cw*0.18)+'" fill="#FFFFFF" stroke="#DCEBF7" stroke-width="3"/><image href="'+PHOTO.balloon+'" x="'+(x-s*0.42)+'" y="'+(y-s*0.42)+'" width="'+(s*0.84)+'" height="'+(s*0.84)+'" preserveAspectRatio="xMidYMid meet"/></g>';
   });
   var cue=N6.mode==='big'
@@ -3853,9 +3996,9 @@ ACTS.n6=function(t){
 var N8={items:[],placed:[]};
 var N8_COLS=['#FF6FA5','#5FB0E8','#FFC93C'];
 function lolli(color,x,y,s){
-  var r=s*0.34;
-  return '<g transform="translate('+x+','+y+')"><rect x="-3" y="'+(r*0.55)+'" width="6" height="'+(r*1.0)+'" rx="3" fill="#F3E1C6" stroke="#DFC4A0" stroke-width="1"/>'+
-    '<circle r="'+r+'" fill="'+color+'"/><ellipse cx="'+(r*-0.28)+'" cy="'+(r*-0.3)+'" rx="'+(r*0.26)+'" ry="'+(r*0.17)+'" fill="#FFFFFF" opacity=".65"/></g>';
+  var r=s*0.34, w=s*1.42, h=w*1.12;
+  var f=({'#FF6FA5':'lolli-pink.webp','#5FB0E8':'lolli-blue.webp','#FFC93C':'lolli-yellow.webp'})[color]||'lolli-pink.webp';
+  return '<image href="'+f+'" x="'+(x-w/2).toFixed(1)+'" y="'+(y-w/2).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" preserveAspectRatio="xMidYMin meet"/>';
 }
 function n8New(){
   var arr=[];
@@ -3870,7 +4013,7 @@ SCENES.n8={html:function(S){
   N8_COLS.forEach(function(c,i){
     var x=68+i*112, n=N8.items.filter(function(it){return it.c===c&&N8.placed.indexOf(it.id)>=0;}).length;
     bins+='<g data-drop="'+c+'"><rect x="'+(x-50)+'" y="200" width="100" height="120" rx="18" fill="#fff" stroke="'+c+'" stroke-width="5"/>'+
-      '<circle cx="'+x+'" cy="246" r="26" fill="'+c+'"/>'+
+      '<circle cx="'+x+'" cy="246" r="34" fill="'+c+'" stroke="#FFFFFF" stroke-width="4"/>'+
       (n?'<text x="'+x+'" y="304" text-anchor="middle" font-size="20" font-weight="900" fill="'+c+'">'+n+'</text>':'')+'</g>';
   });
   var items='';
@@ -3881,9 +4024,9 @@ SCENES.n8={html:function(S){
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#FFF9F0"/>'+
     '<text class="gtitle" x="180" y="120" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">طابقي اللون</text>'+bins+
-    '<text x="180" y="470" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">اسحبي كل مصاصة على لونها</text>'+items+'</svg>';
+    '<text x="180" y="470" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">دوسي على كل مصاصة زي لونها</text>'+items+'</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
-ACTS.n8tap=function(){};
+ACTS.n8tap=function(t){ var id=t.getAttribute('data-id'); var it=N8.items.filter(function(x){return x.id===id;})[0]; if(it) handleDrop(it.id,it.c); };
 /* ---- game 9: puzzle piece ---- */
 var N9={q:0,done:false};
 function n9New(){ N9.q=Math.floor(Math.random()*4); N9.done=false; }
@@ -3910,9 +4053,9 @@ SCENES.n9={html:function(S){
   var piece=N9.done?'':'<g class="tap" data-drag="piece" data-act="n9tap"><rect x="132" y="450" width="120" height="120" rx="16" fill="#fff" stroke="#FFD1E8" stroke-width="4"/>'+quad(PHOTO.cake,138,456,108,N9.q)+'</g>';
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#FFF3F8"/>'+
     '<text class="gtitle" x="180" y="120" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">كمّلي الصورة</text>'+parts+
-    '<text x="180" y="486" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">اسحبي القطعة لمكانها</text>'+piece+'</svg>';
+    '<text x="180" y="486" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">دوسي على القطعة عشان تكمّلي</text>'+piece+'</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
-ACTS.n9tap=function(){};
+ACTS.n9tap=function(){ if(N9.done) return; N9.done=true; try{ sDing(); }catch(e){} render(); nWin('n9'); };
 /* ---- game 12: trace the path to nursery ---- */
 var N12={pts:[[70,650],[110,570],[190,540],[250,470],[230,380],[160,340],[120,270]],i:0,drag:false};
 function n12New(){ N12.i=0; N12.drag=false; }
@@ -3932,16 +4075,16 @@ SCENES.n12={html:function(S){
     '<path d="'+d+'" stroke="#F7E3B8" stroke-width="22" fill="none" stroke-linecap="round" opacity=".9"/>'+
     '<path d="'+d+'" stroke="#FFFDF6" stroke-width="6" fill="none" stroke-dasharray="12 14" stroke-linecap="round"/>'+dots+
     '<g transform="translate('+last[0]+','+(last[1]-30)+')"><rect x="-34" y="-30" width="68" height="58" rx="10" fill="#FFD9A8" stroke="#C97B3C" stroke-width="3"/><path d="M-34 -6h68" stroke="#C97B3C" stroke-width="3"/><path d="M-20 0h40v24h-40z" fill="#FFB3D2"/></g>'+
-    '<g id="n12toon" data-drag="toon" style="cursor:grab"><image href="'+IMG.tooti+'" x="'+(N12.pts[N12.i][0]-40)+'" y="'+(N12.pts[N12.i][1]-86)+'" width="80" height="148" preserveAspectRatio="xMidYMid meet"/></g>'+
+    '<g id="n12toon" class="tap" data-drag="toon" data-act="n12tap" style="cursor:pointer"><image href="'+IMG.tooti+'" x="'+(N12.pts[N12.i][0]-40)+'" y="'+(N12.pts[N12.i][1]-86)+'" width="80" height="148" preserveAspectRatio="xMidYMid meet"/></g>'+
     '<text x="180" y="700" text-anchor="middle" font-size="0" fill="none"></text></svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
-ACTS.n12tap=function(){};
+ACTS.n12tap=function(){ if(N12.i>=N12.pts.length-1){ return; } N12.i++; try{ sDing(); }catch(e){} render(); if(N12.i>=N12.pts.length-1){ nWin('n12'); } };
 
 /* ---- game 10: pop the balloons that carry the item ---- */
 var N10={item:'',balls:[],popped:[]};
 function n10New(){
   var pool=['lollipop','icecream','cake','donut','candy','teddy','ball','star'];
-  N10.item=shuffleArr(pool)[0]; N10.balls=[]; N10.popped=[];
+  N10.item=shuffleArr(pool)[0]; try{ window.__N10ITEM=N10.item; }catch(e){} N10.balls=[]; N10.popped=[];
   var has=shuffleArr([0,1,2,3,4,5,6,7,8]).slice(0,3);
   for(var i=0;i<9;i++) N10.balls.push({has:has.indexOf(i)>=0});
 }
@@ -3960,8 +4103,8 @@ SCENES.n10={html:function(S){
        '</g>';
   }
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#EAF6FF"/>'+
-    '<text class="gtitle" x="180" y="96" text-anchor="middle" font-size="27" font-weight="900" fill="#2B7BB0">فرقعي البالون</text>'+
-    '<text x="180" y="132" text-anchor="middle" font-size="18" font-weight="800" fill="#7FA9C4">فرقعي البالون اللي عليه نفس الصورة</text>'+
+    '<text class="gtitle" x="180" y="88" text-anchor="middle" font-size="25" font-weight="900" fill="#2B7BB0" style="transform:none">فرقعي البالون</text>'+
+    '<text x="180" y="124" text-anchor="middle" font-size="16" font-weight="800" fill="#7FA9C4">فرقعي البالون اللي عليه نفس الصورة</text>'+
     '<g><rect x="126" y="156" width="108" height="108" rx="18" fill="#FFFFFF" stroke="#FFD1E8" stroke-width="4"/>'+cardImg(N10.item,132,162,96)+'</g>'+
     b+'</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
@@ -3986,13 +4129,46 @@ SCENES.n11={html:function(S){
     '<span class="nn-mark">الحضانة · ١١</span><h1>ساعدي توتي تلبس</h1><p>دوسي على الهدوم عشان توتي تلبسها</p></header>'+
     '<div class="nn-body"><div class="hm-target"><img src="'+IMG.tooti+'" class="nn-pic" alt="" draggable="false"></div>'+
     '<div class="nn-row hm-row">'+b+'</div></div></div></div>';
-},after:function(){ setNext(false); if(N11.won){ N11.won=0; N11.placed=[]; render(); } },next:function(){ go('map'); }};
+},after:function(){ setNext(false); if(!S.done.__n11fresh){ S.done.__n11fresh=1; N11.won=0; N11.placed=[]; render(); } },next:function(){ N11.won=0; N11.placed=[]; go('map'); }};
 ACTS.n11=function(t){
   var k=t.getAttribute('data-id');
   if(N11.placed.indexOf(k)>=0) return;
   N11.placed.push(k); try{ sDing(); }catch(e){} render();
   if(N11.placed.length>=3){ N11.won=1; nWin('n11'); }
 };
+/* ---- sea tap assist: one tap does the drag/hold the sea games ask for ---- */
+document.addEventListener('click',function(e){
+  var sc=S.scene;
+  if(sc!=='seaFloat'&&sc!=='seaSwim'&&sc!=='seaBubble') return;
+  var t=e.target&&e.target.closest?e.target:null; if(!t) return;
+  if(sc==='seaBubble'){
+    var b=t.closest('.sx-bubble'); if(!b) return;
+    var rb=b.getBoundingClientRect(), bx=rb.x+rb.width/2, by=rb.y+rb.height/2;
+    b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:41,clientX:bx,clientY:by}));
+    setTimeout(function(){ b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:41,clientX:bx,clientY:by})); },1750);
+    return;
+  }
+  var item=t.closest('[data-sx-drag]'); if(!item) return;
+  var card=document.querySelector('.sx-card'); if(!card) return;
+  var w=card.getBoundingClientRect();
+  var sx=(sc==='seaSwim')?w.x+w.width-36:w.x+w.width*0.5;
+  var sy=(sc==='seaSwim')?w.y+w.height*0.5:w.y+w.height*0.66;
+  var r2=item.getBoundingClientRect(), ix=r2.x+r2.width/2, iy=r2.y+r2.height/2;
+  item.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:42,clientX:ix,clientY:iy}));
+  document.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:42,clientX:sx,clientY:sy}));
+  document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:42,clientX:sx,clientY:sy}));
+},false);
+/* ---- tap-to-place: every drag scene must also solve with taps alone ---- */
+var __tapDrag=null,__pdX=0,__pdY=0;
+document.addEventListener('pointerdown',function(e){ __pdX=e.clientX||0; __pdY=e.clientY||0; },true);
+document.addEventListener('click',function(e){
+  if(Math.abs((e.clientX||0)-__pdX)+Math.abs((e.clientY||0)-__pdY)>14) return;
+  var el=e.target&&e.target.closest?e.target:null; if(!el) return;
+  var d=el.closest('[data-drag]');
+  if(d&&!d.getAttribute('data-act')){ __tapDrag=d.getAttribute('data-drag'); try{ sTap(); }catch(_){} return; }
+  var z=el.closest('[data-drop]');
+  if(z&&__tapDrag!=null){ var k=z.getAttribute('data-drop'), dd=__tapDrag; __tapDrag=null; handleDrop(dd,k); }
+},false);
 /* ---- drop router ---- */
 function handleDrop(dragId, dropKey){
   if(S.scene==='n2'){
@@ -4038,6 +4214,64 @@ stage.addEventListener('pointermove',function(e){
   }
 });
 stage.addEventListener('pointerup',function(){ N12D=null; });
+/* ---- blinking: every character has her OWN random timer, so they never blink together ---- */
+(function(){
+  var BL={'img/inl/f54f968f17b48550.webp':'blink2-tooti.webp',
+          'img/inl/64f31d2a9bf509ff.webp':'blink3-lolly.webp',
+          'img/inl/5bf9d41f2bef223b.webp':'blink2-mama.webp',
+          'img/inl/871c589c9648fa56.webp':'blink2-baba.webp',
+          'img/owner-portrait-sticker.webp':'osama-blink.webp'};
+  var nextAt=new WeakMap();
+  function schedule(el){
+    var src=el.getAttribute?el.getAttribute('src'):'';
+    /* Osama blinks all the time: 2-3 seconds, every time */
+    if(src==='img/owner-portrait-sticker.webp') nextAt.set(el, Date.now()+2000+Math.random()*1000);
+    else nextAt.set(el, Date.now()+1800+Math.random()*1700);
+  }
+  function tick(){
+    try{
+      var all=document.querySelectorAll('img'), now=Date.now();
+      for(var i=0;i<all.length;i++){
+        var el=all[i], src=el.getAttribute('src');
+        if(!src||!BL[src]) continue;            /* while blinking the src is the closed frame: skip it */
+        var t=nextAt.get(el);
+        if(t==null){ nextAt.set(el, src==='img/owner-portrait-sticker.webp' ? Date.now()+2000+Math.random()*1000 : Date.now()+Math.random()*2500); continue; }
+        if(now>=t){
+          (function(e,orig,file){
+            var pre=new Image(); pre.src=file;
+            var go=function(){ e.setAttribute('src',file); setTimeout(function(){ try{ e.setAttribute('src',orig); }catch(x){} }, 205+Math.random()*40); };
+            if(pre.complete) go(); else pre.onload=go;
+          })(el, src, BL[src]);
+          schedule(el);
+        }
+      }
+    }catch(e){}
+    setTimeout(tick, 200);
+  }
+  setTimeout(tick, 700);
+})();
+/* ---- Osama's sticker: a wink now and then, on its own timer, never a second copy ---- */
+(function(){
+  var BASE='img/owner-portrait-sticker.webp', WINK='osama-wink.webp';
+  function tick(){
+    try{
+      var els=document.querySelectorAll('img[src="'+BASE+'"]');
+      for(var i=0;i<els.length;i++){
+        var el=els[i], now=Date.now();
+        if(el.__winkAt==null){ el.__winkAt=now+8000+Math.random()*6000; continue; }
+        if(now>=el.__winkAt){
+          el.__winkAt=now+9000+Math.random()*7000;
+          (function(e){
+            try{ e.setAttribute('src',WINK); }catch(x){}
+            setTimeout(function(){ try{ if(e.getAttribute('src')===WINK) e.setAttribute('src',BASE); }catch(x){} },520);
+          })(el);
+        }
+      }
+    }catch(e){}
+    setTimeout(tick,250);
+  }
+  setTimeout(tick,1600);
+})();
 try{ window.__V59={N2:N2,N6:N6,N8:N8,N9:N9,N10:N10,N11:N11,N12:N12,COL:COL,CNT:CNT,WMS:WMS,BAL:BAL,CD:CD,HELP:HELP,BF:BF}; }catch(e){}
 /* ---- 5) nursery rotation: 12 games ---- */
 try{
@@ -4056,6 +4290,20 @@ try{
 (function(){
   var boot=function(){
   var w=document.getElementById('wakeScr'); if(!w||w.__woke) return; w.__woke=true;
+  /* once the child has woken her, the sleep screen never comes back, even after a reload */
+  try{ if(localStorage.getItem('tootiWoke')==='1'){ w.remove(); try{ S.__voPlayed=0; }catch(e){}
+    /* the sleep screen is once per device, but the welcome is the first thing she hears on every
+       launch: arm it for the first touch, then the map line after it */
+    try{
+      var __arm=function(){
+        if(S.scene==='map'){ mapVoiceSeq(); return; }
+        try{ if(VO_NEW[S.scene] && !S.__voPlayed){ S.__voPlayed=1; say(SCENE_LINE[S.scene]||' '); } }catch(e){}
+      };
+      ['pointerup','touchend','click','keydown'].forEach(function(t){
+        document.addEventListener(t,function h(){ document.removeEventListener(t,h,true); setTimeout(__arm,80); },true);
+      });
+    }catch(e){}
+    return; } }catch(e){}
   try{ var vv=document.getElementById('wakeVer'); if(vv) vv.textContent='نسخة '+APP_VER+' · '+BUILD; }catch(e){}
   var stars=''; for(var i=0;i<16;i++){ stars+='<span class="wstar" style="left:'+(Math.random()*96).toFixed(1)+'%;top:'+(Math.random()*62).toFixed(1)+'%;animation-delay:'+(Math.random()*2.6).toFixed(2)+'s"></span>'; }
   w.insertAdjacentHTML('afterbegin',stars);
@@ -4064,8 +4312,9 @@ try{
   var st=document.getElementById('wSticker');
   if(st){ st.addEventListener('load',function(){ st.style.display='block'; var f=document.getElementById('wFallback'); if(f) f.style.display='none'; });
     var __retry=0;
-    st.addEventListener('error',function(){ if(__retry<1){ __retry++; st.src='img/tooti-sleep.webp?r='+Date.now(); return; } st.style.display='none'; });
-    st.style.display='none'; st.src='img/tooti-sleep.webp'; }
+    st.addEventListener('error',function(){ if(__retry<1){ __retry++; st.src='img/tooti-sleep.webp?r='+Date.now(); return; } });
+    /* shown straight away: waiting for onload left the bed empty on a slow phone */
+    st.style.display='block'; st.src='img/tooti-sleep.webp'; }
   var done=false;
   var wake=function(){
     if(done) return; done=true;
@@ -4081,7 +4330,19 @@ try{
         document.removeEventListener('mousedown',swallow,true);
       },700);
     }catch(e){}
+    try{ localStorage.setItem('tootiWoke','1'); }catch(e){}
     try{ w.classList.add('gone'); }catch(e){}
+    /* the start-up voice, in the order the family asked for: welcome first, then the map line.
+       The welcome is re-armed here because it was marked as said while the page was still locked. */
+    try{
+      setTimeout(function(){
+        if(S.scene!=='map'){
+          if(VO_NEW[S.scene] && !S.__voPlayed){ S.__voPlayed=1; say(SCENE_LINE[S.scene]||' '); }
+          return;
+        }
+        mapVoiceSeq();
+      },400);
+    }catch(e){}
     setTimeout(function(){ try{ w.parentNode&&w.parentNode.removeChild(w); }catch(e){} },600);
   };
   var zs=[document.getElementById('wz1'),document.getElementById('wz2'),document.getElementById('wz3')];
@@ -4117,7 +4378,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v140 --><style>
+<!-- build: tooti-v204 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -4216,6 +4477,8 @@ add('nnTrace','وصّلي توتي لماما وبابا','امشي بإيدك �
 function traceXY(ev,svg){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());}
 stage.addEventListener('pointerdown',ev=>{const svg=ev.target.closest?.('.nn-path');const st=S.done.nn;if(S.scene!=='nnTrace'||!svg||!st||st.won||st.pointer!=null)return;const p=traceXY(ev,svg),at=track[st.i];if(Math.hypot(p.x-at[0],p.y-at[1])>25)return;st.pointer=ev.pointerId;try{svg.setPointerCapture(ev.pointerId);}catch(err){} });
 stage.addEventListener('pointermove',ev=>{const svg=ev.target.closest?.('.nn-path');const st=S.done.nn;if(S.scene!=='nnTrace'||!svg||!st||st.pointer!==ev.pointerId||st.won)return;const p=traceXY(ev,svg),at=track[st.i+1];if(!at||Math.hypot(p.x-at[0],p.y-at[1])>24)return;st.i++;svg.querySelector('.nn-trace-done').setAttribute('points',track.slice(0,st.i+1).map(p=>p.join(',')).join(' '));if(st.i===track.length-1){good();finish(st);}});
+/* tap-only path: a tap on the next dot walks Tooti forward, so the game solves without dragging */
+stage.addEventListener('click',ev=>{const svg=ev.target.closest?.('.nn-path');const st=S.done.nn;if(S.scene!=='nnTrace'||!svg||!st||st.won)return;const p=traceXY(ev,svg);const nx=track[st.i];if(!nx||Math.hypot(p.x-nx[0],p.y-nx[1])>46)return;st.i++;const dn=svg.querySelector('.nn-trace-done');if(dn)dn.setAttribute('points',track.slice(0,st.i+1).map(q=>q.join(',')).join(' '));if(st.i===track.length-1){good();finish(st);}});
 for(const ev of ['pointerup','pointercancel'])stage.addEventListener(ev,e=>{if(S.scene==='nnTrace'&&S.done.nn?.pointer===e.pointerId)S.done.nn.pointer=null;});
 
 const stamps={a:'أ',b:'ب',t:'ت'};
@@ -4304,7 +4567,9 @@ stage.addEventListener('pointerup',dragEnd);stage.addEventListener('pointercance
 .hm-row>.nn-btn{flex:1 1 0;min-width:0;max-width:40%}
 .hm-face{max-width:100%;max-height:74%;height:auto;width:auto;object-fit:contain;pointer-events:none;display:block;margin:0 auto}
 .hm-book{background:transparent!important;border:0!important;box-shadow:none!important}
-.hm-row-end{align-items:flex-end}
+.hm-row-end{align-items:flex-end;justify-content:center;gap:8px;width:100%;max-width:88vw;margin-inline:auto;box-sizing:border-box}
+.hm-book{flex:0 0 auto;max-width:31%;padding:0;border:0;background:none}
+.hm-book img.book3d{max-width:100%!important;object-fit:contain}
 .hm-rooms{position:relative;width:100%;max-width:420px;height:clamp(200px,40vh,330px);border-radius:20px;
   background:linear-gradient(180deg,#FFF6EE,#FDE9F1);border:2px dashed #EBD6E6;overflow:hidden}
 .hm-spot{position:absolute;width:88px;height:56px;pointer-events:none;transition:opacity .25s}
@@ -4371,15 +4636,9 @@ chairs: '<img class="hm-art" src="img/art/chair.webp" alt="" draggable="false">'
 };
 
 const star=(cx,cy,r,fill)=>{let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1));}return `<polygon points="${p.join(" ")}" fill="${fill}"/>`;};
-const bookArt=(h,c,d)=>{const y1=126-h;
- return `<svg viewBox="0 0 100 130" class="hm-art" style="height:${h}px">`+
-  `<rect x="26" y="${y1+5}" width="62" height="${h-7}" rx="5" fill="#FFFDF6" stroke="#DFD4BE" stroke-width="2"/>`+
-  `<path d="M81 ${y1+14}h6M81 ${y1+24}h6M81 ${y1+34}h6" stroke="#DFD4BE" stroke-width="2.5" stroke-linecap="round"/>`+
-  `<rect x="18" y="${y1}" width="60" height="${h-2}" rx="6" fill="${c}" stroke="${d}" stroke-width="3"/>`+
-  `<rect x="18" y="${y1}" width="12" height="${h-2}" rx="6" fill="${d}"/>`+
-  `<rect x="23" y="${y1+2}" width="3" height="${h-6}" fill="#FFFFFF" opacity=".35"/>`+
-  `<circle cx="52" cy="${(y1+h*0.56).toFixed(0)}" r="10" fill="#FFFFFF" opacity=".85"/>`+
-  star(52,y1+h*0.56,6.5,d)+`</svg>`;};
+const bookArt=(h,c,d)=>{
+  return `<img class="book3d" src="book3d.webp" alt="" draggable="false" style="height:${h}px!important;width:auto!important;max-height:none!important;max-width:100%!important;display:block!important">`;
+};
 function add(id,title,entry,init,draw,act,extra={}){
   const g={id,title,entry,init,draw,act,...extra};
   games.push(g);
@@ -4397,11 +4656,18 @@ ACTS.hmAction=function(t){ if(typeof BED_LAST!=='undefined'&&Date.now()-BED_LAST
 
 /* 1 · رتّبي السرير */
 add('hmBed','رتّبي السرير','حطّي المخدة والبطانية على السرير',()=>({left:['pillow','blanket'],on:[],sel:null}),st=>
- `<div class="hm-stage"><div class="hm-bedbox">${art.bed}<div class="hm-onbed">${st.on.map((k,i)=>`<span class="hm-placed" style="right:${14+i*34}%">${art[k]}</span>`).join('')}</div></div>`+
- button('bed',`<span class="hm-bedslot">${st.on.length?'':'حطّي هنا'}</span>`,'السرير','hm-droptarget')+`</div>`+
- row(st.left.map(k=>button(k,art[k],k==='pillow'?'المخدة':'البطانية','nn-card hm-item hm-big'+(st.sel===k?' hm-sel':''),'data-drag="'+k+'"')),'hm-row'),
+ `<div class="hm-stage"><div class="hm-bedbox"><div class="hm-bedart">${art.bed}`+
+   `<button class="hm-zone hm-zone-pillow${st.on.includes('pillow')?' on':''}" data-act="hmAction" data-id="z-pillow" aria-label="المخدة">${st.on.includes('pillow')?art.pillow:''}</button>`+
+   `<button class="hm-zone hm-zone-blanket${st.on.includes('blanket')?' on':''}" data-act="hmAction" data-id="z-blanket" aria-label="البطانية">${st.on.includes('blanket')?art.blanket:''}</button>`+
+   `</div></div></div>`+
+ row(st.left.map(k=>button(k,art[k],k==='pillow'?'المخدة':'البطانية','nn-card hm-item hm-big'+(st.sel===k?' hm-sel':''))),'hm-row'),
  (st,id,el)=>{
-   if(id==='bed'){ if(!st.sel){ miss(el); return; } good(); st.on.push(st.sel); st.left=st.left.filter(x=>x!==st.sel); st.sel=null; if(!st.left.length) finish(st); else refresh(); return; }
+   if(id.indexOf('z-')===0){
+     var k=id.slice(2);
+     if(!st.sel||st.sel!==k){ miss(el); return; }
+     good(); st.on.push(k); st.left=st.left.filter(x=>x!==k); st.sel=null;
+     if(!st.left.length) finish(st); else refresh(); return;
+   }
    if(st.left.includes(id)){ st.sel=id; good(); refresh(); }
  });
 
@@ -4444,7 +4710,7 @@ add('hmChairs','عدّي الكراسي','احسبي الكراسي وقوليل
 /* 6 · مين في البيت؟ */
 add('hmWho','مين في البيت؟','دوسي على اللي أقولك عليه',()=>({i:0,asks:[{w:'lolly',p:['lolly','mama','baba']},{w:'baba',p:['tooti','baba','lolly']}],names:{tooti:'توتي',mama:'ماما چوچو',baba:'بابا مينا',lolly:'لولي'}}),st=>{
  const a=st.asks[Math.min(st.i,st.asks.length-1)];
- return `<div class="hm-asks">دوسي على ${st.names[a.w]}</div>`+
+ return `<div class="hm-asks" data-sayname="${a.w}">دوسي على ${st.names[a.w]}</div>`+
  row(a.p.map(k=>button(k,`${art[k]}<span class="hm-cap">${st.names[k]}</span>`,st.names[k],'nn-card hm-item hm-big')),'hm-row');
 },(st,id,el)=>{
  if(id===st.asks[st.i].w){ good(); st.i++; if(st.i>=st.asks.length) finish(st); else refresh(); }
@@ -4452,8 +4718,8 @@ add('hmWho','مين في البيت؟','دوسي على اللي أقولك عل
 });
 
 /* 7 · رتّبي الكتب */
-add('hmBooks','رتّبي الكتب','رتّبي الكتب من الصغير للكبير',()=>({i:0,order:['s','m','l'],deck:mix(['s','m','l']),h:{s:64,m:92,l:124},c:{s:'#FFB3C8',m:'#8FD3F4',l:'#FFD34E'},d:{s:'#F090AE',m:'#63B6E0',l:'#E8B93F'}}),st=>
- row(st.deck.map(k=>button(k,bookArt(st.h[k],st.c[k],st.d[k]),k,'nn-card hm-item hm-book'+(st.order.indexOf(k)<st.i?' nn-good':''))),'hm-row hm-row-end'),
+add('hmBooks','رتّبي الكتب','رتّبي الكتب من الصغير للكبير',()=>({i:0,order:['s','m','l'],deck:mix(['s','m','l']),h:{s:76,m:104,l:136},c:{s:'#FFB3C8',m:'#8FD3F4',l:'#FFD34E'},d:{s:'#F090AE',m:'#63B6E0',l:'#E8B93F'}}),st=>
+ row(st.deck.map(k=>button(k,bookArt(st.h[k],st.c[k],st.d[k]),k,'nn-card hm-item hm-book hm-book-'+k+(st.order.indexOf(k)<st.i?' nn-good':''))),'hm-row hm-row-end'),
  (st,id,el)=>{
    if(id===st.order[st.i]){ good(); st.i++; if(st.i>=3) finish(st); else refresh(); }
    else miss(el);
@@ -4462,10 +4728,17 @@ add('hmBooks','رتّبي الكتب','رتّبي الكتب من الصغير �
 /* 8 · نضّفي التراب */
 add('hmSweep','نضّفي التراب','امسكي المكنسة وامسحي التراب',()=>({spots:[{x:14,y:20},{x:56,y:44},{x:26,y:68}],done:[]}),st=>
  `<div class="hm-rooms" id="hmRooms">`+
-   st.spots.map((s,i)=>`<span class="hm-spot${st.done.includes(i)?' hm-gone':''}" data-spot="${i}" style="left:${s.x}%;top:${s.y}%">${art.dust}</span>`).join('')+
+   st.spots.map((s,i)=>`<span class="hm-spot${st.done.includes(i)?' hm-gone':''}" data-spot="${i}" data-act="hmAction" data-id="spot-${i}" role="button" tabindex="0" style="left:${s.x}%;top:${s.y}%">${art.dust}</span>`).join('')+
    `<div class="hm-broom" id="hmBroom" data-hm-drag="broom">${art.broom}</div>`+
  `</div><div class="nn-count">${[0,1,2].map(i=>`<span class="nn-dot ${st.done.length>i?'on':''}"></span>`).join('')}</div>`,
- ()=>{},
+ (st,id,el)=>{
+   if(String(id).indexOf('spot-')===0){
+     var i=+String(id).slice(5);
+     if(st.done.indexOf(i)>=0) return;
+     st.done.push(i); good(); if(el) el.classList.add('hm-gone');
+     if(st.done.length>=st.spots.length) finish(st); else refresh();
+   }
+ },
  {dragMove(st,d){const b=document.getElementById('hmBroom');if(b){const box=document.getElementById('hmRooms');const rr=box?box.getBoundingClientRect():{left:0,top:0};b.style.left=(d.x-rr.left-34)+'px';b.style.top=(d.y-rr.top-80)+'px';}
    st.spots.forEach((s,i)=>{if(st.done.includes(i))return;const el=document.querySelector('.hm-spot[data-spot="'+i+'"]');if(!el)return;const r=el.getBoundingClientRect();
      if(d.x>r.left-16&&d.x<r.right+16&&d.y>r.top-16&&d.y<r.bottom+16){st.done.push(i);good();el.classList.add('hm-gone');if(st.done.length>=st.spots.length)finish(st);else refresh();}});}});
@@ -4482,9 +4755,24 @@ add('hmWater','اسقي الزرعة','دوسي على المرش، وبعدها
 
 /* 10 · افتحي الشباك */
 add('hmWindow','افتحي الشباك','اسحبي الستارة على جنب عشان الشمس تدخل',()=>({open:false}),st=>
- `<div class="hm-win"><img class="hm-wimg" src="img/art/hm-window.webp" alt="" draggable="false"><div class="hm-curtain${st.open?' hm-open':''}" id="hmCurtain" data-hm-drag="curtain"><img class="hm-cimg" src="img/art/hm-curtain-closed.webp" alt="" draggable="false"><img class="hm-cimg hm-cimg-open" src="img/art/hm-curtain-open.webp" alt="" draggable="false"></div></div>`+
+ `<div class="hm-win"><img class="hm-wimg" src="img/art/hm-window.webp" alt="" draggable="false"><div class="hm-curtain${st.open?' hm-open':''}" id="hmCurtain" data-hm-drag="curtain" data-act="hmAction" data-id="curtain"><img class="hm-cimg" src="img/art/hm-curtain-closed.webp" alt="" draggable="false"><img class="hm-cimg hm-cimg-open" src="img/art/hm-curtain-open.webp" alt="" draggable="false"></div></div>`+
  `<div class="hm-hint">اسحبي الستارة</div>`,
- ()=>{},
+ (st,id,el)=>{
+   if(id==='curtain'){
+     if(st.open) return;
+     var c=document.getElementById('hmCurtain'); if(c) c.classList.add('hm-open');
+     st.open=true; try{ good(); }catch(e){}
+     setTimeout(function(){ finish(st); },220);
+     return;
+   }
+
+   if(String(id).indexOf('spot-')===0){
+     var i=+String(id).slice(5);
+     if(st.done.indexOf(i)>=0) return;
+     st.done.push(i); good(); if(el) el.classList.add('hm-gone');
+     if(st.done.length>=st.spots.length) finish(st); else refresh();
+   }
+ },
  {dragMove(st,d){const c=document.getElementById('hmCurtain');if(!c)return;
    const x=d.dx<0?Math.max(-120,d.dx):Math.min(14,d.dx*.25);
    c.style.transform='translateX('+x+'px)';},
@@ -4561,6 +4849,13 @@ ACTS.place=function(t){
 .mk-gone{opacity:.18}
 .mk-needle{transition:transform .35s ease-out;transform-origin:50% 100%}
 .mk-list{width:min(150px,44vw);margin:0 auto}
+.mk-list{width:min(232px,72vw)!important;display:flex!important;flex-direction:column;gap:6px;background:#FFFDF6;border:3px solid #DFD4BE;border-radius:16px;padding:10px 12px;box-sizing:border-box}
+.mk-line{position:relative;display:flex;align-items:center;justify-content:center;height:72px;border-bottom:2px dashed #CFE3F5}
+.mk-line:last-child{border-bottom:0}
+.mk-line svg,.mk-line img{height:68px!important;width:auto!important;max-width:100%}
+.mk-line.done{opacity:.5}
+.mk-tick{position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:900;color:#3EA980}
+
 .mk-shelves{display:flex;gap:8px;justify-content:center;width:100%}
 .mk-shelves>.nn-btn{flex:1 1 0;min-width:0;max-width:33%;height:clamp(96px,17vh,124px)}
 .mk-shelves .hm-art{width:100%;height:100%;max-height:82px}
@@ -4726,7 +5021,7 @@ add('mkScale','التفاح والميزان','حطّي التفاح والكم�
 /* 6 · هاتي اللي في الورقة */
 add('mkList','ورقة السوق','هاتي اللي مكتوب في الورقة',
  ()=>({want:['orange','eggplant'],deck:mix(['orange','eggplant','pear','chili','cup','lemon']),got:[]}),st=>
- `<div class="mk-list">${art.list}</div>`+
+ `<div class="mk-list">${st.want.map(k=>`<div class="mk-line${st.got.includes(k)?' done':''}">${art[k]}<span class="mk-tick">${st.got.includes(k)?'✔':''}</span></div>`).join('')}</div>`+
  grid(st.deck.map(k=>button(k,art[k],k,'nn-card mk-item'+(st.got.includes(k)?' mk-gone':'')))),
  (st,id,el)=>{
    if(st.want.includes(id)&&!st.got.includes(id)){good();st.got.push(id);if(st.got.length===2)finish(st);else refresh();}
@@ -4766,7 +5061,7 @@ add('mkClean','القشر في الزبالة','هاتي القشر وحطّيه
 /* 10 · تلات برتقانات في الكيس */
 add('mkCount3','تلات برتقانات','حطّي تلات برتقانات في الكيس',
  ()=>({deck:['orange','orange2','orange3'],in:[]}),st=>
- `<div class="mk-box">${art.bag}${placed(st.in,(i)=>`right:${18+i*24}%;bottom:28%`)}</div>`+
+ `<div class="mk-box"><img class="mk-marketbag" src="bag-market.webp" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;display:block">${placed(st.in,(i)=>`right:${18+i*24}%;bottom:28%`)}</div>`+
  `<div class="mk-asks">${ar(st.in.length)} من 3</div>`+
  grid(st.deck.map(k=>button(k,art[k],k,'nn-card mk-item'+(st.in.includes(k)?' mk-gone':''))))+
  dots(st.in.length,3),
@@ -4900,7 +5195,7 @@ ACTS.fmAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.fm;if(
 add('famWho','مين في البيت؟','دوسي على اللي أقولك اسمه',
  ()=>{const deck=mix(['lolly','tooti','mama','baba']);return {deck,target:deck[Math.random()*deck.length|0],done:[]};},
  st=>`<div class="fm-house"><div class="fm-roof"></div><div class="fm-door">${st.done.length?st.done.map(k=>`<span class="fm-in">${pic(k)}</span>`).join(''):'<span class="fm-q">؟</span>'}</div></div>`+
-   `<div class="fm-ask">${P[st.target].n}</div>`+
+   `<div class="fm-ask" data-sayname="${st.target}">${P[st.target].n}</div>`+
    grid(st.deck.map(k=>button(k,pic(k),P[k].n,'nn-card fm-card'+(st.done.includes(k)?' fm-gone':''))),'fm-grid2'),
  (st,id,el)=>{ if(id===st.target){good();st.done.push(id);finish(st);} else miss(el); });
 
@@ -5667,7 +5962,7 @@ function crayonSvg(col){
     '<rect x="16" y="40" width="28" height="8" fill="'+dark+'" opacity=".45"/>'+
   '</svg>';
 }
-var DRAW_CELLS=34;
+var DRAW_CELLS=30;
 function initCanvas(st){
   var cv=document.querySelector('[data-ply-canvas]'); if(!cv) return;
   var box=cv.parentElement.getBoundingClientRect();
@@ -5682,8 +5977,8 @@ function initCanvas(st){
   function seg(a,b,c){ st.strokes=st.strokes||[]; st.strokes.push({a:[a.x,a.y],b:[b.x,b.y],c:c}); if(st.strokes.length>900) st.strokes.shift(); }
   function pos(e){ var r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
   function mark(x,y){
-    var gx=Math.floor(x/W*12), gy=Math.floor(y/H*10);
-    if(gx<0||gy<0||gx>11||gy>9) return;
+    var gx=Math.floor(x/W*6), gy=Math.floor(y/H*5);
+    if(gx<0||gy<0||gx>5||gy>4) return;
     var k=gx+'|'+gy; if(st.cells[k]) return;
     st.cells[k]=1; st.n++;
     var d=document.querySelectorAll('.px-dots span');
@@ -5696,7 +5991,8 @@ function initCanvas(st){
     try{ cv.setPointerCapture(e.pointerId); }catch(x){}
     ctx.strokeStyle=st.col; ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(last.x+.1,last.y+.1); ctx.stroke();
     seg(last,{x:last.x+.1,y:last.y},st.col);
-    mark(last.x,last.y); sfxCrayon();
+    /* tap support: a single tap colours a small patch, so the picture can be finished with taps alone */
+    mark(last.x,last.y); mark(last.x+14,last.y); mark(last.x,last.y+14); mark(last.x+14,last.y+14); mark(last.x+7,last.y+7); sfxCrayon();
   });
   cv.addEventListener('pointermove',function(e){
     if(!down||st.won) return; e.preventDefault();
@@ -5801,10 +6097,10 @@ window.__PLY={games:games,order:order};
 .sceneBandLine{width:100%;box-sizing:border-box;text-align:center;font-size:clamp(15px,4.4vw,19px);font-weight:900;
   color:#6B4A7A;background:rgba(255,255,255,.86);border-radius:16px;padding:6px 12px;line-height:1.3;
   white-space:normal;overflow-wrap:anywhere;hyphens:none}
-.osama .osbub{width:66px;height:66px;border-radius:50%;background:#fff;border:3px solid #fff;
-  box-shadow:0 5px 14px rgba(0,0,0,.18);display:grid;place-items:center;overflow:hidden}
-.osama .osface{position:relative;display:block;width:60px;height:60px}
-.osama .osface svg,.osama .osface img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.osama .osbub{width:84px;height:84px;border-radius:50%;background:transparent;border:0;
+  box-shadow:none;display:grid;place-items:center;overflow:visible}
+.osama .osface{position:relative;display:block;width:78px;height:78px}
+.osama .osface svg,.osama .osface img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0}
 .osama:active .osbub{transform:scale(.94)}
 .oslabel{position:absolute;transform:translateX(-50%);z-index:8;pointer-events:none;font-size:14px;font-weight:900;
   color:#fff;background:rgba(60,40,60,.34);border-radius:14px;padding:2px 10px;white-space:nowrap}
@@ -5865,6 +6161,20 @@ window.__PLY={games:games,order:order};
 .osstar2{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.18em;margin:0 .1em}
 .osstar2 svg{display:block;width:100%;height:100%}
 .maprow button{box-sizing:border-box;flex:1 1 0;min-width:0!important;max-width:100%;min-height:48px}
+.hm-stage{position:relative;width:min(300px,86vw);margin:0 auto 10px}
+.hm-zone{position:absolute;padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px dashed rgba(176,96,126,.55);border-radius:14px;background:rgba(255,255,255,.45);z-index:2;cursor:pointer;touch-action:none}
+.hm-zone.on{border-style:solid;border-color:#61BA9A;background:transparent;cursor:default}
+.hm-zone img,.hm-zone svg{width:100%;height:100%;object-fit:contain;display:block}
+.hm-bedart{position:relative;display:inline-block;line-height:0}
+.hm-bedart img{display:block;width:min(80vw,320px);height:auto;max-height:none;max-width:100%}
+.hm-zone-pillow{left:9%;top:9%;width:31%;height:23%}
+.hm-zone-blanket{left:19%;top:31%;width:69%;height:50%}
+.hm-zone-label{display:none}
+.gdshake{animation:gdshk .34s ease-in-out}
+@keyframes gdshk{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px)}65%{transform:translateX(6px)}}
+.hm-row{justify-content:center!important;align-items:flex-end!important;gap:14px!important;width:min(100%,88%)!important;margin-inline:auto!important}
+.hm-row>.nn-btn.hm-book{flex:0 0 auto!important;width:auto!important;max-width:none!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;height:auto!important;min-height:0!important}
+.hm-book svg{max-height:none!important;max-width:100%!important;display:block!important;overflow:visible!important}
 .maprow{overflow:visible}
 .hm-chairs{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:4px}
 .hm-chairs .hm-art{height:clamp(64px,20vw,116px)!important;width:auto!important;flex:0 1 auto;min-width:0}
@@ -5872,7 +6182,7 @@ window.__PLY={games:games,order:order};
 @media (max-width:374px){ .maprow button{min-width:0!important;padding:0 6px!important;font-size:13px!important;min-height:48px!important} }
 @media (max-width:339px){ .oslabel{display:none!important} }
 .osama .osfaceimg{object-fit:cover;object-position:50% 4%;border-radius:50%}
-.osbig{width:132px;height:132px;border-radius:26px;background:transparent;box-shadow:none;overflow:visible}
+.osbig{width:min(58vw,215px);height:min(58vw,215px);margin-inline:auto;border-radius:26px;background:transparent;box-shadow:none;overflow:visible}
 .osbig .osfacebigimg{object-fit:contain;border-radius:0}
 .ply-art{display:block;object-fit:contain;pointer-events:none;-webkit-user-select:none;user-select:none}
 .pxt-art{background:none!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center}
@@ -5893,11 +6203,17 @@ window.__PLY={games:games,order:order};
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
 <link rel="stylesheet" href="garden/garden.css?v=2">
-<script src="garden/garden.js?v=4"></script>
+<style>
+/* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
+   sliding transform means the same thing for every house */
+.gd-stage .gd-house{left:0;bottom:25%;z-index:2}
+.gd-stage .gd-fencepanel{left:0}
+</style>
+<script src="garden2.js?v=1"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v140';
+try{ (function(){ var BUILD='tooti-v204';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
