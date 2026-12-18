@@ -247,12 +247,12 @@ html,body{overflow:hidden}
 .famcard{transition:transform .1s ease}
 .famgrid.beat .famcard{transform:translateY(-5px) scale(1.02)}
 .famcard img.charimg{transition:opacity .06s linear}
-@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.008)}}
-.famcard img.charimg{animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.famcard img.charimg{animation:breathe 4s ease-in-out infinite}
 .famcard:nth-child(2) img.charimg{animation-delay:.6s}
 .famcard:nth-child(3) img.charimg{animation-delay:1.1s}
 .famcard:nth-child(4) img.charimg{animation-delay:1.6s}
-.osama .osbub{animation:breathe 5s ease-in-out infinite}
+.osama .osbub{animation:breathe 4s ease-in-out infinite}
 .osama .osfaceimg,.osama .osfacebigimg{animation:none}
 .famcard .imgwrap{transition:transform .22s ease}
 .famcard.tapbig .imgwrap{transform:scale(1.12)}
@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z53';
+const APP_VER='2026-12-17z54';
 try{ window.__APPVER=APP_VER; }catch(e){}
 try{
   var _prev=localStorage.getItem('tooti_appver');
@@ -2310,16 +2310,24 @@ ACTS.osamaTap=function(){
   /* while the recording plays he laughs, winks and blows a kiss, then settles again */
   try{
     var bigImg=d.querySelector('.osfacebigimg');
-    var SEQ=['osama-blink.webp','osama-wink.webp','osama-kiss.webp','osama-heart.webp','osama-laugh.webp'];
-    var sk=0;
-    var st=setInterval(function(){
-      if(!bigImg||!document.body.contains(bigImg)){ clearInterval(st); return; }
-      bigImg.setAttribute('src',SEQ[sk%SEQ.length]); sk++;
-    },1200);
-    setTimeout(function(){
-      clearInterval(st);
-      try{ if(bigImg) bigImg.setAttribute('src','img/owner-portrait-sticker.webp'); }catch(e){}
-    },9000);
+    /* the sequence the family asked for, with a blink short enough to read as a blink:
+       blink 170ms -> wink 270ms -> kiss 900ms -> heart 900ms -> laugh 1100ms -> back */
+    var STEPS=[
+      ['osama-blink.webp',170],
+      ['osama-wink.webp',270],
+      ['osama-kiss.webp',900],
+      ['osama-heart.webp',900],
+      ['osama-laugh.webp',1100]
+    ];
+    var si=0;
+    var runStep=function(){
+      if(!bigImg||!document.body.contains(bigImg)) return;
+      if(si>=STEPS.length){ try{ bigImg.setAttribute('src','img/owner-portrait-sticker.webp'); }catch(e){} return; }
+      var step=STEPS[si]; si++;
+      try{ bigImg.setAttribute('src',step[0]); }catch(e){}
+      setTimeout(runStep,step[1]);
+    };
+    setTimeout(runStep,220);
   }catch(e){}
   /* one recording holds both sentences, and the second line is revealed by the recording's own
      clock: at 4.2s the words appear, whatever the phone is doing. It never hides again. */
@@ -4332,7 +4340,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v195 --><style>
+<!-- build: tooti-v196 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -6167,7 +6175,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v195';
+try{ (function(){ var BUILD='tooti-v196';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
