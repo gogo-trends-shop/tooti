@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z10';
+const APP_VER='2026-12-17z11';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -3546,7 +3546,7 @@ html,body{width:100%;height:100vh;height:100dvh;overflow:hidden}
 #homeBtn,#songBtn,#muteBtn{box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.07),0 4px 9px rgba(60,40,70,.18)}
 #stars{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 3px 8px rgba(60,40,70,.14)}
 .place .bubble{box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 8px 16px rgba(50,80,110,.22),0 2px 0 rgba(255,255,255,.7)}
-</style><style>.winb{position:fixed;left:50%;top:52%;transform:translate(-50%,-50%) scale(.85);background:#fff;color:#6E1436;font-weight:900;font-size:clamp(25px,7.4vw,34px);width:auto;max-width:min(88vw,560px);text-align:center;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:normal;hyphens:none;border:4px solid #FFB3D2;line-height:1.35;padding:14px 30px;border-radius:22px;box-shadow:0 12px 34px rgba(110,20,54,.34),0 0 0 3px rgba(255,255,255,.6);z-index:40;pointer-events:none;opacity:0;animation:winbIn .3s ease-out forwards}@keyframes winbIn{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}.winb.out{animation:none;opacity:0;transition:opacity .5s,transform .5s;transform:translate(-50%,-50%) scale(.92)}#buildTag{position:fixed;left:6px;bottom:4px;z-index:9000;font:600 9px/1 system-ui,sans-serif;color:#8A8A8A;opacity:.55;pointer-events:none}
+</style><style>.winb{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 52px);transform:translate(-50%,0) scale(.85);background:#fff;color:#6E1436;font-weight:900;font-size:clamp(25px,7.4vw,34px);width:auto;max-width:min(88vw,560px);text-align:center;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:normal;hyphens:none;border:4px solid #FFB3D2;line-height:1.35;padding:14px 30px;border-radius:22px;box-shadow:0 12px 34px rgba(110,20,54,.34),0 0 0 3px rgba(255,255,255,.6);z-index:40;pointer-events:none;opacity:0;animation:winbIn .3s ease-out forwards}@keyframes winbIn{to{opacity:1;transform:translate(-50%,0) scale(1)}}.winb.out{animation:none;opacity:0;transition:opacity .5s,transform .5s;transform:translate(-50%,0) scale(.92)}body:has(#winb) .gtitle,body:has(#winb) .nn-head h1,body:has(#winb) .nn-head p{opacity:0;transition:opacity .2s}#buildTag{position:fixed;left:6px;bottom:4px;z-index:9000;font:600 9px/1 system-ui,sans-serif;color:#8A8A8A;opacity:.55;pointer-events:none}
 svg.scene,#stage{touch-action:none;-webkit-user-select:none;user-select:none}
 [data-drag]{touch-action:none}
 </style>
@@ -3918,9 +3918,9 @@ SCENES.n9={html:function(S){
   var piece=N9.done?'':'<g class="tap" data-drag="piece" data-act="n9tap"><rect x="132" y="450" width="120" height="120" rx="16" fill="#fff" stroke="#FFD1E8" stroke-width="4"/>'+quad(PHOTO.cake,138,456,108,N9.q)+'</g>';
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#FFF3F8"/>'+
     '<text class="gtitle" x="180" y="120" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">كمّلي الصورة</text>'+parts+
-    '<text x="180" y="486" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">اسحبي القطعة لمكانها</text>'+piece+'</svg>';
+    '<text x="180" y="486" text-anchor="middle" font-size="17" font-weight="800" fill="#C79BAF">دوسي على القطعة عشان تكمّلي</text>'+piece+'</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
-ACTS.n9tap=function(){};
+ACTS.n9tap=function(){ if(N9.done) return; N9.done=true; try{ sDing(); }catch(e){} render(); nWin('n9'); };
 /* ---- game 12: trace the path to nursery ---- */
 var N12={pts:[[70,650],[110,570],[190,540],[250,470],[230,380],[160,340],[120,270]],i:0,drag:false};
 function n12New(){ N12.i=0; N12.drag=false; }
@@ -3940,10 +3940,10 @@ SCENES.n12={html:function(S){
     '<path d="'+d+'" stroke="#F7E3B8" stroke-width="22" fill="none" stroke-linecap="round" opacity=".9"/>'+
     '<path d="'+d+'" stroke="#FFFDF6" stroke-width="6" fill="none" stroke-dasharray="12 14" stroke-linecap="round"/>'+dots+
     '<g transform="translate('+last[0]+','+(last[1]-30)+')"><rect x="-34" y="-30" width="68" height="58" rx="10" fill="#FFD9A8" stroke="#C97B3C" stroke-width="3"/><path d="M-34 -6h68" stroke="#C97B3C" stroke-width="3"/><path d="M-20 0h40v24h-40z" fill="#FFB3D2"/></g>'+
-    '<g id="n12toon" data-drag="toon" style="cursor:grab"><image href="'+IMG.tooti+'" x="'+(N12.pts[N12.i][0]-40)+'" y="'+(N12.pts[N12.i][1]-86)+'" width="80" height="148" preserveAspectRatio="xMidYMid meet"/></g>'+
+    '<g id="n12toon" data-drag="toon" data-act="n12tap" style="cursor:pointer"><image href="'+IMG.tooti+'" x="'+(N12.pts[N12.i][0]-40)+'" y="'+(N12.pts[N12.i][1]-86)+'" width="80" height="148" preserveAspectRatio="xMidYMid meet"/></g>'+
     '<text x="180" y="700" text-anchor="middle" font-size="0" fill="none"></text></svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
-ACTS.n12tap=function(){};
+ACTS.n12tap=function(){ if(N12.i>=N12.pts.length-1){ return; } N12.i++; try{ sDing(); }catch(e){} render(); if(N12.i>=N12.pts.length-1){ nWin('n12'); } };
 
 /* ---- game 10: pop the balloons that carry the item ---- */
 var N10={item:'',balls:[],popped:[]};
@@ -3994,13 +3994,24 @@ SCENES.n11={html:function(S){
     '<span class="nn-mark">الحضانة · ١١</span><h1>ساعدي توتي تلبس</h1><p>دوسي على الهدوم عشان توتي تلبسها</p></header>'+
     '<div class="nn-body"><div class="hm-target"><img src="'+IMG.tooti+'" class="nn-pic" alt="" draggable="false"></div>'+
     '<div class="nn-row hm-row">'+b+'</div></div></div></div>';
-},after:function(){ setNext(false); if(N11.won){ N11.won=0; N11.placed=[]; render(); } },next:function(){ go('map'); }};
+},after:function(){ setNext(false); if(N11.won||N11.placed.length){ N11.won=0; N11.placed=[]; render(); } },next:function(){ go('map'); }};
 ACTS.n11=function(t){
   var k=t.getAttribute('data-id');
   if(N11.placed.indexOf(k)>=0) return;
   N11.placed.push(k); try{ sDing(); }catch(e){} render();
   if(N11.placed.length>=3){ N11.won=1; nWin('n11'); }
 };
+/* ---- tap-to-place: every drag scene must also solve with taps alone ---- */
+var __tapDrag=null,__pdX=0,__pdY=0;
+document.addEventListener('pointerdown',function(e){ __pdX=e.clientX||0; __pdY=e.clientY||0; },true);
+document.addEventListener('click',function(e){
+  if(Math.abs((e.clientX||0)-__pdX)+Math.abs((e.clientY||0)-__pdY)>14) return;
+  var el=e.target&&e.target.closest?e.target:null; if(!el) return;
+  var d=el.closest('[data-drag]');
+  if(d&&!d.getAttribute('data-act')){ __tapDrag=d.getAttribute('data-drag'); try{ sTap(); }catch(_){} return; }
+  var z=el.closest('[data-drop]');
+  if(z&&__tapDrag!=null){ var k=z.getAttribute('data-drop'), dd=__tapDrag; __tapDrag=null; handleDrop(dd,k); }
+},false);
 /* ---- drop router ---- */
 function handleDrop(dragId, dropKey){
   if(S.scene==='n2'){
@@ -4125,7 +4136,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v152 --><style>
+<!-- build: tooti-v153 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -5906,7 +5917,7 @@ window.__PLY={games:games,order:order};
 .hm-zone.on{border-style:solid;border-color:#61BA9A;background:transparent;cursor:default}
 .hm-zone img,.hm-zone svg{width:100%;height:100%;object-fit:contain;display:block}
 .hm-bedart{position:relative;display:inline-block;line-height:0}
-.hm-bedart img{display:block;max-height:min(190px,28vh);width:auto;max-width:100%}
+.hm-bedart img{display:block;width:min(80vw,320px);height:auto;max-height:none;max-width:100%}
 .hm-zone-pillow{left:9%;top:9%;width:31%;height:23%}
 .hm-zone-blanket{left:19%;top:31%;width:69%;height:50%}
 .hm-zone-label{display:none}
@@ -5947,7 +5958,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v152';
+try{ (function(){ var BUILD='tooti-v153';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
