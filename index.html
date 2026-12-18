@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z74';
+const APP_VER='2026-12-18z75';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -726,7 +726,20 @@ function voFile(sc){
 }
 function voStop(){
   /* one voice at a time: a new line never starts on top of the one before it */
-  try{ Object.keys(__POOL||{}).forEach(function(k){ if(k.indexOf('audio/lines/')===0){ var a=__POOL[k]; if(a){ try{ a.pause(); a.currentTime=0; }catch(e){} } } }); }catch(e){}
+  try{ Object.keys(__POOL||{}).forEach(function(k){ if(k.indexOf('audio/lines/')===0 || /(^|\/)vo-[^\/]+\.mp3$/.test(k)){ var a=__POOL[k]; if(a){ try{ a.pause(); a.currentTime=0; }catch(e){} } } }); }catch(e){}
+}
+function __voiceBusy(){
+  try{
+    if(vA && !vA.paused && !vA.ended && vA.currentTime>0.02) return true;
+    var b=false;
+    Object.keys(__POOL||{}).forEach(function(k){
+      if(k.indexOf('audio/lines/')===0 || /(^|\/)vo-[^\/]+\.mp3$/.test(k)){
+        var a=__POOL[k];
+        if(a && !a.paused && !a.ended && a.currentTime>0.02) b=true;
+      }
+    });
+    return b;
+  }catch(e){ return false; }
 }
 function voPlay(sc,force){
   var f=voFile(sc); if(!f) return false;
@@ -911,6 +924,9 @@ function playLine(file,text,o,ms){
   if(AUDIO_LOCK) return;
   /* inside the song scene the only sounds are the song itself: no greeting on a stop tap */
   try{ if(S.scene==='song' && file==='hello') return; }catch(e){}
+  /* one sound at a time: a line that is not forced waits for the line that is really running
+     (song lines are a sequence on purpose, so they are exempt) */
+  try{ if(!o.force && String(file).indexOf('song')!==0 && __voiceBusy()) return; }catch(e){}
   /* the opening greeting owns the audio channel while it plays: nothing steps on it */
   try{ if(file!=='hello' && vA && !vA.paused && String(vA.src).indexOf('/hello.mp3')>=0) return; }catch(e){}
   /* before the first user gesture no play() can succeed: queue it instead of provoking a console error */
@@ -1238,7 +1254,7 @@ function render(){
   stage.firstElementChild&&stage.firstElementChild.classList.add('fade');
   setNext(false); starn.textContent=ST.stars;
   if(f.after) setTimeout(function(){ f.after(S); },60);
-  try{ const sl=SCENE_LINE[S.scene]; var wkOn=!!document.getElementById('wakeScr'); if((sl || VO_NEW[S.scene]) && S.scene!=='song' && !S.__voPlayed && !wkOn){ S.__voPlayed=1; setTimeout(function(){ say(sl||' '); },260); } }catch(e){}
+  try{ const sl=SCENE_LINE[S.scene]; var wkOn=!!document.getElementById('wakeScr'); if((sl || VO_NEW[S.scene]) && S.scene!=='song' && !f.__selfLine && !S.__voPlayed && !wkOn){ S.__voPlayed=1; setTimeout(function(){ say(sl||' '); },260); } }catch(e){}
   try{ setTimeout(function(){ scanSayNames(stage); },300); }catch(e){}
   /* whatever the screen says out loud must also be readable: if this scene does not print the
      spoken line itself, print it at the top of the scene (family, song, candy, balloon, help) */
@@ -6226,11 +6242,11 @@ window.__PLY={games:games,order:order};
 .gd-stage .gd-house{left:0;bottom:25%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=1"></script>
+<script src="garden2.js?v=2026-12-18z75"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v216';
+try{ (function(){ var BUILD='tooti-v217';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
