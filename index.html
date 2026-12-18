@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z78';
+const APP_VER='2026-12-18z79';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -756,8 +756,10 @@ function voPlay(sc,force){
 function mapVoiceSeq(){
   /* every launch: the welcome is the first thing the child hears, the map line waits for it to end */
   if(S.scene!=='map') return;
+  if(window.__helloPlayed) return;
   try{ delete SAID_ONCE['أهلاً بيكي في عالم توتي']; }catch(e){}
   try{ say('أهلاً بيكي في عالم توتي',{force:true,nocap:true}); }catch(e){}
+  setTimeout(function(){ try{ if(vA && /hello\.mp3/.test(String(vA.src))) window.__helloPlayed=true; }catch(e){} },700);
   var fired=false;
   var go=function(){ if(fired) return; fired=true; try{ if(S.scene==='map') voPlay('map',true); }catch(e){} };
   var hooked=false;
@@ -4326,12 +4328,27 @@ try{
     /* the sleep screen is once per device, but the welcome is the first thing she hears on every
        launch: arm it for the first touch, then the map line after it */
     try{
+      /* the greeting is the first thing she hears on every launch. The phone only allows sound
+         after a real touch, so the app keeps listening to the first touches until the greeting
+         has actually started - one lost gesture no longer means a silent launch. */
+      var __tries=0,__done=false,__inflight=false;
       var __arm=function(){
-        if(S.scene==='map'){ mapVoiceSeq(); return; }
-        try{ if(VO_NEW[S.scene] && !S.__voPlayed){ S.__voPlayed=1; say(SCENE_LINE[S.scene]||' '); } }catch(e){}
+        if(__done||__inflight||__tries>5) return;
+        __tries++; __inflight=true;
+        try{
+          if(S.scene==='map') mapVoiceSeq();
+          else if(VO_NEW[S.scene] && !S.__voPlayed){ S.__voPlayed=1; say(SCENE_LINE[S.scene]||' '); }
+        }catch(e){}
+        /* the greeting is on the wire the moment it is handed to the player: mark it now so the
+           next finger does not start it again, and only retry when nothing started at all */
+        try{ if(vA && /hello\.mp3/.test(String(vA.src))){ __done=true; window.__helloPlayed=true; } }catch(e){}
+        setTimeout(function(){
+          __inflight=false;
+          try{ if(vA && /hello\.mp3/.test(String(vA.src)) && !vA.paused){ __done=true; window.__helloPlayed=true; } }catch(e){}
+        },900);
       };
-      ['pointerup','touchend','click','keydown'].forEach(function(t){
-        document.addEventListener(t,function h(){ document.removeEventListener(t,h,true); setTimeout(__arm,80); },true);
+      ['pointerdown','touchstart','pointerup','touchend','click','keydown'].forEach(function(t){
+        document.addEventListener(t,function(){ if(!__done) setTimeout(__arm,60); },true);
       });
     }catch(e){}
     return; } }catch(e){}
@@ -6246,11 +6263,11 @@ window.__PLY={games:games,order:order};
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=2026-12-18z78"></script>
+<script src="garden2.js?v=2026-12-18z79"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v220';
+try{ (function(){ var BUILD='tooti-v221';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
