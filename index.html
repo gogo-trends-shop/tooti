@@ -516,7 +516,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z39';
+const APP_VER='2026-12-17z40';
 try{ window.__APPVER=APP_VER; }catch(e){}
 try{
   var _prev=localStorage.getItem('tooti_appver');
@@ -713,8 +713,8 @@ var VO_ROOT={bf:'vo-bf.mp3',color:'vo-color.mp3',food:'vo-food.mp3',hearts:'vo-h
 Object.keys(VO_ROOT).forEach(function(k){ SCENE_VO[k]=VO_ROOT[k]; });
 var N10_VO={'lollipop':1,'icecream':2,'cake':3,'donut':4,'candy':5,'teddy':6,'ball':7,'star':8};
 function voFile(sc){
-  if(sc==='n10'){ try{ var i=N10_VO[N10.item]; return i?('vo-n10-'+i+'.mp3'):''; }catch(e){ return ''; } }
-  if(sc==='n6'){ try{ return (N6&&N6.mode==='big')?'vo-n6-big.mp3':'vo-n6-small.mp3'; }catch(e){ return ''; } }
+  if(sc==='n10'){ try{ var i=N10_VO[window.__N10ITEM || (N10&&N10.item)]; return i?('vo-n10-'+i+'.mp3'):''; }catch(e){ return ''; } }
+  if(sc==='n6'){ try{ var md=(window.__N6MODE || (N6&&N6.mode) || 'big'); return (md==='big')?'vo-n6-big.mp3':'vo-n6-small.mp3'; }catch(e){ return 'vo-n6-big.mp3'; } }
   return SCENE_VO[sc]||'';
 }
 function voStop(){
@@ -3873,7 +3873,7 @@ SCENES.n2={html:function(S){
 ACTS.n2tap=function(t){ var k=t.getAttribute('data-id'); if(!k) return; handleDrop(k,k); };
 /* ---- game 6: bigger / smaller ---- */
 var N6={mode:'big',sizes:[],order:[]};
-function n6New(){ N6.mode=(Math.random()<.5?'big':'small'); N6.sizes=[80,104,128]; N6.order=shuffleArr([0,1,2]); }
+function n6New(){ N6.mode=(Math.random()<.5?'big':'small'); try{ window.__N6MODE=N6.mode; }catch(e){} N6.sizes=[80,104,128]; N6.order=shuffleArr([0,1,2]); }
 SCENES.n6={html:function(S){
   if(!S.done.__laid){ n6New(); S.done.__laid=1; }
   var b='';
@@ -3987,7 +3987,7 @@ ACTS.n12tap=function(){ if(N12.i>=N12.pts.length-1){ return; } N12.i++; try{ sDi
 var N10={item:'',balls:[],popped:[]};
 function n10New(){
   var pool=['lollipop','icecream','cake','donut','candy','teddy','ball','star'];
-  N10.item=shuffleArr(pool)[0]; N10.balls=[]; N10.popped=[];
+  N10.item=shuffleArr(pool)[0]; try{ window.__N10ITEM=N10.item; }catch(e){} N10.balls=[]; N10.popped=[];
   var has=shuffleArr([0,1,2,3,4,5,6,7,8]).slice(0,3);
   for(var i=0;i<9;i++) N10.balls.push({has:has.indexOf(i)>=0});
 }
@@ -4226,7 +4226,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v181 --><style>
+<!-- build: tooti-v182 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -6055,7 +6055,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v181';
+try{ (function(){ var BUILD='tooti-v182';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
