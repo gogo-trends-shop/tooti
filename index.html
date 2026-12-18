@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z54';
+const APP_VER='2026-12-17z55';
 try{ window.__APPVER=APP_VER; }catch(e){}
 try{
   var _prev=localStorage.getItem('tooti_appver');
@@ -4264,6 +4264,8 @@ try{
 (function(){
   var boot=function(){
   var w=document.getElementById('wakeScr'); if(!w||w.__woke) return; w.__woke=true;
+  /* once the child has woken her, the sleep screen never comes back, even after a reload */
+  try{ if(localStorage.getItem('tootiWoke')==='1'){ w.remove(); try{ S.__voPlayed=0; }catch(e){} setTimeout(function(){ try{ if(VO_NEW[S.scene] && !S.__voPlayed){ S.__voPlayed=1; say(SCENE_LINE[S.scene]||' '); } }catch(e){} },600); return; } }catch(e){}
   try{ var vv=document.getElementById('wakeVer'); if(vv) vv.textContent='نسخة '+APP_VER+' · '+BUILD; }catch(e){}
   var stars=''; for(var i=0;i<16;i++){ stars+='<span class="wstar" style="left:'+(Math.random()*96).toFixed(1)+'%;top:'+(Math.random()*62).toFixed(1)+'%;animation-delay:'+(Math.random()*2.6).toFixed(2)+'s"></span>'; }
   w.insertAdjacentHTML('afterbegin',stars);
@@ -4272,8 +4274,9 @@ try{
   var st=document.getElementById('wSticker');
   if(st){ st.addEventListener('load',function(){ st.style.display='block'; var f=document.getElementById('wFallback'); if(f) f.style.display='none'; });
     var __retry=0;
-    st.addEventListener('error',function(){ if(__retry<1){ __retry++; st.src='img/tooti-sleep.webp?r='+Date.now(); return; } st.style.display='none'; });
-    st.style.display='none'; st.src='img/tooti-sleep.webp'; }
+    st.addEventListener('error',function(){ if(__retry<1){ __retry++; st.src='img/tooti-sleep.webp?r='+Date.now(); return; } });
+    /* shown straight away: waiting for onload left the bed empty on a slow phone */
+    st.style.display='block'; st.src='img/tooti-sleep.webp'; }
   var done=false;
   var wake=function(){
     if(done) return; done=true;
@@ -4289,6 +4292,7 @@ try{
         document.removeEventListener('mousedown',swallow,true);
       },700);
     }catch(e){}
+    try{ localStorage.setItem('tootiWoke','1'); }catch(e){}
     try{ w.classList.add('gone'); }catch(e){}
     /* the start-up voice, in the order the family asked for: welcome first, then the map line.
        The welcome is re-armed here because it was marked as said while the page was still locked. */
@@ -4340,7 +4344,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v196 --><style>
+<!-- build: tooti-v197 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -6175,7 +6179,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v196';
+try{ (function(){ var BUILD='tooti-v197';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
