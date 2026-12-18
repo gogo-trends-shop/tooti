@@ -1235,6 +1235,24 @@ function rideTick(st){
       if(hs.x<-100){ try{ hs.el.remove(); }catch(e){} st.houses.splice(hi,1); }
     }
   }
+  /* the wheel's own voice: the instruction once, then one line every ~7 seconds */
+  if(!st.won){
+    if(!st.voNext) st.voNext=now+3000;
+    if(now>st.voNext){
+      var vf;
+      if(!st.voApple){ st.voApple=1; vf='vo-bike-apple.mp3'; }
+      else if(st.n>=RIDE_GOAL-3 && !st.voClose){ st.voClose=1; vf='vo-bike-close.mp3'; }
+      else { st.voRot=(st.voRot||0)+1; vf=(st.voRot%2)?'vo-bike-bravo.mp3':'vo-bike-shatara.mp3'; }
+      try{
+        if(!window.__RIDEA){ window.__RIDEA=new Audio(); }
+        var ra=window.__RIDEA;
+        try{ ra.pause(); }catch(e){}
+        ra.src=vf; try{ ra.currentTime=0; }catch(e){}
+        var rp=ra.play(); if(rp&&rp.catch) rp.catch(function(){});
+      }catch(e){}
+      st.voNext=now+6500+Math.random()*1500;
+    }
+  }
   if(!st.won){ if(!st.nextMove) st.nextMove=now+1500;
     if(now>st.nextMove){ rideAddMoving(st); st.nextMove=now+2600+Math.random()*1400; } }
   if(st.moves&&st.moves.length){
