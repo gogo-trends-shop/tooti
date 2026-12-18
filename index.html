@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z83';
+const APP_VER='2026-12-18z86';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -741,13 +741,20 @@ function __voiceBusy(){
     return b;
   }catch(e){ return false; }
 }
+const VO_LAST={k:'',t:0};
 function voPlay(sc,force){
   var f=voFile(sc); if(!f) return false;
   if(f==='vo-n11.mp3'||f==='vo-n8.mp3') f+='?v=81';
+  /* the same line asked for twice from two call sites within a moment is one line, not a restart */
+  try{ var __k=String(f).replace(/\?.*$/,''); if(!force && VO_LAST.k===__k && (Date.now()-VO_LAST.t)<1500) return true; VO_LAST.k=__k; VO_LAST.t=Date.now(); }catch(e){}
   try{
     var a=__prepAudio(f,0);
     /* already saying this exact line: never fire it twice from two call sites */
     if(!force && a && !a.paused && a.currentTime>0.05) return true;
+    /* a name line that is still speaking finishes first: the instruction waits, it never cuts it */
+    try{ var __ne2=window.__nameEl; if(__ne2 && __ne2!==a && !__ne2.paused && !__ne2.ended){
+        var __f2=false; var __go2=function(){ if(__f2) return; __f2=true; try{ voPlay(sc,force); }catch(e){} };
+        __ne2.addEventListener('ended',__go2,{once:true}); setTimeout(__go2,6000); return true; } }catch(e){}
     voStop();
     a.muted=false; a.volume=1; try{ a.currentTime=0; }catch(e){}
     var p=a.play(); if(p&&p.catch) p.catch(function(){});
@@ -763,14 +770,24 @@ function mapVoiceSeq(){
   setTimeout(function(){ try{ if(vA && /hello\.mp3/.test(String(vA.src))) window.__helloPlayed=true; }catch(e){} },700);
   var fired=false;
   var go=function(){ if(fired) return; fired=true; try{ if(S.scene==='map') voPlay('map',true); }catch(e){} };
-  var hooked=false;
-  try{
-    if(vA && String(vA.src).indexOf('/hello.mp3')>=0){
-      vA.addEventListener('ended',function(){ setTimeout(go,150); },{once:true});
-      hooked=true;
+  /* the welcome is queued until the first touch, so the element that plays it is not the one alive now:
+     wait until the welcome is really playing, then hang the map line on THAT element's own 'ended'.
+     No fixed timer decides when the next line starts. */
+  var t0=Date.now();
+  var waitHello=setInterval(function(){
+    var el=null; try{ el=vA; }catch(e){}
+    if(el && !el.paused && !el.ended && /hello\.mp3/.test(String(el.src||el.currentSrc))){
+      clearInterval(waitHello);
+      var done=false;
+      var onend=function(){ if(done) return; done=true; setTimeout(go,150); };
+      try{ el.addEventListener('ended',onend,{once:true}); }catch(e){}
+      /* safety only, and measured from the clip's own length when the browser knows it */
+      var ms=(isFinite(el.duration)&&el.duration>0)?(el.duration*1000+1500):7000;
+      setTimeout(onend,ms);
+      return;
     }
-  }catch(e){}
-  setTimeout(go,hooked?3600:900);   /* safety: the map line still comes if 'ended' never fires */
+    if(Date.now()-t0>12000){ clearInterval(waitHello); go(); }   /* the welcome never came: the map line still says itself */
+  },150);
 }
 function voSay(t,o){
   /* a scene's instruction is said once on entry: repainting the scene must not restart it */
@@ -785,7 +802,10 @@ function sayName(k){
   try{
     var a=__prepAudio(f,0);
     if(a && !a.paused && a.currentTime>0.05) return;
+    if(window.__nameEl && !window.__nameEl.paused && !window.__nameEl.ended) return;
     voStop(); a.muted=false; a.volume=1; try{ a.currentTime=0; }catch(e){}
+    window.__nameEl=a;
+    try{ a.addEventListener('ended',function(){ if(window.__nameEl===a) window.__nameEl=null; },{once:true}); }catch(e){}
     var p=a.play(); if(p&&p.catch) p.catch(function(){});
   }catch(e){}
 }
@@ -930,6 +950,10 @@ function playLine(file,text,o,ms){
   /* one sound at a time: a line that is not forced waits for the line that is really running
      (song lines are a sequence on purpose, so they are exempt) */
   try{ if(!o.force && String(file).indexOf('song')!==0 && __voiceBusy()) return; }catch(e){}
+  /* the name the child was asked to find finishes before the next line starts */
+  try{ var __ne=window.__nameEl; if(!o.force && String(file).indexOf('song')!==0 && __ne && !__ne.paused && !__ne.ended){
+      var __fired=false; var __go=function(){ if(__fired) return; __fired=true; try{ playLine(file,text,o,ms); }catch(e){} };
+      __ne.addEventListener('ended',__go,{once:true}); setTimeout(__go,6000); return; } }catch(e){}
   /* the opening greeting owns the audio channel while it plays: nothing steps on it */
   try{ if(file!=='hello' && vA && !vA.paused && String(vA.src).indexOf('/hello.mp3')>=0) return; }catch(e){}
   /* before the first user gesture no play() can succeed: queue it instead of provoking a console error */
