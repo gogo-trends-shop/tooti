@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z83';
+const APP_VER='2026-12-18z85';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -741,19 +741,45 @@ function __voiceBusy(){
     return b;
   }catch(e){ return false; }
 }
+const VO_LAST={k:'',t:0};
 function voPlay(sc,force){
   var f=voFile(sc); if(!f) return false;
   if(f==='vo-n11.mp3'||f==='vo-n8.mp3') f+='?v=81';
+  /* the same line asked for twice from two call sites within a moment is one line, not a restart:
+     the old guard only counted a line as running after 50ms, so the second call cut the first off */
+  try{ var __k=String(f).replace(/\?.*$/,''); if(!force && VO_LAST.k===__k && (Date.now()-VO_LAST.t)<1500) return true; VO_LAST.k=__k; VO_LAST.t=Date.now(); }catch(e){}
   try{
     var a=__prepAudio(f,0);
     /* already saying this exact line: never fire it twice from two call sites */
     if(!force && a && !a.paused && a.currentTime>0.05) return true;
+    /* a name line that is still speaking finishes first: the instruction waits, it never cuts it */
+    try{ var __ne2=window.__nameEl; if(__ne2 && __ne2!==a && !__ne2.paused && !__ne2.ended){
+        var __f2=false; var __go2=function(){ if(__f2) return; __f2=true; try{ voPlay(sc,force); }catch(e){} };
+        __ne2.addEventListener('ended',__go2,{once:true}); setTimeout(__go2,6000); return true; } }catch(e){}
     voStop();
     a.muted=false; a.volume=1; try{ a.currentTime=0; }catch(e){}
     var p=a.play(); if(p&&p.catch) p.catch(function(){});
     return true;
   }catch(e){ return false; }
 }
+/* the song belongs to the wake: after the welcome and the map line, the 14 lines play in order,
+   each one starting only when the one before it has actually ended */
+var WAKE_SONG={on:false,id:0,idx:0};
+function wakeSongStop(){ WAKE_SONG.on=false; WAKE_SONG.id++; }
+function wakeSongStep(){
+  if(!WAKE_SONG.on) return;
+  var lines=SONGS.tooti.lines, id=WAKE_SONG.id;
+  if(WAKE_SONG.idx>=lines.length){ WAKE_SONG.on=false; try{ melodyStart(S.scene); }catch(e){} return; }
+  var i=WAKE_SONG.idx;
+  try{ if(vA) vA.onended=null; }catch(e){}
+  try{ saySong(i,lines[i]); }catch(e){}
+  WAKE_SONG.idx++;
+  var cur=vA, moved=false;
+  var step=function(){ if(moved) return; moved=true; if(WAKE_SONG.on&&WAKE_SONG.id===id) wakeSongStep(); };
+  try{ if(cur) cur.onended=step; }catch(e){}
+  setTimeout(step,9000);   /* safety only: a clip that never reports ended must not park the song */
+}
+function wakeSongStart(){ if(WAKE_SONG.on) return; WAKE_SONG.on=true; WAKE_SONG.id++; WAKE_SONG.idx=0; wakeSongStep(); }
 function mapVoiceSeq(){
   /* every launch: the welcome is the first thing the child hears, the map line waits for it to end */
   if(S.scene!=='map') return;
@@ -762,7 +788,19 @@ function mapVoiceSeq(){
   try{ say('أهلاً بيكي في عالم توتي',{force:true,nocap:true}); }catch(e){}
   setTimeout(function(){ try{ if(vA && /hello\.mp3/.test(String(vA.src))) window.__helloPlayed=true; }catch(e){} },700);
   var fired=false;
-  var go=function(){ if(fired) return; fired=true; try{ if(S.scene==='map') voPlay('map',true); }catch(e){} };
+  var go=function(){ if(fired) return; fired=true; try{ if(S.scene==='map') voPlay('map',true); }catch(e){}
+    /* the song follows the map line, not a guessed timer */
+    var started=false, t0=Date.now();
+    var after=function(){ if(started) return; started=true; try{ if(S.scene==='map') wakeSongStart(); }catch(e){} };
+    /* wait for the map line to actually finish, checking the channel itself: an ended hook can be
+       replaced by the next line, a check of the live element cannot */
+    var sawBusy=false;
+    var chk=setInterval(function(){ if(started){ clearInterval(chk); return; }
+      var busy=false; try{ busy=__voiceBusy()||!!(vA && !vA.paused && !vA.ended); }catch(e){}
+      if(busy) sawBusy=true;
+      /* wait until the line has really started, then until it stops: never cut it, never run over it */
+      if((sawBusy&&!busy) || Date.now()-t0>7000){ clearInterval(chk); after(); }
+    },120); };
   var hooked=false;
   try{
     if(vA && String(vA.src).indexOf('/hello.mp3')>=0){
@@ -785,7 +823,10 @@ function sayName(k){
   try{
     var a=__prepAudio(f,0);
     if(a && !a.paused && a.currentTime>0.05) return;
+    if(window.__nameEl && !window.__nameEl.paused && !window.__nameEl.ended) return;
     voStop(); a.muted=false; a.volume=1; try{ a.currentTime=0; }catch(e){}
+    window.__nameEl=a;
+    try{ a.addEventListener('ended',function(){ if(window.__nameEl===a) window.__nameEl=null; },{once:true}); }catch(e){}
     var p=a.play(); if(p&&p.catch) p.catch(function(){});
   }catch(e){}
 }
@@ -930,6 +971,10 @@ function playLine(file,text,o,ms){
   /* one sound at a time: a line that is not forced waits for the line that is really running
      (song lines are a sequence on purpose, so they are exempt) */
   try{ if(!o.force && String(file).indexOf('song')!==0 && __voiceBusy()) return; }catch(e){}
+  /* the name the child was asked to find finishes before the next line starts */
+  try{ var __ne=window.__nameEl; if(!o.force && String(file).indexOf('song')!==0 && __ne && !__ne.paused && !__ne.ended){
+      var __fired=false; var __go=function(){ if(__fired) return; __fired=true; try{ playLine(file,text,o,ms); }catch(e){} };
+      __ne.addEventListener('ended',__go,{once:true}); setTimeout(__go,6000); return; } }catch(e){}
   /* the opening greeting owns the audio channel while it plays: nothing steps on it */
   try{ if(file!=='hello' && vA && !vA.paused && String(vA.src).indexOf('/hello.mp3')>=0) return; }catch(e){}
   /* before the first user gesture no play() can succeed: queue it instead of provoking a console error */
@@ -1229,7 +1274,7 @@ function addStar(id){ WIN_AT=Date.now(); if(ST.done.indexOf(id)<0){ ST.done.push
 
 /* ---------- state / nav ---------- */
 const S={played:{},place:null,scene:'map',done:{},taps:0};
-function go(name,arg){ try{ stopAllAudio(); }catch(e){} melodyStop(); musicStop();
+function go(name,arg){ try{ stopAllAudio(); }catch(e){} try{ wakeSongStop(); }catch(e){} melodyStop(); musicStop();
   try{ S.__voPlayed=0; S.__voOnce=0; }catch(e){}
   /* the praise banner belongs to the game that was just won: it must never cover the next card */
   try{ var wb=document.getElementById('winb'); if(wb) wb.remove(); }catch(e){}
