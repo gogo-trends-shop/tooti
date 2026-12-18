@@ -1111,7 +1111,14 @@ function ridePedal(st,now){
     RIDE_PEDAL.forEach(function(u,i){ var e=document.getElementById('gdPedal'+i); if(e){ e.style.backgroundImage='url('+u+')'; } });
     /* the single-picture rider only stays if the new frames are missing */
     var probe=new Image();
-    probe.onload=function(){};
+    /* the four pedal frames ARE the rider: once they are really painted, drop the still picture
+       so the child never sees two girls stacked on the bike */
+    probe.onload=function(){
+      var p0=document.getElementById('gdPedal0');
+      var ok=p0&&p0.getBoundingClientRect().width>20&&getComputedStyle(p0).backgroundImage!=='none';
+      var f=document.querySelector('.gd-fallback');
+      if(ok&&f) f.style.display='none';
+    };
     probe.src=RIDE_PEDAL[0];
     ok=1; st.pedalOn=1; st.pedalF=0; st.pedalT=now; st.pedalGood=0;
     for(var j=0;j<4;j++){ var ej=document.getElementById('gdPedal'+j); if(ej) ej.style.opacity=(j===0)?'1':'0'; }
