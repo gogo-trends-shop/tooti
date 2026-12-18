@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17q';
+const APP_VER='2026-12-17r';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -3948,19 +3948,19 @@ SCENES.n11={html:function(S){
   var items='';
   N11.items.forEach(function(k,i){
     if(N11.placed.indexOf(k)>=0) return;
-    var x=72+i*108;
-    items+='<g class="tap" data-drag="'+k+'"><rect x="'+(x-44)+'" y="572" width="88" height="88" rx="16" fill="#FFFFFF" stroke="#FFD1E8" stroke-width="3"/>'+
-      '<g transform="translate('+(x-38)+',602)">'+hItemSvg(k,76)+'</g></g>';
+    var x=70+i*110;
+    items+='<g class="tap" data-drag="'+k+'"><rect x="'+(x-48)+'" y="556" width="96" height="96" rx="18" fill="#FFFFFF" stroke="#FFD1E8" stroke-width="3"/>'+
+      '<g transform="translate('+(x-40)+',564)">'+hItemSvg(k,80)+'</g></g>';
   });
   var on='';
   N11.items.forEach(function(k,i){
-    if(N11.placed.indexOf(k)>=0) on+='<g transform="translate('+(120+i*60)+',560)"><circle r="16" fill="#8FD694"/><path d="M-7 0l5 6 9-11" stroke="#FFFFFF" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>';
+    if(N11.placed.indexOf(k)>=0) on+='<g transform="translate('+(120+i*60)+',470)"><circle r="16" fill="#8FD694"/><path d="M-7 0l5 6 9-11" stroke="#FFFFFF" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>';
   });
-  return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid meet"><rect width="360" height="740" fill="#FFF3F8"/>'+
-    '<text class="gtitle" x="180" y="100" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">ساعدي توتي تلبس</text>'+
-    '<text x="180" y="140" text-anchor="middle" font-size="18" font-weight="800" fill="#C79BAF">اسحبي الهدوم على توتي</text>'+
-    '<g data-drop="tooti"><rect x="96" y="180" width="168" height="380" rx="26" fill="#FFFFFF" opacity=".55"/>'+
-    '<image href="'+IMG.tooti+'" x="110" y="196" width="140" height="300" preserveAspectRatio="xMidYMid meet"/></g>'+
+  return '<svg class="scene n11scene" viewBox="0 0 360 700" preserveAspectRatio="xMidYMid meet">'+
+    '<rect width="360" height="700" fill="#FFF3F8"/>'+
+    '<text class="gtitle" x="180" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#E0508A">ساعدي توتي تلبس</text>'+
+    '<g data-drop="tooti"><rect x="100" y="72" width="160" height="430" rx="24" fill="#FFFFFF" opacity=".6"/>'+
+    '<image href="'+IMG.tooti+'" x="112" y="86" width="136" height="400" preserveAspectRatio="xMidYMid meet"/></g>'+
     on+items+'</svg>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.n11=function(){};
@@ -5837,6 +5837,8 @@ window.__PLY={games:games,order:order};
 .osstar2 svg{display:block;width:100%;height:100%}
 .maprow button{box-sizing:border-box;flex:1 1 0;min-width:0!important;max-width:100%;min-height:48px}
 .maprow{overflow:visible}
+.n11scene{overflow:visible}
+.n11scene text.gtitle{transform:none}
 .hm-chairs{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:4px}
 .hm-chairs .hm-art{height:clamp(64px,20vw,116px)!important;width:auto!important;flex:0 1 auto;min-width:0}
 @media (max-width:400px){ .maprow button{padding:0 6px!important;font-size:13px!important} }
@@ -5868,7 +5870,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v132';
+try{ (function(){ var BUILD='tooti-v133';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
