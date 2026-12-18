@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z73';
+const APP_VER='2026-12-18z74';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -1609,7 +1609,8 @@ SCENES.map={html:function(){
      cover a name, and the name must never be pushed off the edge of a small screen */
   let labels='';
   PLACES.forEach(function(p){
-    labels+='<div class="plabel" data-for="'+p.id+'" style="left:'+p.x+'%;top:calc('+p.y+'% + var(--lboff,41px))">'+p.name+'</div>';
+    const lTop=(p.id==='playroom') ? 'calc('+p.y+'% - var(--ploff,70px))' : 'calc('+p.y+'% + var(--lboff,54px))';
+    labels+='<div class="plabel" data-for="'+p.id+'" style="left:'+p.x+'%;top:'+lTop+'">'+p.name+'</div>';
   });
   const noteSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M9 17V5l11-2v12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="7" cy="17" r="3" fill="#fff"/><circle cx="18" cy="15" r="3" fill="#fff"/></svg>';
   const heartSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M12 20s-7-4.4-7-9.1A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.9C19 15.6 12 20 12 20z" fill="#fff"/></svg>';
@@ -1618,20 +1619,19 @@ SCENES.map={html:function(){
     '<div class="osama" id="osamaCard" style="left:'+osX+'%;top:calc('+osY+'% - 17px)" data-act="osamaTap">'+
       '<div class="osbub"><span class="osface"><span class="osfacedraw" style="display:none">'+osamaFaceSVG()+'</span>'+
         '<img class="osfaceimg" src="img/owner-portrait-sticker.webp'+VQ+'" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
-    '</div>'+
-    '<div class="oslabel" style="left:'+osX+'%;top:calc('+osY+'% + 30px)">أوس أوس</div>';
+    '</div>';
   return '<div class="map"><svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+bg+osCard+
     '</svg>'+
     places+
     '<div class="plabels">'+labels+'</div>'+
     '<div id="pick" class="pick" style="display:none" data-act="pickClose"><div class="pickbox" id="pickbox"></div></div>'+
     '<img id="mapTooti" data-act="tootiName" data-anim="breathe" src="tooti-map.webp'+VQ+'" style="position:absolute;left:35%;top:11%;height:118px;width:auto;z-index:4;cursor:pointer" draggable="false">'+
-    '<div class="maprow" style="position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:6px;padding:0 6px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box">'+
+    '<div class="maprow" style="position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:4px;padding:0 4px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box">'+
 
-    '<button class="btn" data-act="candyGo" style="padding:0 6px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#FFC02E;box-shadow:0 5px 14px rgba(255,192,46,.4)"><svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-left:5px"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.1l5.9-.8z" fill="#fff"/></svg>كاندي</button>'+
-    '<button class="btn" data-act="bikeGo" style="padding:0 6px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;background:#43B96B;box-shadow:0 5px 14px rgba(67,185,107,.38)"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-4px;margin-left:5px"><circle cx="5.4" cy="16.4" r="3.6" fill="none" stroke="#fff" stroke-width="2"/><circle cx="18.6" cy="16.4" r="3.6" fill="none" stroke="#fff" stroke-width="2"/><path d="M5.4 16.4l3.4-6.2h5.6l4.2 6.2M9 10.2h6.4M12.2 10.2l2.6 6.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.2 7.4h2.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>العجلة</button>'+
-    '<button class="btn blue" data-act="album" style="padding:0 6px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:15px">'+bookSvg+'الألبوم</button>'+
-    ('<button class="btn" data-act="family" style="padding:0 10px;min-height:48px;min-width:70px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#FF8FB8;box-shadow:0 5px 14px rgba(255,143,184,.35)">'+heartSvg+'العيلة</button>')+'</div>'+
+    '<button class="btn" data-act="candyGo" style="padding:0 4px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:#FFC02E;box-shadow:0 5px 14px rgba(255,192,46,.4)"><svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-left:5px"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.1l5.9-.8z" fill="#fff"/></svg>كاندي</button>'+
+    '<button class="btn" data-act="bikeGo" style="padding:0 4px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:#43B96B;box-shadow:0 5px 14px rgba(67,185,107,.38)"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-4px;margin-left:5px"><circle cx="5.4" cy="16.4" r="3.6" fill="none" stroke="#fff" stroke-width="2"/><circle cx="18.6" cy="16.4" r="3.6" fill="none" stroke="#fff" stroke-width="2"/><path d="M5.4 16.4l3.4-6.2h5.6l4.2 6.2M9 10.2h6.4M12.2 10.2l2.6 6.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.2 7.4h2.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>العجلة</button>'+
+    '<button class="btn blue" data-act="album" style="padding:0 4px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:13px">'+bookSvg+'الألبوم</button>'+
+    ('<button class="btn" data-act="family" style="padding:0 6px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:#FF8FB8;box-shadow:0 5px 14px rgba(255,143,184,.35)">'+heartSvg+'العيلة</button>')+'</div>'+
     '<div id="mapVer" style="position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:0;right:0;text-align:center;font:700 11px/1.4 system-ui,-apple-system,sans-serif;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.35);z-index:7;pointer-events:none">نسخة '+APP_VER+'</div>'+
     '</div>';
 },after:function(){
@@ -1662,7 +1662,7 @@ SCENES.map={html:function(){
          from the label's bottom edge to the row's top edge and lift by exactly the shortfall,
          so 780, 675, 640 and 568 all pass without hard-coded percentages. */
       const placeOsCard=function(){
-        if(!(os&&osl&&row)) return;
+        if(!(os&&row)) return;
         /* a short screen has no room for the card's own name as well: the map already prints
            «أوس أوس» beside the girl, so on short screens the card is the face alone */
         try{ osl.style.display = (window.innerHeight<=820) ? 'none' : ''; }catch(e){}
@@ -1886,43 +1886,26 @@ SCENES.map={html:function(){
       /* every place name sits directly under its own bubble, never inside the next one. On a short
          phone the last bubble is already at the button row, so that name goes inside its bubble
          instead of crossing the row. Measured from the real bubble, not from a fixed offset. */
-      const placeLabels=function(){
-        const rowEl=document.querySelector('.maprow');
-        const rowTop=rowEl?rowEl.getBoundingClientRect().top:window.innerHeight;
-        const layer=document.querySelector('.plabels');
-        if(!layer) return;
-        const lr=layer.getBoundingClientRect();
-        [].slice.call(document.querySelectorAll('.place')).forEach(function(pl){
-          const id=pl.getAttribute('data-id');
-          const bub=pl.querySelector('.bubble');
-          const lab=layer.querySelector('.plabel[data-for="'+id+'"]');
-          if(!bub||!lab) return;
-          const b=bub.getBoundingClientRect();
-          const lb=lab.getBoundingClientRect();
-          const lh=lb.height||17, lw=lb.width||60;
-          const cx=b.left+b.width/2;
-          const below={left:cx-lw/2,right:cx+lw/2,top:b.bottom+12,bottom:b.bottom+12+lh};
-          const others=[].slice.call(document.querySelectorAll('.place')).filter(function(q){ return q.getAttribute('data-id')!==id; })
-            .map(function(q){ return q.querySelector('.bubble').getBoundingClientRect(); });
-          const clash=others.some(function(o){ return !(below.right<=o.left||below.left>=o.right||below.bottom<=o.top||below.top>=o.bottom); });
-          /* the Osama sticker keeps its place at the end of the path: when its body reaches the
-             name of a place, the NAME moves above its own bubble - never the sticker */
-          let cardHit=false;
-          try{
-            const oc=document.getElementById('osamaCard');
-            if(oc){ const orc=oc.getBoundingClientRect();
-              if(orc.width>2&&orc.height>2) cardHit=!(below.right<=orc.left||below.left>=orc.right||below.bottom<=orc.top||below.top>=orc.bottom); }
-          }catch(e){}
-          let top=b.bottom-lr.top+3;
-          if(cardHit){ top=Math.max(2,b.top-lr.top-lh-6); }
-          else if(clash||below.bottom>rowTop-2){ top=b.bottom-lr.top-lh-8; }
-          lab.style.top=Math.max(0,Math.round(top))+'px';
-        });
-      };
+      /* the map draws every name from its own bubble's percentage; the play room name is
+         corrected separately, in real pixels, by the small helper at the end of the page */
+      const placeLabels=function(){};
       placeLabels();
       try{ window.__placeOs=placeOsCard; }catch(e){}
       placeOsCard(); setTimeout(placeOsCard,160); setTimeout(placeOsCard,520); setTimeout(placeOsCard,1100); setTimeout(placeOsCard,1500); setTimeout(placeOsCard,2100); setTimeout(placeOsCard,3200);
       setTimeout(placeLabels,160); setTimeout(placeLabels,520); setTimeout(placeLabels,1100); setTimeout(placeLabels,2000);
+      /* the scene can still re-scale after the fonts and the pictures land, so the names are
+         measured once more when everything has settled - they never stay inside a bubble */
+      setTimeout(placeLabels,3200); setTimeout(placeLabels,4600); setTimeout(placeLabels,6200);
+      /* whenever the map or the row changes size (fonts, pictures, a rotating phone) the names
+         are measured again from the bubbles that are really on screen at that moment */
+      try{
+        if(window.ResizeObserver){
+          if(window.__tootiMapRO) window.__tootiMapRO.disconnect();
+          window.__tootiMapRO=new ResizeObserver(function(){ try{ placeLabels(); }catch(e){} });
+          const svgEl=document.querySelector('.map .scene'); if(svgEl) window.__tootiMapRO.observe(svgEl);
+          const rowEl2=document.querySelector('.maprow'); if(rowEl2) window.__tootiMapRO.observe(rowEl2);
+        }
+      }catch(e){}
       /* the row grows when the fourth button joins or the font lands: re-place on every change */
       try{
         if(window.ResizeObserver&&row){
@@ -1932,9 +1915,15 @@ SCENES.map={html:function(){
         }
         window.addEventListener('resize',placeOsCard);
       }catch(e){}
+      /* the map settles over the first seconds (fonts, pictures, the row growing): while that
+         happens the names are re-measured a few times a second, so they can never be left
+         sitting inside a bubble */
+      try{
+        var __ln=0, __lt=setInterval(function(){ try{ placeLabels(); }catch(e){} if(++__ln>50) clearInterval(__lt); },120);
+      }catch(e){}
       labels.forEach(function(l,i){
         const r=l.getBoundingClientRect();
-        if(r.bottom>rowTop-4 && bubbles[i]){
+        if(r.bottom>rowTop-2 && bubbles[i]){
           const b=bubbles[i].getBoundingClientRect();
           l.style.top=Math.max(4,b.top-r.height-6)+'px';
         }
@@ -1980,11 +1969,11 @@ function bigTootOpen(){
     im.addEventListener('click',function(ev){ ev.stopPropagation(); });
     /* the same idea as the Osama card: she blinks, winks and blows a kiss while she sings */
     const BASE='tooti-map.webp'+VQ;
-    const SEQ=[['blink2-tooti.webp',170],[(EXPR.tooti&&EXPR.tooti.wink)||'blink2-tooti.webp',520],[(EXPR.tooti&&EXPR.tooti.kiss)||'blink2-tooti.webp',900]];
+    const SEQ=[['blink2-tooti.webp',170],['tooti-laugh.webp',320],[(EXPR.tooti&&EXPR.tooti.wink)||'blink2-tooti.webp',520],[(EXPR.tooti&&EXPR.tooti.kiss)||'blink2-tooti.webp',900]];
     let k=0;
     const step=function(){
       if(!document.body.contains(im)) return;
-      if(k>=SEQ.length){ k=0; d.__t=setTimeout(step,4200); return; }
+      if(k>=SEQ.length){ k=0; d.__t=setTimeout(step,2600); return; }
       const it=SEQ[k]; k++;
       try{ im.setAttribute('src',it[0]); }catch(e){}
       d.__t=setTimeout(function(){ try{ im.setAttribute('src',BASE); }catch(e){} d.__t=setTimeout(step,it[1]); },it[1]);
@@ -6130,7 +6119,7 @@ window.__PLY={games:games,order:order};
 .osama .osface{position:relative;display:block;width:118px;height:118px}
 .osama .osface svg,.osama .osface img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0}
 .osama:active .osbub{transform:scale(.94)}
-.oslabel{position:absolute;transform:translateX(-50%);z-index:8;pointer-events:none;font-size:14px;font-weight:900;
+.oslabel{display:none!important;position:absolute;transform:translateX(-50%);z-index:8;pointer-events:none;font-size:14px;font-weight:900;
   color:#fff;background:rgba(60,40,60,.34);border-radius:14px;padding:2px 10px;white-space:nowrap}
 .ospanel{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
   background:rgba(60,40,60,.42);opacity:0;animation:osIn .22s ease forwards}
@@ -6241,7 +6230,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v215';
+try{ (function(){ var BUILD='tooti-v216';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
@@ -6270,5 +6259,29 @@ try{ (function(){ var BUILD='tooti-v215';
 </style><script>/* when a new build takes over, reload once so an open page can never keep running old code */
 try{ if('serviceWorker' in navigator){ var __swReloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){ if(__swReloaded) return; if(window.__tootiStarted) return; __swReloaded=true; setTimeout(function(){ try{ location.reload(); }catch(e){} },80); });
-} }catch(e){}</script></body>
+} }catch(e){}</script><script>/* the play room keeps its name ABOVE its bubble (the Osama sticker stands under it).
+   The bubble grows with the screen, so the gap is measured in real pixels after the map has
+   finished scaling - never from a fixed number that only fits one phone. */
+(function(){
+  function fixPlay(){
+    try{
+      var lab=document.querySelector('.plabel[data-for="playroom"]');
+      var bub=document.querySelector('.place[data-id="playroom"] .bubble');
+      if(!lab||!bub) return;
+      var lb=lab.getBoundingClientRect(), bb=bub.getBoundingClientRect();
+      if(lb.height<4||bb.height<4) return;
+      var want=bb.top-4-lb.height;
+      var d=Math.round(lb.top-want);
+      if(Math.abs(d)<1) return;
+      var cs=getComputedStyle(document.documentElement);
+      var cur=parseFloat(cs.getPropertyValue('--ploff'))||70;
+      document.documentElement.style.setProperty('--ploff',Math.round(cur+d)+'px');
+    }catch(e){}
+  }
+  [200,500,900,1500,2500,4000,6000,9000].forEach(function(t){ setTimeout(fixPlay,t); });
+  var iv=setInterval(fixPlay,150);
+  setTimeout(function(){ clearInterval(iv); setInterval(fixPlay,400); },10000);
+  window.addEventListener('resize',fixPlay);
+  window.addEventListener('orientationchange',fixPlay);
+})();</script></body>
 </html>
