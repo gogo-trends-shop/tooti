@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z80';
+const APP_VER='2026-12-18z81';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -726,14 +726,14 @@ function voFile(sc){
 }
 function voStop(){
   /* one voice at a time: a new line never starts on top of the one before it */
-  try{ Object.keys(__POOL||{}).forEach(function(k){ if(k.indexOf('audio/lines/')===0 || /(^|\/)vo-[^\/]+\.mp3$/.test(k)){ var a=__POOL[k]; if(a){ try{ a.pause(); a.currentTime=0; }catch(e){} } } }); }catch(e){}
+  try{ Object.keys(__POOL||{}).forEach(function(k){ if(k.indexOf('audio/lines/')===0 || /(^|\/)vo-[^\/?]+\.mp3(?:\?|$)/.test(k)){ var a=__POOL[k]; if(a){ try{ a.pause(); a.currentTime=0; }catch(e){} } } }); }catch(e){}
 }
 function __voiceBusy(){
   try{
     if(vA && !vA.paused && !vA.ended && vA.currentTime>0.02) return true;
     var b=false;
     Object.keys(__POOL||{}).forEach(function(k){
-      if(k.indexOf('audio/lines/')===0 || /(^|\/)vo-[^\/]+\.mp3$/.test(k)){
+      if(k.indexOf('audio/lines/')===0 || /(^|\/)vo-[^\/?]+\.mp3(?:\?|$)/.test(k)){
         var a=__POOL[k];
         if(a && !a.paused && !a.ended && a.currentTime>0.02) b=true;
       }
@@ -743,6 +743,7 @@ function __voiceBusy(){
 }
 function voPlay(sc,force){
   var f=voFile(sc); if(!f) return false;
+  if(f==='vo-n11.mp3'||f==='vo-n8.mp3') f+='?v=81';
   try{
     var a=__prepAudio(f,0);
     /* already saying this exact line: never fire it twice from two call sites */
@@ -6267,7 +6268,7 @@ window.__PLY={games:games,order:order};
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=2026-12-18z80"></script>
+<script src="garden2.js?v=2026-12-18z81"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
