@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z14';
+const APP_VER='2026-12-17z15';
 try{ window.__APPVER=APP_VER; }catch(e){}
 try{
   var _prev=localStorage.getItem('tooti_appver');
@@ -2030,6 +2030,7 @@ function sngPaint(){
     e.classList.toggle('singing', e.getAttribute('data-id')===SNG.singer);
   });
 }
+function sngStart(){ sngStop(); SNG.active=true; SNG.idx=0; SNG.waiting=false; sngPaint(); sngLine(); }
 function sngLine(){
   if(!SNG.active) return;
   const lines=SONGS.tooti.lines;
@@ -2086,7 +2087,7 @@ SCENES.song={html:function(){
   return '<div class="sngwrap fade"><div class="sngtitle" id="sngtitle">دوسي على اللي بيغني</div>'+
     '<div class="sngcircle">'+g+'</div>'+
     '<div class="sngbar"><i id="sngprog"></i></div></div>';
-},after:function(){ SNG.active=false; SNG.idx=0; SNG.waiting=false; SNG.timer=null; },
+},after:function(){ SNG.active=false; SNG.idx=0; SNG.waiting=false; SNG.timer=null; setTimeout(function(){ if(S.scene==='song') sngStart(); },700); },
    next:function(){ sngStop(); go('map'); }};
 ACTS.sing=function(t){
   const id=t.getAttribute('data-id');
@@ -3339,11 +3340,12 @@ SCENES.memory={html:function(S){
    '<div style="position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(180deg,#C3E8A6,#8FD694)"></div>'+
    '<div style="font-size:16px;font-weight:800;color:#B4701F;margin-top:auto;margin-bottom:84px">لفيتي '+String(S.done.pairs||0)+' من 4</div></div>';
 },after:function(S){ setTimeout(function(){ sayOnce('اقلبي كارتين زي بعض'); },150); }};
-let memLock=false, memOpen=[];
+let memLock=false, memOpen=[], memPending=null;
+function memUnlock(){ memLock=false; const p=memPending; memPending=null; if(p!=null){ const el=document.querySelectorAll('[data-act=flip]')[p]; if(el) ACTS.flip(el); } }
 ACTS.flip=function(t){
-  if(memLock) return;
   const i=+t.getAttribute('data-id'); const c=MEM[i];
   if(c.up||c.done) return;
+  if(memLock){ memPending=i; return; }
   c.up=true; sPop(); render();
   memOpen.push(i);
   if(memOpen.length===2){
@@ -3351,10 +3353,10 @@ ACTS.flip=function(t){
     const a=MEM[memOpen[0]], b=MEM[memOpen[1]];
     if(a.k===b.k){
       a.done=b.done=true; S.done.pairs=(S.done.pairs||0)+1;
-      sDing(); setTimeout(function(){ memOpen=[]; memLock=false; render();
+      sDing(); setTimeout(function(){ memOpen=[]; render(); memUnlock();
         if(S.done.pairs>=4){ addStar('memory'); sCheer(); setTimeout(function(){ winLine(); setNext(true); },600); } },500);
     } else {
-      setTimeout(function(){ a.up=false; b.up=false; memOpen=[]; memLock=false; render(); },900);
+      setTimeout(function(){ a.up=false; b.up=false; memOpen=[]; render(); memUnlock(); },900);
     }
   }
 };
@@ -4137,7 +4139,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v156 --><style>
+<!-- build: tooti-v157 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -5962,7 +5964,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v156';
+try{ (function(){ var BUILD='tooti-v157';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
