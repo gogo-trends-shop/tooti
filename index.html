@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z69';
+const APP_VER='2026-12-18z70';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -1615,7 +1615,7 @@ SCENES.map={html:function(){
   const heartSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M12 20s-7-4.4-7-9.1A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.9C19 15.6 12 20 12 20z" fill="#fff"/></svg>';
   const bookSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="8.5" cy="9.5" r="2" fill="#fff"/><path d="M4 17l5-5 4 4 3-3 4 4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
   const osCard='<path d="'+osPath+'" stroke="#F7E3B8" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="2 14" opacity=".85"/>'+
-    '<div class="osama" id="osamaCard" style="left:'+osX+'%;top:'+osY+'%" data-act="osamaTap">'+
+    '<div class="osama" id="osamaCard" style="left:'+osX+'%;top:calc('+osY+'% - 59px)" data-act="osamaTap">'+
       '<div class="osbub"><span class="osface"><span class="osfacedraw" style="display:none">'+osamaFaceSVG()+'</span>'+
         '<img class="osfaceimg" src="img/owner-portrait-sticker.webp'+VQ+'" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
     '</div>'+
@@ -1661,6 +1661,42 @@ SCENES.map={html:function(){
          with z-index 8). The only thing it must respect is the button row: measure the real gap
          from the label's bottom edge to the row's top edge and lift by exactly the shortfall,
          so 780, 675, 640 and 568 all pass without hard-coded percentages. */
+      const anchorOsCard=function(){
+        try{
+          const o=document.getElementById('osamaCard'); if(!o) return;
+          const rowEl=document.querySelector('.maprow'); if(!rowEl) return;
+          const mapEl=document.querySelector('.map'); if(!mapEl) return;
+          const face=o.querySelector('.osface'), bub=o.querySelector('.osbub');
+          if(!face||!bub) return;
+          const rr=rowEl.getBoundingClientRect(), mr=mapEl.getBoundingClientRect();
+          const base=118, feet=rr.top-11;
+          const sized=function(h){ face.style.width=h+'px'; face.style.height=h+'px'; bub.style.width=h+'px'; bub.style.height=h+'px'; };
+          sized(base);
+          o.style.transform='translate(-50%,-50%)';
+          o.style.top=Math.round(feet-base/2-mr.top)+'px';
+          /* he is as big as Tooti wherever the corner has room for it. On a short phone the
+             play-room bubble sits only a few px above the button row, so the sticker takes the
+             size that fits instead of covering the bubble or the buttons. */
+          const cr0=o.getBoundingClientRect();
+          const cx0=cr0.left+cr0.width/2;
+          let topLimit=null;
+          [].slice.call(document.querySelectorAll('.place .bubble')).forEach(function(b){
+            const r=b.getBoundingClientRect();
+            const bx=r.left+r.width/2;
+            if(Math.abs(bx-cx0)>(r.width+base)/2) return;
+            if(r.bottom>feet-6) return;
+            topLimit=(topLimit===null)?r.bottom:Math.max(topLimit,r.bottom);
+          });
+          let h=base;
+          if(topLimit!==null) h=Math.max(72,Math.min(base,feet-6-topLimit));
+          sized(h);
+          o.style.top=Math.round(feet-h/2-mr.top)+'px';
+          /* self-correct: the stage may be scaled, so measure what is really on screen and
+             take out the difference - the feet end up exactly 11px above the button row */
+          const rb=o.getBoundingClientRect().bottom;
+          if(Math.abs(rb-feet)>0.6) o.style.top=(parseFloat(o.style.top)-(rb-feet))+'px';
+        }catch(e){}
+      };
       const placeOsCard=function(){
         if(!(os&&osl&&row)) return;
         /* a short screen has no room for the card's own name as well: the map already prints
@@ -1904,24 +1940,35 @@ SCENES.map={html:function(){
           const below={left:cx-lw/2,right:cx+lw/2,top:b.bottom+12,bottom:b.bottom+12+lh};
           const others=[].slice.call(document.querySelectorAll('.place')).filter(function(q){ return q.getAttribute('data-id')!==id; })
             .map(function(q){ return q.querySelector('.bubble').getBoundingClientRect(); });
+          /* the sticker that sits at the end of the path is an obstacle too: a name never hides under it */
+          try{ const oc=document.getElementById('osamaCard'); if(oc){ const orc=oc.getBoundingClientRect(); if(orc.width>2&&orc.height>2) others.push(orc); } }catch(e){}
           const clash=others.some(function(o){ return !(below.right<=o.left||below.left>=o.right||below.bottom<=o.top||below.top>=o.bottom); });
           let top=b.bottom-lr.top+3;
           if(clash||below.bottom>rowTop-2){ top=b.bottom-lr.top-lh-8; }
           lab.style.top=Math.max(0,Math.round(top))+'px';
         });
       };
+      anchorOsCard();
       placeLabels();
       try{ window.__placeOs=placeOsCard; }catch(e){}
+      try{ window.__anchorOs=anchorOsCard; }catch(e){}
       placeOsCard(); setTimeout(placeOsCard,160); setTimeout(placeOsCard,520); setTimeout(placeOsCard,1100); setTimeout(placeOsCard,1500); setTimeout(placeOsCard,2100); setTimeout(placeOsCard,3200);
       setTimeout(placeLabels,160); setTimeout(placeLabels,520); setTimeout(placeLabels,1100); setTimeout(placeLabels,2000);
+      setTimeout(function(){ anchorOsCard(); placeLabels(); },180);
+      setTimeout(function(){ anchorOsCard(); placeLabels(); },540);
+      setTimeout(function(){ anchorOsCard(); placeLabels(); },1120);
+      setTimeout(function(){ anchorOsCard(); placeLabels(); },2020);
+      /* the older placement pass still runs after this one and leaves the card at full scale
+         before it bails, so the anchor is repeated as the last word on the map */
+      setTimeout(function(){ anchorOsCard(); placeLabels(); },3300);
       /* the row grows when the fourth button joins or the font lands: re-place on every change */
       try{
         if(window.ResizeObserver&&row){
           if(window.__tootiRowRO) window.__tootiRowRO.disconnect();
-          window.__tootiRowRO=new ResizeObserver(function(){ placeOsCard(); });
+          window.__tootiRowRO=new ResizeObserver(function(){ anchorOsCard(); placeOsCard(); });
           window.__tootiRowRO.observe(row);
         }
-        window.addEventListener('resize',placeOsCard);
+        window.addEventListener('resize',function(){ anchorOsCard(); placeOsCard(); });
       }catch(e){}
       labels.forEach(function(l,i){
         const r=l.getBoundingClientRect();
@@ -1956,7 +2003,23 @@ ACTS.place=function(t){ const id=t.getAttribute('data-id'); const p=PLACES.filte
   const pick=(fresh.length?fresh:all)[Math.floor(Math.random()*(fresh.length?fresh.length:all.length))];
   S.place=id; S.played[pick]=true;
   setTimeout(function(){ go(pick); },350); };
-ACTS.tootiName=function(){ if(SING.on){ stopAllAudio(); return; } badge('توتي','#FF5F9E'); singToggle(); };
+let __bigToot=null;
+function bigTootClose(){
+  if(__bigToot){ try{ __bigToot.remove(); }catch(e){} __bigToot=null; }
+  try{ if(SING.on) singStop(); }catch(e){}
+}
+function bigTootOpen(){
+  if(__bigToot&&document.body.contains(__bigToot)) return;
+  const d=document.createElement('div');
+  d.className='bigtoot'; d.id='bigToot';
+  d.innerHTML='<img src="tooti-map.webp'+VQ+'" alt="" draggable="false">';
+  const im=d.querySelector('img');
+  if(im) im.addEventListener('click',function(ev){ ev.stopPropagation(); });
+  d.addEventListener('click',function(ev){ ev.stopPropagation(); ev.preventDefault(); bigTootClose(); });
+  (document.getElementById('app')||document.querySelector('.map')||document.body).appendChild(d);
+  __bigToot=d;
+}
+ACTS.tootiName=function(){ if(SING.on){ bigTootClose(); return; } bigTootOpen(); singToggle(); };
 ACTS.voReplay=function(){ try{ voStop(); }catch(e){} voPlay(S.scene,true); };
 ACTS.song=function(){ sDing(); sngStop(); go('song'); };
 ACTS.album=function(){ sPop(); go('album'); };
@@ -5245,7 +5308,7 @@ try{ warmPics(); }catch(e){}
 
 <link rel="stylesheet" href="sea/sea.css?v=3">
 <script>try{window.__tootiNeed=Object.keys(IMG).length+Object.keys(window.ART3DFILE||{}).length+Object.keys(ART||{}).length+Object.keys(typeof CD_ART!=='undefined'?CD_ART:{}).length+Object.keys(typeof ART3D!=='undefined'?ART3D:{}).length;}catch(e){}</script>
-<script src="sea/sea.js?v=5"></script>
+<script src="sea/sea.js?v=6"></script>
 
 
 <style id="ply-css">
@@ -6084,9 +6147,12 @@ window.__PLY={games:games,order:order};
 .sceneBandLine{width:100%;box-sizing:border-box;text-align:center;font-size:clamp(15px,4.4vw,19px);font-weight:900;
   color:#6B4A7A;background:rgba(255,255,255,.86);border-radius:16px;padding:6px 12px;line-height:1.3;
   white-space:normal;overflow-wrap:anywhere;hyphens:none}
-.osama .osbub{width:84px;height:84px;border-radius:50%;background:transparent;border:0;
+.bigtoot{position:fixed;inset:0;z-index:46;display:grid;place-items:center;background:transparent;cursor:pointer;touch-action:manipulation}
+.bigtoot img{height:min(62vh,420px);width:auto;display:block;pointer-events:auto;cursor:default;filter:drop-shadow(0 18px 26px rgba(0,0,0,.22));animation:bigtootbob 2.4s ease-in-out infinite}
+@keyframes bigtootbob{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-12px) rotate(1.2deg)}}
+.osama .osbub{width:118px;height:118px;border-radius:50%;background:transparent;border:0;
   box-shadow:none;display:grid;place-items:center;overflow:visible}
-.osama .osface{position:relative;display:block;width:78px;height:78px}
+.osama .osface{position:relative;display:block;width:118px;height:118px}
 .osama .osface svg,.osama .osface img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0}
 .osama:active .osbub{transform:scale(.94)}
 .oslabel{position:absolute;transform:translateX(-50%);z-index:8;pointer-events:none;font-size:14px;font-weight:900;
@@ -6200,7 +6266,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v211';
+try{ (function(){ var BUILD='tooti-v212';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
