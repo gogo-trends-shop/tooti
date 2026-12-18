@@ -512,7 +512,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-17z8';
+const APP_VER='2026-12-17z9';
 try{
   var _prev=localStorage.getItem('tooti_appver');
   if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
@@ -3195,18 +3195,20 @@ const FOODS=[{n:'موزة',k:'banana'},{n:'جبنة',k:'cheese'},{n:'تفاحة'
 const FRIENDS=[{n:'ماما چوچو',k:'mama'},{n:'بابا مينا',k:'baba'},{n:'لولي',k:'lolly'}];
 SCENES.food={html:function(S){
   if(!S.done.__map){ S.done.__map=shuffleArr([0,1,2]); }
-  const given=S.done.given||[]; const sel=S.done.sel;
+  const given=S.done.given||[]; const sel=S.done.selF;
   let fr='';
   FRIENDS.forEach(function(f,i){
-    const x=76+i*104;
-    fr+='<g data-act="give" data-id="'+i+'" class="tap"><circle cx="'+x+'" cy="300" r="52" fill="'+(given.indexOf(i)>=0?'#C8F0C0':'#fff')+'" opacity=".9"/>'+
+    const x=76+i*104, isGiven=given.indexOf(i)>=0;
+    fr+='<g data-act="give" data-id="'+i+'" class="tap'+(S.done.__shake===i?' gdshake':'')+'">'+
+      '<circle cx="'+x+'" cy="300" r="52" fill="#fff" opacity=".95" stroke="'+(sel===i?'#FFD34E':'#EADFD2')+'" stroke-width="'+(sel===i?6:3)+'"/>'+
       '<image href="'+IMG[f.k]+'" x="'+(x-40)+'" y="252" width="80" height="112" preserveAspectRatio="xMidYMid meet"/>'+
-      (given.indexOf(i)>=0?'<text x="'+x+'" y="404" text-anchor="middle" font-size="24">✓</text>':'<g transform="translate('+x+',404)">'+itemArt(FOODS[S.done.__map[i]].k,-30,-30,60,'')+'</g>')+
+      (isGiven?'<g transform="translate('+x+',404)">'+itemArt(FOODS[S.done.__map[i]].k,-26,-26,52,'')+'</g>'+
+        '<text x="'+(x+36)+'" y="382" text-anchor="middle" font-size="24" font-weight="900" fill="#3EA980">✓</text>':'')+
       '<circle cx="'+x+'" cy="330" r="56" fill="transparent"/></g>';
   });
   let fd='';
   FOODS.forEach(function(f,i){
-    if(given.indexOf(i)>=0) return;
+    if(given.some(function(fi){ return S.done.__map[fi]===i; })) return;
     const x=72+i*108, y=566;
     fd+='<g data-act="pick" data-id="'+i+'" class="tap"><circle cx="'+x+'" cy="'+y+'" r="44" fill="#fff" opacity=".95" stroke="'+(sel===i?'#FFD34E':'#EADFD2')+'" stroke-width="'+(sel===i?6:3)+'"/>'+
       itemArt(f.k,x-38,y-38,76,'')+'<circle cx="'+x+'" cy="'+y+'" r="52" fill="transparent"/></g>';
@@ -3220,15 +3222,21 @@ SCENES.food={html:function(S){
   fr+fd+
   butterfly(40,200,'#FF8FB8','fly2')+butterfly(320,220,'#A6E0FF','fly1')+
   '</svg>';
-},after:function(S){ setTimeout(function(){ sayOnce('اختاري الأكل الأول'); },150); }};
-ACTS.pick=function(t){ const i=+t.getAttribute('data-id'); S.done.sel=i; sPop(); render(); };
+},after:function(S){ if(S.done.__won){ S.done.__won=0; S.done.given=[]; S.done.selF=null; S.done.__map=null; render(); } setTimeout(function(){ sayOnce('دوسي على صاحبك الأول'); },150); }};
+ACTS.pick=function(t){
+  const i=+t.getAttribute('data-id');
+  if(S.done.selF==null){ sNo(); return; }
+  const f=S.done.selF;
+  S.done.given=S.done.given||[];
+  if(S.done.__map[f]===i){ S.done.given.push(f); S.done.selF=null; sCheer(); render();
+    if(S.done.given.length>=3){ S.done.__won=1; addStar('food'); setTimeout(function(){ winLine(); setNext(true); },700); } }
+  else { sNo(); S.done.__shake=f; render(); setTimeout(function(){ S.done.__shake=null; render(); },420); }
+};
 ACTS.give=function(t){
-  const f=+t.getAttribute('data-id'); S.done.given=S.done.given||[];
-  if(S.done.sel==null){ sPop(); return; }
-  if(S.done.given.indexOf(f)>=0){ sPop(); return; }
-  if(S.done.__map[f]===S.done.sel){ S.done.given.push(f); S.done.sel=null; sCheer(); render();
-    if(S.done.given.length>=3){ addStar('food'); setTimeout(function(){ winLine(); setNext(true); },700); } }
-  else { sNo(); }
+  const f=+t.getAttribute('data-id');
+  S.done.given=S.done.given||[];
+  if(S.done.given.indexOf(f)>=0) return;
+  S.done.selF=f; sPop(); render();
 };
 </script>
 <script>
@@ -3458,7 +3466,7 @@ SCENES.memory.next=function(){ go('map'); };
   /* second, service-worker-independent update check: if the live version.json differs from this
      build, reload once with a cache-busting query. sessionStorage stops any reload loop. */
   try{
-    var __V='2026-12-17z8';
+    var __V='2026-12-17z9';
     function __vchk(){
       fetch('version.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
         if(!j||!j.v||j.v===__V) return;
@@ -4117,7 +4125,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v150 --><style>
+<!-- build: tooti-v151 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -4400,7 +4408,7 @@ add('hmBed','رتّبي السرير','حطّي المخدة والبطانية 
  `<div class="hm-stage"><div class="hm-bedbox">${art.bed}`+
    `<button class="hm-zone hm-zone-pillow${st.on.includes('pillow')?' on':''}" data-act="hm" data-id="z-pillow" aria-label="المخدة">${st.on.includes('pillow')?art.pillow:'<span class="hm-zone-label">المخدة</span>'}</button>`+
    `<button class="hm-zone hm-zone-blanket${st.on.includes('blanket')?' on':''}" data-act="hm" data-id="z-blanket" aria-label="البطانية">${st.on.includes('blanket')?art.blanket:'<span class="hm-zone-label">البطانية</span>'}</button>`+
-   `</div></div>`+
+   `</div></div></div>`+
  row(st.left.map(k=>button(k,art[k],k==='pillow'?'المخدة':'البطانية','nn-card hm-item hm-big'+(st.sel===k?' hm-sel':''))),'hm-row'),
  (st,id,el)=>{
    if(id.indexOf('z-')===0){
@@ -4571,7 +4579,7 @@ ACTS.place=function(t){
 .mk-list{width:min(232px,72vw)!important;display:flex!important;flex-direction:column;gap:6px;background:#FFFDF6;border:3px solid #DFD4BE;border-radius:16px;padding:10px 12px;box-sizing:border-box}
 .mk-line{position:relative;display:flex;align-items:center;justify-content:center;height:72px;border-bottom:2px dashed #CFE3F5}
 .mk-line:last-child{border-bottom:0}
-.mk-line svg{height:62px!important;width:auto!important;max-width:100%}
+.mk-line svg,.mk-line img{height:68px!important;width:auto!important;max-width:100%}
 .mk-line.done{opacity:.5}
 .mk-tick{position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:900;color:#3EA980}
 
@@ -5882,10 +5890,14 @@ window.__PLY={games:games,order:order};
 .hm-stage{position:relative;width:min(300px,86vw);margin:0 auto 10px}
 .hm-zone{position:absolute;padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px dashed rgba(176,96,126,.55);border-radius:14px;background:rgba(255,255,255,.45);z-index:2;cursor:pointer;touch-action:none}
 .hm-zone.on{border-style:solid;border-color:#61BA9A;background:transparent;cursor:default}
-.hm-zone svg{width:100%;height:100%;display:block}
-.hm-zone-pillow{left:4%;top:4%;width:36%;height:32%}
-.hm-zone-blanket{left:12%;top:37%;width:76%;height:45%}
-.hm-zone-label{font-size:12px;font-weight:900;color:#B0607E}
+.hm-zone img,.hm-zone svg{width:100%;height:100%;object-fit:contain;display:block}
+.hm-bedart{position:relative;display:inline-block;line-height:0}
+.hm-bedart img{display:block;max-height:min(190px,28vh);width:auto;max-width:100%}
+.hm-zone-pillow{left:9%;top:9%;width:31%;height:23%}
+.hm-zone-blanket{left:19%;top:31%;width:69%;height:50%}
+.hm-zone-label{display:none}
+.gdshake{animation:gdshk .34s ease-in-out}
+@keyframes gdshk{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px)}65%{transform:translateX(6px)}}
 .hm-row{justify-content:center!important;align-items:flex-end!important;gap:14px!important;width:min(100%,88%)!important;margin-inline:auto!important}
 .hm-row>.nn-btn.hm-book{flex:0 0 auto!important;width:auto!important;max-width:none!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;height:auto!important;min-height:0!important}
 .hm-book svg{max-height:none!important;max-width:100%!important;display:block!important;overflow:visible!important}
@@ -5921,7 +5933,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v150';
+try{ (function(){ var BUILD='tooti-v151';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
