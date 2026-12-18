@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z87';
+const APP_VER='2026-12-18z88';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -2081,7 +2081,7 @@ function bigTootOpen(){
 }
 ACTS.tootiName=function(){ if(SING.on){ bigTootClose(); return; } bigTootOpen(); singToggle(); };
 ACTS.voReplay=function(){ try{ voStop(); }catch(e){} voPlay(S.scene,true); };
-ACTS.song=function(){ sDing(); sngStop(); go('song'); };
+/* ACTS.song removed with the unreachable singing-circle screen */
 ACTS.album=function(){ sPop(); go('album'); };
 ACTS.candyGo=function(){ sPop(); go('candy'); };
 ACTS.bikeGo=function(){ sPop(); try{ if(SCENES.gdRide){ go('gdRide'); } else { go('garden'); } }catch(e){ go('map'); } };
@@ -2290,21 +2290,8 @@ function sngFinish(){
   winLine();
   setNext(true);
 }
-SCENES.song={html:function(){
-  const pos=[['mama',50,22],['baba',86,50],['lolly',50,80],['tooti',14,50]];
-  const nm={mama:'ماما چوچو',baba:'بابا مينا',lolly:'لولي',tooti:'توتي'};
-  let g='';
-  pos.forEach(function(c){
-    g+='<div class="sng" data-act="sing" data-id="'+c[0]+'" style="left:'+c[1]+'%;top:'+c[2]+'%">'+
-       '<div class="sngin"><div class="sngring"></div><div class="sngnote">♪</div>'+
-       '<img class="charimg" src="'+IMG[c[0]]+'" data-ch="'+c[0]+'" alt="" draggable="false">'+
-       '<div class="sngnm">'+nm[c[0]]+'</div></div></div>';
-  });
-  return '<div class="sngwrap fade"><div class="sngtitle" id="sngtitle">دوسي على اللي بيغني</div>'+
-    '<div class="sngcircle">'+g+'</div>'+
-    '<div class="sngbar"><i id="sngprog"></i></div></div>';
-},after:function(){ SNG.active=false; SNG.idx=0; SNG.waiting=false; SNG.timer=null; setTimeout(function(){ if(S.scene==='song') sngStart(); },700); },
-   next:function(){ sngStop(); go('map'); }};
+/* the singing-circle screen was unreachable from the interface (no control ever opened it) and silent:
+   the song lives on Tooti's sticker instead. Removed here; the singing engine itself is untouched. */
 ACTS.sing=function(t){
   const id=t.getAttribute('data-id');
   /* Tooti's sticker works like Osama's card: one tap plays the song, the next tap stops it */
