@@ -1,7 +1,7 @@
 /* the whole game has to work with no internet after the first visit: the shell, the sea module,
    the family art the map needs and every recorded line are precached at install. Everything else
    (the rest of the pictures and the music clips) is cached the first time it is fetched. */
-const C='tooti-v139';
+const C='tooti-v140';
 const A=[
   './',
   './index.html',
@@ -186,6 +186,7 @@ self.addEventListener('fetch',e=>{
   if(req.method!=='GET') return;
   const url=new URL(req.url);
   if(url.origin!==location.origin) return;
+  if(url.pathname.endsWith('/version.json')) return; /* always network: this file drives the update check */
   /* the shell (page, scripts, styles) is network-first: a fresh page must never run against a stale module.
      pictures and audio stay cache-first so the game still works with no internet after the first visit. */
   const isShell = req.mode==='navigate' || /\.html?$/.test(url.pathname) || url.pathname.endsWith('/') || /\.(js|css)$/.test(url.pathname);
