@@ -1018,12 +1018,17 @@ function rideSpeak(file,text){
   __rideSpeakAt=now;
   try{ playLine(file,text,{nocap:true},Math.max(900,String(text||'').length*95)); return true; }catch(e){ return false; }
 }
+var __pendPraise=null;
 function ridePraise(k){
   var L=[['إيه الشطارة دي؟','bike-01'],['كمّلي كده يا حبيبتي','bike-02'],['جمعت حاجات حلوة','bike-03']];
   var p=L[(k-1)%L.length]; if(!p) return;
   /* the three praise lines were re-recorded in Tooti's voice: the version on the URL is what
      makes the phone drop the old male copy instead of serving it from its cache */
-  rideSpeak('audio/'+p[1]+'.mp3?v=77',p[0]);
+  var f='audio/'+p[1]+'.mp3?v=77';
+  /* the praise belongs to the moment the child grabbed the thing: when the voice is busy it is
+     held for a moment and said the instant the voice is free, instead of being lost and heard
+     seconds later out of nowhere */
+  if(!rideSpeak(f,p[0])) __pendPraise={file:f,text:p[0],at:Date.now()};
 }
 function rideCount(st){
   var c=document.getElementById('gdCount');
@@ -1265,7 +1270,13 @@ function rideTick(st){
   }
   /* the wheel's own voice: the instruction once, then one line every ~7 seconds. It goes
      through say() like every other line, so it can never start over a line that is running. */
-  if(!st.won){
+  /* a held praise goes first: it is said as soon as the voice is free, and the wheel's own
+     line waits its turn so the two can never talk over each other */
+  if(__pendPraise){
+    if(now-__pendPraise.at>2600) __pendPraise=null;
+    else if(rideSpeak(__pendPraise.file,__pendPraise.text)) __pendPraise=null;
+  }
+  if(!st.won && !__pendPraise){
     if(!st.voNext) st.voNext=now+3000;
     if(now>st.voNext){
       var vt,vf,kind;
