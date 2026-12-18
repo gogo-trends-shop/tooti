@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z77';
+const APP_VER='2026-12-18z78';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -3035,13 +3035,13 @@ SCENES.maze={html:function(S){
       '<svg width="32" height="32" viewBox="0 0 24 24" style="transform:rotate('+rot+'deg)"><path d="M12 4.5l7.5 10.5H4.5z" fill="#C98A3E"/></svg></button>';
   };
   return '<div class="map" id="mzbox" style="touch-action:none">'+
-   '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
+   '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="none">'+
    '<rect width="360" height="740" fill="#EAF7E4"/>'+
    '<rect x="'+(ox-16)+'" y="'+(oy-16)+'" width="'+(MZ_C*cw+32)+'" height="'+(MZ_R*ch+32)+'" rx="26" fill="#DFF3D0"/>'+
    ''+
    ''+
    walls+fam+
-   '<circle cx="'+sC[0]+'" cy="'+sC[1]+'" r="'+Math.round(Math.min(MZ_CW,MZ_CH)*0.30)+'" fill="#FFF4D6" opacity=".8"/>'+
+
    '<g id="mzToon" style="transition:transform .17s ease-out;transform:translate('+sC[0]+'px,'+sC[1]+'px)">'+
      '<image data-anim="breathe blink" href="'+IMG.tooti+'" x="'+(-tw/2)+'" y="'+(-th/2)+'" width="'+tw+'" height="'+th+'" preserveAspectRatio="xMidYMid meet"/></g>'+
    butterfly(32,688,'#FFD34E','fly1')+butterfly(312,152,'#FF8FB8','fly2')+flower(40,540,'#FF9BC2')+flower(310,436,'#FFD34E')+
@@ -6246,11 +6246,11 @@ window.__PLY={games:games,order:order};
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=2026-12-18z77"></script>
+<script src="garden2.js?v=2026-12-18z78"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v219';
+try{ (function(){ var BUILD='tooti-v220';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
