@@ -521,7 +521,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-18z71';
+const APP_VER='2026-12-18z72';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -1595,7 +1595,7 @@ SCENES.map={html:function(){
 
    starS(60,64,6,'#FFF3A8','twk')+starS(196,48,5,'#FFF3A8','twk')+starS(150,146,5,'#FFF3A8','twk');
   const lastP=PLACES[PLACES.length-1];
-  const osX=34, osY=86;
+  const osX=18.6, osY=86;
   const osPath='M'+(lastP.x*W/100)+' '+(lastP.y*H/100)+' Q'+((lastP.x*W/100+osX*W/100)/2+18)+' '+((lastP.y*H/100+osY*H/100)/2)+' '+(osX*W/100)+' '+(osY*H/100);
   let places='';
   PLACES.forEach(function(p){
@@ -1615,7 +1615,7 @@ SCENES.map={html:function(){
   const heartSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><path d="M12 20s-7-4.4-7-9.1A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.9C19 15.6 12 20 12 20z" fill="#fff"/></svg>';
   const bookSvg='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="8.5" cy="9.5" r="2" fill="#fff"/><path d="M4 17l5-5 4 4 3-3 4 4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
   const osCard='<path d="'+osPath+'" stroke="#F7E3B8" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="2 14" opacity=".85"/>'+
-    '<div class="osama" id="osamaCard" style="left:'+osX+'%;top:'+osY+'%" data-act="osamaTap">'+
+    '<div class="osama" id="osamaCard" style="left:'+osX+'%;top:calc('+osY+'% - 17px)" data-act="osamaTap">'+
       '<div class="osbub"><span class="osface"><span class="osfacedraw" style="display:none">'+osamaFaceSVG()+'</span>'+
         '<img class="osfaceimg" src="img/owner-portrait-sticker.webp'+VQ+'" alt="" draggable="false" onerror="this.style.display=\'none\';var d=this.parentNode.querySelector(\'.osfacedraw\');if(d)d.style.display=\'block\'"></span></div>'+
     '</div>'+
@@ -1905,8 +1905,17 @@ SCENES.map={html:function(){
           const others=[].slice.call(document.querySelectorAll('.place')).filter(function(q){ return q.getAttribute('data-id')!==id; })
             .map(function(q){ return q.querySelector('.bubble').getBoundingClientRect(); });
           const clash=others.some(function(o){ return !(below.right<=o.left||below.left>=o.right||below.bottom<=o.top||below.top>=o.bottom); });
+          /* the Osama sticker keeps its place at the end of the path: when its body reaches the
+             name of a place, the NAME moves above its own bubble - never the sticker */
+          let cardHit=false;
+          try{
+            const oc=document.getElementById('osamaCard');
+            if(oc){ const orc=oc.getBoundingClientRect();
+              if(orc.width>2&&orc.height>2) cardHit=!(below.right<=orc.left||below.left>=orc.right||below.bottom<=orc.top||below.top>=orc.bottom); }
+          }catch(e){}
           let top=b.bottom-lr.top+3;
-          if(clash||below.bottom>rowTop-2){ top=b.bottom-lr.top-lh-8; }
+          if(cardHit){ top=Math.max(2,b.top-lr.top-lh-6); }
+          else if(clash||below.bottom>rowTop-2){ top=b.bottom-lr.top-lh-8; }
           lab.style.top=Math.max(0,Math.round(top))+'px';
         });
       };
@@ -6103,9 +6112,9 @@ window.__PLY={games:games,order:order};
 .bigtoot{position:fixed;inset:0;z-index:46;display:grid;place-items:center;background:transparent;cursor:pointer;touch-action:manipulation}
 .bigtoot img{height:min(62vh,420px);width:auto;display:block;pointer-events:auto;cursor:default;filter:drop-shadow(0 18px 26px rgba(0,0,0,.22));animation:bigtootbob 2.4s ease-in-out infinite}
 @keyframes bigtootbob{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-12px) rotate(1.2deg)}}
-.osama .osbub{width:84px;height:84px;border-radius:50%;background:transparent;border:0;
+.osama .osbub{width:118px;height:118px;border-radius:50%;background:transparent;border:0;
   box-shadow:none;display:grid;place-items:center;overflow:visible}
-.osama .osface{position:relative;display:block;width:78px;height:78px}
+.osama .osface{position:relative;display:block;width:118px;height:118px}
 .osama .osface svg,.osama .osface img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0}
 .osama:active .osbub{transform:scale(.94)}
 .oslabel{position:absolute;transform:translateX(-50%);z-index:8;pointer-events:none;font-size:14px;font-weight:900;
@@ -6219,7 +6228,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v213';
+try{ (function(){ var BUILD='tooti-v214';
   try{ var __vv=document.getElementById('wakeVer'); if(__vv) __vv.innerHTML='نسخة <span dir="ltr" style="unicode-bidi:isolate">'+APP_VER+' · '+BUILD+'</span>'; }catch(e){}
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
