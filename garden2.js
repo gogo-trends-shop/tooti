@@ -339,14 +339,21 @@ function svRainbow(){ if(ART.rainbow) return artImg('rainbow'); return '<svg vie
 function addGd(id,title,entry,clip,init,drawFn,actFn,dragFn){
   var g={id:id,title:title,entry:entry,clip:clip,init:init,draw:drawFn,act:actFn,drag:dragFn};
   games.push(g); byId[id]=g;
-  SCENES[id]={html:function(){
+  SCENES[id]={__selfLine:1,html:function(){
       var st=S.done.gd||(S.done.gd=init());
       return '<section class="nn-room gd-room" aria-label="'+title+'"><div class="nn-wrap">'+
         '<header class="nn-head"><span class="nn-mark">الحديقة</span><h1>'+title+'</h1><p>'+entry+'</p></header>'+
         '<div class="nn-body gd-body">'+drawFn(st)+'</div></div></section>';
     },after:function(){
       var st=S.done.gd; if(S.scene!==id||!st) return;
+      /* the room can be repainted while it opens: the game must announce itself once, not twice */
+      var now0=(window.performance?performance.now():Date.now());
+      if(g.__entryAt && now0-g.__entryAt<1500) return;
+      g.__entryAt=now0;
       try{ LINE_FILE[entry]=clip; }catch(e){}
+      /* the game speaks its own line here, so the generic announce in render() must stay quiet:
+         two call sites for one instruction is what made the voice double over itself */
+      try{ S.__voPlayed=1; }catch(e){}
       try{ say(entry,{nocap:true,force:true}); }catch(e){}
       if(g.tick){ loop(function(){ g.tick(st); }); }
     }};
@@ -997,10 +1004,18 @@ var RIDE_GOAL=10;
 var RIDE_SLOW=(function(){ try{ return (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0.45:1; }catch(e){ return 1; } })();
 var RIDE_SPEED=1.9*RIDE_SLOW;
 var RIDE_BEATS=[3,6,9];
+/* every bike line goes through playLine, the game's one voice channel: it refuses to start
+   while another line is really running, so two voices can never be heard together */
+function rideSpeak(file,text){
+  /* says the line only when the voice is free, and reports back so a skipped line can be
+     tried again a moment later instead of being lost for the rest of the ride */
+  try{ if(typeof __voiceBusy==='function' && __voiceBusy()) return false; }catch(e){}
+  try{ playLine(file,text,{nocap:true},Math.max(900,String(text||'').length*95)); return true; }catch(e){ return false; }
+}
 function ridePraise(k){
   var L=[['إيه الشطارة دي؟','bike-01'],['كمّلي كده يا حبيبتي','bike-02'],['جمعت حاجات حلوة','bike-03']];
   var p=L[(k-1)%L.length]; if(!p) return;
-  try{ LINE_FILE[p[0]]=p[1]; say(p[0],{force:true}); }catch(e){}
+  rideSpeak('audio/'+p[1]+'.mp3',p[0]);
 }
 function rideCount(st){
   var c=document.getElementById('gdCount');
@@ -1050,11 +1065,14 @@ addGd('gdRide','توتي بالعجلة','اجمعي التفاح والنجوم
    var el=document.getElementById('gdi'+o.id);
    if(el){ el.classList.remove('gd-hint'); el.classList.add('gd-pop'); el.style.pointerEvents='none';
      (function(e){ setTimeout(function(){ try{ e.remove(); }catch(x){} },420); })(el); }
-   st.n++; try{ chirp(); }catch(e){}
+   st.n++;
+   /* one chirp at a time: a fast tap must not stack five of them */
+   var cn=(window.performance?performance.now():Date.now());
+   if(!st.chirpAt||cn-st.chirpAt>140){ st.chirpAt=cn; try{ chirp(); }catch(e){} }
    rideCount(st);
    if(RIDE_BEATS.indexOf(st.n)>=0){ st.praise++; ridePraise(st.praise); rideScenery(st); }
    if(st.n>=RIDE_GOAL){ st.items=[]; rideArrive(st);
-     T(320,function(){ good(); finish(st); }); }
+     T(320,function(){ try{ stopVoice(); }catch(e){} good(); finish(st); }); }
  },
  null
 );
@@ -1154,7 +1172,9 @@ function rideAddHouse(st){
   var d=document.createElement('div');
   d.className='gd-house';
   /* one width and one baseline for every house, so nothing bobs between them */
-  d.setAttribute('style','left:0;top:0;width:76px');
+  /* the baseline comes from the stylesheet (bottom:25%): setting top here stretched the box to
+     the whole stage and the art floated up into the sky as a ghost */
+  d.setAttribute('style','left:0;width:76px');
   d.innerHTML=artOver(key,'');
   r.appendChild(d);
   st.houses=st.houses||[];
@@ -1235,27 +1255,20 @@ function rideTick(st){
       if(hs.x<-100){ try{ hs.el.remove(); }catch(e){} st.houses.splice(hi,1); }
     }
   }
-  /* the wheel's own voice: the instruction once, then one line every ~7 seconds */
+  /* the wheel's own voice: the instruction once, then one line every ~7 seconds. It goes
+     through say() like every other line, so it can never start over a line that is running. */
   if(!st.won){
     if(!st.voNext) st.voNext=now+3000;
     if(now>st.voNext){
-      var vf;
-      if(!st.voApple){ st.voApple=1; vf='vo-bike-apple.mp3'; }
-      else if(st.n>=RIDE_GOAL-3 && !st.voClose){ st.voClose=1; vf='vo-bike-close.mp3'; }
-      else { st.voRot=(st.voRot||0)+1; vf=(st.voRot%2)?'vo-bike-bravo.mp3':'vo-bike-shatara.mp3'; }
-      var busy=false;
-      try{ busy=!!(window.__RIDEA && !window.__RIDEA.paused && window.__RIDEA.currentTime>0.05); }catch(e){}
-      if(busy){
-        st.voNext=now+2000;                       /* never talk over a line that is still running */
+      var vt,vf,kind;
+      if(!st.voApple){ kind='apple'; vt='التفاحة دي لك'; vf='vo-bike-apple.mp3'; }
+      else if(st.n>=RIDE_GOAL-3 && !st.voClose){ kind='close'; vt='قرّبتي توصّلي'; vf='vo-bike-close.mp3'; }
+      else { kind='rot'; vt=(st.voRot%2)?'شاطرة يا حبيبتي':'برافو يا توتي'; vf=(st.voRot%2)?'vo-bike-shatara.mp3':'vo-bike-bravo.mp3'; }
+      if(rideSpeak(vf,vt)){
+        if(kind==='apple') st.voApple=1; else if(kind==='close') st.voClose=1; else st.voRot=(st.voRot||0)+1;
+        st.voNext=now+7000+Math.random()*1200;
       } else {
-        try{
-          if(!window.__RIDEA) window.__RIDEA=new Audio();
-          var ra=window.__RIDEA;
-          try{ ra.pause(); }catch(e){}
-          ra.src=vf; try{ ra.currentTime=0; }catch(e){}
-          var rp=ra.play(); if(rp&&rp.catch) rp.catch(function(){});
-        }catch(e){}
-        st.voNext=now+6500+Math.random()*1500;
+        st.voNext=now+1600;            /* the voice was busy: wait a moment, then try again */
       }
     }
   }
