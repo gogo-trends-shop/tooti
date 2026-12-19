@@ -554,7 +554,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z103';
+const APP_VER='2026-12-19z104';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -2839,7 +2839,7 @@ function helpBind(){
     let near=false;
     if(pl){ const pr=pl.getBoundingClientRect(); near = e.clientX>pr.left-60&&e.clientX<pr.right+60&&e.clientY>pr.top-60&&e.clientY<pr.bottom+60; }
     const bigZone = e.clientY > window.innerHeight*0.40;
-    if(!d.moved||near||bigZone){ helpCommit(d); }
+    if(d.moved&&(near||bigZone)){ helpCommit(d); }   /* a tap must not serve the dish */
     else { d.el.style.transition='left .18s ease-out,top .18s ease-out'; d.el.style.left=''; d.el.style.top=''; d.el.style.position=''; setTimeout(function(){ try{ d.el.style.transition=''; }catch(x){} },220); }
   }
   stage.addEventListener('pointerup',helpEnd);
@@ -4830,7 +4830,7 @@ stage.addEventListener('pointerup',dragEnd);stage.addEventListener('pointercance
 .hm-book img.book3d{max-width:100%!important;object-fit:contain}
 .hm-rooms{position:relative;width:100%;max-width:420px;height:clamp(200px,40vh,330px);border-radius:20px;
   background:linear-gradient(180deg,#FFF6EE,#FDE9F1);border:2px dashed #EBD6E6;overflow:hidden}
-.hm-spot{position:absolute;width:88px;height:56px;pointer-events:none;transition:opacity .25s}
+.hm-spot{position:absolute;width:88px;height:56px;pointer-events:auto;cursor:pointer;transition:opacity .25s}
 .hm-spot.hm-gone{opacity:0}
 .hm-broom{position:absolute;width:68px;left:50%;top:46%;margin-left:-34px;pointer-events:auto;touch-action:none;cursor:grab}
 .nn-btn.hm-item{position:relative}
@@ -5787,7 +5787,8 @@ document.addEventListener('pointerdown',function(e){
 document.addEventListener('pointermove',function(e){
   if(!DR) return; e.preventDefault();
   DR.dx=e.clientX-DR.x; DR.dy=e.clientY-DR.y;
-  if(Math.abs(DR.dx)+Math.abs(DR.dy)>8) DR.moved=true;
+  /* a real drag is 20px: a plain tap must never count as placing something */
+  if(Math.abs(DR.dx)+Math.abs(DR.dy)>20) DR.moved=true;
   var g=games[S.scene];
   if(g&&g.move){ g.move(S.done.ply,DR.id,DR.el,DR.dx,DR.dy,e.clientX,e.clientY); }
   else DR.el.style.transform='translate('+DR.dx+'px,'+DR.dy+'px)';
@@ -5822,7 +5823,7 @@ add('prTower','برج المكعبات','حطّي المكعب فوق المكع
  { hint:'[data-ply-tgt="stack"]',
    drag:function(st,id,el,dx,dy,moved){
      var r=rectOf('[data-ply-tgt="stack"]');
-     if(!moved || nearEl(el,r,125) || overEl(el,r)){
+     if(moved && (nearEl(el,r,80) || overEl(el,r))){
        st.n++; if(st.n>=4) st.wob=true; sfxWood(); draw();
        if(st.n>=4) setTimeout(function(){ if(S.done.ply===st) finish(st); },950);
      } else { el.style.transform=''; nope(el); }
@@ -5862,7 +5863,7 @@ add('prBook','افتحي الكتاب','اسحبي الصفحة عشان نقل�
  },
  { hint:'[data-ply-drag="page"]',
    drag:function(st,id,el,dx,dy,moved){
-     if(!moved || dx<-24){ turnPage(st,el); } else { el.style.transform=''; }
+     if(moved && dx<-24){ turnPage(st,el); } else { el.style.transform=''; }
    }});
 
 /* ---------- 3 · مين جوه الصندوق؟ ---------- */
@@ -5928,7 +5929,7 @@ add('prShape','ركّبي الشكل','حطّي الشكل في مكانه','voi
  { hint:'[data-ply-hole]',
    drag:function(st,id,el,dx,dy,moved){
      var r=rectOf('[data-ply-hole="'+id+'"]');
-     if(!moved || nearEl(el,r,85) || overEl(el,r)){
+     if(moved && (nearEl(el,r,80) || overEl(el,r))){
        st.put[id]=true; st.n++; sfxClick(); good(); draw();
        if(st.n>=3) setTimeout(function(){ if(S.done.ply===st) finish(st); },800);
      } else { el.style.transform=''; nope(el); }
@@ -5962,7 +5963,7 @@ add('prFix','صلّحي الدبدوب','رجّعي القطعة مكانها','
  { hint:'[data-ply-drag="part"]',
    drag:function(st,id,el,dx,dy,moved){
      var r=rectOf('.pxf-spot');
-     if(!moved || nearEl(el,r,110) || overEl(el,r)){
+     if(moved && (nearEl(el,r,80) || overEl(el,r))){
        st.ok=true; sfxClick(); try{ sGiggle(); }catch(e){} draw();
        setTimeout(function(){
          if(S.done.ply!==st) return;
@@ -6006,7 +6007,7 @@ add('prTrain','وصّلي العربيات','وصّلي العربيات بال�
  { hint:'[data-ply-tgt="hook"]',
    drag:function(st,id,el,dx,dy,moved){
      var r=rectOf('[data-ply-tgt="hook"]');
-     if(!moved || nearEl(el,r,120) || overEl(el,r)){
+     if(moved && (nearEl(el,r,80) || overEl(el,r))){
        st.n++; st.move++; sfxTrain(); draw();
        if(st.n>=3) setTimeout(function(){ if(S.done.ply===st) finish(st); },900);
      } else { el.style.transform=''; nope(el); }
@@ -6050,7 +6051,7 @@ add('prMarble','الزحليقة','اسحبي الكورة لفوق وسيبيه
    },
    drag:function(st,id,el,dx,dy,moved){
      var sc=document.querySelector('.px-scene'); if(!sc) return;
-     var up=(!moved)||st.p>0.42;
+     var up=st.p>0.42;   /* the ball must be dragged up the ramp, a tap sends nothing */
      if(!up){ st.p=0; placeBall(st); nope(el); return; }
      st.p=1; placeBall(st); sfxRoll();
      var t0=null, dur=560;
@@ -6122,7 +6123,7 @@ add('prTidy','لمّي اللعب','لمّي اللعب في الصندوق','vo
  { hint:'[data-ply-tgt="box"]',
    drag:function(st,id,el,dx,dy,moved){
      var r=rectOf('[data-ply-tgt="box"]');
-     if(!moved || nearEl(el,r,120) || overEl(el,r)){
+     if(moved && (nearEl(el,r,80) || overEl(el,r))){
        st.in[id]=true; st.n++; sfxDrop(); draw();
        if(st.n>=4) setTimeout(function(){ if(S.done.ply===st) finish(st); },700);
      } else { el.style.transform=''; nope(el); }
@@ -6206,7 +6207,6 @@ add('prRug','افردي السجادة','اسحبي السجادة عشان تت
      var sh=document.querySelector('[data-ply-sheet]'); if(sh) sh.style.transform='scale('+(0.32+(pct-26)/60*0.68).toFixed(3)+')';
    },
    drop:function(st,id,el,dx,dy,moved){
-     if(!moved){ st.w=Math.min(86,st.w+20); }
      sfxCloth();
      if(st.w>=84){ st.w=86; draw(); setTimeout(function(){ if(S.done.ply===st) finish(st); },500); return; }
      draw();
@@ -6467,18 +6467,18 @@ window.__PLY={games:games,order:order};
 .pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
-<link rel="stylesheet" href="garden/garden.css?v=243z103">
+<link rel="stylesheet" href="garden/garden.css?v=243z104">
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=243-12-19z103"></script>
+<script src="garden2.js?v=243-12-19z104"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v245';
+try{ (function(){ var BUILD='tooti-v246';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
