@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z112';
+const APP_VER='2026-12-19z113';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -6409,6 +6409,19 @@ window.__PLY={games:games,order:order};
   var box=document.getElementById('gbtns'), back=document.getElementById('gBack'), skip=document.getElementById('gSkip');
   if(!box||!back||!skip) return;
   var NOTGAME={map:1};
+  /* the games the child has been in, newest last: back walks out the way they came in */
+  var H=[], MAX=15, BACKING=false;
+  try{
+    var _go=go;
+    go=function(name,arg){
+      try{
+        var prev=S.scene;
+        if(!BACKING && prev && prev!==name && !NOTGAME[prev]){ H.push(prev); if(H.length>MAX) H.shift(); }
+        if(NOTGAME[name]) H.length=0;
+      }catch(e){}
+      return _go(name,arg);
+    };
+  }catch(e){}
   function isGame(){ try{ return !!(S.scene && !NOTGAME[S.scene]); }catch(e){ return false; } }
   function sync(){ try{ box.classList.toggle('on',isGame()); }catch(e){} }
   try{
@@ -6420,7 +6433,13 @@ window.__PLY={games:games,order:order};
   function here(){ try{ return placeOfGame(S.scene)||S.place||null; }catch(e){ return null; } }
   back.addEventListener('click',function(e){
     e.preventDefault(); e.stopPropagation();
-    try{ go('map'); }catch(err){ try{ location.reload(); }catch(x){} }
+    var prev=null;
+    try{ prev=H.pop()||null; }catch(x){}
+    if(!prev){ try{ go('map'); }catch(err){ try{ location.reload(); }catch(x){} } return; }
+    /* the game opens clean: a fresh copy, not the state it was left in */
+    BACKING=true;
+    try{ go(prev); }catch(err){ try{ go('map'); }catch(x){} }
+    BACKING=false;
   },false);
   skip.addEventListener('click',function(e){
     e.preventDefault(); e.stopPropagation();
@@ -6579,18 +6598,18 @@ window.__PLY={games:games,order:order};
 .pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
-<link rel="stylesheet" href="garden/garden.css?v=243z112">
+<link rel="stylesheet" href="garden/garden.css?v=243z113">
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=243-12-19z112"></script>
+<script src="garden2.js?v=243-12-19z113"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v254';
+try{ (function(){ var BUILD='tooti-v255';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
