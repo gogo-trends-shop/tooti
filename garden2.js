@@ -95,12 +95,12 @@ document.addEventListener('pointerup',onUp);
 document.addEventListener('pointercancel',onUp);
 
 /* ---------- drawing kit ---------- */
-function sunEl(bright){
-  if(ART.sun) return '<img class="gd-sunimg'+(bright?' brt':'')+'" src="'+ART.sun+'" alt="" draggable="false">';
-  return '<div class="gd-sun'+(bright?' brt':'')+'"></div>';
+function sunEl(bright,pos){
+  if(ART.sun) return '<img class="gd-sunimg'+(bright?' brt':'')+'" src="'+ART.sun+'" alt="" draggable="false"'+(pos?' style="'+pos+'"':'')+'>';
+  return '<div class="gd-sun'+(bright?' brt':'')+'"'+(pos?' style="'+pos+'"':'')+'></div>';
 }
 function sky(o){ o=o||{};
-  return sunEl(o.bright)+'<div class="gd-cloud c1"></div><div class="gd-cloud c2"></div>';
+  return sunEl(o.bright,o.sun)+'<div class="gd-cloud c1"></div><div class="gd-cloud c2"></div>';
 }
 function grass(cls){ return '<div class="gd-grass'+(cls?' '+cls:'')+'"></div>'; }
 function soil(cls){ return '<div class="gd-soil'+(cls?' '+cls:'')+'"></div>'; }
@@ -122,7 +122,7 @@ var ART={
   soil_hole:'img/garden/soil_hole.webp', shovel:'img/garden/shovel.webp',
   dirt:'img/garden/dirt.webp', worm:'img/garden/worm.webp', treasure:'img/garden/treasure.webp', tree:'img/garden/tree.webp',
   branch:'img/garden/branch.webp', apple:'img/garden/apple.webp', basket:'img/garden/basket.webp', fence:'img/garden/fence.webp',
-  cloud_left:'img/garden/cloud_left.webp', cloud_right:'img/garden/cloud_right.webp',
+  cloud_left:'img/garden/cloud_left.webp', cloud_right:'img/garden/cloud_right.webp', cloud_full:'img/garden/cloud_full.webp',
   sun:'img/garden/sun.webp', rainbow:'img/garden/rainbow.webp', nest:'img/garden/nest.webp', straw:'img/garden/straw.webp',
   twig:'img/garden/twig.webp', leaf:'img/garden/leaf.webp', bird:'img/garden/bird.webp', stem:'img/garden/stem.webp',
   bee:'img/garden/bee.webp', flower_a:'img/garden/flower_a.webp',
@@ -429,10 +429,10 @@ addGd('gdApple','اقطفي التفاح','اسحبي الفرع عشان الت
  function(){ return {won:false,pull:0,fall:0}; },
  function(st){
    var off=st.pull? Math.min(30,st.pull):0;
-   return '<div class="gd-stage">'+sky()+grass()+
-     '<div style="position:absolute;right:-6%;top:4%;width:210px;height:230px;z-index:2">'+svTree()+'</div>'+
-     '<div class="gd-zone" id="gdBasket" style="left:4%;bottom:5%;width:136px;height:114px">'+svBasket(st.fall?3:0)+'</div>'+
-     '<div class="gd-item gd-hint" data-gd-drag="branch" style="left:30%;top:33%;width:150px;height:78px;transform:translateY('+off+'px)">'+
+   return '<div class="gd-stage">'+sky({sun:'left:8%;top:2px;width:76px;height:76px;margin-left:0'})+grass()+
+     '<div style="position:absolute;right:-16%;top:1%;width:268px;height:292px;z-index:2">'+svTree()+'</div>'+
+     '<div class="gd-zone" id="gdBasket" style="left:2%;bottom:4%;width:140px;height:118px">'+svBasket(st.fall?3:0)+'</div>'+
+     '<div class="gd-item gd-hint" data-gd-drag="branch" style="left:43%;top:20%;width:176px;height:92px;z-index:3;transform:translateY('+off+'px)">'+
        '<svg viewBox="0 0 130 66"><path d="M6 18q34-16 62-4t56 6" stroke="#A8703F" stroke-width="9" fill="none" stroke-linecap="round"/>'+
        /* the apples hang on the branch until the child pulls it: drawn as svg images,
           because an html span inside an svg is never painted */
@@ -515,15 +515,19 @@ function svCloudBig(w,side){ if(side&&ART[side]) return artImg(side); return '<s
   '<ellipse cx="120" cy="58" rx="28" ry="18" fill="#fff"/><ellipse cx="30" cy="60" rx="26" ry="18" fill="#fff"/>'+
   '<ellipse cx="76" cy="34" rx="30" ry="22" fill="#fff"/></g></svg>'; }
 addGd('gdClouds','فرّقي السحاب','اسحبي السحاب على جنب','gd-clouds',
- function(){ return {won:false,l:0,r:0}; },
+ function(){ return {won:false,l:0,r:0,split:0}; },
  function(st){
+   var whole=(!st.l&&!st.r);
    return '<div class="gd-stage">'+
      /* the sky starts covered: the sun is only there once both clouds are pushed aside */
      (st.l&&st.r? sunEl(1):'')+
      (st.l&&st.r? '<div class="gd-rainbow">'+svRainbow()+'</div>':'')+
      '<div class="gd-cloud c1"></div><div class="gd-cloud c2"></div>'+
-     '<div class="gd-item gd-hint" data-gd-drag="cl" style="left:6%;top:3%;width:156px;height:96px;z-index:5'+(st.l?';transform:translateX(-118px);opacity:.75':'')+'">'+svCloudBig(0,'cloud_left')+'</div>'+
-     '<div class="gd-item gd-hint" data-gd-drag="cr" style="left:22%;top:10%;width:156px;height:96px;z-index:6'+(st.r?';transform:translateX(118px);opacity:.75':'')+'">'+svCloudBig(0,'cloud_right')+'</div>'+
+     /* one cloud, not two halves glued together: the halves only appear once it is pulled */
+     (whole
+       ? '<div class="gd-item gd-hint gd-clw" data-gd-drag="cl" style="left:9%;top:3%;width:262px;height:150px;z-index:6">'+artImg('cloud_full')+'</div>'
+       : '<div class="gd-item gd-hint gd-cll" data-gd-drag="cl" style="left:11%;top:4%;width:130px;height:130px;z-index:5'+(st.l?';transform:translateX(-118px);opacity:.75':'')+'">'+svCloudBig(0,'cloud_left')+'</div>'+
+         '<div class="gd-item gd-hint gd-clr" data-gd-drag="cr" style="left:calc(11% + 80px);top:4%;width:130px;height:130px;z-index:6'+(st.r?';transform:translateX(118px);opacity:.75':'')+'">'+svCloudBig(0,'cloud_right')+'</div>')+
      grass()+
      '</div>';
  },
@@ -536,11 +540,20 @@ addGd('gdClouds','فرّقي السحاب','اسحبي السحاب على جن�
      var side=DR.id==='cl'?'l':'r';
      if(st[side]) return;
      if(Math.abs(DR.dx)<56){ DR.el.classList.add('gd-back'); DR.el.style.transform=''; setTimeout(function(){ try{ DR.el.classList.remove('gd-back'); }catch(e){} },320); return; }
+     var wasWhole=!st.split;
      st[side]=1;
-     var dir=DR.id==='cl'?-1:1;
-     DR.el.style.transition='transform .45s ease, opacity .45s ease';
-     DR.el.style.transform='translateX('+(dir*96)+'px)'; DR.el.style.opacity='.75';
-     DR.el.classList.remove('gd-hint');
+     var dir=DR.dx<0?-1:1;
+     if(wasWhole){
+       /* the whole cloud splits in two: redraw, then let the pulled half fly out */
+       st.split=1; draw();
+       var r0=roomEl(), h=r0?r0.querySelector('.gd-cll'):null;
+       if(h){ h.classList.remove('gd-hint'); h.style.transition='transform .45s ease,opacity .45s ease';
+         h.style.transform='translateX('+(dir*118)+'px)'; h.style.opacity='.75'; }
+     } else {
+       DR.el.style.transition='transform .45s ease, opacity .45s ease';
+       DR.el.style.transform='translateX('+(dir*96)+'px)'; DR.el.style.opacity='.75';
+       DR.el.classList.remove('gd-hint');
+     }
      try{ noiseHit(.3,.18,900,.6,0); tone(520,.2,'sine',.06,0,2400); }catch(e){}
      if(st.l&&st.r){
        var r=roomEl(); if(!r) return;
@@ -720,7 +733,7 @@ addGd('gdBee','النحلة والزهور','دوسي على الزهور واح
 addGd('gdLeaves','لمّي الورق المتساقط','حرّكي السلة تحت الورق','gd-leaves',
  function(){ return {won:false,got:0,bx:50,leaves:[],t0:0,lastSpawn:0}; },
  function(st){
-   return '<div class="gd-stage">'+sky()+grass()+
+   return '<div class="gd-stage">'+sky({sun:'left:auto;right:6px;top:2px;width:76px;height:76px;margin-left:0'})+grass()+
      '<div style="position:absolute;left:-9%;top:-5%;width:178px;height:160px;z-index:2">'+svTree()+'</div>'+
      '<div class="gd-zone" data-gd-drag="finger" style="inset:0;z-index:3;cursor:pointer"></div>'+
      '<div id="gdBasket2" style="position:absolute;left:'+st.bx+'%;bottom:5%;width:124px;height:102px;margin-left:-62px;z-index:6;pointer-events:none">'+svBasket(0)+'</div>'+

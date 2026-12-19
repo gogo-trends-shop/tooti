@@ -426,7 +426,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
   <div id="hud">
     <button id="homeBtn" aria-label="الخريطة"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3.2 3.6 10.4v10.1h5.6v-5.6h5.6v5.6h5.6V10.4z" fill="#E0508A"/></svg></button>
     <div class="hudlogo" aria-hidden="true"></div>
-    <div class="hudr"><button id="songBtn" aria-label="غنّي"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M9.4 17.2V6.6l9.2-1.7v10.3" fill="none" stroke="#FF8FB8" stroke-width="2.2" stroke-linecap="round"/><circle cx="7.2" cy="17.4" r="2.6" fill="#FF8FB8"/><circle cx="16.4" cy="15.6" r="2.6" fill="#FF8FB8"/></svg></button><button id="muteBtn" aria-label="الصوت"><svg width="26" height="26" viewBox="0 0 24 24"><path id="muteSpk" d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="#5FB0E8"/><path id="muteWave" d="M15.4 8.6a4.6 4.6 0 0 1 0 6.8M18 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="#5FB0E8" stroke-width="2" stroke-linecap="round"/><path id="muteX" d="M16 9.6l4.4 4.4M20.4 9.6L16 14" fill="none" stroke="#FF5F9E" stroke-width="2.2" stroke-linecap="round" style="display:none"/></svg></button>
+    <div class="hudr"><button id="songBtn" aria-label="غنّي"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M9.4 17.2V6.6l9.2-1.7v10.3" fill="none" stroke="#FF8FB8" stroke-width="2.2" stroke-linecap="round"/><circle cx="7.2" cy="17.4" r="2.6" fill="#FF8FB8"/><circle cx="16.4" cy="15.6" r="2.6" fill="#FF8FB8"/></svg></button>
     <div id="stars"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z" fill="#FFC02E"/></svg><span id="starn">0</span></div></div>
   </div>
   <div id="badge"></div>
@@ -554,7 +554,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z100';
+const APP_VER='2026-12-19z101';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -935,7 +935,10 @@ const SCENE_HINT={
   memory:'اقلبي كارتين زي بعض',
   order:'رتّبي الحاجات بالترتيب من الصبح',
   find:'دوسي على كل حاجة في الأوضة',
-  hearts:'دوسي على القلوب اللي طايرة'
+  hearts:'دوسي على القلوب اللي طايرة',
+  n8:'دوسي على الحاجة وطابقيها بلونها',
+  n9:'اسحبي القطعة لمكانها في الصورة',
+  n12:'اسحبي توتي لحد الحضانة'
 };
 const WIN_LINES=['برافو يا توتي','شاطرة خالص يا توتي','جميل أوي!'];
 function placeJumper(j){
@@ -1408,11 +1411,15 @@ function render(){
   /* whatever the screen says out loud must also be readable: if this scene does not print the
      spoken line itself, print it at the top of the scene (family, song, candy, balloon, help) */
   try{
+    const CLEAN_TXT=['اسحبي توتي على الطريق','من الصغير للكبير'];
     const paintLine=function(txt){
       const flat=(stage.innerText||'').replace(/\s+/g,' ');
       const head=String(txt).split(/\s+/).slice(0,2).join(' ');
+      /* a scene that belongs to a place always gets the band (place name, title, line), and its own
+         printed words are hidden below instead of blocking the band */
+      const inPlace=(typeof placeOfGame==='function')&&!!placeOfGame(S.scene);
       /* the screen already says the same thing in its own words: do not print a second title */
-      if(flat.indexOf(txt)>=0 || (head.length>3 && flat.indexOf(head)>=0)) return;
+      if(!inPlace && (flat.indexOf(txt)>=0 || (head.length>3 && flat.indexOf(head)>=0))) return;
       const app=document.getElementById('app')||stage.parentNode;
       const band=document.createElement('div');
       band.className='sceneBand';
@@ -1424,7 +1431,7 @@ function render(){
         if(h1) titleEl=h1;
         else{
           let best=null,bt=1e9;
-          [].slice.call(stage.querySelectorAll('svg.scene text')).forEach(function(el){
+          [].slice.call(stage.querySelectorAll('svg text')).forEach(function(el){
             const r=el.getBoundingClientRect(); if(r.width<2||r.height<2) return;
             const fs=parseFloat(getComputedStyle(el).fontSize)||0;
             if(r.top>window.innerHeight*0.34 || fs<18 || r.width>window.innerWidth*0.92) return;
@@ -1434,13 +1441,26 @@ function render(){
           titleEl=best;
         }
       }catch(e){}
+      const pid=(typeof placeOfGame==='function')?placeOfGame(S.scene):null;
+      const pl=(pid&&typeof PLACES!=='undefined')?PLACES.filter(function(x){return x.id===pid;})[0]:null;
+      if(pl&&pl.name){ const chip=document.createElement('span'); chip.className='nn-mark'; chip.textContent=pl.name; band.appendChild(chip); }
       if(titleEl){
         const tt=document.createElement('div'); tt.className='sceneBandTitle';
         tt.textContent=(titleEl.textContent||'').trim();
         if(tt.textContent){ band.appendChild(tt); titleEl.style.visibility='hidden'; }
       }
       const t=document.createElement('div'); t.className='sceneBandLine'; t.textContent=txt;
-      band.appendChild(t);
+      if(txt) band.appendChild(t);
+      /* whatever the band now says is taken off the picture, so nothing is printed twice */
+      try{
+        const said=[];
+        const tt0=band.querySelector('.sceneBandTitle'); if(tt0&&tt0.textContent) said.push(tt0.textContent.trim());
+        if(txt) said.push(String(txt).trim());
+        [].slice.call(stage.querySelectorAll('svg text')).forEach(function(el){
+          const v=(el.textContent||'').trim(); if(!v) return;
+          if(said.indexOf(v)>=0 || (said.length>1 && v===said[1]) || CLEAN_TXT.indexOf(v)>=0) el.style.visibility='hidden';
+        });
+      }catch(e){}
       /* the band sits under the header and its height is taken out of the scene box, so the bar can
          never sit on top of anything: the scene is drawn in whatever space is left */
       let top=58;
@@ -1470,8 +1490,9 @@ function render(){
     /* a game that carries the standard header already shows its own name and instruction:
        the floating band would print them a second time over the picture */
     const hasHead=!!stage.querySelector('.nn-head');
-    const wanted=hasHead?'':(line||hint);
-    if(wanted){
+    const wanted=hasHead?'':(line||hint||'');
+    const hasPlace=!hasHead&&!!placeOfGame(S.scene);
+    if(wanted||hasPlace){
       paintLine(wanted);
       /* a scene that redraws itself after a moment would wipe the bar: put it back if it goes */
       const keep=function(){ try{
@@ -1479,7 +1500,9 @@ function render(){
         const band=document.querySelector('.sceneBand');
         if(!band){ paintLine(wanted); return; }
         const tt=band.querySelector('.sceneBandTitle');
-        if(tt){ [].slice.call(stage.querySelectorAll('svg.scene text')).forEach(function(el){ if((el.textContent||'').trim()===tt.textContent) el.style.visibility='hidden'; }); }
+        const ln=band.querySelector('.sceneBandLine');
+        const said=[tt&&tt.textContent,ln&&ln.textContent].filter(Boolean).map(function(x){return x.trim();});
+        if(said.length){ [].slice.call(stage.querySelectorAll('svg text')).forEach(function(el){ const v=(el.textContent||'').trim(); if(v&&(said.indexOf(v)>=0||CLEAN_TXT.indexOf(v)>=0)) el.style.visibility='hidden'; }); }
       }catch(e){} };
       const sc0=S.scene;
       setTimeout(keep,320); setTimeout(keep,760); setTimeout(keep,1300);
@@ -1560,10 +1583,30 @@ document.addEventListener('pointerdown',function(ev){
     nextBtn.click();
   }catch(e){}
 },true);
+/* a picture that fails to load is retried with a cache-buster and then swapped for a built-in
+   placeholder: one 503 can never leave a card empty with a broken-image icon */
+(function(){
+  var FB='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="18" fill="#F3E8FF"/><circle cx="36" cy="36" r="9" fill="#D9C4F5"/><path d="M14 78 L40 48 L58 68 L70 56 L86 78 Z" fill="#D9C4F5"/></svg>');
+  function retry(im){
+    if(!im||im.tagName!=='IMG') return;
+    var src=im.getAttribute('src')||'';
+    if(!src||/^data:/.test(src)) return;
+    var n=+(im.getAttribute('data-rt')||0);
+    if(n<2){
+      im.setAttribute('data-rt',n+1);
+      var u=src.replace(/#.*$/,'').replace(/([?&])rt=\d+-\d+(&|$)/,'$1').replace(/[?&]$/,'');
+      u+=(u.indexOf('?')>=0?'&':'?')+'rt='+(n+1)+'-'+Date.now();
+      im.src=u; return;
+    }
+    if(!im.getAttribute('data-fb')){ im.setAttribute('data-fb','1'); im.src=FB; }
+  }
+  document.addEventListener('error',function(e){ var t=e.target; if(t&&t.tagName==='IMG') retry(t); },true);
+  [].slice.call(document.images||[]).forEach(function(im){ if(im.complete&&im.naturalWidth===0) retry(im); });
+})();
 const muteBtn=document.getElementById('muteBtn');
 function paintMute(){ const x=document.getElementById('muteX'), w=document.getElementById('muteWave'), s=document.getElementById('muteSpk');
   if(!x) return; x.style.display=muted?'block':'none'; w.style.display=muted?'none':'block'; s.setAttribute('fill',muted?'#B9C6CE':'#5FB0E8'); }
-muteBtn.addEventListener('click',function(){ unlock(); muted=!muted; lsSet('tooti_mute',muted); paintMute(); ambLevel();
+if(muteBtn) muteBtn.addEventListener('click',function(){ unlock(); muted=!muted; lsSet('tooti_mute',muted); paintMute(); ambLevel();
   if(!muted){ sPop(); melodyStart(); musicSet(S.scene); } else { melodyStop(); musicStop(); try{ if(vA) vA.pause(); }catch(e){} } });
 document.addEventListener('visibilitychange',function(){ try{ ambLevel(); }catch(e){}
   /* the ambient bed is muted when hidden; the melody has to stop too, or the tune
@@ -5437,9 +5480,9 @@ try{ warmPics(); }catch(e){}
 
 
 
-<link rel="stylesheet" href="sea/sea.css?v=4">
+<link rel="stylesheet" href="sea/sea.css?v=243">
 <script>try{window.__tootiNeed=Object.keys(IMG).length+Object.keys(window.ART3DFILE||{}).length+Object.keys(ART||{}).length+Object.keys(typeof CD_ART!=='undefined'?CD_ART:{}).length+Object.keys(typeof ART3D!=='undefined'?ART3D:{}).length;}catch(e){}</script>
-<script src="sea/sea.js?v=7"></script>
+<script src="sea/sea.js?v=243"></script>
 
 
 <style id="ply-css">
@@ -6271,12 +6314,13 @@ window.__PLY={games:games,order:order};
 /* a scene whose recorded line is not printed anywhere gets it printed in a band under the header:
    title, then the written line, then the scene. The band's height is taken out of the scene box, so
    the bar can never sit on top of the scene's own art, and its two side margins are always equal. */
-.sceneBand{position:absolute;left:0;right:0;z-index:7;pointer-events:none;display:flex;flex-direction:column;
-  align-items:center;gap:4px;padding:0 12px;box-sizing:border-box}
+.sceneBand{position:absolute;left:10px;right:10px;z-index:7;pointer-events:none;display:flex;flex-direction:column;
+  align-items:center;gap:3px;padding:5px 10px 8px;box-sizing:border-box;background:rgb(255 252 246 / 93%);
+  border-radius:18px;box-shadow:0 6px 16px rgba(70,50,90,.14)}
 .sceneBandTitle{font-weight:900;color:#6B4A7A;font-size:clamp(17px,5vw,24px);line-height:1.25;text-align:center;
   text-shadow:0 2px 0 rgba(255,255,255,.7)}
 .sceneBandLine{width:100%;box-sizing:border-box;text-align:center;font-size:clamp(15px,4.4vw,19px);font-weight:900;
-  color:#6B4A7A;background:rgba(255,255,255,.86);border-radius:16px;padding:6px 12px;line-height:1.3;
+  color:#6B4A7A;background:none;border-radius:16px;padding:0 6px;line-height:1.3;
   white-space:normal;overflow-wrap:anywhere;hyphens:none}
 .bigtoot{position:fixed;inset:0;z-index:46;display:grid;place-items:center;background:transparent;cursor:pointer;touch-action:manipulation}
 .bigtoot img{height:min(62vh,420px);width:auto;display:block;pointer-events:auto;cursor:default;filter:drop-shadow(0 18px 26px rgba(0,0,0,.22));animation:bigtootbob 2.4s ease-in-out infinite}
@@ -6386,18 +6430,18 @@ window.__PLY={games:games,order:order};
 .pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
-<link rel="stylesheet" href="garden/garden.css?v=3">
+<link rel="stylesheet" href="garden/garden.css?v=243">
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=2026-12-19z100"></script>
+<script src="garden2.js?v=243-12-19z100"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v242';
+try{ (function(){ var BUILD='tooti-v243';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }

@@ -189,7 +189,12 @@
    inside it was cut. On any screen this short let the stage take exactly the space it has. */
 @media (max-height:700px){ .gd-stage{min-height:0} }
 /* the ride gets the same painted sun as the garden scenes, in the sky, behind the road */
-.gd-ridesun{left:auto;right:18px;top:12px;width:82px;height:82px;margin-left:0;z-index:2;opacity:.98}
+.gd-ridesun{left:50%;right:auto;top:6px;width:76px;height:76px;margin-left:-38px;z-index:2;opacity:.98}
+/* the two halves of one cloud: they meet exactly, and each inner edge fades so no cut shows */
+/* each half keeps transparent padding at its cut edge: the two boxes overlap exactly that much,
+   so the cloud reads as one piece until the child pulls one half away */
+.gd-cll>.gd-art{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,#000 88%,transparent 100%)}
+.gd-clr>.gd-art{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%);mask-image:linear-gradient(90deg,transparent 0,#000 12%)}
 
 /* the key must read against the grass: a dark edge and a shadow under it */
 .gd-item[data-gd-drag="key"]{filter:drop-shadow(0 3px 5px rgba(40,60,20,.55)) saturate(1.25) brightness(.72) contrast(1.25)}
