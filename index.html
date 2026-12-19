@@ -554,7 +554,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z109';
+const APP_VER='2026-12-19z110';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -5541,7 +5541,7 @@ try{ warmPics(); }catch(e){}
 
 <link rel="stylesheet" href="sea/sea.css?v=243">
 <script>try{window.__tootiNeed=Object.keys(IMG).length+Object.keys(window.ART3DFILE||{}).length+Object.keys(ART||{}).length+Object.keys(typeof CD_ART!=='undefined'?CD_ART:{}).length+Object.keys(typeof ART3D!=='undefined'?ART3D:{}).length;}catch(e){}</script>
-<script src="sea/sea.js?v=243"></script>
+<script src="sea/sea.js?v=243z110"></script>
 
 
 <style id="ply-css">
@@ -5820,23 +5820,28 @@ document.addEventListener('pointerdown',function(e){
 },true);
 document.addEventListener('pointerup',function(e){
   var p=PLYTAP; PLYTAP=null;
-  var g=games[S.scene], st=S.done.ply; if(!g||!g.drag||!st||st.won) return;
+  var g=games[S.scene], st=S.done.ply; if(!g||(!g.drag&&!g.drop)||!st||st.won) return;
   var hint=g.hint?document.querySelector(g.hint):null;
   /* second tap: it lands wherever the child put the finger, and the game's own check decides */
   if(PLYSEL){
     var d=PLYSEL; PLYSEL=null;
     try{ d.el.classList.remove('px-sel'); }catch(x){}
     if(hint&&hint.classList&&hint!==d.el) try{ hint.classList.remove('px-ready'); }catch(x){}
-    if(p&&p.id===d.id) return;   /* tapped the same piece again: just cancel */
+    /* tapping the same piece at (almost) the same spot cancels; a second tap further along the
+       piece itself is a target tap, which is how the rug and the ramp are played */
+    if(p&&p.id===d.id&&Math.abs(e.clientX-d.x)<24&&Math.abs(e.clientY-d.y)<24) return;
     DR={el:d.el,id:d.id,x:e.clientX,y:e.clientY,dx:0,dy:0,moved:true};
-    try{ g.drag(st,d.id,d.el,0,0,true); }catch(x){}
+    /* games that measure where the finger is (the ramp, the rug) get the same move a drag gives,
+       so the second tap lands the piece exactly where a drag would */
+    if(g.move) try{ g.move(st,d.id,d.el,0,0,e.clientX,e.clientY); }catch(x){}
+    try{ (g.drag||g.drop)(st,d.id,d.el,0,0,true); }catch(x){}
     DR=null; return;
   }
   if(!p) return;
   if(Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y)>14) return;
   if(g.tapLeft){ try{ g.drag(st,p.id,p.el,-40,0,true); }catch(x){} return; }
   if(PLYSEL&&PLYSEL.el){ try{ PLYSEL.el.classList.remove('px-sel'); }catch(x){} }
-  PLYSEL={el:p.el,id:p.id};
+  PLYSEL={el:p.el,id:p.id,x:e.clientX,y:e.clientY};
   try{ p.el.classList.add('px-sel'); }catch(x){}
   if(hint&&hint!==p.el) try{ hint.classList.add('px-ready'); }catch(x){}
   try{ sfxClick(); }catch(x){}
@@ -6524,18 +6529,18 @@ window.__PLY={games:games,order:order};
 .pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
-<link rel="stylesheet" href="garden/garden.css?v=243z109">
+<link rel="stylesheet" href="garden/garden.css?v=243z110">
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=243-12-19z109"></script>
+<script src="garden2.js?v=243-12-19z110"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v251';
+try{ (function(){ var BUILD='tooti-v252';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }

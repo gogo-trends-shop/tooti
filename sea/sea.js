@@ -113,6 +113,18 @@ document.addEventListener('pointerdown',onDown,{passive:false});
 document.addEventListener('pointermove',onMove,{passive:false});
 document.addEventListener('pointerup',onUp);
 document.addEventListener('pointercancel',onUp);
+/* a dragged sea thing also answers a tap: tap it and the game takes the step a drag would */
+var SXTAP=null;
+document.addEventListener('pointerdown',function(e){
+  var t=e.target.closest?e.target.closest('[data-sx-drag]'):null;
+  SXTAP=t?{el:t,id:t.getAttribute('data-sx-drag'),x:e.clientX,y:e.clientY}:null;
+},true);
+document.addEventListener('pointerup',function(e){
+  var p=SXTAP; SXTAP=null; if(!p) return;
+  if(Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y)>14) return;
+  var g=byId[S.scene], st=stNow(); if(!g||!st||st.won||!g.tapDrag) return;
+  try{ g.tapDrag(st,p.id,p.el); }catch(x){}
+},true);
 /* ---------- one tap plumbing ---------- */
 document.addEventListener('click',function(e){
   var t=e.target.closest?e.target.closest('[data-sx-tap]'):null; if(!t) return;
@@ -283,6 +295,12 @@ addSea({id:'seaSun',title:'نزّلي الشمس',entry:'اسحبي الشمس �
     '</div>';
   },
   after:function(st){ if(!st.y) hint('.sx-sunwrap',-58,44); },
+  tapDrag:function(st,id,el){
+    if(id!=='sun'||st.won) return;
+    st.y=210; st.gone=true; refresh();
+    try{ tone2(659,.5,.08); setTimeout(function(){ tone2(523,.6,.06); },220); }catch(e){}
+    setTimeout(function(){ finish(st); },600);
+  },
   move:function(st,id,dx,dy,dr){
     if(id!=='sun') return;
     var y=Math.max(0,Math.min(210,st.y+dy));
@@ -321,6 +339,13 @@ addSea({id:'seaFloat',title:'هيعوم ولا هيغرق؟',entry:'حطّي ا�
     '</div>';
   },
   after:function(st){ if(!st.n) hint('.sx-dragitem',0,6); },
+  tapDrag:function(st,id){
+    var i=+id, it=st.items[i]; if(!it||it.in||st.won) return;
+    it.in=true; st.n++;
+    try{ if(it.float){ tone2(392,.22,.08); } else { sfx('wave',.5); tone2(196,.35,.05); } }catch(e){}
+    good(); refresh();
+    if(st.n>=st.items.length) setTimeout(function(){ finish(st); },900);
+  },
   move:function(st,id,dx,dy,dr){ dr.el.style.transform='translate('+dx+'px,'+dy+'px)'; },
   drop:function(st,id,dx,dy,node){
     var i=+id, it=st.items[i]; if(!it||it.in) return;
@@ -383,6 +408,13 @@ addSea({id:'seaSwim',title:'حرّكي السمكة',entry:'حرّكي السم�
     '</div>';
   },
   after:function(st){ if(!st.x) hint('.sx-swim2',0,0); },
+  tapDrag:function(st,id){
+    if(id!=='fish'||st.won) return;
+    var c=stage.querySelector('.sx-card'); if(!c) return;
+    st.x=c.getBoundingClientRect().width-104;
+    try{ tone2(330,.18,.07); }catch(e){}
+    good(); setTimeout(function(){ finish(st); },450);
+  },
   start:function(st,id,dr){ if(id==='fish') dr.x0=st.x; },
   move:function(st,id,dx,dy,dr){
     if(id!=='fish') return;
@@ -457,6 +489,12 @@ addSea({id:'seaCastle',title:'اعملي قلعة رمل',entry:'اعملي قل
     '</div>';
   },
   after:function(st){ if(!st.n) hint('.sx-bucket2',0,6); },
+  tapDrag:function(st,id){
+    if(id!=='bucket'||st.won) return;
+    st.n++; good(); try{ tone2(440+st.n*70,.14,.07); }catch(e){}
+    refresh();
+    if(st.n>=3) setTimeout(function(){ finish(st); },800);
+  },
   move:function(st,id,dx,dy,dr){ dr.el.style.transform='translate('+dx+'px,'+dy+'px)'; },
   drop:function(st,id,dx,dy,node){
     if(id!=='bucket'||st.won) return;
