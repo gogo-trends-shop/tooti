@@ -434,7 +434,13 @@ addGd('gdApple','اقطفي التفاح','اسحبي الفرع عشان الت
      '<div class="gd-zone" id="gdBasket" style="left:4%;bottom:5%;width:136px;height:114px">'+svBasket(st.fall?3:0)+'</div>'+
      '<div class="gd-item gd-hint" data-gd-drag="branch" style="left:30%;top:33%;width:150px;height:78px;transform:translateY('+off+'px)">'+
        '<svg viewBox="0 0 130 66"><path d="M6 18q34-16 62-4t56 6" stroke="#A8703F" stroke-width="9" fill="none" stroke-linecap="round"/>'+
-       (st.fall?'':(ART.apple? '<span class="gd-branchapples"><span style="left:8%"></span><span style="left:38%"></span><span style="left:68%"></span></span>' : '<g><circle cx="34" cy="34" r="15" fill="#E8453C"/><circle cx="66" cy="40" r="15" fill="#E8453C"/><circle cx="98" cy="34" r="15" fill="#E8453C"/></g>'))+
+       /* the apples hang on the branch until the child pulls it: drawn as svg images,
+          because an html span inside an svg is never painted */
+       (st.fall?'':(ART.apple?
+         '<image href="'+ART.apple+'" x="18" y="16" width="34" height="36" preserveAspectRatio="xMidYMid meet"/>'+
+         '<image href="'+ART.apple+'" x="48" y="22" width="34" height="36" preserveAspectRatio="xMidYMid meet"/>'+
+         '<image href="'+ART.apple+'" x="80" y="16" width="34" height="36" preserveAspectRatio="xMidYMid meet"/>'
+         : '<g><circle cx="34" cy="34" r="15" fill="#E8453C"/><circle cx="66" cy="40" r="15" fill="#E8453C"/><circle cx="98" cy="34" r="15" fill="#E8453C"/></g>'))+
        '</svg></div>'+
      '</div>';
  },
@@ -512,11 +518,12 @@ addGd('gdClouds','فرّقي السحاب','اسحبي السحاب على جن�
  function(){ return {won:false,l:0,r:0}; },
  function(st){
    return '<div class="gd-stage">'+
-     sunEl(st.l&&st.r)+
+     /* the sky starts covered: the sun is only there once both clouds are pushed aside */
+     (st.l&&st.r? sunEl(1):'')+
      (st.l&&st.r? '<div class="gd-rainbow">'+svRainbow()+'</div>':'')+
      '<div class="gd-cloud c1"></div><div class="gd-cloud c2"></div>'+
-     '<div class="gd-item gd-hint" data-gd-drag="cl" style="left:2%;top:2%;width:156px;height:96px;z-index:5'+(st.l?';transform:translateX(-96px);opacity:.75':'')+'">'+svCloudBig(0,'cloud_left')+'</div>'+
-     '<div class="gd-item gd-hint" data-gd-drag="cr" style="right:2%;top:11%;width:156px;height:96px;z-index:5'+(st.r?';transform:translateX(96px);opacity:.75':'')+'">'+svCloudBig(0,'cloud_right')+'</div>'+
+     '<div class="gd-item gd-hint" data-gd-drag="cl" style="left:6%;top:3%;width:156px;height:96px;z-index:5'+(st.l?';transform:translateX(-118px);opacity:.75':'')+'">'+svCloudBig(0,'cloud_left')+'</div>'+
+     '<div class="gd-item gd-hint" data-gd-drag="cr" style="left:22%;top:10%;width:156px;height:96px;z-index:6'+(st.r?';transform:translateX(118px);opacity:.75':'')+'">'+svCloudBig(0,'cloud_right')+'</div>'+
      grass()+
      '</div>';
  },
@@ -657,7 +664,6 @@ addGd('gdDuck','مشّي البطة','مشّي صباعك والبطة وراك'
      '<div class="gd-zone" id="gdPond" style="right:-2%;bottom:0;width:158px;height:118px;z-index:2">'+svPond()+'</div>'+
      '<div class="gd-zone" data-gd-drag="finger" style="inset:0;z-index:3;cursor:pointer"></div>'+
      '<div class="gd-item" id="gdDuck" style="left:'+st.x+'%;bottom:'+st.y+'%;width:76px;height:66px;margin-left:-38px;z-index:6;pointer-events:none">'+svDuck()+'</div>'+
-     '<div class="gd-note">زحلقي صباعك على العشب</div>'+
      '</div>';
  },
  null,
@@ -718,7 +724,6 @@ addGd('gdLeaves','لمّي الورق المتساقط','حرّكي السلة �
      '<div style="position:absolute;left:-9%;top:-5%;width:178px;height:160px;z-index:2">'+svTree()+'</div>'+
      '<div class="gd-zone" data-gd-drag="finger" style="inset:0;z-index:3;cursor:pointer"></div>'+
      '<div id="gdBasket2" style="position:absolute;left:'+st.bx+'%;bottom:5%;width:124px;height:102px;margin-left:-62px;z-index:6;pointer-events:none">'+svBasket(0)+'</div>'+
-     '<div class="gd-note">حرّكي السلة يمين وشمال</div>'+
      '</div>';
  },
  null,

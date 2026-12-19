@@ -22,7 +22,7 @@ var IMG={
    sea-sparkle, sea-weed, sea-whirl, sea-flag. */
 var ART={
   /* objects */
-  rod:'', hook:'', fish:'', boat:'', shellOpen:'', shellClosed:'', pearl:'', sun:'',
+  rod:'', hook:'', fish:'', boat:'', shellOpen:'', shellClosed:'', pearl:'', sun:'img/inl/f43b01205a16ae05.webp',
   ball:'', bucket:'', castle:'', dolphin:'', seagull:'', crab:'', rock:'', wood:'', key:'',
   /* environment */
   'sea-sand':'', 'sea-water':'', 'sea-wave':'', 'sea-cloud':'', 'sea-splash':'',
@@ -253,19 +253,36 @@ addSea({id:'seaShell',title:'الصدفة المفتوحة',entry:'دوسي عل
   }
 });
 
+/* the sun the child drags: a real sun, not the fireball picture */
+var SUN_SVG=(function(){
+  var rays='';
+  for(var i=0;i<12;i++){ var a=i*Math.PI/6, c=Math.cos(a), s=Math.sin(a);
+    rays+='<line x1="'+(60+c*34).toFixed(1)+'" y1="'+(60+s*34).toFixed(1)+'" x2="'+(60+c*52).toFixed(1)+'" y2="'+(60+s*52).toFixed(1)+'" stroke="#FFC93C" stroke-width="7" stroke-linecap="round"/>'; }
+  return '<svg viewBox="0 0 120 120" aria-hidden="true">'+
+   '<g class="sx-rays">'+rays+'</g>'+
+   '<circle cx="60" cy="60" r="34" fill="#FFD34E"/>'+
+   '<circle cx="50" cy="50" r="17" fill="#FFE38A" opacity=".75"/>'+
+   '<circle cx="50" cy="58" r="4" fill="#7A4A00"/><circle cx="70" cy="58" r="4" fill="#7A4A00"/>'+
+   '<path d="M50 68q10 10 20 0" stroke="#7A4A00" stroke-width="3.4" fill="none" stroke-linecap="round"/>'+
+   '<circle cx="43" cy="66" r="4" fill="#FF9C6B" opacity=".6"/><circle cx="77" cy="66" r="4" fill="#FF9C6B" opacity=".6"/>'+
+  '</svg>';
+})();
+
 /* ---------- 4 · نزّلي الشمس ---------- */
 addSea({id:'seaSun',title:'نزّلي الشمس',entry:'اسحبي الشمس لتحت',clip:'sea-sun',
-  init:function(){ return {won:false,y:0}; },
+  init:function(){ return {won:false,y:0,gone:false}; },
   draw:function(st){
     var p=Math.max(0,Math.min(1,st.y/200));
-    return '<div class="sx-card sx-sunset" style="--sun:'+p.toFixed(2)+'">'+clouds()+
+    return '<div class="sx-card sx-sunset" style="--sun:'+p.toFixed(2)+';filter:sepia('+(p*0.22).toFixed(2)+') saturate('+(1+p*0.12).toFixed(2)+') brightness('+(1-p*0.05).toFixed(2)+')">'+clouds()+
       '<div class="sx-stars" style="opacity:'+p.toFixed(2)+'">'+[0,1,2,3,4,5].map(function(i){
         return '<i style="left:'+(10+i*15)+'%;top:'+(8+(i%3)*10)+'%"></i>'; }).join('')+'</div>'+
-      '<div class="sx-sunwrap" data-sx-drag="sun" style="transform:translateY('+st.y+'px)">'+img('sun','sx-sunimg')+'</div>'+
       water(34,'sx-sealine')+
+      /* the sunset is one sheet over everything: sky, sea and the sand, no seam anywhere */
+      '<div class="sx-dusk" style="opacity:'+p.toFixed(2)+'"></div>'+
+      '<div class="sx-sunwrap'+(st.gone?' sx-gone':'')+'" data-sx-drag="sun" style="transform:translateY('+st.y+'px)">'+img('sun','sx-sunimg')+'</div>'+
     '</div>';
   },
-  after:function(st){ if(!st.y) hint('.sx-sunwrap',0,20); },
+  after:function(st){ if(!st.y) hint('.sx-sunwrap',-58,44); },
   move:function(st,id,dx,dy,dr){
     if(id!=='sun') return;
     var y=Math.max(0,Math.min(210,st.y+dy));
@@ -274,17 +291,18 @@ addSea({id:'seaSun',title:'نزّلي الشمس',entry:'اسحبي الشمس �
     var p=Math.max(0,Math.min(1,y/200));
     c.style.setProperty('--sun',p.toFixed(2));
     var s=c.querySelector('.sx-stars'); if(s) s.style.opacity=p.toFixed(2);
+    var d=c.querySelector('.sx-dusk'); if(d) d.style.opacity=p.toFixed(2);
   },
   drop:function(st,id,dx,dy,node){
     if(id!=='sun') return;
     st.y=Math.max(0,Math.min(210,st.y+dy));
-    if(st.y>=150){ st.y=210; refresh(); try{ tone2(659,.5,.08); setTimeout(function(){ tone2(523,.6,.06); },220); }catch(e){} setTimeout(function(){ finish(st); },700); }
+    if(st.y>=150){ st.y=210; st.gone=true; refresh(); try{ tone2(659,.5,.08); setTimeout(function(){ tone2(523,.6,.06); },220); }catch(e){} setTimeout(function(){ finish(st); },1600); }
     else refresh();
   }
 });
 
 /* ---------- 5 · هيطفو ولا هيغرق؟ ---------- */
-addSea({id:'seaFloat',title:'هيعوم ولا هيغرق؟',entry:'حطّي كل حاجة في البحر',clip:'sea-float',
+addSea({id:'seaFloat',title:'هيعوم ولا هيغرق؟',entry:'حطّي الحاجة في البحر وشوفي هتعوم ولا هتغرق',clip:'sea-float',
   init:function(){ return {won:false,n:0,items:[
     {k:'ball',float:true,in:false,x:17},{k:'wood',float:true,in:false,x:39},
     {k:'shellClosed',float:false,in:false,x:61},{k:'key',float:false,in:false,x:82}]}; },
@@ -500,7 +518,7 @@ addSea({id:'seaSpin',title:'لفّي الدوّامة',entry:'لفّي إيدك 
 });
 
 /* ---------- 11 · كرّري ورايا ---------- */
-addSea({id:'seaCopy',title:'كرّري ورايا',entry:'دوسي زي ما السمك عمل',clip:'sea-copy',
+addSea({id:'seaCopy',title:'كرّري ورايا',entry:'بصّي على الحيوان اللي بيتحرك ودوسي عليه',clip:'sea-copy',
   init:function(){ return {won:false,at:0,glow:-1,seq:['dolphin','crab'],playing:false}; },
   draw:function(st){
     return '<div class="sx-card sx-deepsky">'+water(60,'sx-deep')+
@@ -532,6 +550,7 @@ function playSeq(st){
     if(i>=st.seq.length){ st.glow=-1; st.playing=false; refresh(); hint('.sx-pick',0,0,6000); return; }
     st.glow=i; refresh();
     try{ tone2(i===0?784:523,.32,.10); }catch(e){}
+    try{ hint('.sx-copyrow .sx-pick:nth-child('+(i+1)+')',0,-6,600); }catch(e){}
     setTimeout(function(){ st.glow=-1; if(S.scene==='seaCopy'&&S.done.sea===st) refresh(); i++; setTimeout(step,380); },620);
   };
   setTimeout(step,400);
