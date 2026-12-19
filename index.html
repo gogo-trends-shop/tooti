@@ -554,7 +554,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z101';
+const APP_VER='2026-12-19z102';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -1836,7 +1836,7 @@ SCENES.map={html:function(){
     places+
     '<div class="plabels">'+labels+'</div>'+
     '<div id="pick" class="pick" style="display:none" data-act="pickClose"><div class="pickbox" id="pickbox"></div></div>'+
-    '<img id="mapTooti" data-act="tootiName" data-anim="breathe" src="tooti-map.webp'+VQ+'" style="position:absolute;left:35%;top:11%;height:118px;width:auto;z-index:4;cursor:pointer" draggable="false">'+
+    '<img id="mapTooti" data-act="tootiName" data-anim="breathe" src="tooti-map_v3.webp'+VQ+'" style="position:absolute;left:35%;top:11%;height:118px;width:auto;z-index:4;cursor:pointer" draggable="false">'+
     '<div class="maprow" style="position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:4px;padding:0 4px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box">'+
 
     '<button class="btn" data-act="candyGo" style="padding:0 4px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:#FFC02E;box-shadow:0 5px 14px rgba(255,192,46,.4)"><svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-left:5px"><path d="M12 3l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.1l5.9-.8z" fill="#fff"/></svg>كاندي</button>'+
@@ -2173,12 +2173,12 @@ function bigTootOpen(){
   if(__bigToot&&document.body.contains(__bigToot)) return;
   const d=document.createElement('div');
   d.className='bigtoot'; d.id='bigToot';
-  d.innerHTML='<img src="tooti-map.webp'+VQ+'" alt="" draggable="false">';
+  d.innerHTML='<img src="tooti-map_v3.webp'+VQ+'" alt="" draggable="false">';
   const im=d.querySelector('img');
   if(im){
     im.addEventListener('click',function(ev){ ev.stopPropagation(); });
     /* the same idea as the Osama card: she blinks, winks and blows a kiss while she sings */
-    const BASE='tooti-map.webp'+VQ;
+    const BASE='tooti-map_v3.webp'+VQ;
     const SEQ=[['blink2-tooti.webp',170],['tooti-laugh.webp',320],[(EXPR.tooti&&EXPR.tooti.wink)||'blink2-tooti.webp',520],[(EXPR.tooti&&EXPR.tooti.kiss)||'blink2-tooti.webp',900]];
     let k=0;
     const step=function(){
@@ -4440,7 +4440,7 @@ stage.addEventListener('pointermove',function(e){
 stage.addEventListener('pointerup',function(){ N12D=null; });
 /* ---- blinking: every character has her OWN random timer, so they never blink together ---- */
 (function(){
-  var BL={'tooti-map.webp':'blink2-tooti.webp',
+  var BL={'tooti-map_v3.webp':'blink2-tooti.webp',
           'img/inl/f54f968f17b48550.webp':'blink2-tooti.webp',
           'img/inl/64f31d2a9bf509ff.webp':'blink3-lolly.webp',
           'img/inl/5bf9d41f2bef223b.webp':'blink2-mama.webp',
@@ -6441,7 +6441,7 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v243';
+try{ (function(){ var BUILD='tooti-v244';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
