@@ -536,7 +536,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z92';
+const APP_VER='2026-12-19z93';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -740,8 +740,9 @@ function voFile(sc){
   return SCENE_VO[sc]||'';
 }
 function voStop(){
-  /* one voice at a time: a new line never starts on top of the one before it */
-  try{ Object.keys(__POOL||{}).forEach(function(k){ if(k.indexOf('audio/lines/')===0 || /(^|\/)vo-[^\/?]+\.mp3(?:\?|$)/.test(k)){ var a=__POOL[k]; if(a){ try{ a.pause(); a.currentTime=0; }catch(e){} } } }); }catch(e){}
+  /* one voice at a time: a new line never starts on top of the one before it.
+     the name line is its own channel: an instruction never cuts the name that is speaking */
+  try{ Object.keys(__POOL||{}).forEach(function(k){ if(k.indexOf('audio/lines/')===0 || /(^|\/)vo-[^\/?]+\.mp3(?:\?|$)/.test(k)){ var a=__POOL[k]; if(a && a!==window.__nameEl){ try{ a.pause(); a.currentTime=0; }catch(e){} } } }); }catch(e){}
 }
 function __voiceBusy(){
   try{
@@ -819,11 +820,15 @@ function sayName(k){
      ask used to stop the first one dead at 0 so the name was never heard */
   try{
     var now=Date.now();
-    if(NAME_LAST.k===f && now-NAME_LAST.t<1500) return;
-    if(window.__nameEl && !window.__nameEl.ended && window.__nameEl.__nameKey===f) return;
+    /* is this name really speaking right now? ask the element before __prepAudio rewinds it */
+    var cur=window.__nameEl;
+    var speaking=!!(cur && cur.__nameKey===f && !cur.paused && !cur.ended && cur.currentTime>0.05);
+    if(speaking) return;
+    if(NAME_LAST.k===f && now-NAME_LAST.t<1500 && cur && cur.__nameKey===f && !cur.ended) return;
     NAME_LAST.k=f; NAME_LAST.t=now;
     var a=__prepAudio(f,0);
     if(a && !a.paused && a.currentTime>0.05) return;
+    window.__nameEl=null;   /* the name before this one may now be stopped by voStop */
     voStop(); a.muted=false; a.volume=1; try{ a.currentTime=0; }catch(e){}
     a.__nameKey=f; window.__nameEl=a;
     a.addEventListener('ended',function(){ if(window.__nameEl===a) window.__nameEl=null; },{once:true});
@@ -835,6 +840,11 @@ function sayName(k){
         window.__pendingName=k; NAME_LAST.t=0; try{ armAudio(); }catch(x){}
       }
     });
+    /* a name that was asked for but never actually advanced is played again once, so a refused or
+       dropped start can never leave the child with a silent name and a full instruction */
+    setTimeout(function(){ try{
+      if(window.__nameEl===a && (a.paused || a.currentTime<0.05) && !a.ended){ var q=a.play(); if(q&&q.catch) q.catch(function(){}); }
+    }catch(e){} },450);
   }catch(e){}
 }
 /* the first touch of a session may be the one that opens the game: a name that the browser refused
@@ -869,6 +879,7 @@ function resetSceneState(n){
   try{ if(n==='hw'){ HW.won=false; HW.i=0; HW.ok=0; HW.bad=false; } }catch(e){}
 }
 function stopAllAudio(){
+  try{ window.__nameEl=null; }catch(e){}   /* a name silenced by a scene change must not stay "still speaking" */
   try{ if(typeof sngStop==='function') sngStop(); }catch(e){}
   try{ if(typeof singStop==='function') singStop(); }catch(e){}
   try{ melodyStop(); }catch(e){}
@@ -1323,6 +1334,9 @@ function render(){
   const f=SCENES[S.scene]; if(!f){ failCard('scene-missing:'+S.scene); return; }
   try{
   stage.innerHTML=typeof f.html==='function'?f.html(S):f.html;
+  /* the name the child is asked for is the first sound of the entry: it starts before the instruction,
+     so the instruction waits on the name's own 'ended' instead of cutting it */
+  try{ scanSayNames(stage); }catch(e){}
   // Match the background to the live map roster, without changing the game's own drawing or actions.
   delete stage.dataset.placeBackdrop;
   delete stage.parentNode.dataset.placeBackdrop;
