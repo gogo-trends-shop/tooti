@@ -211,3 +211,7 @@
 /* the plate you must tap next lights up so the second tap is obvious */
 #hplate.h-ready{filter:drop-shadow(0 0 0.6rem rgba(255,211,78,.95))}
 .hitem.h-sel{filter:drop-shadow(0 0 0.5rem rgba(255,211,78,.95));transform:scale(1.06)}
+
+/* a touched piece in the playroom answers at once and shows where the second tap goes */
+.px-drag.px-sel{filter:drop-shadow(0 0 0.5rem rgba(255,211,78,.95));transform:scale(1.08)}
+[data-ply-tgt].px-ready{filter:drop-shadow(0 0 0.6rem rgba(255,211,78,.95))}

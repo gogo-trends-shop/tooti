@@ -955,9 +955,10 @@ addGd('gdAnt','بيت النملة','ودّي اللقمة لبيت النمل',
      '</div>';
  },
  null,
- { end:function(st,DR){
+ { zone:'#gdHill',
+   end:function(st,DR){
      if(st.won||st.busy) return;
-     if(!overZone('#gdHill',DR,26)){
+     if(!nearZone('#gdHill',DR,60,100) && !lowHalf(DR,0.58)){
        DR.el.classList.add('gd-back'); DR.el.style.transform=''; setTimeout(function(){ try{ DR.el.classList.remove('gd-back'); }catch(e){} },320); return;
      }
      st.busy=1;
