@@ -552,7 +552,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z96';
+const APP_VER='2026-12-19z97';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -3151,7 +3151,10 @@ SCENES.maze={html:function(S){
     if(!mzLink(r,c,r,c+1)) walls+=seg(x+cw,y,x+cw,y+ch);
   }
   const eC=mzCenter(MZ_R-1,MZ_C-1), sC=mzCenter(0,0);
-  const fw=Math.round(Math.min(MZ_CW*0.42,34)), fs=Math.round(Math.min(MZ_CH*0.58,fw*1.75));
+  /* mama and baba were drawn inside a box only as tall as the width allowed, so the two tall
+     figures came out tiny in a tall cell: the box now uses the cell's height and the pair keeps
+     exactly the same footprint in the cell */
+  const fw=Math.round(Math.min(MZ_CW*0.42,34)), fs=Math.round(Math.min(MZ_CH*0.70,fw*3.2));
   const fam='<image data-anim="breathe" href="'+IMG.mama+'" x="'+(eC[0]-fw)+'" y="'+(eC[1]-fs/2)+'" width="'+fw+'" height="'+fs+'" preserveAspectRatio="xMidYMid meet"/>'+
             '<image data-anim="breathe" href="'+IMG.baba+'" x="'+(eC[0]+1)+'" y="'+(eC[1]-fs/2)+'" width="'+fw+'" height="'+fs+'" preserveAspectRatio="xMidYMid meet"/>';
   /* on-screen arrows: a real target for small fingers, drag still works too */
@@ -6360,7 +6363,7 @@ window.__PLY={games:games,order:order};
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=2026-12-19z96"></script>
+<script src="garden2.js?v=2026-12-19z97"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */

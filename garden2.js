@@ -1188,6 +1188,10 @@ function rideAnim(st,now){
   var bl=document.getElementById('gdBlink'), sm=document.getElementById('gdSmile');
   var w0=document.getElementById('gdWave0'), w1=document.getElementById('gdWave1');
   if(!bl||!sm||!w0||!w1) return;
+  /* winning repaints the room, so the layers are new and still empty: the goodbye starts over on
+     the fresh ones instead of being cut a third of a second in */
+  if(a.w0 && a.w0!==w0){ a.bye=0; a.waveUntil=0; a.waveT=0; st.waveOn=0; }
+  a.w0=w0;
   /* she waves goodbye when she gets there */
   if(st.byeWave && !a.bye){ a.bye=1; a.waveUntil=now+2400; a.smileUntil=now+2400; a.waveF=0; a.waveT=0; }
   if(a.ready && !a.waveUntil && now>=a.nextWave){
@@ -1376,6 +1380,20 @@ function rideTick(st){
 function rideArrive(st){
   var set=rideSet(st), r=roomEl(); if(!r) return;
   st.byeWave=1;
+  /* she waves goodbye from here on: winning repaints the room and stops the riding loop, so the
+     wave drives itself on the fresh layers and stops on its own after a couple of seconds */
+  try{
+    var t0=(window.performance?performance.now():Date.now()), f=0;
+    var iv=setInterval(function(){
+      var now=(window.performance?performance.now():Date.now());
+      if(now-t0>2400 || !document.getElementById('gdRider')){ clearInterval(iv); return; }
+      f=f?0:1;
+      var w0=document.getElementById('gdWave0'), w1=document.getElementById('gdWave1');
+      if(w0&&w1){ w0.style.opacity=(f===0)?'1':'0'; w1.style.opacity=(f===1)?'1':'0'; }
+      var sm=document.getElementById('gdSmile'); if(sm) sm.style.opacity='1';
+      for(var i=0;i<4;i++){ var e=document.getElementById('gdPedal'+i); if(e) e.style.opacity='0'; }
+    },300);
+  }catch(e){}
   var d=document.getElementById('gdDest'); if(d){ d.style.width='52%'; d.style.opacity='1'; }
   var box=document.createElement('div');
   box.className='gd-arrive'; box.id='gdArrive';
