@@ -206,8 +206,8 @@
 /* a touched thing answers at once: it lifts, grows a little and casts a shadow */
 .gd-item>img,.gd-item>svg{transition:transform .12s ease-out;transform-origin:50% 60%}
 .gd-item.gd-grab{z-index:20!important;filter:drop-shadow(0 10px 14px rgba(60,40,10,.35))}
-.gd-item.gd-grab>img,.gd-item.gd-grab>svg{transform:scale(1.14)}
-.gd-item.gd-sel>img,.gd-item.gd-sel>svg{transform:scale(1.10)}
+.gd-item.gd-grab>img,.gd-item.gd-grab>svg,.gd-item.gd-grab>*{transform:scale(1.14)}
+.gd-item.gd-sel>img,.gd-item.gd-sel>svg,.gd-item.gd-sel>*{transform:scale(1.10)}
 /* the plate you must tap next lights up so the second tap is obvious */
 #hplate.h-ready{filter:drop-shadow(0 0 0.6rem rgba(255,211,78,.95))}
 .hitem.h-sel{filter:drop-shadow(0 0 0.5rem rgba(255,211,78,.95));transform:scale(1.06)}

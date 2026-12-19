@@ -117,8 +117,11 @@ function onMove(e){
   if(!DR) return;
   DR.dx=e.clientX-DR.sx; DR.dy=e.clientY-DR.sy; DR.x=e.clientX; DR.y=e.clientY;
   DR.moved=Math.max(DR.moved,Math.abs(DR.dx)+Math.abs(DR.dy));
-  var g=curGame(); if(!g||!g.drag.move) return;
-  try{ g.drag.move(S.done.gd,DR,e); }catch(x){}
+  var g=curGame(); if(!g||!g.drag) return;
+  /* a game with a drop target but no move handler still has to follow the finger: a thing that
+     does not move under the hand reads as broken to a child */
+  if(g.drag.move){ try{ g.drag.move(S.done.gd,DR,e); }catch(x){} }
+  else if(g.drag.zone){ try{ gdDragTo(DR,0); }catch(x){} }
 }
 function onUp(e){
   if(!DR) return;
