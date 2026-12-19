@@ -554,7 +554,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z104';
+const APP_VER='2026-12-19z105';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -3023,7 +3023,7 @@ SCENES.candy={html:function(S){
       '<circle cx="180" cy="356" r="150" fill="none" stroke="#FFD34E" stroke-width="4" opacity=".55" stroke-dasharray="10 14"/>'+
       (ITEMFILE_ON&&ITEMFILE.star?itemArt('star',80,252,200,''):cdShape('star',180,352,200))+
       '<g><circle cx="86" cy="250" r="9" fill="#FFD34E"/><circle cx="278" cy="272" r="7" fill="#FF8FB8"/><circle cx="96" cy="452" r="7" fill="#7EC8E3"/><circle cx="286" cy="440" r="9" fill="#A277FF"/></g>'+
-      '<text x="180" y="512" text-anchor="middle" font-size="34" font-weight="900" fill="#6B3B57">'+String(CD.score)+'</text>';
+      '<text x="180" y="512" text-anchor="middle" font-size="34" font-weight="900" fill="#6B3B57">'+String(CD.pairs).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];})+' من '+String(CD.goal).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];})+'</text>';
   }
   for(let r=0;r<CD_ROWS && !CD.won;r++) for(let c=0;c<CD_COLS;c++){
     const i=r*CD_COLS+c, k=CD.t[i], cx=cdCX(c), cy=cdCY(r);
@@ -3050,7 +3050,7 @@ SCENES.candy={html:function(S){
    '<rect x="2" y="168" width="356" height="378" rx="30" fill="none" stroke="#35C6E8" stroke-width="3" opacity=".5"/>'+
    '<g class="cdbar" transform="translate(16,120)"><rect width="286" height="44" rx="22" fill="#FFFFFF" stroke="#FF8FB8" stroke-width="2.5"/>'+
      '<rect x="4" y="4" width="'+(278*prog).toFixed(1)+'" height="36" rx="18" fill="url(#cdFill)"/>'+
-     '<text x="143" y="31" text-anchor="middle" font-size="22" font-weight="900" fill="#6B3B57">'+String(CD.score).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];})+' من '+String(CD.goal).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];})+'</text></g>'+
+     '<text x="143" y="31" text-anchor="middle" font-size="22" font-weight="900" fill="#6B3B57">'+String(CD.pairs).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];})+' من '+String(CD.goal).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];})+'</text></g>'+
    '<g class="cdjar">'+cdJar(316,124)+'</g>'+
    g+
    '<g class="cdtooti" style="pointer-events:none"><image href="'+IMG.tooti+'" x="254" y="528" width="84" height="146" preserveAspectRatio="xMidYMid meet"/></g>'+
@@ -4832,6 +4832,11 @@ stage.addEventListener('pointerup',dragEnd);stage.addEventListener('pointercance
   background:linear-gradient(180deg,#FFF6EE,#FDE9F1);border:2px dashed #EBD6E6;overflow:hidden}
 .hm-spot{position:absolute;width:88px;height:56px;pointer-events:auto;cursor:pointer;transition:opacity .25s}
 .hm-spot.hm-gone{opacity:0}
+.hm-rooms.hm-clean{border-style:solid;border-color:#CFE8D6;background:linear-gradient(180deg,#FFFDF4,#EFFAF0)}
+.hm-sparkles{position:absolute;inset:0;pointer-events:none}
+.hm-sparkles span{position:absolute;font-size:17px;line-height:1;color:#FFD34E;text-shadow:0 1px 0 #FFF;animation:hmTw 1.5s ease-in-out infinite}
+@keyframes hmTw{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.12)}}
+.mk-box>img,.mk-box>svg{width:100%;height:100%;object-fit:contain;display:block}
 .hm-broom{position:absolute;width:68px;left:50%;top:46%;margin-left:-34px;pointer-events:auto;touch-action:none;cursor:grab}
 .nn-btn.hm-item{position:relative}
 .hm-wet .hm-art path[fill="#5FA85F"]{fill:#3E9E4F}
@@ -4985,8 +4990,9 @@ add('hmBooks','رتّبي الكتب','رتّبي الكتب من الصغير �
 
 /* 8 · نضّفي التراب */
 add('hmSweep','نضّفي التراب','امسكي المكنسة وامسحي التراب',()=>({spots:[{x:14,y:20},{x:56,y:44},{x:26,y:68}],done:[]}),st=>
- `<div class="hm-rooms" id="hmRooms">`+
+ `<div class="hm-rooms${st.done.length>=st.spots.length?' hm-clean':''}" id="hmRooms">`+
    st.spots.map((s,i)=>`<span class="hm-spot${st.done.includes(i)?' hm-gone':''}" data-spot="${i}" data-act="hmAction" data-id="spot-${i}" role="button" tabindex="0" style="left:${s.x}%;top:${s.y}%">${art.dust}</span>`).join('')+
+   (st.done.length>=st.spots.length? '<div class="hm-sparkles" aria-hidden="true">'+[[18,24],[46,16],[72,32],[28,64],[62,70],[84,54]].map((q,i)=>`<span style="left:${q[0]}%;top:${q[1]}%;animation-delay:${(i*0.18).toFixed(2)}s">\u2726</span>`).join('')+'</div>' : '')+
    `<div class="hm-broom" id="hmBroom" data-hm-drag="broom">${art.broom}</div>`+
  `</div><div class="nn-count">${[0,1,2].map(i=>`<span class="nn-dot ${st.done.length>i?'on':''}"></span>`).join('')}</div>`,
  (st,id,el)=>{
@@ -5332,7 +5338,7 @@ add('mkCount3','تلات برتقانات','حطّي تلات برتقانات �
 add('mkShelves','الرفوف','حطّي الحاجة على رفها',
  ()=>({i:0,order:[{k:'melon',s:'fruit'},{k:'carrot',s:'veg'},{k:'juicebox',s:'drink'}]}),st=>{
  const it=st.order[Math.min(st.i,st.order.length-1)];
- return `<div class="mk-box" style="width:min(120px,34vw)">${art[it.k]}</div>`+
+ return `<div class="mk-box" style="width:min(120px,34vw);height:min(120px,34vw)">${art[it.k]}</div>`+
  `<div class="mk-shelves">`+
    button('fruit',art.shelfFruit,'رف الفواكه','nn-card')+
    button('veg',art.shelfVeg,'رف الخضار','nn-card')+
@@ -6467,18 +6473,18 @@ window.__PLY={games:games,order:order};
 .pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
-<link rel="stylesheet" href="garden/garden.css?v=243z104">
+<link rel="stylesheet" href="garden/garden.css?v=243z105">
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=243-12-19z104"></script>
+<script src="garden2.js?v=243-12-19z105"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v246';
+try{ (function(){ var BUILD='tooti-v247';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }

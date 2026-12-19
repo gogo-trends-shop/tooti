@@ -62,6 +62,24 @@ function finish(st){
 
 /* ---------- drag engine ---------- */
 var DR=null;
+/* a dragged thing keeps where it already sits and moves by the finger's delta, clamped inside the
+   room: a second drag used to snap it back to its old spot and could throw it off the screen */
+function gdDragTo(DR,rot){
+  var el=DR.el, r=roomEl();
+  if(DR.bx==null){ DR.bx=(el.__gx||0); DR.by=(el.__gy||0); }
+  var gx=DR.bx+DR.dx, gy=DR.by+DR.dy;
+  if(r){
+    var b=r.getBoundingClientRect();
+    var w=el.offsetWidth||60, h=el.offsetHeight||60;
+    var bl=el.offsetLeft||0, bt=el.offsetTop||0;
+    var minX=2-bl, maxX=b.width-bl-w-2, minY=2-bt, maxY=b.height-bt-h-2;
+    if(maxX<minX) maxX=minX; if(maxY<minY) maxY=minY;
+    gx=Math.max(minX,Math.min(maxX,gx)); gy=Math.max(minY,Math.min(maxY,gy));
+  }
+  el.__gx=gx; el.__gy=gy;
+  el.style.transform='translate('+gx+'px,'+gy+'px)'+(rot!=null?' rotate('+rot+'deg)':'');
+  return {x:gx,y:gy};
+}
 function curGame(){ return byId[S.scene]||null; }
 function onDown(e){
   var g=curGame(); if(!g||!g.drag) return;
@@ -93,6 +111,42 @@ document.addEventListener('pointerdown',onDown,{passive:false});
 document.addEventListener('pointermove',onMove,{passive:false});
 document.addEventListener('pointerup',onUp);
 document.addEventListener('pointercancel',onUp);
+
+/* ---------- tap-to-place ----------
+   a five-year-old can always finish a drag game with two taps: tap the thing, then tap where it
+   goes. The drop runs through the game's own end(), so a wrong target is still a miss. */
+var GDTAP=null, GDSEL=null;
+document.addEventListener('pointerdown',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-gd-drag]'):null;
+  GDTAP=t?{x:e.clientX,y:e.clientY,el:t,id:t.getAttribute('data-gd-drag')}:null;
+},true);
+document.addEventListener('pointerup',function(e){
+  var p=GDTAP; GDTAP=null;
+  var g=curGame(), st=S.done.gd;
+  if(!g||!g.drag||!st||st.won) return;
+  if(p && Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y)<=14){
+    /* a game with no drop target: a tap on the thing itself advances it */
+    var zz=g.drag.zone?document.querySelector(g.drag.zone):null;
+    if(!zz && g.drag.tap){ try{ g.drag.tap(st,p.id,p.el); }catch(x){} return; }
+    /* a tap on the thing selects it */
+    if(GDSEL&&GDSEL.el) GDSEL.el.classList.remove('gd-sel');
+    GDSEL={el:p.el,id:p.id};
+    p.el.classList.add('gd-sel');
+    var z=g.drag.zone?document.querySelector(g.drag.zone):null;
+    if(z) z.classList.add('gd-ready');
+    try{ chirp(); }catch(x){}
+    return;
+  }
+  if(!GDSEL) return;
+  var zoneEl=g.drag.zone?document.querySelector(g.drag.zone):null;
+  if(!zoneEl) return;
+  if(!(zoneEl===e.target||zoneEl.contains(e.target))) return;
+  var el=GDSEL.el, id=GDSEL.id;
+  el.classList.remove('gd-sel'); zoneEl.classList.remove('gd-ready');
+  GDSEL=null;
+  var d={el:el,id:id,x:e.clientX,y:e.clientY,dx:0,dy:0,moved:0};
+  try{ g.drag.end(st,d,e); }catch(x){}
+},true);
 
 /* ---------- drawing kit ---------- */
 function sunEl(bright,pos){
@@ -248,7 +302,9 @@ function svNest(fill){ fill=fill||0;
   if(fill>=1) in_+='<span class="gd-nestbit" style="left:22%;top:40%">'+artOver('straw', svStrawDrawn())+'</span>';
   if(fill>=2) in_+='<span class="gd-nestbit" style="left:44%;top:34%">'+artOver('twig', svTwigDrawn())+'</span>';
   if(fill>=3) in_+='<span class="gd-nestbit" style="left:32%;top:52%">'+artOver('leaf', svLeafDrawn('#7FD07A'))+'</span>';
-  return '<div class="gd-nestwrap">'+artOver('nest', svNestDrawn(fill))+in_+'</div>'; }
+  /* with the real nest picture the drawn one is not layered under it: two nests on top of each
+     other left a flat brown block showing at the edges */
+  return '<div class="gd-nestwrap">'+(ART.nest? artImg('nest') : svNestDrawn(fill))+in_+'</div>'; }
 
 function svStrawDrawn(){ return '<svg viewBox="0 0 64 64"><path d="M12 50q6-28 16-40M24 52q6-26 14-38M38 52q8-24 16-34" stroke="#E8C46A" stroke-width="5" fill="none" stroke-linecap="round"/>'+
   '<path d="M10 54h44" stroke="#C9A03A" stroke-width="5" stroke-linecap="round"/></svg>'; }
@@ -370,7 +426,7 @@ addGd('gdSeed','ازرعي الوردة','حطّي البذرة في الترا�
      '</div>';
  },
  null,
- { end:function(st,DR){
+ { zone:'#gdPot', end:function(st,DR){
      if(st.p>0) return;
      if(!overZone('#gdPot',DR,30)){
        DR.el.classList.add('gd-back'); DR.el.style.transform='';
@@ -399,7 +455,7 @@ addGd('gdDig','احفري في التراب','احفري بالكوريك في �
  },
  null,
  { move:function(st,DR){
-     DR.el.style.transform='translate('+DR.dx+'px,'+DR.dy+'px) rotate('+Math.max(-24,Math.min(24,DR.dx*0.3))+'deg)';
+     gdDragTo(DR, Math.max(-24,Math.min(24,DR.dx*0.3)));
      var r=roomEl(); if(!r) return; var b=r.getBoundingClientRect();
      if(DR.x>b.left&&DR.x<b.right&&DR.y>b.top+b.height*0.44&&DR.y<b.bottom){
        if(DR.lx!=null){
@@ -488,7 +544,7 @@ addGd('gdGate','افتحي البوابة','اسحبي المفتاح عشان �
      '</div>';
  },
  null,
- { move:function(st,DR){ DR.el.style.transform='translate('+DR.dx+'px,'+DR.dy+'px) rotate('+(DR.dx*0.5)+'deg)'; },
+ { move:function(st,DR){ gdDragTo(DR, DR.dx*0.5); },
    end:function(st,DR){
      if(st.open) return;
      if(DR.moved<44){
@@ -566,7 +622,7 @@ addGd('gdClouds','فرّقي السحاب','اسحبي السحاب على جن�
 );
 
 /* ---------- 6 · بيّتي العصفور ---------- */
-addGd('gdNest','بيّتي العصفور','حطّي القش في العش','gd-nest',
+addGd('gdNest','بيّتي العصفور','حطّي القش والعود والورقة في العش','gd-nest',
  function(){ return {won:false,in:{}}; },
  function(st){
    var n=(st.in.straw?1:0)+(st.in.twig?1:0)+(st.in.leaf?1:0);
@@ -579,7 +635,8 @@ addGd('gdNest','بيّتي العصفور','حطّي القش في العش','gd
      '</div>';
  },
  null,
- { end:function(st,DR){
+ { zone:'#gdNest',
+   end:function(st,DR){
      var id=DR.id; if(st.in[id]) return;
      if(!overZone('#gdNest',DR,26)){
        DR.el.classList.add('gd-back'); DR.el.style.transform=''; setTimeout(function(){ try{ DR.el.classList.remove('gd-back'); }catch(e){} },320); return;
@@ -646,7 +703,9 @@ addGd('gdGrow','العشبة','اسحبي العشبة لفوق','gd-grow',
      st.n=Math.min(3,st.n+1);
      good(); draw();
      if(st.n>=3){ T(700,function(){ finish(st); }); }
-   } }
+   },
+   /* a tap on the sprout pulls it up one step: no five-year-old is stuck without a drag */
+   tap:function(st){ if(st.won) return; st.n=Math.min(3,st.n+1); try{good();}catch(e){} draw(); if(st.n>=3){ T(700,function(){ finish(st); }); } } }
 );
 
 /* ---------- 8 · مشّي البطة ---------- */
