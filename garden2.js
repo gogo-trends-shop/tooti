@@ -42,6 +42,26 @@ function overZone(sel,DR,pad){
   if(hitRect(r,DR.x,DR.y,pad)) return true;
   try{ var ir=DR.el.getBoundingClientRect(); return hitRect(r,ir.left+ir.width/2,ir.top+ir.height/2,pad); }catch(e){ return false; }
 }
+/* a five-year-old drops near, not exactly: the target counts with a wide margin around its whole
+   rectangle, and a pointer that lands inside the target + pad counts too */
+function nearZone(sel,DR,pad,extra){
+  var r=rectOf(sel); if(!r) return false;
+  var p=pad||50;
+  if(hitRect(r,DR.x,DR.y,p)) return true;
+  try{ var ir=DR.el.getBoundingClientRect(); if(hitRect(r,ir.left+ir.width/2,ir.top+ir.height/2,p)) return true; }catch(e){}
+  if(extra){
+    var cx=r.left+r.width/2, cy=r.top+r.height/2;
+    var dx=DR.x-cx, dy=DR.y-cy;
+    if(Math.sqrt(dx*dx+dy*dy) <= Math.max(r.width,r.height)/2 + extra) return true;
+  }
+  return false;
+}
+/* the lower part of the play area is the drop: any small hand letting go down there means the target */
+function lowHalf(DR,frac){
+  var r=roomEl(); if(!r) return false;
+  var b=r.getBoundingClientRect();
+  return DR.y >= b.top + b.height*(frac||0.55);
+}
 function sparkAt(x,y,n){
   var r=roomEl(); if(!r) return; var b=r.getBoundingClientRect();
   for(var i=0;i<(n||5);i++){
@@ -87,9 +107,10 @@ function onDown(e){
   var t=e.target&&e.target.closest?e.target.closest('[data-gd-drag]'):null;
   if(!t) return;
   e.preventDefault();
-  DR={el:t,id:t.getAttribute('data-gd-drag'),sx:e.clientX,sy:e.clientY,dx:0,dy:0,x:e.clientX,y:e.clientY,moved:0,pid:e.pointerId};
+  DR={el:t,id:t.getAttribute('data-gd-drag'),sx:e.clientX,sy:e.clientY,dx:0,dy:0,x:e.clientX,y:e.clientY,moved:0,pid:e.pointerId,t0:t.style.transform||''};
   try{ t.setPointerCapture(e.pointerId); }catch(x){}
   t.classList.add('gd-grab');
+  try{ tone(760,.05,'sine',.05,0,2200); }catch(x){}
   if(g.drag.start){ try{ g.drag.start(st,DR); }catch(x){} }
 }
 function onMove(e){
@@ -110,7 +131,16 @@ function onUp(e){
 document.addEventListener('pointerdown',onDown,{passive:false});
 document.addEventListener('pointermove',onMove,{passive:false});
 document.addEventListener('pointerup',onUp);
-document.addEventListener('pointercancel',onUp);
+/* the system can take the touch away (a scroll, a call, the edge of the screen): that is not the
+   child letting go, so the thing goes back where it was and nothing is counted */
+function onCancel(){
+  if(!DR) return;
+  var d=DR; DR=null;
+  try{ d.el.classList.remove('gd-grab'); }catch(x){}
+  try{ d.el.style.transform=d.t0||''; }catch(x){}
+  var g=curGame(); if(g&&g.drag&&g.drag.cancel){ try{ g.drag.cancel(S.done.gd,d); }catch(x){} }
+}
+document.addEventListener('pointercancel',onCancel);
 
 /* ---------- tap-to-place ----------
    a five-year-old can always finish a drag game with two taps: tap the thing, then tap where it
@@ -428,7 +458,7 @@ addGd('gdSeed','ازرعي الوردة','حطّي البذرة في الترا�
  null,
  { zone:'#gdPot', end:function(st,DR){
      if(st.p>0) return;
-     if(!overZone('#gdPot',DR,30)){
+     if(!nearZone('#gdPot',DR,50,90)){
        DR.el.classList.add('gd-back'); DR.el.style.transform='';
        setTimeout(function(){ try{ DR.el.classList.remove('gd-back'); }catch(e){} },320);
        return;
@@ -454,7 +484,16 @@ addGd('gdDig','احفري في التراب','احفري بالكوريك في �
      '</div>';
  },
  null,
- { move:function(st,DR){
+ { tap:function(st){
+     if(st.won) return;
+     st.d+=80; try{ dig(); }catch(e){}
+     if(st.d>200&&!st.w){ st.w=1; try{ good(); }catch(e){}
+       addEl('position:absolute;left:24%;bottom:32%;width:98px;height:74px;z-index:6','<div class="gd-pop">'+svWorm()+'</div>'); }
+     if(st.d>300&&!st.b){ st.b=1; try{ good(); }catch(e){}
+       addEl('position:absolute;left:60%;bottom:26%;width:90px;height:80px;z-index:6','<div class="gd-pop">'+svBox()+'</div>');
+       T(700,function(){ finish(st); }); }
+   },
+   move:function(st,DR){
      gdDragTo(DR, Math.max(-24,Math.min(24,DR.dx*0.3)));
      var r=roomEl(); if(!r) return; var b=r.getBoundingClientRect();
      if(DR.x>b.left&&DR.x<b.right&&DR.y>b.top+b.height*0.44&&DR.y<b.bottom){
@@ -471,7 +510,7 @@ addGd('gdDig','احفري في التراب','احفري بالكوريك في �
          }
          if(st.d>200&&!st.w){ st.w=1; dig(); good();
            addEl('position:absolute;left:24%;bottom:32%;width:98px;height:74px;z-index:6','<div class="gd-pop">'+svWorm()+'</div>'); }
-         if(st.d>480&&!st.b){ st.b=1; good();
+         if(st.d>300&&!st.b){ st.b=1; good();
            addEl('position:absolute;left:60%;bottom:26%;width:90px;height:80px;z-index:6','<div class="gd-pop">'+svBox()+'</div>');
            T(700,function(){ finish(st); }); }
        }
@@ -638,7 +677,7 @@ addGd('gdNest','بيّتي العصفور','حطّي القش والعود وا�
  { zone:'#gdNest',
    end:function(st,DR){
      var id=DR.id; if(st.in[id]) return;
-     if(!overZone('#gdNest',DR,26)){
+     if(!nearZone('#gdNest',DR,60,110) && !lowHalf(DR,0.58)){
        DR.el.classList.add('gd-back'); DR.el.style.transform=''; setTimeout(function(){ try{ DR.el.classList.remove('gd-back'); }catch(e){} },320); return;
      }
      st.in[id]=1;
@@ -800,7 +839,13 @@ addGd('gdLeaves','لمّي الورق المتساقط','حرّكي السلة �
  },
  null,
  { start:function(st,DR){ leavesAim(st,DR); },
-   move:function(st,DR){ leavesAim(st,DR); } }
+   move:function(st,DR){ leavesAim(st,DR); },
+   tap:function(st){
+     var lv=(st.leaves||[]).filter(function(l){ return !l.dead; });
+     if(lv.length){ var l=lv[0]; st.bx=Math.max(14,Math.min(86,l.x)); }
+     var bk=document.getElementById('gdBasket2'); if(bk) bk.style.left=st.bx+'%';
+     try{ chirp(); }catch(e){}
+   } }
 );
 function leavesAim(st,DR){
   var r=roomEl(); if(!r) return; var b=r.getBoundingClientRect();

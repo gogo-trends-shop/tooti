@@ -202,3 +202,12 @@
 /* tap-to-place: the chosen thing gets a ring, and the drop zone lights up */
 .gd-item.gd-sel::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid #FFC02E;box-shadow:0 0 0 4px rgba(255,192,46,.35),0 3px 10px rgba(0,0,0,.25);pointer-events:none}
 .gd-zone.gd-ready{filter:drop-shadow(0 0 10px rgba(255,214,80,.85))}
+
+/* a touched thing answers at once: it lifts, grows a little and casts a shadow */
+.gd-item>img,.gd-item>svg{transition:transform .12s ease-out;transform-origin:50% 60%}
+.gd-item.gd-grab{z-index:20!important;filter:drop-shadow(0 10px 14px rgba(60,40,10,.35))}
+.gd-item.gd-grab>img,.gd-item.gd-grab>svg{transform:scale(1.14)}
+.gd-item.gd-sel>img,.gd-item.gd-sel>svg{transform:scale(1.10)}
+/* the plate you must tap next lights up so the second tap is obvious */
+#hplate.h-ready{filter:drop-shadow(0 0 0.6rem rgba(255,211,78,.95))}
+.hitem.h-sel{filter:drop-shadow(0 0 0.5rem rgba(255,211,78,.95));transform:scale(1.06)}

@@ -554,7 +554,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z105';
+const APP_VER='2026-12-19z106';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -2839,11 +2839,27 @@ function helpBind(){
     let near=false;
     if(pl){ const pr=pl.getBoundingClientRect(); near = e.clientX>pr.left-60&&e.clientX<pr.right+60&&e.clientY>pr.top-60&&e.clientY<pr.bottom+60; }
     const bigZone = e.clientY > window.innerHeight*0.40;
-    if(d.moved&&(near||bigZone)){ helpCommit(d); }   /* a tap must not serve the dish */
+    if(d.moved&&(near||bigZone)){ HELP_SKIP=1; helpCommit(d); }   /* a tap must not serve the dish */
     else { d.el.style.transition='left .18s ease-out,top .18s ease-out'; d.el.style.left=''; d.el.style.top=''; d.el.style.position=''; setTimeout(function(){ try{ d.el.style.transition=''; }catch(x){} },220); }
   }
   stage.addEventListener('pointerup',helpEnd);
-  stage.addEventListener('pointercancel',helpEnd);
+  stage.addEventListener('pointercancel',function(e){
+    const d=HELP_DRAG; if(!d||e.pointerId!==d.id) return; HELP_DRAG=null;
+    try{ d.el.style.transition='left .18s ease-out,top .18s ease-out'; d.el.style.left=''; d.el.style.top=''; d.el.style.position=''; d.el.style.zIndex=''; }catch(x){}
+  });
+  /* tap the food, then tap the plate: the same dish, served without a drag */
+  let HELP_SEL=null, HELP_SKIP=0;
+  stage.addEventListener('click',function(e){
+    /* the click that follows a real drag has already been handled by helpEnd */
+    if(HELP_SKIP){ HELP_SKIP=0; return; }
+    const pl=e.target.closest?e.target.closest('#hplate'):null;
+    if(pl&&HELP_SEL){ const d=HELP_SEL; HELP_SEL=null; try{ d.el.classList.remove('h-sel'); }catch(x){} try{ pl.classList.remove('h-ready'); }catch(x){} helpCommit(d); return; }
+    const el=e.target.closest?e.target.closest('.hitem'):null; if(!el) return;
+    const idx=+el.getAttribute('data-id'); if(isNaN(idx)||HELP.placed.indexOf(idx)>=0) return;
+    if(HELP_SEL&&HELP_SEL.el){ try{ HELP_SEL.el.classList.remove('h-sel'); }catch(x){} }
+    HELP_SEL={el:el,idx:idx}; try{ el.classList.add('h-sel'); }catch(x){}
+    const p2=document.getElementById('hplate'); if(p2) p2.classList.add('h-ready');
+  });
 }
 let BED_BOUND=0, BED_DRAG=null, BED_LAST=0;
 function bedBind(){
@@ -5773,7 +5789,12 @@ function sfxRing(){ try{ tone(880,.1,'sine',.13,0,3000); tone(660,.12,'sine',.11
 function rectOf(sel){ var e=document.querySelector(sel); return e?e.getBoundingClientRect():null; }
 function nearEl(el,r,pad){ if(!r||!el) return false; var a=el.getBoundingClientRect();
   var ax=a.left+a.width/2, ay=a.top+a.height/2, bx=r.left+r.width/2, by=r.top+r.height/2;
-  return Math.sqrt((ax-bx)*(ax-bx)+(ay-by)*(ay-by))<pad; }
+  /* a small target still needs a finger-sized landing area: 40px around the target's own box */
+  var rad=Math.max(pad||80, 40+Math.max(r.width,r.height)/2);
+  if(Math.sqrt((ax-bx)*(ax-bx)+(ay-by)*(ay-by))<rad) return true;
+  /* and a finger that lets go inside the target + 40px counts, whatever the box's centre is */
+  var px=(DR&&DR.x!=null)?DR.x:ax, py=(DR&&DR.y!=null)?DR.y:ay;
+  return px>=r.left-40&&px<=r.right+40&&py>=r.top-40&&py<=r.bottom+40; }
 function overEl(el,r){ if(!r||!el) return false; var a=el.getBoundingClientRect();
   return a.left<r.right && a.right>r.left && a.top<r.bottom && a.bottom>r.top; }
 function dots(n,total){ var s='',i; for(i=0;i<total;i++) s+='<span class="'+(i<n?'on':'')+'"></span>'; return '<div class="px-dots">'+s+'</div>'; }
@@ -6473,18 +6494,18 @@ window.__PLY={games:games,order:order};
 .pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
-<link rel="stylesheet" href="garden/garden.css?v=243z105">
+<link rel="stylesheet" href="garden/garden.css?v=243z106">
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=243-12-19z105"></script>
+<script src="garden2.js?v=243-12-19z106"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v247';
+try{ (function(){ var BUILD='tooti-v248';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
