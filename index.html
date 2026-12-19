@@ -38,6 +38,15 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#BFE6FF;
 #stage{position:absolute;inset:0;overflow:hidden}
 svg.scene{width:100%;height:100%;display:block}
 .tap{cursor:pointer}
+/* back and skip live in the shell, not in a game: a game that will not even draw still leaves them working */
+#gbtns{position:absolute;left:0;right:0;top:calc(94px + env(safe-area-inset-top));height:34px;z-index:70;pointer-events:none;display:none}
+#gbtns.on{display:block}
+#gbtns button{position:absolute;top:0;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;
+  background:rgba(255,255,255,.94);border:2px solid #E7CFE0;box-shadow:0 2px 6px rgba(90,50,70,.18);pointer-events:auto;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#gbtns button:active{transform:scale(.92)}
+#gBack{left:6px}
+#gSkip{right:6px}
 #hud{position:absolute;top:calc(12px + env(safe-area-inset-top));left:0;right:0;display:flex;align-items:center;justify-content:space-between;
   padding:0 14px;z-index:6;pointer-events:none;gap:10px;flex-wrap:nowrap}
 .hudlogo{flex:1 1 0%;min-width:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -429,6 +438,10 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
     <div class="hudr"><button id="songBtn" aria-label="غنّي"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M9.4 17.2V6.6l9.2-1.7v10.3" fill="none" stroke="#FF8FB8" stroke-width="2.2" stroke-linecap="round"/><circle cx="7.2" cy="17.4" r="2.6" fill="#FF8FB8"/><circle cx="16.4" cy="15.6" r="2.6" fill="#FF8FB8"/></svg></button>
     <div id="stars"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z" fill="#FFC02E"/></svg><span id="starn">0</span></div></div>
   </div>
+  <div id="gbtns" aria-hidden="false">
+    <button id="gBack" type="button" aria-label="رجوع"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="#6B3B57" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="gSkip" type="button" aria-label="تخطي"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 5.5 14 12l-8 6.5z" fill="#6B3B57"/><path d="M16 5.5v13" stroke="#6B3B57" stroke-width="3.2" stroke-linecap="round"/></svg></button>
+  </div>
   <div id="badge"></div>
   <div id="cap"></div>
   <button id="nextBtn" aria-label="التالي">
@@ -554,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z110';
+const APP_VER='2026-12-19z111';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -5541,7 +5554,7 @@ try{ warmPics(); }catch(e){}
 
 <link rel="stylesheet" href="sea/sea.css?v=243">
 <script>try{window.__tootiNeed=Object.keys(IMG).length+Object.keys(window.ART3DFILE||{}).length+Object.keys(ART||{}).length+Object.keys(typeof CD_ART!=='undefined'?CD_ART:{}).length+Object.keys(typeof ART3D!=='undefined'?ART3D:{}).length;}catch(e){}</script>
-<script src="sea/sea.js?v=243z110"></script>
+<script src="sea/sea.js?v=243z111"></script>
 
 
 <style id="ply-css">
@@ -6387,6 +6400,43 @@ try{
   });
 }catch(e){}
 window.__PLY={games:games,order:order};
+
+/* ---------- back and skip ----------
+   They live in the shell, outside every game's own markup and logic: a game whose script threw,
+   whose init is missing or which will not draw at all still leaves the child a way out.
+   Skip moves to another game in the same place and never counts a win, a star or a counter. */
+(function(){
+  var box=document.getElementById('gbtns'), back=document.getElementById('gBack'), skip=document.getElementById('gSkip');
+  if(!box||!back||!skip) return;
+  var NOTGAME={map:1};
+  function isGame(){ try{ return !!(S.scene && !NOTGAME[S.scene]); }catch(e){ return false; } }
+  function sync(){ try{ box.classList.toggle('on',isGame()); }catch(e){} }
+  try{
+    if(typeof render==='function'){
+      var _render=render;
+      render=function(){ var r=_render.apply(this,arguments); try{ sync(); }catch(e){} return r; };
+    }
+  }catch(e){}
+  function here(){ try{ return placeOfGame(S.scene)||S.place||null; }catch(e){ return null; } }
+  back.addEventListener('click',function(e){
+    e.preventDefault(); e.stopPropagation();
+    try{ go('map'); }catch(err){ try{ location.reload(); }catch(x){} }
+  },false);
+  skip.addEventListener('click',function(e){
+    e.preventDefault(); e.stopPropagation();
+    try{
+      var pid=here(), all=pid?placeGames(pid):[], cur=S.scene, pick=null, i=all.indexOf(cur);
+      for(var k=1;k<=all.length;k++){ var g=all[(i+k+all.length)%all.length]; if(g&&g!==cur){ pick=g; break; } }
+      if(!pick) pick='map';
+      go(pick);
+    }catch(err){ try{ go('map'); }catch(x){} }
+  },false);
+  /* a touch that starts on a button is the button's, never the game's */
+  [back,skip].forEach(function(b){
+    b.addEventListener('pointerdown',function(e){ try{ e.stopPropagation(); }catch(x){} },false);
+  });
+  sync();
+})();
 })();
 
 </script>
@@ -6529,18 +6579,18 @@ window.__PLY={games:games,order:order};
 .pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
-<link rel="stylesheet" href="garden/garden.css?v=243z110">
+<link rel="stylesheet" href="garden/garden.css?v=243z111">
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=243-12-19z110"></script>
+<script src="garden2.js?v=243-12-19z111"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v252';
+try{ (function(){ var BUILD='tooti-v253';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
