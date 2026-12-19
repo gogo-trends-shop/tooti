@@ -552,7 +552,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z97';
+const APP_VER='2026-12-19z98';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -576,7 +576,7 @@ function log(){ if(!DEBUG)return; dbgEl.classList.add('on'); dbgEl.textContent=A
 window.onerror=function(m,s,l){ log('ERR',m,l); };
 
 /* ---------- images (base64, one per character) ---------- */
-const IMG={tooti:"img/inl/f54f968f17b48550.webp",mama:"img/inl/5bf9d41f2bef223b.webp",baba:"img/inl/871c589c9648fa56.webp",lolly:"img/inl/64f31d2a9bf509ff.webp"};
+const IMG={tooti:"img/inl/f54f968f17b48550_c.webp",mama:"img/inl/5bf9d41f2bef223b_c.webp",baba:"img/inl/871c589c9648fa56_c.webp",lolly:"img/inl/64f31d2a9bf509ff_c.webp"};
 const EXPR={"baba": {"wink": "img/inl/64582a1f2516fc54.webp", "kiss": "img/inl/f4fffb715a872fe3.webp"}, "lolly": {"wink": "img/inl/29e2f2386ff50ace.webp", "kiss": "img/inl/a2fa234f2556b584.webp"}, "mama": {"wink": "img/inl/b2fe1aae337819e0.webp", "kiss": "img/inl/db0f51686b40d0c8.webp"}, "tooti": {"wink": "img/inl/e3260f9b71d67003.webp", "kiss": "img/inl/b2bf927cfb251f5f.webp"}};
 const POSE={};
 const ART={"bag": "img/inl/b68f3c873f362d39.webp", "banana": "img/inl/211d8035e3278f44.webp", "berry": "img/inl/b8ac41ce1eaba8ea.webp", "bread": "img/inl/423fc3c7b4a5d5f0.webp", "cake": "img/inl/22b6d5761a47384a.webp", "cheese": "img/inl/cbf0ff68a9334c8e.webp", "clock": "img/inl/f588ec7787b1e26a.webp", "milk": "img/inl/f7b5d39ff4f27619.webp"};
@@ -6363,7 +6363,7 @@ window.__PLY={games:games,order:order};
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=2026-12-19z97"></script>
+<script src="garden2.js?v=2026-12-19z98"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
