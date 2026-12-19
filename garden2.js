@@ -998,6 +998,9 @@ function rideGroundFor(set,cb){
   im.src=set.ground;
 }
 var RIDE_PEDAL=['img/art/ride-pedal-0.webp','img/art/ride-pedal-1.webp','img/art/ride-pedal-2.webp','img/art/ride-pedal-3.webp'];
+/* the same rider, drawn from the same reference: a blink, a laugh and a wave of the hand */
+var RIDE_WAVE=['img/ride/ride-wave-a.webp','img/ride/ride-wave-b.webp'];
+var RIDE_FACE={blink:'img/ride/ride-blink.webp',smile:'img/ride/ride-smile.webp'};
 function ridePedalMs(){ return Math.round(150/(RIDE_SLOW||1)); }
 var RIDE_GOAL=10;
 /* a phone set to "reduce motion" must not freeze the ride: it slows it down instead */
@@ -1039,7 +1042,7 @@ addGd('gdRide','توتي بالعجلة','اجمعي التفاح والنجوم
  function(st){
    var its=''; st.items.forEach(function(o){ its+=rideItemHTML(o); });
    var set=rideSet(st);
-   return '<div class="gd-stage">'+
+   return '<div class="gd-stage gd-ride">'+
      '<img class="gd-ridebg" src="'+(set.bg||RIDE.scene)+'" alt="" draggable="false" onerror="this.onerror=null;this.src=window.__GD_SCENE||\'\'">'+
      '<div class="gd-far"><i class="gd-strip" id="gdFA"></i><i class="gd-strip" id="gdFB"></i></div>'+
      ((ART.sun)?'<img class="gd-sunimg gd-ridesun" src="'+ART.sun+'" alt="" draggable="false" onerror="this.style.display=\'none\'">':'')+
@@ -1048,7 +1051,11 @@ addGd('gdRide','توتي بالعجلة','اجمعي التفاح والنجوم
      '<div class="gd-rider" id="gdRider" data-act="gdAct" data-id="grab" aria-label="توتي">'+
        '<i class="gd-pedal" id="gdPedal0"></i><i class="gd-pedal" id="gdPedal1"></i>'+
        '<i class="gd-pedal" id="gdPedal2"></i><i class="gd-pedal" id="gdPedal3"></i>'+
+       '<i class="gd-pedal gd-wave" id="gdWave0" style="background-image:url('+RIDE_WAVE[0]+')"></i>'+
+       '<i class="gd-pedal gd-wave" id="gdWave1" style="background-image:url('+RIDE_WAVE[1]+')"></i>'+
        '<img class="gd-riderimg gd-fallback" src="'+RIDE.tooti+'" alt="" draggable="false">'+
+       '<i class="gd-face" id="gdBlink" style="background-image:url('+RIDE_FACE.blink+')"></i>'+
+       '<i class="gd-face" id="gdSmile" style="background-image:url('+RIDE_FACE.smile+')"></i>'+
        '<i class="gd-dust" id="gdDust"></i></div>'+
      its+
      '<div class="gd-edge"><i class="gd-strip" id="gdEA"></i><i class="gd-strip" id="gdEB"></i></div>'+
@@ -1137,6 +1144,7 @@ function rideAddMoving(st){
   st.moves.push({el:d,x:w+20,v:car?(2.6*RIDE_SLOW):(1.7*RIDE_SLOW),t:Math.random()*6});
 }
 function ridePedal(st,now){
+  if(st.waveOn) return;
   if(!st.pedalOn){
     var ok=0;
     RIDE_PEDAL.forEach(function(u,i){ var e=document.getElementById('gdPedal'+i); if(e){ e.style.backgroundImage='url('+u+')'; } });
@@ -1158,6 +1166,55 @@ function ridePedal(st,now){
     st.pedalT=now; st.pedalF=((st.pedalF||0)+1)%4;
     for(var i=0;i<4;i++){ var e=document.getElementById('gdPedal'+i); if(e){ e.style.opacity=(i===st.pedalF)?'1':'0'; } }
   }
+}
+/* ---------- the face and the hand: a calm loop, never a bounce ----------
+   The blink and the laugh are laid over the frame that is riding right then, so the body never
+   jumps. The wave is its own whole frame (the hand is off the bar in it), so no hand is ever
+   drawn twice and nothing is left hanging in the air. */
+function rideAnimInit(st){
+  var now=(window.performance?performance.now():Date.now());
+  st.anim={nextBlink:now+1500+Math.random()*1600,nextSmile:now+3400+Math.random()*2400,
+           nextWave:now+8000+Math.random()*4000,blinkUntil:0,smileUntil:0,waveUntil:0,waveT:0,waveF:0,ready:0};
+  /* the wave frames must be painted before the hand leaves the bar, or the girl blinks out */
+  var left=RIDE_WAVE.length;
+  var ok=function(){ if(--left<=0) st.anim.ready=1; };
+  RIDE_WAVE.forEach(function(u){ var im=new Image(); im.onload=ok; im.onerror=ok; im.src=u; });
+  var b=new Image(); b.src=RIDE_FACE.blink;
+  var m=new Image(); m.src=RIDE_FACE.smile;
+}
+function rideAnim(st,now){
+  if(!st.anim) rideAnimInit(st);
+  var a=st.anim;
+  var bl=document.getElementById('gdBlink'), sm=document.getElementById('gdSmile');
+  var w0=document.getElementById('gdWave0'), w1=document.getElementById('gdWave1');
+  if(!bl||!sm||!w0||!w1) return;
+  /* she waves goodbye when she gets there */
+  if(st.byeWave && !a.bye){ a.bye=1; a.waveUntil=now+2400; a.smileUntil=now+2400; a.waveF=0; a.waveT=0; }
+  if(a.ready && !a.waveUntil && now>=a.nextWave){
+    a.waveUntil=now+1700; a.waveF=0; a.waveT=0; a.nextWave=now+11000+Math.random()*6000;
+  }
+  if(!a.blinkUntil && now>=a.nextBlink){ a.blinkUntil=now+150; a.nextBlink=now+2500+Math.random()*2400; }
+  if(!a.smileUntil && !a.waveUntil && now>=a.nextSmile){ a.smileUntil=now+1300; a.nextSmile=now+6500+Math.random()*4500; }
+  var waving=!!(a.waveUntil && now<a.waveUntil);
+  if(waving){
+    st.waveOn=1;
+    if(now-(a.waveT||0)>=300){
+      a.waveT=now; a.waveF=a.waveF?0:1;
+      w0.style.opacity=(a.waveF===0)?'1':'0';
+      w1.style.opacity=(a.waveF===1)?'1':'0';
+      for(var i=0;i<4;i++){ var e=document.getElementById('gdPedal'+i); if(e) e.style.opacity='0'; }
+    }
+  } else if(st.waveOn){
+    st.waveOn=0; a.waveUntil=0;
+    w0.style.opacity='0'; w1.style.opacity='0';
+    for(var j=0;j<4;j++){ var ej=document.getElementById('gdPedal'+j); if(ej) ej.style.opacity=(j===(st.pedalF||0))?'1':'0'; }
+  }
+  var blinking=!!(a.blinkUntil && now<a.blinkUntil);
+  var smiling=!!(a.smileUntil && now<a.smileUntil);
+  bl.style.opacity=blinking?'1':'0';
+  sm.style.opacity=(smiling&&!blinking)?'1':'0';
+  if(a.blinkUntil&&!blinking) a.blinkUntil=0;
+  if(a.smileUntil&&!smiling) a.smileUntil=0;
 }
 var FENCE_W=56, FENCE_GAP=55;
 function rideFenceInit(st,r){
@@ -1246,6 +1303,7 @@ function rideTick(st){
     }
   }
   var now=(window.performance?performance.now():Date.now());
+  rideAnim(st,now);
   if(!st.won) ridePedal(st,now);
   if(!st.won&&st.items.length<2&&now>st.next){ rideSpawn(st,st.w||320,false); st.next=now+900; }
   /* roadside things drifting past, so the eye sees distance covered */
@@ -1317,6 +1375,7 @@ function rideTick(st){
 }
 function rideArrive(st){
   var set=rideSet(st), r=roomEl(); if(!r) return;
+  st.byeWave=1;
   var d=document.getElementById('gdDest'); if(d){ d.style.width='52%'; d.style.opacity='1'; }
   var box=document.createElement('div');
   box.className='gd-arrive'; box.id='gdArrive';

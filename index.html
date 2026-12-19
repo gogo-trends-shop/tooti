@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="preload" as="image" href="img/tooti-sleep.webp">
 <meta charset="utf-8">
 <script>/* every audio object and context is registered here first, so the on-screen audio line can name
    anything that is playing, including sources added later in the code */
@@ -359,6 +360,21 @@ html,body{overflow:hidden}
 #stage .gd-room .nn-wrap,#stage>.nn-room .nn-wrap{padding-left:0!important;padding-right:0!important;padding-bottom:0!important}
 /* the frame is full-bleed; the pieces inside it keep a hair of air so nothing is glued to the edge */
 #stage .nn-body{padding-left:6px!important;padding-right:6px!important}
+/* the driving game only: the sky, the road and the grass run to all four edges of the phone.
+   The title and the instruction float over the sky, and the game's own pills step below them,
+   so nothing is pushed down by a header and nothing sits under the words. */
+#stage .nn-room:has(.gd-ride) .nn-wrap{padding:0!important;gap:0!important;display:block!important;max-width:none!important}
+#stage .nn-room:has(.gd-ride) .nn-body{padding:0!important;display:block!important;position:relative!important;height:100%!important;min-height:0!important}
+#stage .gd-ride{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important}
+#stage .nn-room:has(.gd-ride) .nn-head{position:absolute!important;left:10px!important;right:10px!important;top:76px!important;
+  z-index:20!important;background:rgb(255 252 246 / 92%)!important;border-radius:18px!important;
+  padding:4px 10px 6px!important;box-shadow:0 6px 18px rgba(60,40,20,.14)!important;pointer-events:none!important}
+#stage .gd-ride .gd-count{top:186px}
+#stage .gd-ride .gd-desttag{top:186px}
+#stage .gd-ride .gd-ridesun{top:190px}
+#stage .gd-ride .gd-wave{opacity:0}
+#stage .gd-ride .gd-face{position:absolute;inset:0;background-position:50% 100%;background-repeat:no-repeat;
+  background-size:contain;opacity:0;pointer-events:none;z-index:3;transition:opacity .07s linear}
 </style>
 </head>
 <body>
@@ -536,7 +552,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z94';
+const APP_VER='2026-12-19z96';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -4429,35 +4445,10 @@ try{
 (function(){
   var boot=function(){
   var w=document.getElementById('wakeScr'); if(!w||w.__woke) return; w.__woke=true;
-  /* once the child has woken her, the sleep screen never comes back, even after a reload */
-  try{ if(localStorage.getItem('tootiWoke')==='1'){ w.remove(); try{ S.__voPlayed=0; }catch(e){}
-    /* the sleep screen is once per device, but the welcome is the first thing she hears on every
-       launch: arm it for the first touch, then the map line after it */
-    try{
-      /* the greeting is the first thing she hears on every launch. The phone only allows sound
-         after a real touch, so the app keeps listening to the first touches until the greeting
-         has actually started - one lost gesture no longer means a silent launch. */
-      var __tries=0,__done=false,__inflight=false;
-      var __arm=function(){
-        if(__done||__inflight||__tries>5) return;
-        __tries++; __inflight=true;
-        try{
-          if(S.scene==='map') mapVoiceSeq();
-          else if(VO_NEW[S.scene] && !S.__voPlayed){ S.__voPlayed=1; say(SCENE_LINE[S.scene]||' '); }
-        }catch(e){}
-        /* the greeting is on the wire the moment it is handed to the player: mark it now so the
-           next finger does not start it again, and only retry when nothing started at all */
-        try{ if(vA && /hello\.mp3/.test(String(vA.src))){ __done=true; window.__helloPlayed=true; } }catch(e){}
-        setTimeout(function(){
-          __inflight=false;
-          try{ if(vA && /hello\.mp3/.test(String(vA.src)) && !vA.paused){ __done=true; window.__helloPlayed=true; } }catch(e){}
-        },900);
-      };
-      ['pointerdown','touchstart','pointerup','touchend','click','keydown'].forEach(function(t){
-        document.addEventListener(t,function(){ if(!__done) setTimeout(__arm,60); },true);
-      });
-    }catch(e){}
-    return; } }catch(e){}
+  /* The sleep screen is the one place the phone lets the sound open: it stays until a real touch.
+     It used to step aside by itself on a device that had woken her before, and that left the child
+     on a map that said nothing - the welcome needs a gesture, and with no gesture nothing played
+     until an unrelated tap somewhere on the map. One path in, one gesture, no timer. */
   try{ var vv=document.getElementById('wakeVer'); if(vv) vv.textContent='نسخة '+APP_VER+' · '+BUILD; }catch(e){}
   var stars=''; for(var i=0;i<16;i++){ stars+='<span class="wstar" style="left:'+(Math.random()*96).toFixed(1)+'%;top:'+(Math.random()*62).toFixed(1)+'%;animation-delay:'+(Math.random()*2.6).toFixed(2)+'s"></span>'; }
   w.insertAdjacentHTML('afterbegin',stars);
@@ -6369,7 +6360,7 @@ window.__PLY={games:games,order:order};
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=2026-12-18z83"></script>
+<script src="garden2.js?v=2026-12-19z96"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
