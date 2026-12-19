@@ -587,6 +587,21 @@ addGd('gdGate','افتحي البوابة','اسحبي المفتاح عشان �
  },
  null,
  { move:function(st,DR){ gdDragTo(DR, DR.dx*0.5); },
+   /* a tap on the key opens the gate: no five-year-old is stuck without a 44px drag */
+   tap:function(st,id,el){
+     if(st.open) return;
+     var e=el||document.querySelector('[data-gd-drag="key"]'); if(!e) return;
+     st.open=1;
+     try{ tone(240,.5,'sawtooth',.05,0,900); tone(180,.7,'sawtooth',.04,.12,700); noiseHit(.25,.14,900,.7,0); }catch(x){}
+     try{ e.style.transition='transform .5s ease, opacity .5s'; e.style.transform='translate(90px,30px) rotate(12deg)'; e.style.opacity='0'; }catch(x){}
+     var r=roomEl(); if(r) r.classList.add('gd-open');
+     if(TOOTI3&&r){
+       var im=document.createElement('img'); im.className='gd-tooti'; im.src=TOOTI3; im.alt=''; im.draggable=false;
+       im.setAttribute('style','left:-40%;bottom:14%'); r.appendChild(im);
+       T(120,function(){ im.style.left='16%'; });
+     }
+     T(1500,function(){ good(); finish(st); });
+   },
    end:function(st,DR){
      if(st.open) return;
      if(DR.moved<44){
