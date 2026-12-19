@@ -156,7 +156,7 @@
 .sx-castle2.sx-n3 .sx-castleimg{opacity:1;filter:none}
 .sx-castle2 i{position:absolute;left:6%;right:6%;height:26px;border-radius:9px;background:#E8C79A;opacity:0;transition:opacity .3s}
 .sx-castle2 i.on{opacity:.85}
-.sx-cflag{position:absolute;left:20%;top:-26px;width:3px;height:34px;background:#8A5B3B;border-radius:2px;animation:sxFlagUp .6s ease-out both}
+.sx-cflag{display:none;position:absolute;left:20%;top:-26px;width:3px;height:34px;background:#8A5B3B;border-radius:2px;animation:sxFlagUp .6s ease-out both}
 .sx-cflag i{position:absolute;left:3px;top:0;width:0;height:0;border-left:26px solid #F2545B;border-top:10px solid transparent;border-bottom:10px solid transparent;
   animation:sxWaveFlag 1.6s ease-in-out infinite alternate}
 @keyframes sxWaveFlag{from{transform:skewY(-4deg)}to{transform:skewY(4deg)}}
