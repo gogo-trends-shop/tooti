@@ -536,7 +536,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z93';
+const APP_VER='2026-12-19z94';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -742,7 +742,7 @@ function voFile(sc){
 function voStop(){
   /* one voice at a time: a new line never starts on top of the one before it.
      the name line is its own channel: an instruction never cuts the name that is speaking */
-  try{ Object.keys(__POOL||{}).forEach(function(k){ if(k.indexOf('audio/lines/')===0 || /(^|\/)vo-[^\/?]+\.mp3(?:\?|$)/.test(k)){ var a=__POOL[k]; if(a && a!==window.__nameEl){ try{ a.pause(); a.currentTime=0; }catch(e){} } } }); }catch(e){}
+  try{ Object.keys(__POOL||{}).forEach(function(k){ if(/vo-name-[^\/?]+\.mp3/.test(k)) return; if(k.indexOf('audio/lines/')===0 || /(^|\/)vo-[^\/?]+\.mp3(?:\?|$)/.test(k)){ var a=__POOL[k]; if(a){ try{ a.pause(); a.currentTime=0; }catch(e){} } } }); }catch(e){}
 }
 function __voiceBusy(){
   try{
@@ -814,6 +814,15 @@ function voSay(t,o){
 /* any element carrying data-sayname makes the app say that name in Leda's voice, once per render */
 var NAME_VO={tooti:'vo-name-tooti.mp3',mama:'vo-name-mama.mp3',baba:'vo-name-baba.mp3',lolly:'vo-name-lolly.mp3'};
 const NAME_LAST={k:'',t:0};
+/* the name lives on its own channel: nothing but a scene change or a new name may stop it */
+var __NAME_STOP_OK=false;
+function __nameResume(){
+  try{
+    var a=window.__nameEl;
+    if(!a || a.ended || __NAME_STOP_OK) return;
+    if(a.paused){ var p=a.play(); if(p&&p.catch) p.catch(function(){}); }
+  }catch(e){}
+}
 function sayName(k){
   var f=NAME_VO[k]; if(!f) return;
   /* one name, once: the observer can ask for the same name twice in the same instant, and the second
@@ -828,11 +837,15 @@ function sayName(k){
     NAME_LAST.k=f; NAME_LAST.t=now;
     var a=__prepAudio(f,0);
     if(a && !a.paused && a.currentTime>0.05) return;
-    window.__nameEl=null;   /* the name before this one may now be stopped by voStop */
+    var prev=window.__nameEl;
+    if(prev && prev!==a){ try{ prev.pause(); prev.currentTime=0; }catch(e){} }   /* only a new name may stop the old one */
+    window.__nameEl=null;
     voStop(); a.muted=false; a.volume=1; try{ a.currentTime=0; }catch(e){}
+    __NAME_STOP_OK=false;
     a.__nameKey=f; window.__nameEl=a;
     a.addEventListener('ended',function(){ if(window.__nameEl===a) window.__nameEl=null; },{once:true});
     a.addEventListener('error',function(){ if(window.__nameEl===a) window.__nameEl=null; },{once:true});
+    a.addEventListener('pause',function(){ if(window.__nameEl===a && !a.ended && !__NAME_STOP_OK) setTimeout(__nameResume,60); });
     var p=a.play();
     if(p&&p.catch) p.catch(function(e){
       if((e&&e.name)==='NotAllowedError'){
@@ -879,6 +892,7 @@ function resetSceneState(n){
   try{ if(n==='hw'){ HW.won=false; HW.i=0; HW.ok=0; HW.bad=false; } }catch(e){}
 }
 function stopAllAudio(){
+  try{ __NAME_STOP_OK=true; }catch(e){}    /* a scene change is the one thing allowed to silence the name */
   try{ window.__nameEl=null; }catch(e){}   /* a name silenced by a scene change must not stay "still speaking" */
   try{ if(typeof sngStop==='function') sngStop(); }catch(e){}
   try{ if(typeof singStop==='function') singStop(); }catch(e){}
