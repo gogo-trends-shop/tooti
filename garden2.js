@@ -910,7 +910,7 @@ addGd('gdDandelion','زغب الهندباء','دوسي على الزهرة ال
 /* ---------- 14: توتي بالعجلة على طريق مبهج ----------
    The road strip is a mirrored crop of ride-road.webp, so it tiles with no seam.
    Pictures sit on top of drawn shapes: a missing picture leaves the drawn one. */
-var RIDE={tooti:'img/ride/ride-tooti.webp',road:'img/ride/road-strip.webp',strips:['img/ride/road-strip1.webp','img/ride/road-strip2.webp','img/ride/road-strip3.webp'],scene:'img/ride/ride-road.webp',
+var RIDE={tooti:'img/ride/ride-tooti_v2.webp',road:'img/ride/road-strip.webp',strips:['img/ride/road-strip1.webp','img/ride/road-strip2.webp','img/ride/road-strip3.webp'],scene:'img/ride/ride-road.webp',
           apple:'img/ride/ride-apple.webp',star:'img/ride/ride-star.webp',
           balloon:'img/art/balloon.webp'};
 try{ window.__GD_TOOTI=TOOTI; }catch(e){}
@@ -1015,10 +1015,39 @@ function rideGroundFor(set,cb){
   im.onerror=function(){ cb(fb); };
   im.src=set.ground;
 }
-var RIDE_PEDAL=['img/art/ride-pedal-0.webp','img/art/ride-pedal-1.webp','img/art/ride-pedal-2.webp','img/art/ride-pedal-3.webp'];
-/* the same rider, drawn from the same reference: a blink, a laugh and a wave of the hand */
-var RIDE_WAVE=['img/ride/ride-wave-a.webp','img/ride/ride-wave-b.webp'];
-var RIDE_FACE={blink:'img/ride/ride-blink.webp',smile:'img/ride/ride-smile.webp'};
+/* one picture, one layer: the four riding frames and the two wave frames sit side by side in a
+   single sheet, so a frame change is a background-position move and never a new decode. Six
+   stacked full-size layers (1301x1329 each, ~41MB decoded) is what dropped frames on a phone. */
+var RIDE_SHEET='img/ride/ride-frames_v2.webp';
+var RIDE_PEDAL=[0,1,2,3];
+var RIDE_WAVE=[4,5];
+var RIDE_FACE={blink:'img/ride/ride-blink_v2.webp',smile:'img/ride/ride-smile_v2.webp'};
+/* the sheet is six square tiles: tile i sits at i*20% of the travel */
+function gdFramePos(i){ return (i*20)+'% 100%'; }
+function gdFrameEl(){ return document.getElementById('gdPedalF'); }
+function gdHideFallback(){ var f=document.querySelector('.gd-fallback'); if(f) f.style.display='none'; }
+function gdSetFrame(i){
+  var e=gdFrameEl(); if(!e) return 0;
+  if(e.getAttribute('data-sheet')!=='1'){ e.style.backgroundImage='url('+RIDE_SHEET+')'; e.setAttribute('data-sheet','1'); }
+  e.style.backgroundPosition=gdFramePos(i);
+  return 1;
+}
+/* the still picture only goes once the sheet behind it really loaded: a broken sheet leaves the
+   child with the picture, never with an empty bike */
+function rideSheetReady(cb){
+  if(window.__rideSheetOK){ try{ cb(window.__rideSheetOK); }catch(e){} return; }
+  if(window.__rideSheetWait){ window.__rideSheetWait.push(cb); return; }
+  window.__rideSheetWait=[cb];
+  var done=function(ok){
+    window.__rideSheetOK=ok?1:0;
+    var q=window.__rideSheetWait||[]; window.__rideSheetWait=null;
+    q.forEach(function(f){ try{ f(window.__rideSheetOK); }catch(e){} });
+  };
+  var im=new Image();
+  im.onload=function(){ try{ im.decode().then(function(){done(1);},function(){done(1);}); }catch(e){ done(1); } };
+  im.onerror=function(){ done(0); };
+  im.src=RIDE_SHEET;
+}
 function ridePedalMs(){ return Math.round(150/(RIDE_SLOW||1)); }
 var RIDE_GOAL=10;
 /* a phone set to "reduce motion" must not freeze the ride: it slows it down instead */
@@ -1067,11 +1096,10 @@ addGd('gdRide','توتي بالعجلة','اجمعي التفاح والنجوم
      '<div class="gd-dest" id="gdDest">'+artOver(set.dest, rideDestDrawn(set))+'</div>'+
      '<div class="gd-road" id="gdRoad"><i class="gd-strip" id="gdSA"></i><i class="gd-strip" id="gdSB"></i></div>'+
      '<div class="gd-rider" id="gdRider" data-act="gdAct" data-id="grab" aria-label="توتي">'+
-       '<i class="gd-pedal" id="gdPedal0"></i><i class="gd-pedal" id="gdPedal1"></i>'+
-       '<i class="gd-pedal" id="gdPedal2"></i><i class="gd-pedal" id="gdPedal3"></i>'+
-       '<i class="gd-pedal gd-wave" id="gdWave0" style="background-image:url('+RIDE_WAVE[0]+')"></i>'+
-       '<i class="gd-pedal gd-wave" id="gdWave1" style="background-image:url('+RIDE_WAVE[1]+')"></i>'+
-       '<img class="gd-riderimg gd-fallback" src="'+RIDE.tooti+'" alt="" draggable="false">'+
+       /* one layer, and the frame it opens on is written into the markup: a repaint can never
+          land on an empty rider */
+       '<i class="gd-pedal" id="gdPedalF" data-sheet="1" style="background-image:url('+RIDE_SHEET+');background-position:'+gdFramePos(st.byeWave?RIDE_WAVE[0]:(st.pedalF||0))+'"></i>'+
+       '<img class="gd-riderimg gd-fallback" src="'+RIDE.tooti+'" alt="" draggable="false"'+(window.__rideSheetOK?' style="display:none"':'')+'>'+
        '<i class="gd-face" id="gdBlink" style="background-image:url('+RIDE_FACE.blink+')"></i>'+
        '<i class="gd-face" id="gdSmile" style="background-image:url('+RIDE_FACE.smile+')"></i>'+
        '<i class="gd-dust" id="gdDust"></i></div>'+
@@ -1163,26 +1191,19 @@ function rideAddMoving(st){
 }
 function ridePedal(st,now){
   if(st.waveOn) return;
+  var e=gdFrameEl();
+  /* the room can be repainted while the ride runs: a fresh layer gets its frame again before it
+     is ever shown, so the pedalling never stops and the girl never blinks out */
+  if(e && st.pedalEl!==e){ st.pedalEl=e; st.pedalOn=0; }
   if(!st.pedalOn){
-    var ok=0;
-    RIDE_PEDAL.forEach(function(u,i){ var e=document.getElementById('gdPedal'+i); if(e){ e.style.backgroundImage='url('+u+')'; } });
-    /* the single-picture rider only stays if the new frames are missing */
-    var probe=new Image();
-    /* the four pedal frames ARE the rider: once they are really painted, drop the still picture
-       so the child never sees two girls stacked on the bike */
-    probe.onload=function(){
-      var p0=document.getElementById('gdPedal0');
-      var ok=p0&&p0.getBoundingClientRect().width>20&&getComputedStyle(p0).backgroundImage!=='none';
-      var f=document.querySelector('.gd-fallback');
-      if(ok&&f) f.style.display='none';
-    };
-    probe.src=RIDE_PEDAL[0];
-    ok=1; st.pedalOn=1; st.pedalF=0; st.pedalT=now; st.pedalGood=0;
-    for(var j=0;j<4;j++){ var ej=document.getElementById('gdPedal'+j); if(ej) ej.style.opacity=(j===0)?'1':'0'; }
+    if(!e) return;
+    st.pedalF=st.pedalF||0;
+    gdSetFrame(st.pedalF);
+    st.pedalOn=1; st.pedalT=now; st.pedalGood=0;
+    rideSheetReady(function(ok){ if(ok) gdHideFallback(); });
   }
   if(now-(st.pedalT||0)>=ridePedalMs()){
-    st.pedalT=now; st.pedalF=((st.pedalF||0)+1)%4;
-    for(var i=0;i<4;i++){ var e=document.getElementById('gdPedal'+i); if(e){ e.style.opacity=(i===st.pedalF)?'1':'0'; } }
+    st.pedalT=now; st.pedalF=((st.pedalF||0)+1)%4; gdSetFrame(st.pedalF);
   }
 }
 /* ---------- the face and the hand: a calm loop, never a bounce ----------
@@ -1193,10 +1214,9 @@ function rideAnimInit(st){
   var now=(window.performance?performance.now():Date.now());
   st.anim={nextBlink:now+1500+Math.random()*1600,nextSmile:now+3400+Math.random()*2400,
            nextWave:now+8000+Math.random()*4000,blinkUntil:0,smileUntil:0,waveUntil:0,waveT:0,waveF:0,ready:0};
-  /* the wave frames must be painted before the hand leaves the bar, or the girl blinks out */
-  var left=RIDE_WAVE.length;
-  var ok=function(){ if(--left<=0) st.anim.ready=1; };
-  RIDE_WAVE.forEach(function(u){ var im=new Image(); im.onload=ok; im.onerror=ok; im.src=u; });
+  /* the wave frames live in the same sheet as the riding frames, so the hand only leaves the bar
+     once that one picture is really decoded */
+  rideSheetReady(function(ok){ if(ok&&st.anim) st.anim.ready=1; });
   var b=new Image(); b.src=RIDE_FACE.blink;
   var m=new Image(); m.src=RIDE_FACE.smile;
 }
@@ -1204,12 +1224,12 @@ function rideAnim(st,now){
   if(!st.anim) rideAnimInit(st);
   var a=st.anim;
   var bl=document.getElementById('gdBlink'), sm=document.getElementById('gdSmile');
-  var w0=document.getElementById('gdWave0'), w1=document.getElementById('gdWave1');
-  if(!bl||!sm||!w0||!w1) return;
-  /* winning repaints the room, so the layers are new and still empty: the goodbye starts over on
-     the fresh ones instead of being cut a third of a second in */
-  if(a.w0 && a.w0!==w0){ a.bye=0; a.waveUntil=0; a.waveT=0; st.waveOn=0; }
-  a.w0=w0;
+  var fr=gdFrameEl();
+  if(!bl||!sm||!fr) return;
+  /* winning repaints the room, so the layer is new: the frame and the goodbye start over on the
+     fresh one instead of being cut a third of a second in */
+  if(a.el && a.el!==fr){ a.bye=0; a.waveUntil=0; a.waveT=0; st.waveOn=0; st.pedalOn=0; }
+  a.el=fr;
   /* she waves goodbye when she gets there */
   if(st.byeWave && !a.bye){ a.bye=1; a.waveUntil=now+2400; a.smileUntil=now+2400; a.waveF=0; a.waveT=0; }
   if(a.ready && !a.waveUntil && now>=a.nextWave){
@@ -1222,14 +1242,11 @@ function rideAnim(st,now){
     st.waveOn=1;
     if(now-(a.waveT||0)>=300){
       a.waveT=now; a.waveF=a.waveF?0:1;
-      w0.style.opacity=(a.waveF===0)?'1':'0';
-      w1.style.opacity=(a.waveF===1)?'1':'0';
-      for(var i=0;i<4;i++){ var e=document.getElementById('gdPedal'+i); if(e) e.style.opacity='0'; }
+      gdSetFrame(RIDE_WAVE[a.waveF]);
     }
   } else if(st.waveOn){
     st.waveOn=0; a.waveUntil=0;
-    w0.style.opacity='0'; w1.style.opacity='0';
-    for(var j=0;j<4;j++){ var ej=document.getElementById('gdPedal'+j); if(ej) ej.style.opacity=(j===(st.pedalF||0))?'1':'0'; }
+    gdSetFrame(st.pedalF||0);
   }
   var blinking=!!(a.blinkUntil && now<a.blinkUntil);
   var smiling=!!(a.smileUntil && now<a.smileUntil);
@@ -1402,14 +1419,16 @@ function rideArrive(st){
      wave drives itself on the fresh layers and stops on its own after a couple of seconds */
   try{
     var t0=(window.performance?performance.now():Date.now()), f=0;
+    /* the first wave frame is written onto the fresh layer at once, so winning never leaves the
+       rider empty for the third of a second the interval would have taken */
+    gdSetFrame(RIDE_WAVE[0]);
+    var sm0=document.getElementById('gdSmile'); if(sm0) sm0.style.opacity='1';
     var iv=setInterval(function(){
       var now=(window.performance?performance.now():Date.now());
       if(now-t0>2400 || !document.getElementById('gdRider')){ clearInterval(iv); return; }
       f=f?0:1;
-      var w0=document.getElementById('gdWave0'), w1=document.getElementById('gdWave1');
-      if(w0&&w1){ w0.style.opacity=(f===0)?'1':'0'; w1.style.opacity=(f===1)?'1':'0'; }
+      gdSetFrame(RIDE_WAVE[f]);
       var sm=document.getElementById('gdSmile'); if(sm) sm.style.opacity='1';
-      for(var i=0;i<4;i++){ var e=document.getElementById('gdPedal'+i); if(e) e.style.opacity='0'; }
     },300);
   }catch(e){}
   var d=document.getElementById('gdDest'); if(d){ d.style.width='52%'; d.style.opacity='1'; }

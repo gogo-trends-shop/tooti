@@ -554,7 +554,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z102';
+const APP_VER='2026-12-19z103';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -3195,14 +3195,38 @@ function mzStep(d){
   }
   return true;
 }
+/* ---- debug only: draws the real collision geometry over the drawing ----
+   magenta = a wall between two cells (exactly where mzLink says no passage),
+   cyan dots = the cell centres the player actually moves between.
+   Turned on with window.__MZDBG=1; never on in normal play. */
+function mzDebugLayer(){
+  const cw=MZ_CW, ch=MZ_CH, ox=MZ_X, oy=MZ_Y;
+  let g='<g id="mzdbg" pointer-events="none">';
+  function L(x1,y1,x2,y2){ return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#FF00C8" stroke-width="2.5" stroke-linecap="round"/>'; }
+  for(let r=0;r<MZ_R;r++) for(let c=0;c<MZ_C;c++){
+    const x=ox+c*cw, y=oy+r*ch;
+    if(!mzLink(r,c,r-1,c)) g+=L(x,y,x+cw,y);
+    if(!mzLink(r,c,r+1,c)) g+=L(x,y+ch,x+cw,y+ch);
+    if(!mzLink(r,c,r,c-1)) g+=L(x,y,x,y+ch);
+    if(!mzLink(r,c,r,c+1)) g+=L(x+cw,y,x+cw,y+ch);
+    g+='<circle cx="'+(x+cw/2)+'" cy="'+(y+ch/2)+'" r="2.2" fill="#00C2FF"/>';
+  }
+  return g+'</g>';
+}
 SCENES.maze={html:function(S){
   if(!S.done.__laid){ mzSetPath(MZ_DESIGNS[Math.floor(Math.random()*MZ_DESIGNS.length)]); S.done.__laid=1; }
   const cw=MZ_CW, ch=MZ_CH, ox=MZ_X, oy=MZ_Y;
   const tw=Math.round(Math.min(MZ_CW*0.56,52)), th=Math.round(Math.min(MZ_CH*0.62,tw*1.68));
   let walls='';
   function seg(x1,y1,x2,y2){
-    return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#4FA35B" stroke-width="12" stroke-linecap="round"/>'+
-           '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#7FD07A" stroke-width="7" stroke-linecap="round"/>';
+    /* a clipped hedge wall, not two flat lines: the same geometry, painted with the garden's
+       own leaf art and a real shadow, so the wall has depth like the rest of the game */
+    /* the hedge is exactly as wide as the wall line it replaces (12px): the corridor keeps the
+       width the child already knows, and the hedge sits centred on the collision line */
+    return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#24512A" stroke-opacity=".62" stroke-width="13" stroke-linecap="round"/>'+
+           '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="url(#mzHedge)" stroke-width="12" stroke-linecap="round"/>'+
+           '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#1C4422" stroke-opacity=".34" stroke-width="12" stroke-linecap="round"/>'+
+           '<line x1="'+x1+'" y1="'+(y1-2)+'" x2="'+x2+'" y2="'+(y2-2)+'" stroke="url(#mzHedge2)" stroke-width="5" stroke-linecap="round" stroke-opacity=".75"/>';
   }
   for(let r=0;r<MZ_R;r++) for(let c=0;c<MZ_C;c++){
     const x=ox+c*cw, y=oy+r*ch;
@@ -3227,11 +3251,24 @@ SCENES.maze={html:function(S){
    '<header class="nn-head"><span class="nn-mark">الحديقة</span><h1>المتاهة</h1><p>وصّلي توتي لماما وبابا</p></header>'+
    '<div class="nn-body gd-body"><div class="map" id="mzbox" style="touch-action:none">'+
    '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="none">'+
+   '<defs>'+
+     '<pattern id="mzGrass" patternUnits="userSpaceOnUse" width="512" height="512"><image href="img/garden/grass-tile_v2.webp" width="512" height="512" preserveAspectRatio="none"/></pattern>'+
+     '<pattern id="mzHedge" patternUnits="userSpaceOnUse" width="150" height="34"><image href="img/ride/road-fringe.webp" width="150" height="34" preserveAspectRatio="none"/></pattern>'+
+     '<pattern id="mzHedge2" patternUnits="userSpaceOnUse" x="37" y="6" width="150" height="34"><image href="img/ride/road-fringe.webp" width="150" height="34" preserveAspectRatio="none"/></pattern>'+
+     '<filter id="mzSh" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="3.5" stdDeviation="2.6" flood-color="#1F4A22" flood-opacity=".38"/></filter>'+
+   '</defs>'+
    '<rect width="360" height="740" fill="#EAF7E4"/>'+
-   '<rect x="'+(ox-16)+'" y="'+(oy-16)+'" width="'+(MZ_C*cw+32)+'" height="'+(MZ_R*ch+32)+'" rx="26" fill="#DFF3D0"/>'+
+   '<rect x="'+(ox-16)+'" y="'+(oy-16)+'" width="'+(MZ_C*cw+32)+'" height="'+(MZ_R*ch+32)+'" rx="26" fill="url(#mzGrass)"/>'+
+   /* the corridor floor is calmer and lighter than the hedge, so the path reads at a glance */
+   '<rect x="'+(ox-10)+'" y="'+(oy-10)+'" width="'+(MZ_C*cw+20)+'" height="'+(MZ_R*ch+20)+'" rx="22" fill="#FFFDF6" opacity=".8"/>'+
+   /* the outer hedge is drawn INSIDE the board edge, so the board keeps exactly its old
+      rectangle and nothing spills above the top fence */
+   '<rect x="'+(ox-8.5)+'" y="'+(oy-8.5)+'" width="'+(MZ_C*cw+17)+'" height="'+(MZ_R*ch+17)+'" rx="20" fill="none" stroke="#24512A" stroke-opacity=".62" stroke-width="15"/>'+
+   '<rect x="'+(ox-8.5)+'" y="'+(oy-8.5)+'" width="'+(MZ_C*cw+17)+'" height="'+(MZ_R*ch+17)+'" rx="20" fill="none" stroke="url(#mzHedge)" stroke-width="14"/>'+
    ''+
    ''+
-   walls+fam+
+   '<g filter="url(#mzSh)">'+walls+'</g>'+
+   (window.__MZDBG?mzDebugLayer():'')+fam+
 
    '<g id="mzToon" style="transition:transform .17s ease-out;transform:translate('+sC[0]+'px,'+sC[1]+'px)">'+
      '<image data-anim="breathe blink" href="'+IMG.tooti+'" x="'+(-tw/2)+'" y="'+(-th/2)+'" width="'+tw+'" height="'+th+'" preserveAspectRatio="xMidYMid meet"/></g>'+
@@ -6430,18 +6467,18 @@ window.__PLY={games:games,order:order};
 .pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
-<link rel="stylesheet" href="garden/garden.css?v=243">
+<link rel="stylesheet" href="garden/garden.css?v=243z103">
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=243-12-19z100"></script>
+<script src="garden2.js?v=243-12-19z103"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v244';
+try{ (function(){ var BUILD='tooti-v245';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
     var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
     if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
