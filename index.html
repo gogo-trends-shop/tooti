@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z121';
+const APP_VER='2026-12-19z122';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -1346,6 +1346,7 @@ function confetti(){
 }
 /* ---------- storage (only tooti_ keys) ---------- */
 const K_STARS='tooti_stars',K_DONE='tooti_done',K_ALBUM='tooti_album';
+function arNum(n){ return String(n).replace(/\d/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 function lsGet(k,def){ try{ const v=localStorage.getItem(k); return v==null?def:JSON.parse(v); }catch(e){ return def; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 const ST={ stars:lsGet(K_STARS,0), done:lsGet(K_DONE,[]), album:lsGet(K_ALBUM,[]) };
@@ -4772,7 +4773,7 @@ function nnCnt(id,st){
   try{
     var c=NN_STEPS[id]&&NN_STEPS[id](st); if(!c||!c.t) return '';
     var d=Math.max(0,Math.min(c.t,c.d||0));
-    return '<span class="nn-step" aria-label="'+d+' من '+c.t+'">'+ar(d)+' من '+ar(c.t)+'</span>';
+    return '<span class="nn-step" aria-label="'+d+' من '+c.t+'">'+arNum(d)+' من '+arNum(c.t)+'</span>';
   }catch(e){ return ''; }
 }
 function refresh(){const el=root(); const g=games.find(x=>x.id===S.scene); if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.nn.won);el.querySelector('.nn-body').innerHTML=nnCnt(g.id,S.done.nn)+g.draw(S.done.nn);}}
@@ -5820,9 +5821,23 @@ var games={}, order=[];
 
 function img(k,c,s){ return '<img class="px-img '+(c||'')+'" src="'+IMG[k]+'" alt="" draggable="false"'+(s?' style="'+s+'"':'')+'>'; }
 function roomEl(){ return document.querySelector('.px-room'); }
+/* playroom games with real steps show "n من m"; one-drag games have nothing to count */
+var PLY_STEPS={
+  prTower:function(st){ return {d:(st.n||1)-1,t:3}; },
+  prBook:function(st){ return {d:st.p||0,t:PAGES.length-1}; },
+  prTrain:function(st){ return {d:st.n||0,t:3}; },
+  prShape:function(st){ var k=st.put||{}, n=0; for(var i in k) if(k[i]) n++; return {d:n,t:3}; },
+  prTidy:function(st){ return {d:st.n||0,t:4}; }
+};
+function plyCnt(id,st){
+  try{ var c=PLY_STEPS[id]&&PLY_STEPS[id](st); if(!c||!c.t) return '';
+    var d=Math.max(0,Math.min(c.t,c.d||0));
+    return '<span class="nn-step" aria-label="'+d+' من '+c.t+'">'+arNum(d)+' من '+arNum(c.t)+'</span>';
+  }catch(e){ return ''; }
+}
 function draw(){
   var r=roomEl(); if(!r) return; var g=games[S.scene]; var st=S.done.ply; if(!g||!st) return;
-  var b=r.querySelector('.px-body'); if(b) b.innerHTML=g.draw(st);
+  var b=r.querySelector('.px-body'); if(b) b.innerHTML=plyCnt(S.scene,st)+g.draw(st);
   r.setAttribute('data-won', st.won?'1':'0');
   if(g.afterDraw){ try{ g.afterDraw(st); }catch(e){} }
 }
@@ -5842,7 +5857,7 @@ function add(id,title,entry,clip,init,drawFn,extra){
       var st=S.done.ply||(S.done.ply=g.init());
       return '<section class="nn-room px-room" aria-label="'+title+'"><div class="nn-wrap">'+
         '<header class="nn-head"><span class="nn-mark">أوضة اللعب</span><h1>'+title+'</h1><p data-act="voReplay">'+entry+'</p></header>'+
-        '<div class="nn-body px-body">'+g.draw(st)+'</div></div></section>';
+        '<div class="nn-body px-body">'+plyCnt(id,st)+g.draw(st)+'</div></div></section>';
     }, after:function(){
       var st=S.done.ply; if(S.scene!==id||!st) return;
       try{ if(clip) LINE_FILE[entry]=clip; if(voFile(S.scene)||clip) voSay(entry,{nocap:true,force:true}); }catch(e){}
@@ -6790,6 +6805,7 @@ try{ if('serviceWorker' in navigator){ var __swReloaded=false;
 </style>
 <style>/* the step pill in the nursery games: same look as the beach one, in the same corner */
 .nn-body{position:relative}
+.px-body{position:relative}
 .nn-step{position:absolute;top:6px;left:6px;z-index:9;background:rgba(28,44,70,.66);color:#fff;font-weight:900;
   font-size:16px;line-height:1.45;padding:2px 12px;border-radius:14px;box-shadow:0 2px 7px rgba(0,0,0,.22);
   pointer-events:none;direction:rtl;unicode-bidi:isolate}
