@@ -30,10 +30,29 @@ function good(){ try{ sDing(); }catch(e){} }
 function chirp(){ try{ tone(1180,.09,'sine',.10,0,3000); tone(1560,.10,'sine',.09,.09,3200); tone(1980,.12,'sine',.07,.19,3400); }catch(e){} }
 function thud(){ try{ tone(150,.16,'sine',.16,0,500); noiseHit(.10,.20,420,.9,0); }catch(e){} }
 function dig(){ try{ noiseHit(.12,.26,760,.9,0); tone(190,.12,'sine',.09,0,600); }catch(e){} }
+/* the garden games that take several steps show "n من m" in the corner */
+function gdNum(n){ return String(n).replace(/\d/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+var GD_STEPS={
+  gdSeed:function(st){ return {d:st.p||0,t:2}; },
+  gdDig:function(st){ return {d:(st.d||0)+(st.w||0)+(st.b||0),t:3}; },
+  gdClouds:function(st){ return {d:(st.l||0)+(st.r||0),t:2}; },
+  gdNest:function(st){ var k=st.in||{},n=0; for(var i in k) if(k[i]) n++; return {d:n,t:3}; },
+  gdGrow:function(st){ return {d:st.n||0,t:3}; },
+  gdBee:function(st){ return {d:st.n||0,t:3}; },
+  gdLeaves:function(st){ return {d:st.got||0,t:4}; },
+  gdFrog:function(st){ return {d:st.i||0,t:3}; },
+  gdRide:function(st){ return {d:st.n||0,t:(typeof RIDE_GOAL==='number'?RIDE_GOAL:10)}; }
+};
+function gdCnt(id,st){
+  try{ var c=GD_STEPS[id]&&GD_STEPS[id](st); if(!c||!c.t) return '';
+    var d=Math.max(0,Math.min(c.t,c.d||0));
+    return '<span class="nn-step" aria-label="'+d+' من '+c.t+'">'+gdNum(d)+' من '+gdNum(c.t)+'</span>';
+  }catch(e){ return ''; }
+}
 function draw(){
   var g=byId[S.scene], b=bodyEl(); if(!g||!b) return;
   clearTimers();
-  b.innerHTML=g.draw(S.done.gd);
+  b.innerHTML=gdCnt(S.scene,S.done.gd)+g.draw(S.done.gd);
 }
 function hitRect(r,x,y,pad){ var p=pad||0; return !!(r&&x>=r.left-p&&x<=r.right+p&&y>=r.top-p&&y<=r.bottom+p); }
 function rectOf(sel){ var e=document.querySelector(sel); return e?e.getBoundingClientRect():null; }
@@ -432,7 +451,7 @@ function addGd(id,title,entry,clip,init,drawFn,actFn,dragFn){
       var st=S.done.gd||(S.done.gd=init());
       return '<section class="nn-room gd-room" aria-label="'+title+'"><div class="nn-wrap">'+
         '<header class="nn-head"><span class="nn-mark">الحديقة</span><h1>'+title+'</h1><p>'+entry+'</p></header>'+
-        '<div class="nn-body gd-body">'+drawFn(st)+'</div></div></section>';
+        '<div class="nn-body gd-body">'+gdCnt(id,st)+drawFn(st)+'</div></div></section>';
     },after:function(){
       var st=S.done.gd; if(S.scene!==id||!st) return;
       /* the room can be repainted while it opens: the game must announce itself once, not twice */

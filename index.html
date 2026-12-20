@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z125';
+const APP_VER='2026-12-19z126';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -5590,7 +5590,7 @@ function add(id,title,entry,init,draw,act){
   const g={id,title,entry,init,draw,act};
   games.push(g);
   SCENES[id]={html(){const st=S.done.fm||(S.done.fm=init());
-    return `<section class="nn-room fm-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">${mark[id]||'العيلة'}</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},
+    return `<section class="nn-room fm-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">${mark[id]||'العيلة'}</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${fmCnt(id,st)}${draw(st)}</div></div></section>`;},
     after(){const st=S.done.fm;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;
       const f=entryFiles[id];if(f)LINE_FILE[entry]=f;
       voSay(entry,{nocap:true,force:true});
@@ -5599,7 +5599,7 @@ function add(id,title,entry,init,draw,act){
       st.hintAfter=setTimeout(()=>{try{const el=document.querySelector('.fm-hint');if(el)el.classList.add('fm-glow');}catch(e){}},6000);}};
 }
 function refresh(){const el=stage.querySelector('.nn-room');const g=games.find(x=>x.id===S.scene);
-  if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.fm.won);el.querySelector('.nn-body').innerHTML=g.draw(S.done.fm);}}
+  if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.fm.won);el.querySelector('.nn-body').innerHTML=fmCnt(g.id,S.done.fm)+g.draw(S.done.fm);}}
 function good(){try{sDing();}catch(e){}}
 function miss(t){if(t){t.classList.remove('nn-miss');void t.offsetWidth;t.classList.add('nn-miss');}try{tone(330,.15,'sine',.045);}catch(e){}}
 function finish(st){if(st.won)return;st.won=true;const scene=S.scene;try{refresh();}catch(e){}addStar(scene);try{sCheer();}catch(e){}
@@ -5626,6 +5626,14 @@ add('famMissing','مين الناقص؟','خليكي شاطرة، مين الل�
    else miss(el); });
 
 /* 3 · رتّبيهم من الصغير للكبير */
+/* only the family game that takes several steps: the others are one answer */
+const FM_STEPS={ famOrder:st=>({d:st.at||0,t:(st.order||[]).length}) };
+function fmCnt(id,st){
+  try{ var c=FM_STEPS[id]&&FM_STEPS[id](st); if(!c||!c.t) return '';
+    var d=Math.max(0,Math.min(c.t,c.d||0));
+    return '<span class="nn-step" aria-label="'+d+' من '+c.t+'">'+arNum(d)+' من '+arNum(c.t)+'</span>';
+  }catch(e){ return ''; }
+}
 add('famOrder','من الصغير للكبير','رتّبيهم من الصغير للكبير',
  ()=>({order:['lolly','tooti','mama','baba'],deck:mix(['lolly','tooti','mama','baba']),at:0}),st=>{
  const slots=st.order.map((k,i)=>`<div class="fm-slot${i<st.at?' on':''}">${i<st.at?pic(st.order[i]):`<span class="fm-num">${String(i+1)}</span>`}</div>`).join('');
