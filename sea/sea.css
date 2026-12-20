@@ -242,3 +242,9 @@
 .sx-card.sx-art-sea-weed .sx-weed{display:none}
 .sx-card.sx-art-sea-whirl .sx-vortex{display:none}
 .sx-card.sx-art-sea-whirl .sx-spinring{display:none}
+
+/* the step counter: a dark pill on the light corner of the card, readable over sky, water and sand */
+.sx-body{position:relative}
+.sx-count{position:absolute;top:9px;left:9px;z-index:9;background:rgba(28,44,70,.66);color:#fff;
+  font-weight:900;font-size:16px;line-height:1.45;padding:2px 12px;border-radius:14px;letter-spacing:.5px;
+  box-shadow:0 2px 7px rgba(0,0,0,.22);pointer-events:none;direction:ltr;unicode-bidi:isolate}

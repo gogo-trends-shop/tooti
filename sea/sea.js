@@ -65,7 +65,7 @@ function decorate(){
 function refresh(){
   var r=room(), g=byId[S.scene], st=stNow(); if(!r||!g||!st) return;
   r.toggleAttribute('data-nn-won',!!st.won);
-  var b=r.querySelector('.nn-body'); if(b) b.innerHTML=g.draw(st);
+  var b=r.querySelector('.nn-body'); if(b) b.innerHTML=cnt(g,st)+g.draw(st);
   decorate();
 }
 function finish(st){
@@ -132,13 +132,21 @@ document.addEventListener('click',function(e){
   g.tap(st,t.getAttribute('data-sx-tap'),t);
 });
 /* ---------- registration ---------- */
+/* a game with steps shows the child where she is: "٢ / ٣" on a dark pill, always the same corner */
+function cnt(g,st){
+  try{
+    if(!g.count) return '';
+    var c=g.count(st)||{}; var d=Math.max(0,Math.min(c.t||0,c.d||0)); if(!c.t) return '';
+    return '<span class="sx-count" aria-label="'+d+' من '+c.t+'">'+ar(d)+' / '+ar(c.t)+'</span>';
+  }catch(e){ return ''; }
+}
 function addSea(g){
   games.push(g); byId[g.id]=g;
   SCENES[g.id]={ html:function(){
       var st=S.done.sea||(S.done.sea=g.init());
       return '<section class="nn-room sx-room" aria-label="'+g.title+'"><div class="nn-wrap">'+
         '<header class="nn-head"><span class="nn-mark">البحر · '+ar(games.indexOf(g)+1)+'</span><h1>'+g.title+'</h1><p>'+g.entry+'</p></header>'+
-        '<div class="nn-body sx-body">'+g.draw(st)+'</div></div></section>';
+        '<div class="nn-body sx-body">'+cnt(g,st)+g.draw(st)+'</div></div></section>';
     }, after:function(){
       var st=S.done.sea; if(S.scene!==g.id||!st) return;
       try{ LINE_FILE[g.entry]=g.clip; }catch(e){}
@@ -211,6 +219,7 @@ function caught(st){
 
 /* ---------- 2 · نفخي الشراع ---------- */
 addSea({id:'seaSail',title:'نفخي الشراع',entry:'دوسي على الشراع تلات مرات',clip:'sea-sail',
+  count:function(st){ return {d:st.puffs,t:3}; },
   init:function(){ return {won:false,puffs:0}; },
   draw:function(st){
     var p=st.puffs;
@@ -321,6 +330,7 @@ addSea({id:'seaSun',title:'نزّلي الشمس',entry:'اسحبي الشمس �
 
 /* ---------- 5 · هيطفو ولا هيغرق؟ ---------- */
 addSea({id:'seaFloat',title:'هيعوم ولا هيغرق؟',entry:'حطّي الحاجة في البحر وشوفي هتعوم ولا هتغرق',clip:'sea-float',
+  count:function(st){ return {d:st.n,t:(st.items||[]).length}; },
   init:function(){ return {won:false,n:0,items:[
     {k:'ball',float:true,in:false,x:17},{k:'wood',float:true,in:false,x:39},
     {k:'shellClosed',float:false,in:false,x:61},{k:'key',float:false,in:false,x:82}]}; },
@@ -368,6 +378,7 @@ addSea({id:'seaFloat',title:'هيعوم ولا هيغرق؟',entry:'حطّي ا�
 
 /* ---------- 6 · مين بيقول ووو؟ ---------- */
 addSea({id:'seaSound',title:'مين بيقول ووو؟',entry:'دوسي على اللي بيعمل الصوت',clip:'sea-sound',
+  count:function(st){ return {d:st.round,t:3}; },
   init:function(){ return {won:false,round:0,order:['dolphin','seagull','wave']}; },
   draw:function(st){
     return '<div class="sx-card sx-skyday">'+clouds()+water(40)+
@@ -477,6 +488,7 @@ function leap(st){
 
 /* ---------- 9 · اعملي قلعة رمل ---------- */
 addSea({id:'seaCastle',title:'اعملي قلعة رمل',entry:'اعملي قلعة من الرمل',clip:'sea-castle',
+  count:function(st){ return {d:st.n,t:3}; },
   init:function(){ return {won:false,n:0}; },
   draw:function(st){
     return '<div class="sx-card sx-sand">'+water(26,'sx-shallow')+
@@ -557,6 +569,7 @@ addSea({id:'seaSpin',title:'لفّي الدوّامة',entry:'لفّي إيدك 
 
 /* ---------- 11 · كرّري ورايا ---------- */
 addSea({id:'seaCopy',title:'كرّري ورايا',entry:'بصّي على الحيوان اللي بيتحرك ودوسي عليه',clip:'sea-copy',
+  count:function(st){ return {d:st.at,t:(st.seq||[]).length}; },
   init:function(){ return {won:false,at:0,glow:-1,seq:['dolphin','crab'],playing:false}; },
   draw:function(st){
     return '<div class="sx-card sx-deepsky">'+water(60,'sx-deep')+
