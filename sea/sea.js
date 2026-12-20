@@ -137,7 +137,7 @@ function cnt(g,st){
   try{
     if(!g.count) return '';
     var c=g.count(st)||{}; var d=Math.max(0,Math.min(c.t||0,c.d||0)); if(!c.t) return '';
-    return '<span class="sx-count" aria-label="'+d+' من '+c.t+'">'+ar(d)+' / '+ar(c.t)+'</span>';
+    return '<span class="sx-count" aria-label="'+d+' من '+c.t+'">'+ar(d)+' من '+ar(c.t)+'</span>';
   }catch(e){ return ''; }
 }
 function addSea(g){

@@ -247,4 +247,10 @@
 .sx-body{position:relative}
 .sx-count{position:absolute;top:9px;left:9px;z-index:9;background:rgba(28,44,70,.66);color:#fff;
   font-weight:900;font-size:16px;line-height:1.45;padding:2px 12px;border-radius:14px;letter-spacing:.5px;
-  box-shadow:0 2px 7px rgba(0,0,0,.22);pointer-events:none;direction:ltr;unicode-bidi:isolate}
+  box-shadow:0 2px 7px rgba(0,0,0,.22);pointer-events:none;direction:rtl;unicode-bidi:isolate}
+
+/* the beach photo already has its own sea and sand: the flat band the sand cards used to draw on top
+   of it is gone, so the castle and the shells sit on one continuous beach (the sunset card keeps its
+   water - there the water is the thing the child is playing with) */
+#stage[data-place-backdrop="beach"] .sx-card.sx-sand .sx-water{background:none;box-shadow:none}
+#stage[data-place-backdrop="beach"] .sx-card.sx-sand .sx-water::after{display:none}
