@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z120';
+const APP_VER='2026-12-19z121';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -1352,11 +1352,29 @@ const ST={ stars:lsGet(K_STARS,0), done:lsGet(K_DONE,[]), album:lsGet(K_ALBUM,[]
 /* legacy saves counted the same game more than once: a star is one finished game, so never more than the games that were finished */
 if(ST.stars>ST.done.length){ ST.stars=ST.done.length; try{ saveState(); }catch(e){} }
 function saveState(){ lsSet(K_STARS,ST.stars); lsSet(K_DONE,ST.done); lsSet(K_ALBUM,ST.album); }
-function addStar(id){ WIN_AT=Date.now(); if(ST.done.indexOf(id)<0){ ST.done.push(id); ST.stars++; saveState(); try{confetti();}catch(e){} try{laughAny();}catch(e){} try{clap();}catch(e){} } starn.textContent=ST.stars; }
+function addStar(id){ WIN_AT=Date.now(); try{ if(SCACHE[id]){ delete SCACHE[id]; progSave(); } }catch(e){} if(ST.done.indexOf(id)<0){ ST.done.push(id); ST.stars++; saveState(); try{confetti();}catch(e){} try{laughAny();}catch(e){} try{clap();}catch(e){} } starn.textContent=ST.stars; }
 
 /* ---------- state / nav ---------- */
 const S={played:{},place:null,scene:'map',done:{},taps:0};
-var SCACHE={};
+/* what the child had already done inside a game survives closing the app: it is kept in the same
+   storage the stars use, and a broken or cleared storage simply means starting fresh - never a crash */
+const K_PROG='tooti_prog_v1';
+function progLoad(){
+  try{
+    var o=lsGet(K_PROG,null); if(!o||typeof o!=='object'||!o.c||typeof o.c!=='object') return {};
+    var out={}, n=0;
+    for(var k in o.c){ var v=o.c[k]; if(!v||typeof v!=='object') continue; out[k]={d:v}; if(++n>=90) break; }
+    return out;
+  }catch(e){ return {}; }
+}
+function progSave(){
+  try{
+    var o={v:1,c:{}}, n=0;
+    for(var k in SCACHE){ var e=SCACHE[k]; if(!e||!e.d||typeof e.d!=='object') continue; o.c[k]=e.d; if(++n>=90) break; }
+    lsSet(K_PROG,o);
+  }catch(e){}
+}
+var SCACHE=progLoad();
 function go(name,arg){ try{ stopAllAudio(); }catch(e){} melodyStop(); musicStop();
   try{ S.__voPlayed=0; S.__voOnce=0; }catch(e){}
   /* the praise banner belongs to the game that was just won: it must never cover the next card */
@@ -1374,10 +1392,12 @@ function go(name,arg){ try{ stopAllAudio(); }catch(e){} melodyStop(); musicStop(
       var __won=false; for(var __k in S.done){ if(S.done[__k]&&S.done[__k].won){ __won=true; break; } }
       if(S.done.__won) __won=true;
       if(!__won){ var __snap={}; for(var __k2 in S.done) __snap[__k2]=S.done[__k2]; SCACHE[__prev]={d:__snap}; }
+      else { try{ delete SCACHE[__prev]; }catch(e){} }
     } }catch(e){}
   S.scene=name; S.arg=arg||null; S.done={}; try{ resetSceneState(name); }catch(e){}
   try{ __SAYTOK++; }catch(e){}
   try{ var __c=SCACHE[name]; if(__c&&__c.d){ for(var __k3 in __c.d) if(S.done[__k3]===undefined) S.done[__k3]=__c.d[__k3]; } }catch(e){}
+  try{ progSave(); }catch(e){}
   S.taps=0; try{ capEl.classList.remove('show'); }catch(e){}
   flashEl.classList.add('on'); setTimeout(function(){flashEl.classList.remove('on');},140);
   render(); }
@@ -3935,7 +3955,8 @@ SCENES.memory.next=function(){ go('map'); };
     document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') __vchk(); });
   }catch(e){}
   document.addEventListener('gesturestart',function(e){ e.preventDefault(); });
-  window.addEventListener('pagehide',function(){ try{ if(vA) vA.pause(); }catch(e){} melodyStop(); musicStop(); });
+  window.addEventListener('pagehide',function(){ try{ if(vA) vA.pause(); }catch(e){} melodyStop(); musicStop();
+    try{ if(S.scene&&S.scene!=='map'&&S.done){ var w=false; for(var k in S.done){ if(S.done[k]&&S.done[k].won){ w=true; break; } } if(!w){ var cp={}; for(var k2 in S.done) cp[k2]=S.done[k2]; SCACHE[S.scene]={d:cp}; progSave(); } } }catch(e){} });
 })();
 </script>
 <script>
