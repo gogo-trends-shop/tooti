@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z119';
+const APP_VER='2026-12-19z120';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -4746,12 +4746,27 @@ function sticker(k,dark=false){return `<div class="nn-3d ${dark?'nn-silhouette':
 function pencil(k='yellow'){return sticker('pencil-'+k);}
 /* the basket art came out washed out next to the pencils: lift it to the same strength of colour */
 function basket(k){return '<div class="nn-3d nn-basket"><img src="'+ART3D['basket-'+k]+'" alt="" draggable="false" style="filter:saturate(1.9) contrast(1.08) brightness(1.05)"></div>';}
-function refresh(){const el=root(); const g=games.find(x=>x.id===S.scene); if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.nn.won);el.querySelector('.nn-body').innerHTML=g.draw(S.done.nn);}}
+/* the games that take several steps show where the child is: "٢ من ٣" on a dark pill in the corner */
+function nnCnt(id,st){
+  try{
+    var c=NN_STEPS[id]&&NN_STEPS[id](st); if(!c||!c.t) return '';
+    var d=Math.max(0,Math.min(c.t,c.d||0));
+    return '<span class="nn-step" aria-label="'+d+' من '+c.t+'">'+ar(d)+' من '+ar(c.t)+'</span>';
+  }catch(e){ return ''; }
+}
+function refresh(){const el=root(); const g=games.find(x=>x.id===S.scene); if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.nn.won);el.querySelector('.nn-body').innerHTML=nnCnt(g.id,S.done.nn)+g.draw(S.done.nn);}}
 function good(){try{sDing();}catch(e){}}
 function miss(t){if(t){t.classList.remove('nn-miss'); void t.offsetWidth;t.classList.add('nn-miss');}try{tone(330,.15,'sine',.045);}catch(e){}}
 function finish(st){if(st.won)return;st.won=true;refresh();const scene=S.scene; addStar(scene); try{sCheer();}catch(e){} setTimeout(()=>{if(S.scene===scene&&S.done.nn===st){winLine();setNext(true);}},520);}
-function add(id,title,entry,prior,init,draw,act,extra={}){const g={id,title,entry,prior,init,draw,act,...extra};games.push(g);SCENES[id]={html(){const st=S.done.nn||(S.done.nn=init());return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">${id.indexOf('gd')===0?'الحديقة':'الحضانة'} · ${ar(games.indexOf(g)+1)}</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},after(){const st=S.done.nn;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;const f=entryFiles[id];if(f){const line=id==='nnDay'?'رتّبي يومك '+entry:entry;LINE_FILE[line]=f;voSay(line,{nocap:true,force:true});}else voSay(prior,{nocap:true,force:true});}};}
+function add(id,title,entry,prior,init,draw,act,extra={}){const g={id,title,entry,prior,init,draw,act,...extra};games.push(g);SCENES[id]={html(){const st=S.done.nn||(S.done.nn=init());return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">${id.indexOf('gd')===0?'الحديقة':'الحضانة'} · ${ar(games.indexOf(g)+1)}</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${nnCnt(id,st)}${draw(st)}</div></div></section>`;},after(){const st=S.done.nn;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;const f=entryFiles[id];if(f){const line=id==='nnDay'?'رتّبي يومك '+entry:entry;LINE_FILE[line]=f;voSay(line,{nocap:true,force:true});}else voSay(prior,{nocap:true,force:true});}};}
 ACTS.nnAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.nn;if(g&&st&&!st.won)g.act(st,t.dataset.id,t);};
+/* only the games with real steps are listed here; a one-tap game has nothing to count */
+const NN_STEPS={
+  nnPairs:st=>({d:(st.ok||[]).length/2,t:3}),
+  nnColors:st=>({d:(st.ok||[]).length,t:(st.deck||[]).length}),
+  nnDay:st=>({d:(st.ok||[]).length,t:3}),
+  nnBag:st=>({d:(st.ok||[]).length,t:3})
+};
 
 add('nnPairs','كروت العيلة','اقلبي كارتين زي بعض','اقلبي كارتين زي بعض',()=>({deck:mix(['fam3','fam4','fam6','fam3','fam4','fam6']),open:[],ok:[]}),st=>
  grid(st.deck.map((k,i)=>{const ok=st.ok.includes(i),shown=ok||st.open.includes(i);return button(i,shown?pic(k,'صورة من الألبوم'):'✦',shown?'كارت مفتوح':'اقلبي الكارت','nn-card '+(ok?'nn-good':shown?'':'nn-back'),`aria-pressed="${shown}"`);}))+
@@ -6751,6 +6766,12 @@ try{ if('serviceWorker' in navigator){ var __swReloaded=false;
 #stage[data-place-backdrop="garden"]:not([data-backdrop-scene="gdRide"]) .gd-grass { background:linear-gradient(#a3e49266,#5fb55e4d); }
 #stage[data-place-backdrop="beach"] .sx-water { opacity:.64; }
 #stage[data-backdrop-scene="seaShell"] .sx-water { opacity:0; }
+</style>
+<style>/* the step pill in the nursery games: same look as the beach one, in the same corner */
+.nn-body{position:relative}
+.nn-step{position:absolute;top:6px;left:6px;z-index:9;background:rgba(28,44,70,.66);color:#fff;font-weight:900;
+  font-size:16px;line-height:1.45;padding:2px 12px;border-radius:14px;box-shadow:0 2px 7px rgba(0,0,0,.22);
+  pointer-events:none;direction:rtl;unicode-bidi:isolate}
 </style>
 </body>
 </html>
