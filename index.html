@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z116';
+const APP_VER='2026-12-19z117';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -1392,6 +1392,26 @@ function failCard(why){
    +'<div style="font-size:11px;color:#B08A99;direction:ltr">'+String(why||'').replace(/[<>&]/g,'')+'</div>'
    +'</div>';
 }
+/* wide screens: paint the scene itself, enlarged and blurred, into the space on both sides.
+   The copy carries no ids and takes no pointer events, so nothing in the game can ever reach it. */
+var __bdT=null;
+function paintBackdrop(){
+  try{
+    var wide=window.matchMedia&&matchMedia('(min-width:760px)').matches;
+    var old=document.getElementById('bdrop');
+    if(!wide){ if(old) old.remove(); return; }
+    var src=document.getElementById('stage'); if(!src) return;
+    var c=src.cloneNode(true);
+    c.removeAttribute('id');
+    var ids=c.querySelectorAll('[id]');
+    for(var i=0;i<ids.length;i++) ids[i].removeAttribute('id');
+    var wrap=document.createElement('div'); wrap.className='bdwrap'; wrap.appendChild(c);
+    if(!old){ old=document.createElement('div'); old.id='bdrop'; old.setAttribute('aria-hidden','true'); document.body.appendChild(old); }
+    old.innerHTML=''; old.appendChild(wrap);
+  }catch(e){}
+}
+function paintBackdropSoon(){ if(__bdT) return; __bdT=setTimeout(function(){ __bdT=null; paintBackdrop(); },90); }
+
 function render(){
   const f=SCENES[S.scene];
   if(!f){
@@ -1536,6 +1556,7 @@ function render(){
     }
   }catch(e){}
   try{ animScan(); }catch(e){}
+  try{ paintBackdropSoon(); }catch(e){}
   log('scene',S.scene);
   }catch(err){ failCard('render:'+S.scene+' '+(err&&err.message||err)); }
 }
@@ -3926,6 +3947,7 @@ SCENES.memory.next=function(){ go('map'); };
       const h=Math.round((vv&&vv.height)||window.innerHeight);
       const app=document.getElementById('app');
       if(app){ app.style.height=h+'px'; app.style.top=Math.round((vv&&vv.offsetTop)||0)+'px'; }
+      try{ if(window.paintBackdrop) window.paintBackdrop(); }catch(e){}
     }catch(e){}
   }
   fitVP(); window.addEventListener('resize',fitVP); window.addEventListener('orientationchange',fitVP);
@@ -6507,11 +6529,24 @@ window.__PLY={games:games,order:order};
    stretching and cropping it. Everything the child sees sits inside the frame. */
 @media (min-width:760px){
   html,body{background:radial-gradient(120% 80% at 50% 0%,#EAF6FF 0%,#D9EBFF 40%,#F3EAFE 100%)}
+  /* the empty bands are gone: what sits beside the column is the very place the child is in,
+     enlarged and blurred, so the whole screen belongs to the same scene */
+  #bdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+    background:radial-gradient(120% 80% at 50% 0%,#EAF6FF 0%,#D9EBFF 40%,#F3EAFE 100%)}
+  /* the copy keeps the phone's own shape and is blown up to the full width, so what fills the
+     sides is the middle of the same room - the same colours, no giant face, nothing stretched */
+  #bdrop .bdwrap{position:absolute;left:50%;top:50%;width:100vw;height:calc(100vw * 740 / 360);
+    transform:translate(-50%,-50%);filter:blur(92px) saturate(1.16) brightness(1.02)}
+  #bdrop:after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.05)}
+  #bdrop .bdwrap>div{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+    transform:none!important;border-radius:0!important;box-shadow:none!important;max-width:none!important}
+  #bdrop *{animation:none!important;transition:none!important}
   #app,#wakeScr,#logoBoot{
     position:fixed;top:0;bottom:0;left:50%;right:auto;transform:translateX(-50%);
     width:min(100vw, calc(100vh * 360 / 740));max-width:none;
     border-radius:26px;overflow:hidden;
     box-shadow:0 22px 70px rgba(40,60,110,.22)}
+  #app{z-index:2}
 }
 
 .osama{position:absolute;transform:translate(-50%,-50%);z-index:8;cursor:pointer}
