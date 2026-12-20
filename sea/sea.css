@@ -53,7 +53,7 @@
 .sx-fish2{position:absolute;left:48%;top:58%;width:96px;z-index:3;animation:sxSwim 4.6s ease-in-out infinite alternate;transition:transform .7s ease}
 .sx-fish2.sx-up{left:auto;right:22%;top:20%;transform:none;animation:none}
 @keyframes sxSwim{from{transform:translate(0,0)}to{transform:translate(26px,-14px)}}
-.sx-rod2{position:absolute;left:33px;bottom:-6px;width:146px;transform:rotate(-12deg);transform-origin:bottom left;z-index:2}
+.sx-rod2{position:absolute;left:33px;bottom:6px;width:146px;transform:rotate(-12deg);transform-origin:bottom left;z-index:2}
 .sx-hook2{position:absolute;left:36%;top:30%;width:62px;cursor:grab;touch-action:none;z-index:5}
 .sx-hook2 .sx-hookline{position:absolute;left:50%;bottom:88%;width:2px;height:34px;background:rgba(255,255,255,.85);border-radius:2px}
 .sx-hook2.sx-hooked{left:auto;right:24%;top:22%}

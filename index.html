@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z115';
+const APP_VER='2026-12-19z116';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -935,7 +935,10 @@ function stopAllAudio(){
   try{ clearTimeout(voiceT); clearTimeout(vTimer); }catch(e){}
 }
 const SAY_LAST={};const SAID_ONCE={};
-function sayOnce(t){ if(SAID_ONCE[t]) return; SAID_ONCE[t]=1; say(t,{nocap:true}); }
+/* one line per opening: the child hears the instruction every time she opens the game, and only
+   once inside that opening (the token moves on every go(), so a re-open speaks again) */
+var __SAYTOK=0, __SAIDAT={};
+function sayOnce(t){ if(__SAIDAT[t]===__SAYTOK) return; __SAIDAT[t]=__SAYTOK; say(t,{nocap:true}); }
 const SCENE_LINE={help:'جهّزي الأكل مع ماما',candy:'كاندي! يلا نلعب',family:'دي عيلتنا الحلوة',album:'شوفي صور توتي',song:'يلا نغني مع بعض',count:'عدّي الحاجات معايا',missing:'دوري على الناقص',balloon:'فرقعي البلالين',shells:'رتّبي الأصداف على الرمل'}; /* the colour game has no spoken line until the new recording (طابقي الشكل) arrives: the old clip says طابقي اللون and would contradict the screen */
 /* screens with no recorded line at all still have to SAY what to do: this is the written hint only,
    it is never spoken. One short sentence each, in the same words a parent would use. */
@@ -1353,6 +1356,7 @@ function addStar(id){ WIN_AT=Date.now(); if(ST.done.indexOf(id)<0){ ST.done.push
 
 /* ---------- state / nav ---------- */
 const S={played:{},place:null,scene:'map',done:{},taps:0};
+var SCACHE={};
 function go(name,arg){ try{ stopAllAudio(); }catch(e){} melodyStop(); musicStop();
   try{ S.__voPlayed=0; S.__voOnce=0; }catch(e){}
   /* the praise banner belongs to the game that was just won: it must never cover the next card */
@@ -1364,7 +1368,17 @@ function go(name,arg){ try{ stopAllAudio(); }catch(e){} melodyStop(); musicStop(
   try{ musicSet(null); }catch(e){}
   try{ melodyStart(name); }catch(e){}
   if(vA){ try{vA.pause();}catch(e){} }
-  S.scene=name; S.arg=arg||null; S.done={}; try{ resetSceneState(name); }catch(e){} S.taps=0; try{ capEl.classList.remove('show'); }catch(e){}
+  /* keep what the child had done: leaving a game and coming back resumes it, a finished one starts over */
+  try{ var __prev=S.scene;
+    if(__prev&&__prev!==name&&S.done){
+      var __won=false; for(var __k in S.done){ if(S.done[__k]&&S.done[__k].won){ __won=true; break; } }
+      if(S.done.__won) __won=true;
+      if(!__won){ var __snap={}; for(var __k2 in S.done) __snap[__k2]=S.done[__k2]; SCACHE[__prev]={d:__snap}; }
+    } }catch(e){}
+  S.scene=name; S.arg=arg||null; S.done={}; try{ resetSceneState(name); }catch(e){}
+  try{ __SAYTOK++; }catch(e){}
+  try{ var __c=SCACHE[name]; if(__c&&__c.d){ for(var __k3 in __c.d) if(S.done[__k3]===undefined) S.done[__k3]=__c.d[__k3]; } }catch(e){}
+  S.taps=0; try{ capEl.classList.remove('show'); }catch(e){}
   flashEl.classList.add('on'); setTimeout(function(){flashEl.classList.remove('on');},140);
   render(); }
 function failCard(why){
@@ -1561,8 +1575,8 @@ function setNext(v){
   }catch(e){}
   try{ danceStart(); }catch(e){}
   try{ nextBtn.classList.add('show'); }catch(e){}
-  /* nothing moves by itself: the win screen waits for the child to tap the visible next button */
-  return;
+  /* the game moves on by itself two or three seconds after the praise line, and the next and skip
+     buttons stay on screen the whole time so the child can go early if she wants */
   var moved=false;
   var advance=function(){
     if(moved) return; moved=true;
@@ -3486,9 +3500,6 @@ SCENES.bf={html:function(S){
    '<rect width="360" height="740" fill="#FFF6EA"/>'+
    '<rect x="0" y="556" width="360" height="184" fill="#F3DCC0"/>'+
    '<rect x="0" y="548" width="360" height="14" rx="7" fill="#E8C9A6"/>'+
-   '<path d="M40 300h140" stroke="#E8C9A6" stroke-width="6" stroke-linecap="round"/>'+
-   '<g transform="translate(66,282)"><rect x="-9" y="-4" width="18" height="20" rx="4" fill="#E8A87C"/><path d="M0 -4c0 -12 -10 -13 -10 -22 8 1 10 9 10 22z" fill="#6FBF73"/><path d="M0 -4c0 -10 9 -12 9 -20 -7 1 -9 8 -9 20z" fill="#8FD694"/></g>'+
-   '<g transform="translate(116,286)"><rect x="-11" y="-2" width="22" height="16" rx="5" fill="#C7A6F5"/><circle cx="0" cy="-10" r="7" fill="#FF9BC2"/></g>'+
    '<text x="180" y="142" text-anchor="middle" font-size="27" font-weight="900" fill="#C97B3C">فطّري توتي</text>'+
    cheer+
    '<g id="bfToon" style="transition:transform .18s ease-out;transform:translate(300px,408px)">'+
@@ -5566,7 +5577,7 @@ try{ warmPics(); }catch(e){}
 .px-scene{position:relative;width:100%;max-width:390px;justify-self:center;height:100%;min-height:420px;
   border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#FFF6E8 0%,#FFEBD4 58%,#F6DAB8 100%);
   box-shadow:inset 0 0 0 3px #FFF1DD;touch-action:none}
-.px-floor{position:absolute;left:-4%;right:-4%;bottom:-8%;height:38%;border-radius:50% 50% 0 0/44px 44px 0 0;
+.px-floor{position:absolute;left:0;right:0;bottom:-8%;height:38%;border-radius:50% 50% 0 0/44px 44px 0 0;
   background:linear-gradient(180deg,#F3D3A6,#E2B77F);box-shadow:0 -4px 0 rgba(255,255,255,.45) inset}
 .px-room button{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
 .px-img{display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.16))}
