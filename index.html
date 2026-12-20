@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z122';
+const APP_VER='2026-12-19z123';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -5001,16 +5001,33 @@ const star=(cx,cy,r,fill)=>{let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*
 const bookArt=(h,c,d)=>{
   return `<img class="book3d" src="book3d.webp" alt="" draggable="false" style="height:${h}px!important;width:auto!important;max-height:none!important;max-width:100%!important;display:block!important">`;
 };
+/* the home games that take several steps: "n من m" in the corner, nothing for a one-tap game */
+const HM_STEPS={
+  hmBed:st=>({d:(st.on||[]).length,t:(st.left||[]).length}),
+  hmHands:st=>({d:st.step||0,t:3}),
+  hmLaundry:st=>({d:(st.picked||[]).length,t:(st.deck||[]).length}),
+  hmShoes:st=>({d:st.i||0,t:(st.rounds||[]).length}),
+  hmWho:st=>({d:st.i||0,t:(st.asks||[]).length}),
+  hmBooks:st=>({d:st.i||0,t:3}),
+  hmSweep:st=>({d:(st.done||[]).length,t:(st.spots||[]).length}),
+  hmWater:st=>({d:(st.done||[]).length,t:2})
+};
+function hmCnt(id,st){
+  try{ var c=HM_STEPS[id]&&HM_STEPS[id](st); if(!c||!c.t) return '';
+    var d=Math.max(0,Math.min(c.t,c.d||0));
+    return '<span class="nn-step" aria-label="'+d+' من '+c.t+'">'+arNum(d)+' من '+arNum(c.t)+'</span>';
+  }catch(e){ return ''; }
+}
 function add(id,title,entry,init,draw,act,extra={}){
   const g={id,title,entry,init,draw,act,...extra};
   games.push(g);
   SCENES[id]={html(){const st=S.done.hm||(S.done.hm=init());
-    return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">البيت</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},
+    return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">البيت</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${hmCnt(id,st)}${draw(st)}</div></div></section>`;},
     after(){const st=S.done.hm;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;
       const f=entryFiles[id];if(f)LINE_FILE[entry]=f;
       voSay(entry,{nocap:true,force:true});}};
 }
-function refresh(){const el=stage.querySelector('.nn-room');const g=games.find(x=>x.id===S.scene);if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.hm.won);el.querySelector('.nn-body').innerHTML=g.draw(S.done.hm);}}
+function refresh(){const el=stage.querySelector('.nn-room');const g=games.find(x=>x.id===S.scene);if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.hm.won);el.querySelector('.nn-body').innerHTML=hmCnt(g.id,S.done.hm)+g.draw(S.done.hm);}}
 function good(){try{sDing();}catch(e){}}
 function miss(t){if(t){t.classList.remove('nn-miss');void t.offsetWidth;t.classList.add('nn-miss');}try{tone(330,.15,'sine',.045);}catch(e){}}
 function finish(st){if(st.won)return;st.won=true;const scene=S.scene;try{refresh();}catch(e){}addStar(scene);try{sCheer();}catch(e){}setTimeout(()=>{if(S.scene===scene&&S.done.hm===st){winLine();setNext(true);}},520);}
