@@ -913,6 +913,18 @@ function scanSayNames(root){
       sayName(el.getAttribute('data-sayname'));
     }
   }catch(e){}
+  try{ syncEntryLine(); }catch(e){}
+}
+/* what is written under the title must be exactly what she hears: when the game asks for a name,
+   the written line carries that name instead of the general wording */
+function syncEntryLine(){
+  try{
+    var p=stage.querySelector('.nn-head p'); if(!p) return;
+    var el=stage.querySelector('[data-sayname]'); if(!el) return;
+    var nm=(el.textContent||'').replace(/\s+/g,' ').trim(); if(!nm) return;
+    var line=(nm.indexOf('دوسي')===0)?nm:('دوسي على '+nm);
+    if(p.textContent.trim()!==line) p.textContent=line;
+  }catch(e){}
 }
 /* anything that closes a panel or leaves a scene calls this: no sound survives the screen it belongs to */
 function resetSceneState(n){
@@ -921,6 +933,9 @@ function resetSceneState(n){
   try{ if(n==='candy'){ CD.won=false; CD.pairs=0; CD.score=0; } }catch(e){}
   try{ if(n==='maze'){ MZP.won=false; } }catch(e){}
   try{ if(n==='hw'){ HW.won=false; HW.i=0; HW.ok=0; HW.bad=false; } }catch(e){}
+  /* «جهّزي الأكل»: the dish must start empty every single time. The placed food lives on a module,
+     so without this the board opened already served (and it survived a reload once progress was kept) */
+  try{ if(n==='help'){ HELP.placed=[]; HELP_SEL=null; HELP_SKIP=0; helpNew(HELP.kind||'sandwich'); } }catch(e){}
 }
 function stopAllAudio(){
   try{ __NAME_STOP_OK=true; }catch(e){}    /* a scene change is the one thing allowed to silence the name */
@@ -946,7 +961,7 @@ const SCENE_HINT={
   color:'دوسي على اللي شبه اللي فوق',
   maze:'ودّي توتي لماما وبابا في آخر المتاهة',
   hw:'دوسي على الإجابة الصح',
-  bf:'دوسي على الأكل، وبعدها اللبن',
+  bf:'دوسي على الأكل',
   food:'دوسي على صاحبك، وبعدها على الأكل بتاعه',
   memory:'اقلبي كارتين زي بعض',
   order:'رتّبي الحاجات بالترتيب من الصبح',
@@ -5594,7 +5609,7 @@ ACTS.fmAction=function(t){const g=games.find(x=>x.id===S.scene),st=S.done.fm;if(
 add('famWho','مين في البيت؟','دوسي على اللي أقولك اسمه',
  ()=>{const deck=mix(['lolly','tooti','mama','baba']);return {deck,target:deck[Math.random()*deck.length|0],done:[]};},
  st=>`<div class="fm-house"><div class="fm-roof"></div><div class="fm-door">${st.done.length?st.done.map(k=>`<span class="fm-in">${pic(k)}</span>`).join(''):'<span class="fm-q">؟</span>'}</div></div>`+
-   `<div class="fm-ask" data-sayname="${st.target}">${P[st.target].n}</div>`+
+   `<div class="fm-ask" data-sayname="${st.target}">دوسي على ${P[st.target].n}</div>`+
    grid(st.deck.map(k=>button(k,pic(k),P[k].n,'nn-card fm-card'+(st.done.includes(k)?' fm-gone':''))),'fm-grid2'),
  (st,id,el)=>{ if(id===st.target){good();st.done.push(id);finish(st);} else miss(el); });
 
