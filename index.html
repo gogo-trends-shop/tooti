@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z126';
+const APP_VER='2026-12-19z127';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -1442,9 +1442,10 @@ function paintBackdrop(){
     c.removeAttribute('id');
     var ids=c.querySelectorAll('[id]');
     for(var i=0;i<ids.length;i++) ids[i].removeAttribute('id');
-    var wrap=document.createElement('div'); wrap.className='bdwrap'; wrap.appendChild(c);
+    var wl=document.createElement('div'); wl.className='bdwrap bd-l'; wl.appendChild(c.cloneNode(true));
+    var wr=document.createElement('div'); wr.className='bdwrap'; wr.appendChild(c);
     if(!old){ old=document.createElement('div'); old.id='bdrop'; old.setAttribute('aria-hidden','true'); document.body.appendChild(old); }
-    old.innerHTML=''; old.appendChild(wrap);
+    old.innerHTML=''; old.appendChild(wl); old.appendChild(wr);
   }catch(e){}
 }
 function paintBackdropSoon(){ if(__bdT) return; __bdT=setTimeout(function(){ __bdT=null; paintBackdrop(); },90); }
@@ -6646,9 +6647,12 @@ window.__PLY={games:games,order:order};
     background:radial-gradient(120% 80% at 50% 0%,#EAF6FF 0%,#D9EBFF 40%,#F3EAFE 100%)}
   /* the copy keeps the phone's own shape and is blown up to the full width, so what fills the
      sides is the middle of the same room - the same colours, no giant face, nothing stretched */
-  #bdrop .bdwrap{position:absolute;left:50%;top:50%;width:100vw;height:calc(100vw * 740 / 360);
-    transform:translate(-50%,-50%);filter:blur(92px) saturate(1.16) brightness(1.02)}
-  #bdrop:after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.05)}
+  /* two mirrored copies, one on each side: the same colours on both edges and no side looks emptier */
+  #bdrop{display:flex;align-items:center;justify-content:center}
+  #bdrop .bdwrap{position:relative;width:50vw;height:calc(50vw * 740 / 360);flex:0 0 auto;
+    filter:blur(72px) saturate(.92) brightness(1.05)}
+  #bdrop .bdwrap.bd-l{transform:scaleX(-1)}
+  #bdrop:after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.10)}
   #bdrop .bdwrap>div{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
     transform:none!important;border-radius:0!important;box-shadow:none!important;max-width:none!important}
   #bdrop *{animation:none!important;transition:none!important}
