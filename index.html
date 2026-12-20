@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z123';
+const APP_VER='2026-12-19z124';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -5329,12 +5329,12 @@ function add(id,title,entry,init,draw,act,extra={}){
   const g={id,title,entry,init,draw,act,...extra};
   games.push(g);
   SCENES[id]={html(){const st=S.done.mk||(S.done.mk=init());
-    return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">السوق</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${draw(st)}</div></div></section>`;},
+    return `<section class="nn-room" aria-label="${title}"><div class="nn-wrap"><header class="nn-head"><span class="nn-mark">السوق</span><h1>${title}</h1><p data-act="voReplay">${entry}</p></header><div class="nn-body">${mkCnt(id,st)}${draw(st)}</div></div></section>`;},
     after(){const st=S.done.mk;if(S.scene!==id||!st||st.spoken)return;st.spoken=true;
       const f=entryFiles[id];if(f)LINE_FILE[entry]=f;
       voSay(entry,{nocap:true,force:true});}};
 }
-function refresh(){const el=stage.querySelector('.nn-room');const g=games.find(x=>x.id===S.scene);if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.mk.won);el.querySelector('.nn-body').innerHTML=g.draw(S.done.mk);}}
+function refresh(){const el=stage.querySelector('.nn-room');const g=games.find(x=>x.id===S.scene);if(el&&g){el.toggleAttribute('data-nn-won',!!S.done.mk.won);el.querySelector('.nn-body').innerHTML=mkCnt(g.id,S.done.mk)+g.draw(S.done.mk);}}
 function good(){try{sDing();}catch(e){}}
 function miss(t){if(t){t.classList.remove('nn-miss');void t.offsetWidth;t.classList.add('nn-miss');}try{tone(330,.15,'sine',.045);}catch(e){}}
 function finish(st){if(st.won)return;st.won=true;const scene=S.scene;try{refresh();}catch(e){}addStar(scene);try{sCheer();}catch(e){}setTimeout(()=>{if(S.scene===scene&&S.done.mk===st){winLine();setNext(true);}},520);}
@@ -5343,6 +5343,25 @@ const dots=(n,max)=>`<div class="nn-count">${Array.from({length:max},(_,i)=>`<sp
 const placed=(list,style)=>`<div class="mk-inbox">${list.map((k,i)=>`<span class="mk-placed" style="${style(i)}">${typeof k==='string'&&art[k]?art[k]:k}</span>`).join('')}</div>`;
 
 /* 1 · حطي الفواكه في السلة */
+/* market games with several steps */
+const MK_STEPS={
+  mkFruit:st=>({d:(st.in||[]).length,t:(st.fruits||[]).length}),
+  mkColor:st=>({d:(st.in||[]).length,t:(st.red||[]).length}),
+  mkMoney:st=>({d:st.step||0,t:2}),
+  mkEggs:st=>({d:(st.in||[]).length,t:(st.deck||[]).length}),
+  mkScale:st=>({d:(st.in||[]).length,t:(st.deck||[]).length}),
+  mkList:st=>({d:(st.got||[]).length,t:(st.want||[]).length}),
+  mkCold:st=>({d:(st.in||[]).length,t:(st.cold||[]).length}),
+  mkClean:st=>({d:(st.in||[]).length,t:(st.deck||[]).length}),
+  mkCount3:st=>({d:(st.in||[]).length,t:(st.deck||[]).length}),
+  mkShelves:st=>({d:st.i||0,t:(st.order||[]).length})
+};
+function mkCnt(id,st){
+  try{ var c=MK_STEPS[id]&&MK_STEPS[id](st); if(!c||!c.t) return '';
+    var d=Math.max(0,Math.min(c.t,c.d||0));
+    return '<span class="nn-step" aria-label="'+d+' من '+c.t+'">'+arNum(d)+' من '+arNum(c.t)+'</span>';
+  }catch(e){ return ''; }
+}
 add('mkFruit','الفواكه في السلة','حطّي الفواكه في السلة',
  ()=>({deck:mix(['banana','melon','grapes','ball','kite','drum']),in:[],fruits:['banana','melon','grapes']}),st=>
  `<div class="mk-box">${art.basket}${placed(st.in,(i)=>`right:${18+i*26}%;bottom:30%`)}</div>`+
