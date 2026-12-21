@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z130';
+const APP_VER='2026-12-19z131';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -5776,7 +5776,7 @@ try{ warmPics(); }catch(e){}
 .pxf-toy.pxf-done img{filter:none}
 .pxf-toy.pxf-wig{animation:pxfWig .5s ease-in-out}
 @keyframes pxfWig{0%,100%{transform:translateX(-50%) rotate(0)}30%{transform:translateX(-50%) rotate(-6deg)}70%{transform:translateX(-50%) rotate(6deg)}}
-.pxf-spot{position:absolute;border-radius:50%;border:3px dashed rgba(160,110,60,.6);box-sizing:border-box;z-index:3;transform:translate(-50%,-50%);background:rgba(255,255,255,.35)}
+.pxf-spot{position:absolute;border-radius:50%;border:3px dashed rgba(160,110,60,.6);box-sizing:border-box;z-index:3;transform:translate(-50%,-50%);background:rgba(255,255,255,.3);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .pxf-part{width:70px;height:70px;position:relative}
 .pxf-part svg{width:100%;height:100%;display:block}
 .pxf-part.pxf-in{position:absolute;transform:translate(-50%,-50%);z-index:5}
@@ -6165,12 +6165,12 @@ var FIX=[
  {k:'car',   part:'wheel', cx:'56%', cy:'70%', pw:40, tw:56},
  {k:'doll',  part:'eye',   cx:'46.5%', cy:'33%', pw:20, tw:48}
 ];
+var PRFIX_ART={arm:'img/ply/prfix-teddy-arm.webp',wheel:'img/ply/prfix-car-wheel.webp',eye:'img/ply/prfix-doll-eye.webp'};
 function fixPartArt(k){
-  if(k==='arm') return '<svg viewBox="0 0 100 100"><defs><linearGradient id="pxfA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C98A52"/><stop offset="1" stop-color="#9C6435"/></linearGradient></defs>'+
-    '<rect x="34" y="8" width="32" height="62" rx="16" fill="url(#pxfA)"/><ellipse cx="50" cy="76" rx="26" ry="22" fill="#C98A52"/>'+
-    '<ellipse cx="50" cy="78" rx="13" ry="11" fill="#E8B98A"/></svg>';
-  if(k==='wheel') return '<img src="'+IMG.wheel+'" alt="" draggable="false">';
-  return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#3A2A1A"/><circle cx="50" cy="50" r="26" fill="#5C4030"/><circle cx="62" cy="38" r="9" fill="#fff"/></svg>';
+  /* every repair piece is the real part cut out of the toy photo itself, so it fits the hole exactly */
+  var F=PRFIX_ART[k];
+  if(F) return '<img src="'+F+'" alt="" draggable="false">';
+  return '';
 }
 add('prFix','صلّحي الدبدوب','رجّعي القطعة مكانها','voice/pr-fix.wav',
  function(){ return {won:false,i:0,ok:false}; },
@@ -6788,14 +6788,14 @@ window.__PLY={games:games,order:order};
 .pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
-<link rel="stylesheet" href="garden/garden.css?v=243z130">
+<link rel="stylesheet" href="garden/garden.css?v=243z131">
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=243z130"></script>
+<script src="garden2.js?v=243z131"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
