@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z134';
+const APP_VER='2026-12-19z135';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -1082,7 +1082,7 @@ function playLine(file,text,o,ms){
   /* try audio/<file>.mp3 first; fall back to the browser voice on any error */
   /* the lines re-recorded in Tooti's own voice carry a version so a phone that cached the old
      clip fetches the new one instead of playing the male copy again */
-  const NEWV={'n11-open':1,'hw-open':1,'food-open':1,'n6-open':1,'n10-open':1,'gdNest':1,'bike-04':1,'sea-float':2,'pr-fix.wav':2};
+  const NEWV={'n11-open':1,'hw-open':1,'food-open':1,'n6-open':1,'n10-open':1,'gdNest':1,'gd-nest':1,'gd-seed':1,'bike-04':1,'sea-float':2,'pr-fix.wav':2};
   const url0=(file.indexOf('/')>=0||/\.(mp3|wav)$/.test(file))?file:AUDIO_DIR+file+'.mp3';
   const url=(NEWV[String(file).replace(/^.*\//,'').replace(/\.mp3$/,'')]&&url0.indexOf('?')<0)?url0+'?v=80':url0;
   const fb=function(){ if(NO_TTS[file]){ voiceEnd(); return; } ttsSay(text,o); };
