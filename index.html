@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z132';
+const APP_VER='2026-12-19z133';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -761,6 +761,7 @@ function releaseGameAudio(){
 /* the 65 scenes that have a real recorded line: the file name is the scene id */
 const SCENE_VO={};
 ('famMissing famOrder famWho famWhom gdAnt gdApple gdBee gdClouds gdDandelion gdDig gdDuck gdFrog gdGate gdGrow gdLeaves gdNest gdRide gdSeed hmBed hmBooks hmChairs hmHands hmLaundry hmShoes hmSweep hmWater hmWho hmWindow mkBig mkClean mkCold mkColor mkCount3 mkEggs mkFruit mkList mkMoney mkScale mkShelves nnBag nnColors nnDay nnFamily nnLetters nnNumber nnOdd nnPairs nnPattern nnPencils nnPuzzle nnShadow nnTrace prBook prBox prDough prDraw prFix prMarble prPhone prRock prRug prShape prTidy prTower prTrain').split(' ').forEach(function(k){ SCENE_VO[k]='audio/lines/'+k+'.mp3'; });
+SCENE_VO.mkCount3='audio/lines/mkCount3.mp3?v=2';
 var VO_NEW={bf:1,color:1,food:1,hearts:1,hw:1,memory:1,n2:1,n8:1,n9:1,song:1,n11:1,n12:1,n6:1,n10:1,gdRide:1,balloon:1};
 var VO_ROOT={bf:'vo-bf.mp3',color:'vo-color.mp3',food:'vo-food.mp3',hearts:'vo-hearts.mp3',hw:'vo-hw.mp3',memory:'vo-memory.mp3',n2:'vo-n2.mp3',n8:'vo-n8.mp3',n9:'vo-n9.mp3',song:'vo-song.mp3',n11:'vo-n11.mp3',n12:'vo-n12.mp3',gdRide:'vo-gdRide.mp3',balloon:'vo-balloon.mp3',map:'vo-map.mp3'};
 Object.keys(VO_ROOT).forEach(function(k){ SCENE_VO[k]=VO_ROOT[k]; });
