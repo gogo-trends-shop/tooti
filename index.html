@@ -165,6 +165,8 @@ svg.scene{width:100%;height:100%;display:block}
 .hplate{position:absolute;left:50%;top:34%;width:286px;height:286px;margin-left:-143px;margin-top:-143px;border-radius:50%;
   background:radial-gradient(circle at 50% 36%,#FFFFFF,#F3F9FF);box-shadow:0 14px 34px rgba(150,110,160,.22)}
 .hring{position:absolute;inset:16px;border-radius:50%;border:4px dashed #FF8FB8}
+.hplate.hphoto{width:300px;height:292px;margin-left:-150px;margin-top:-146px;border-radius:0;background:url('img/art/plate.webp') center/100% 100% no-repeat;box-shadow:none}
+.hplate.hphoto .hpile{bottom:auto;top:50%;transform:translateY(-22%)}
 .htarget{position:absolute;left:0;right:0;top:26px;display:flex;justify-content:center;align-items:center;opacity:.95}
 .hplate.solid{background:radial-gradient(circle at 50% 36%,#FFFFFF,#FFF1F8);border:4px dashed #FFB3D2}
 .hpile{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;align-items:flex-end;gap:2px}
@@ -567,7 +569,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z135';
+const APP_VER='2026-12-19z136';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -2999,7 +3001,7 @@ function helpCommit(d){
     cl.innerHTML=el.innerHTML;
     document.body.appendChild(cl);
     let dx=0, dy=-120;
-    if(pl){ const pr=pl.getBoundingClientRect(); dx=(pr.left+pr.width/2)-(r.left+r.width/2); dy=(pr.bottom-46)-(r.top+r.height/2); }
+    if(pl){ const pr=pl.getBoundingClientRect(); dx=(pr.left+pr.width/2)-(r.left+r.width/2); dy=(pr.top+pr.height*0.5)-(r.top+r.height/2); }
     requestAnimationFrame(function(){ cl.style.transform='translate('+dx+'px,'+dy+'px) scale(.4)'; cl.style.opacity='0'; });
     setTimeout(function(){ try{ cl.remove(); }catch(x){} },320);
   }catch(e){}
@@ -3017,10 +3019,10 @@ SCENES.help={html:function(S){
     items+='<div class="hitem" data-id="'+idx+'">'+hItemSvg(need[idx],112)+'</div>';
   });
   const plateInner = K.target==='plate'
-    ? '<div class="hring"></div>'
+    ? ''
     : '<div class="htarget">'+hTargetSvg(K.target,152)+'</div>';
   return '<div class="hwrap">'+
-    '<div class="hplate'+(K.target==='plate'?'':' solid')+'" id="hplate">'+plateInner+'<div class="hpile">'+pile+'</div></div>'+
+    '<div class="hplate'+(K.target==='plate'?' hphoto':' solid')+'" id="hplate">'+plateInner+'<div class="hpile">'+pile+'</div></div>'+
     '<div class="hrow">'+items+'</div>'+
     (K.target==='tooti'?'':'<div class="htooti"><svg viewBox="0 0 120 210" width="92" height="160"><image href="'+IMG.tooti+'" x="0" y="0" width="120" height="210" preserveAspectRatio="xMidYMid meet"/></svg></div>')+
     '</div>';
