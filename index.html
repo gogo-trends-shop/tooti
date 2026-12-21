@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z128';
+const APP_VER='2026-12-19z129';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -4337,7 +4337,7 @@ SCENES.n6={html:function(S){
   N6.order.forEach(function(si,i){
     var s=N6.sizes[si], x=80+i*100, y=352-s/2;
     var cw=Math.min(s*0.94,118);
-    b+='<g class="tap" data-act="n6" data-id="'+si+'"><rect x="'+(x-cw/2)+'" y="'+(y-cw/2)+'" width="'+cw+'" height="'+cw+'" rx="'+(cw*0.18)+'" fill="#FFFFFF" stroke="#DCEBF7" stroke-width="3"/><image href="'+PHOTO.balloon+'" x="'+(x-s*0.42)+'" y="'+(y-s*0.42)+'" width="'+(s*0.84)+'" height="'+(s*0.84)+'" preserveAspectRatio="xMidYMid meet"/></g>';
+    b+='<g class="tap" data-act="n6" data-id="'+si+'"><rect x="'+(x-cw/2)+'" y="'+(y-cw/2)+'" width="'+cw+'" height="'+cw+'" rx="'+(cw*0.18)+'" fill="transparent" stroke="none"/><image href="'+PHOTO.balloon+'" x="'+(x-s*0.42)+'" y="'+(y-s*0.42)+'" width="'+(s*0.84)+'" height="'+(s*0.84)+'" preserveAspectRatio="xMidYMid meet"/></g>';
   });
   var cue=N6.mode==='big'
     ? '<text x="180" y="196" text-anchor="middle" font-size="30" font-weight="900" fill="#E0508A">دوسي على الأكبر</text>'
@@ -4345,7 +4345,7 @@ SCENES.n6={html:function(S){
   var cueTxt=(N6.mode==='big'?'دوسي على الأكبر':'دوسي على الأصغر');
   return '<section class="nn-room gd-room" aria-label="البالونات" style="position:absolute;inset:0"><div class="nn-wrap">'+
     '<header class="nn-head"><span class="nn-mark">الحديقة</span><h1>البالونات</h1><p>'+cueTxt+'</p></header>'+
-    '<div class="nn-body gd-body"><svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><rect width="360" height="740" fill="#EAF6FF"/>'+
+    '<div class="nn-body gd-body"><svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice"><image href="place-bg-garden.webp" x="0" y="0" width="360" height="740" preserveAspectRatio="xMidYMid slice"/>'+
     b+'</svg></div></div></section>';
 },after:function(){ setNext(false); },next:function(){ go('map'); }};
 ACTS.n6=function(t){
@@ -5712,7 +5712,7 @@ try{ warmPics(); }catch(e){}
 .px-miss{animation:pxShake .3s}
 @keyframes pxShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .px-hint{animation:pxHint 1.1s ease-in-out infinite}
-@keyframes pxHint{0%,100%{filter:none;transform:scale(1)}50%{filter:drop-shadow(0 0 14px #FFD34E) brightness(1.08);transform:scale(1.06)}}
+@keyframes pxHint{0%,100%{filter:none}50%{filter:drop-shadow(0 0 14px #FFD34E) brightness(1.08)}}
 .px-sparkles i{position:absolute;width:13px;height:13px;border-radius:50%;background:#FFD34E;
   box-shadow:0 0 12px #FFC93C;animation:pxSpark 1s ease-out infinite}
 .px-sparkles i:nth-child(1){left:20%;top:30%}
@@ -5781,6 +5781,8 @@ try{ warmPics(); }catch(e){}
 .pxf-part svg{width:100%;height:100%;display:block}
 .pxf-part.pxf-in{position:absolute;transform:translate(-50%,-50%);z-index:5}
 .pxf-part img{width:100%;height:100%;object-fit:contain}
+.pxf-fit{display:block;position:relative;pointer-events:none}
+.pxf-fit svg,.pxf-fit img{width:100%;height:100%;display:block}
 
 /* 6 · القطار */
 .ptr-track{position:absolute;left:0;right:0;top:52%;height:16px;background:linear-gradient(180deg,#C9A06B,#A87F4C);
@@ -5967,6 +5969,8 @@ document.addEventListener('pointerdown',function(e){
   var t=e.target.closest?e.target.closest('[data-ply-drag]'):null; if(!t) return;
   e.preventDefault();
   DR={el:t,id:t.getAttribute('data-ply-drag'),x:e.clientX,y:e.clientY,dx:0,dy:0,moved:false};
+  /* the hint pulse must not sit on the piece while it is being dragged */
+  t.classList.remove('px-hint');
   t.classList.add('px-grab');
 },{passive:false});
 /* tap-to-place for the playroom games: tap the piece, then tap where it goes. The second tap runs
@@ -6157,7 +6161,7 @@ add('prShape','ركّبي الشكل','حطّي الشكل في مكانه','voi
 
 /* ---------- 5 · صلّحي العروسة ---------- */
 var FIX=[
- {k:'teddy', part:'arm',   cx:'68%', cy:'66%', pw:46, tw:56},
+ {k:'teddy', part:'arm',   cx:'68%', cy:'66%', pw:46, tw:52},
  {k:'car',   part:'wheel', cx:'56%', cy:'70%', pw:40, tw:56},
  {k:'doll',  part:'eye',   cx:'52%', cy:'26%', pw:20, tw:48}
 ];
@@ -6177,8 +6181,8 @@ add('prFix','صلّحي الدبدوب','رجّعي القطعة مكانها','
        (st.ok?'':'<span class="pxf-spot" style="left:'+t.cx+';top:'+t.cy+';width:'+t.pw+'px;height:'+t.pw+'px"></span>')+
        (st.ok?'<span class="pxf-part pxf-in" style="left:'+t.cx+';top:'+t.cy+';width:'+t.pw+'px;height:'+t.pw+'px">'+fixPartArt(t.part)+'</span>':'')+
      '</div>'+
-     (st.ok?'':'<div class="px-tray"><span class="px-drag pxf-part" data-ply-drag="part" style="width:'+t.tw+'px;height:'+t.tw+'px">'+fixPartArt(t.part)+'</span></div>')+
-     dots(st.i,3)+'</div>';
+     (st.ok?'':'<span class="px-drag pxf-part" data-ply-drag="part" style="position:absolute;left:50%;top:56%;width:'+t.tw+'px;height:'+t.tw+'px;margin-left:'+(-t.tw/2)+'px;margin-top:'+(-t.tw/2)+'px">'+'<span class="pxf-fit" style="width:'+t.pw+'px;height:'+t.pw+'px">'+fixPartArt(t.part)+'</span></span>')+
+     dots(st.ok?Math.min(3,st.i+1):st.i,3)+'</div>';
  },
  { hint:'[data-ply-drag="part"]',
    drag:function(st,id,el,dx,dy,moved){
@@ -6784,14 +6788,14 @@ window.__PLY={games:games,order:order};
 .pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
-<link rel="stylesheet" href="garden/garden.css?v=243z128">
+<link rel="stylesheet" href="garden/garden.css?v=243z129">
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=243z128"></script>
+<script src="garden2.js?v=243z129"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
