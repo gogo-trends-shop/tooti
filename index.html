@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z127';
+const APP_VER='2026-12-19z128';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -1380,7 +1380,7 @@ function progLoad(){
   try{
     var o=lsGet(K_PROG,null); if(!o||typeof o!=='object'||!o.c||typeof o.c!=='object') return {};
     var out={}, n=0;
-    for(var k in o.c){ var v=o.c[k]; if(!v||typeof v!=='object') continue; out[k]={d:v}; if(++n>=90) break; }
+    for(var k in o.c){ var v=o.c[k]; if(!v||typeof v!=='object') continue; try{ delete v.__laid; }catch(e){} out[k]={d:v}; if(++n>=90) break; }
     return out;
   }catch(e){ return {}; }
 }
@@ -1408,12 +1408,12 @@ function go(name,arg){ try{ stopAllAudio(); }catch(e){} melodyStop(); musicStop(
     if(__prev&&__prev!==name&&S.done){
       var __won=false; for(var __k in S.done){ if(S.done[__k]&&S.done[__k].won){ __won=true; break; } }
       if(S.done.__won) __won=true;
-      if(!__won){ var __snap={}; for(var __k2 in S.done) __snap[__k2]=S.done[__k2]; SCACHE[__prev]={d:__snap}; }
+      if(!__won){ var __snap={}; for(var __k2 in S.done) if(__k2!=='__laid') __snap[__k2]=S.done[__k2]; SCACHE[__prev]={d:__snap}; }
       else { try{ delete SCACHE[__prev]; }catch(e){} }
     } }catch(e){}
   S.scene=name; S.arg=arg||null; S.done={}; try{ resetSceneState(name); }catch(e){}
   try{ __SAYTOK++; }catch(e){}
-  try{ var __c=SCACHE[name]; if(__c&&__c.d){ for(var __k3 in __c.d) if(S.done[__k3]===undefined) S.done[__k3]=__c.d[__k3]; } }catch(e){}
+  try{ var __c=SCACHE[name]; if(__c&&__c.d){ for(var __k3 in __c.d) if(__k3!=='__laid'&&S.done[__k3]===undefined) S.done[__k3]=__c.d[__k3]; } }catch(e){}
   try{ progSave(); }catch(e){}
   S.taps=0; try{ capEl.classList.remove('show'); }catch(e){}
   flashEl.classList.add('on'); setTimeout(function(){flashEl.classList.remove('on');},140);
@@ -4335,7 +4335,7 @@ SCENES.n6={html:function(S){
   if(!S.done.__laid){ n6New(); S.done.__laid=1; }
   var b='';
   N6.order.forEach(function(si,i){
-    var s=N6.sizes[si], x=80+i*100, y=520-s/2;
+    var s=N6.sizes[si], x=80+i*100, y=352-s/2;
     var cw=Math.min(s*0.94,118);
     b+='<g class="tap" data-act="n6" data-id="'+si+'"><rect x="'+(x-cw/2)+'" y="'+(y-cw/2)+'" width="'+cw+'" height="'+cw+'" rx="'+(cw*0.18)+'" fill="#FFFFFF" stroke="#DCEBF7" stroke-width="3"/><image href="'+PHOTO.balloon+'" x="'+(x-s*0.42)+'" y="'+(y-s*0.42)+'" width="'+(s*0.84)+'" height="'+(s*0.84)+'" preserveAspectRatio="xMidYMid meet"/></g>';
   });
@@ -6784,14 +6784,14 @@ window.__PLY={games:games,order:order};
 .pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
-<link rel="stylesheet" href="garden/garden.css?v=243z115">
+<link rel="stylesheet" href="garden/garden.css?v=243z128">
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=243-12-19z115"></script>
+<script src="garden2.js?v=243z128"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */

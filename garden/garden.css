@@ -39,7 +39,7 @@
 .gd-zone{position:absolute;z-index:3}
 .gd-pop{animation:gdPop .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes gdPop{from{transform:scale(.15);opacity:0}to{transform:scale(1);opacity:1}}
-.gd-drop{animation:gdDrop .7s cubic-bezier(.4,1.3,.6,1) both}
+.gd-drop{position:absolute;inset:0;animation:gdDrop .7s cubic-bezier(.4,1.3,.6,1) both}
 @keyframes gdDrop{from{transform:translateY(-22px) scale(.6);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
 .gd-fall{animation:gdFall 780ms cubic-bezier(.5,0,.9,.6) forwards}
 @keyframes gdFall{0%{transform:translateY(0) rotate(0);opacity:1}75%{transform:translateY(var(--dy,200px)) rotate(28deg);opacity:1}100%{transform:translateY(var(--dy,200px)) rotate(34deg);opacity:0}}

@@ -49,6 +49,18 @@ function gdCnt(id,st){
     return '<span class="nn-step" aria-label="'+d+' من '+c.t+'">'+gdNum(d)+' من '+gdNum(c.t)+'</span>';
   }catch(e){ return ''; }
 }
+/* the corner counter has to follow the state even when a game updates without a full redraw */
+function gdSyncCnt(){
+  try{
+    var b=bodyEl(); if(!b) return;
+    var el=b.querySelector('.nn-step'); if(!el) return;
+    var c=GD_STEPS[S.scene]&&GD_STEPS[S.scene](S.done.gd); if(!c||!c.t) return;
+    var d=Math.max(0,Math.min(c.t,c.d||0));
+    var txt=gdNum(d)+' من '+gdNum(c.t);
+    if(el.textContent!==txt){ el.textContent=txt; el.setAttribute('aria-label',txt); }
+  }catch(e){}
+}
+setInterval(gdSyncCnt,300);
 function draw(){
   var g=byId[S.scene], b=bodyEl(); if(!g||!b) return;
   clearTimers();
