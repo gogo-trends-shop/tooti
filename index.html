@@ -567,7 +567,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z131';
+const APP_VER='2026-12-19z132';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
@@ -3696,14 +3696,16 @@ SCENES.food={html:function(S){
       '<circle cx="'+x+'" cy="300" r="52" fill="#fff" opacity=".95" stroke="'+(sel===i?'#FFD34E':'#EADFD2')+'" stroke-width="'+(sel===i?6:3)+'"/>'+
       '<image href="'+IMG[f.k]+'" x="'+(x-40)+'" y="252" width="80" height="112" preserveAspectRatio="xMidYMid meet"/>'+
       (isGiven?'<g transform="translate('+x+',404)">'+itemArt(FOODS[S.done.__map[i]].k,-26,-26,52,'')+'</g>'+
-        '<text x="'+(x+36)+'" y="382" text-anchor="middle" font-size="24" font-weight="900" fill="#3EA980">✓</text>':'')+
+        '<text x="'+(x+36)+'" y="382" text-anchor="middle" font-size="24" font-weight="900" fill="#3EA980">✓</text>'
+        :'<g transform="translate('+x+',226)"><path d="M0 -40q26 0 26 20 0 14 -14 16l-8 10-2 -12q-28 -2 -28 -16 0 -18 26 -18z" fill="#FFFDF6" stroke="#E8CBA8" stroke-width="2"/>'+
+          itemArt(FOODS[S.done.__map[i]].k,-19,-28,38,'')+'</g>')+
       '<circle cx="'+x+'" cy="330" r="56" fill="transparent"/></g>';
   });
   let fd='';
   FOODS.forEach(function(f,i){
     if(given.some(function(fi){ return S.done.__map[fi]===i; })) return;
     const x=72+i*108, y=566;
-    fd+='<g data-act="pick" data-id="'+i+'" class="tap"><circle cx="'+x+'" cy="'+y+'" r="44" fill="#fff" opacity=".95" stroke="'+(sel===i?'#FFD34E':'#EADFD2')+'" stroke-width="'+(sel===i?6:3)+'"/>'+
+    fd+='<g data-act="pick" data-id="'+i+'" class="tap"><circle cx="'+x+'" cy="'+y+'" r="44" fill="#fff" opacity=".95" stroke="#EADFD2" stroke-width="3"/>'+
       itemArt(f.k,x-38,y-38,76,'')+'<circle cx="'+x+'" cy="'+y+'" r="52" fill="transparent"/></g>';
   });
   return '<svg class="scene" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">'+
@@ -5791,7 +5793,7 @@ try{ warmPics(); }catch(e){}
   background:repeating-linear-gradient(90deg,#B98F5B 0 10px,transparent 10px 22px)}
 .ptr-train{position:absolute;left:4%;bottom:46%;display:flex;align-items:flex-end;z-index:3;transition:transform .45s ease}
 .ptr-engine{width:116px;height:104px}
-.ptr-engine svg{width:100%;height:100%;display:block}
+.ptr-engine svg,.ptr-engine img{width:100%;height:100%;display:block;object-fit:contain}
 .ptr-wag{width:64px;height:56px;margin-left:2px}
 .ptr-wag img{width:100%;height:100%;object-fit:contain}
 .ptr-tray{bottom:12px}
@@ -6219,12 +6221,12 @@ add('prTrain','وصّلي العربيات','وصّلي العربيات بال�
  function(){ return {won:false,n:0,move:0}; },
  function(st){
    var w='',i;
-   for(i=0;i<st.n;i++) w+='<span class="ptr-wag"><img src="'+IMG.wagon+'" style="filter:hue-rotate('+(i*110)+'deg)" alt="" draggable="false"></span>';
+   for(i=0;i<st.n;i++) w+='<span class="ptr-wag">'+plyImg('wagon.webp')+'</span>';
    var tray='';
-   for(i=st.n;i<3;i++) tray+='<span class="px-drag ptr-pick" data-ply-drag="'+i+'"><img src="'+IMG.wagon+'" style="filter:hue-rotate('+(i*110)+'deg)" alt="" draggable="false"></span>';
+   for(i=st.n;i<3;i++) tray+='<span class="px-drag ptr-pick" data-ply-drag="'+i+'">'+plyImg('wagon.webp')+'</span>';
    return '<div class="px-scene"><div class="px-floor"></div>'+
      '<div class="ptr-track"></div>'+
-     '<div class="ptr-train" style="transform:translateX('+(st.move?18:0)+'px)"><span class="ptr-engine">'+engineSvg()+'</span>'+w+
+     '<div class="ptr-train" style="transform:translateX('+(st.move?18:0)+'px)"><span class="ptr-engine">'+plyImg('train-engine_v1.webp')+'</span>'+w+
        '<span class="ptr-hook" data-ply-tgt="hook" style="display:inline-block;width:34px;height:34px;align-self:center"></span></div>'+
      '<div class="px-tray">'+tray+'</div>'+dots(st.n,3)+'</div>';
  },
@@ -6788,14 +6790,14 @@ window.__PLY={games:games,order:order};
 .pxr-sheet{position:relative;left:auto;top:auto;width:300px;height:300px;background:url(img/ply/ply-rug.webp) center/cover no-repeat;border-radius:50%;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:center;box-shadow:0 8px 20px rgba(120,80,40,.18)}
 .pxd-dough{position:absolute;left:50%;top:26%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:none!important;box-shadow:none!important;border:none!important;overflow:visible}
 </style>
-<link rel="stylesheet" href="garden/garden.css?v=243z131">
+<link rel="stylesheet" href="garden/garden.css?v=243z132">
 <style>
 /* the ride's roadside houses: one baseline at the road's far edge, one left anchor so the
    sliding transform means the same thing for every house */
 .gd-stage .gd-house{left:0;bottom:50%;z-index:2}
 .gd-stage .gd-fencepanel{left:0}
 </style>
-<script src="garden2.js?v=243z131"></script>
+<script src="garden2.js?v=243z132"></script>
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
